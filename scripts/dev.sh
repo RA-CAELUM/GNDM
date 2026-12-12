@@ -51,17 +51,21 @@ case "${cmd}" in
     tmux)
         ensure_running
         session="${1:-gndm}"
-        docker compose exec dev tmux new-session -A -s "${session}"
+        docker compose exec dev bash -lc "
+            touch \"\${HOME}/.sudo_as_admin_successful\"
+            cp -f /workspace/docker/tmux.conf \"\${HOME}/.tmux.conf\"
+            exec tmux new-session -A -s '${session}'
+        "
         ;;
     sim-tmux)
         ensure_running
         session="${1:-gndm-sim}"
         docker compose exec dev bash -lc "
+            touch \"\${HOME}/.sudo_as_admin_successful\"
+            cp -f /workspace/docker/tmux.conf \"\${HOME}/.tmux.conf\"
             if ! tmux has-session -t '${session}' 2>/dev/null; then
-                tmux new-session -d -s '${session}' -n sim -c /workspace/thirdparty/GR00T-WholeBodyControl
-                tmux send-keys -t '${session}:sim' 'if [ -f .venv_sim/bin/activate ]; then source .venv_sim/bin/activate; fi' C-m
-                tmux split-window -h -t '${session}:sim' -c /workspace/thirdparty/GR00T-WholeBodyControl
-                tmux send-keys -t '${session}:sim.2' 'if [ -f .venv_sim/bin/activate ]; then source .venv_sim/bin/activate; fi' C-m
+                tmux new-session -d -s '${session}' -n sim -c /workspace/thirdparty/GR00T-WholeBodyControl 'bash --rcfile /workspace/docker/sim_bashrc'
+                tmux split-window -h -t '${session}:sim' -c /workspace/thirdparty/GR00T-WholeBodyControl 'bash --rcfile /workspace/docker/sim_bashrc'
                 tmux new-window -t '${session}' -n ros2 -c /workspace
                 tmux select-window -t '${session}:sim'
                 tmux select-pane -t '${session}:sim.1'
@@ -85,6 +89,13 @@ case "${cmd}" in
         ensure_running
         docker compose exec -T dev bash /workspace/scripts/setup_gr00t_sim.sh "$@"
         ;;
+    kill)
+        if [ -z "$(docker compose ps -q dev 2>/dev/null)" ]; then
+            echo "[OK] Dev container is not running."
+            exit 0
+        fi
+        docker compose exec -T dev bash /workspace/scripts/kill_procs.sh "$@"
+        ;;
     *)
         cat <<EOF
 Usage: ./scripts/dev.sh <command> [args...]
@@ -101,6 +112,7 @@ Commands:
   exec <cmd>        Run an arbitrary command inside the dev container
   import            Import third-party repos (including Git LFS assets) via vcstool
   setup-sim         Set up the GR00T-WholeBodyControl MuJoCo Python 3.11 venv (with CUDA 12.8 PyTorch)
+  kill [--tmux]     Kill running GR00T / MuJoCo / ROS 2 processes inside the container
 EOF
         exit 1
         ;;

@@ -60,9 +60,11 @@ With [`just`](https://github.com/casey/just) installed on the host (e.g., `nix-s
    just docker-sim-tmux   # multi-pane tmux layout (GR00T sim/policy + ROS 2 windows)
    ```
 
-6. **Stop the container:**
+6. **Kill stuck sim / GR00T / ROS 2 processes (or stop the container):**
    ```bash
-   just docker-down
+   just kill              # stop GR00T / MuJoCo / ROS 2 processes (keeps tmux open)
+   just kill --tmux       # also kill all tmux sessions
+   just docker-down       # stop and remove the container
    ```
 
 ### Inside the Container

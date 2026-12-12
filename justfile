@@ -74,6 +74,14 @@ colcon-build *args:
         ./scripts/dev.sh exec bash -c "set +u && source /opt/ros/jazzy/setup.bash && set -u && colcon build --symlink-install {{args}}"; \
     fi
 
+# Kill running GR00T / MuJoCo / ROS 2 processes (pass --tmux to also kill tmux sessions, --dry-run to preview)
+kill *args:
+    @if [ -f /.dockerenv ]; then \
+        bash /workspace/scripts/kill_procs.sh {{args}}; \
+    else \
+        ./scripts/dev.sh kill {{args}}; \
+    fi
+
 # Verify GPU (CUDA/nvidia-smi), ROS 2 Jazzy, vcstool, git-lfs, uv, tmux, and just inside the container
 check-env:
     @if [ -f /.dockerenv ]; then \

@@ -1,0 +1,10 @@
+# Interactive bashrc for GR00T MuJoCo sim tmux panes
+if [ -f "${HOME}/.bashrc" ]; then
+    # shellcheck disable=SC1091
+    source "${HOME}/.bashrc"
+fi
+
+if [ -f /workspace/thirdparty/GR00T-WholeBodyControl/.venv_sim/bin/activate ]; then
+    # shellcheck disable=SC1091
+    source /workspace/thirdparty/GR00T-WholeBodyControl/.venv_sim/bin/activate
+fi

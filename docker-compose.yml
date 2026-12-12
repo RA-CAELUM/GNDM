@@ -37,6 +37,7 @@ services:
       - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
       - MUJOCO_GL=${MUJOCO_GL:-glfw}
       - UV_CACHE_DIR=/home/${USERNAME:-dev}/.cache/uv
+      - UV_LINK_MODE=copy
       - HF_HOME=/home/${USERNAME:-dev}/.cache/huggingface
     volumes:
       - .:/workspace:rw

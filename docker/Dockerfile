@@ -154,7 +154,8 @@ USER ${USERNAME}
 WORKDIR /workspace
 
 # Configure shell defaults for interactive terminals
-RUN rosdep update || true \
+RUN touch "/home/${USERNAME}/.sudo_as_admin_successful" \
+    && rosdep update || true \
     && { \
         echo ""; \
         echo "# ROS 2 Jazzy + GNDM workspace setup"; \
