@@ -18,8 +18,8 @@ if ! command -v git-lfs >/dev/null 2>&1; then
     exit 1
 fi
 
-echo "[INFO] Initializing Git LFS..."
-git lfs install
+echo "[INFO] Initializing Git LFS (global config only, skipping parent repo hooks)..."
+git lfs install --skip-repo
 
 mkdir -p "${THIRDPARTY_DIR}"
 touch "${THIRDPARTY_DIR}/COLCON_IGNORE"
