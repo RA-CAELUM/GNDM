@@ -4,6 +4,12 @@ if [ -f "${HOME}/.bashrc" ]; then
     source "${HOME}/.bashrc"
 fi
 
+export TensorRT_ROOT="${TensorRT_ROOT:-/opt/TensorRT}"
+export onnxruntime_DIR="${onnxruntime_DIR:-/opt/onnxruntime/lib/cmake/onnxruntime}"
+export LD_LIBRARY_PATH="${TensorRT_ROOT}/lib:/opt/onnxruntime/lib:${LD_LIBRARY_PATH:-}"
+export __NV_PRIME_RENDER_OFFLOAD=1
+export __GLX_VENDOR_LIBRARY_NAME=nvidia
+
 if [ -f /workspace/thirdparty/GR00T-WholeBodyControl/.venv_sim/bin/activate ]; then
     # shellcheck disable=SC1091
     source /workspace/thirdparty/GR00T-WholeBodyControl/.venv_sim/bin/activate

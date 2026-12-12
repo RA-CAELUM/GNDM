@@ -57,12 +57,62 @@ import:
         ./scripts/dev.sh import; \
     fi
 
-# Set up GR00T MuJoCo Python 3.11 venv with CUDA 12.8 PyTorch (pass --decoupled for decoupled_wbc)
+# Install ALL GR00T-WholeBodyControl dependencies (Python venv, TensorRT 10.13, ONNX Runtime, C++ deploy, models)
 setup-sim *args:
     @if [ -f /.dockerenv ]; then \
         bash /workspace/scripts/setup_gr00t_sim.sh {{args}}; \
     else \
         ./scripts/dev.sh setup-sim {{args}}; \
+    fi
+
+# ---------------------------------------------------------------------------
+# GR00T simulation examples (pure MuJoCo / C++ / Python — no ROS 2 needed)
+# ---------------------------------------------------------------------------
+
+# Run GEAR-SONIC MuJoCo simulator loop (Pane 1 of Sim2Sim)
+gr00t-sim *args:
+    @if [ -f /.dockerenv ]; then \
+        cd /workspace/thirdparty/GR00T-WholeBodyControl && \
+        source .venv_sim/bin/activate && \
+        __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia \
+        python gear_sonic/scripts/run_sim_loop.py {{args}}; \
+    else \
+        ./scripts/dev.sh exec just gr00t-sim {{args}}; \
+    fi
+
+# Run GEAR-SONIC C++ policy deployment in sim mode (Pane 2 of Sim2Sim)
+gr00t-deploy *args:
+    @if [ -f /.dockerenv ]; then \
+        cd /workspace/thirdparty/GR00T-WholeBodyControl/gear_sonic_deploy && \
+        export TensorRT_ROOT="${TensorRT_ROOT:-/opt/TensorRT}" && \
+        export onnxruntime_DIR="${onnxruntime_DIR:-/opt/onnxruntime/lib/cmake/onnxruntime}" && \
+        export LD_LIBRARY_PATH="${TensorRT_ROOT}/lib:/opt/onnxruntime/lib:${LD_LIBRARY_PATH:-}" && \
+        set +u && source scripts/setup_env.sh && set -u && \
+        bash deploy.sh sim {{args}}; \
+    else \
+        ./scripts/dev.sh exec just gr00t-deploy {{args}}; \
+    fi
+
+# Run Decoupled WBC G1 MuJoCo walking/control example (single process, keyboard-driven)
+gr00t-decoupled *args:
+    @if [ -f /.dockerenv ]; then \
+        cd /workspace/thirdparty/GR00T-WholeBodyControl && \
+        source .venv_sim/bin/activate && \
+        __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia \
+        python decoupled_wbc/control/main/teleop/run_g1_control_loop.py {{args}}; \
+    else \
+        ./scripts/dev.sh exec just gr00t-decoupled {{args}}; \
+    fi
+
+# Run MotionBricks interactive G1 generative locomotion MuJoCo demo
+gr00t-motionbricks *args:
+    @if [ -f /.dockerenv ]; then \
+        cd /workspace/thirdparty/GR00T-WholeBodyControl/motionbricks && \
+        source ../.venv_sim/bin/activate && \
+        __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia \
+        python scripts/interactive_demo_g1.py {{args}}; \
+    else \
+        ./scripts/dev.sh exec just gr00t-motionbricks {{args}}; \
     fi
 
 # Build ROS 2 packages in src/ using colcon

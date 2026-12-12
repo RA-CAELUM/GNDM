@@ -48,16 +48,23 @@ With [`just`](https://github.com/casey/just) installed on the host (e.g., `nix-s
    just import
    ```
 
-4. **Set up the GR00T MuJoCo Python 3.11 environment (optional `--decoupled` for `decoupled_wbc`):**
+4. **Install all GR00T-WholeBodyControl dependencies** (Python 3.11 `.venv_sim` with CUDA 12.8 PyTorch, `gear_sonic`, `decoupled_wbc`, `motionbricks`, CycloneDDS + `unitree_sdk2_python`, TensorRT 10.13, ONNX Runtime, C++ `gear_sonic_deploy`, and model checkpoints):
    ```bash
    just setup-sim
    ```
 
-5. **Enter the container:**
+5. **Run GR00T simulation examples (no ROS 2 needed):**
    ```bash
-   just docker-shell      # plain bash shell
-   just docker-tmux       # persistent tmux session inside container
-   just docker-sim-tmux   # multi-pane tmux layout (GR00T sim/policy + ROS 2 windows)
+   # Open multi-pane tmux workspace inside container
+   just docker-sim-tmux
+
+   # Inside Pane 1 & Pane 2 (GEAR-SONIC Sim2Sim):
+   just gr00t-sim           # Pane 1: MuJoCo viewer
+   just gr00t-deploy        # Pane 2: C++ TensorRT SONIC controller
+
+   # Or standalone Python MuJoCo demos:
+   just gr00t-decoupled     # Decoupled WBC keyboard-controlled G1
+   just gr00t-motionbricks  # MotionBricks interactive style locomotion
    ```
 
 6. **Kill stuck sim / GR00T / ROS 2 processes (or stop the container):**

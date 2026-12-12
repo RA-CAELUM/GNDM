@@ -15,7 +15,12 @@ ENV DEBIAN_FRONTEND=noninteractive \
     RMW_IMPLEMENTATION=rmw_cyclonedds_cpp \
     NVIDIA_VISIBLE_DEVICES=all \
     NVIDIA_DRIVER_CAPABILITIES=all \
+    __NV_PRIME_RENDER_OFFLOAD=1 \
+    __GLX_VENDOR_LIBRARY_NAME=nvidia \
     CUDA_HOME=/usr/local/cuda \
+    TensorRT_ROOT=/opt/TensorRT \
+    onnxruntime_DIR=/opt/onnxruntime/lib/cmake/onnxruntime \
+    LD_LIBRARY_PATH=/opt/TensorRT/lib:/opt/onnxruntime/lib:/usr/local/cuda/lib64 \
     MUJOCO_GL=glfw
 
 # Configure apt retries for resilience against flaky networks
@@ -26,6 +31,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     bash-completion \
     build-essential \
     ca-certificates \
+    clang \
     clang-format \
     cmake \
     curl \
@@ -37,10 +43,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     iproute2 \
     iputils-ping \
     less \
+    libasound2-dev \
     libboost-all-dev \
     libeigen3-dev \
     libespeak-ng1 \
+    libgtest-dev \
+    libmsgpack-dev \
     libssl-dev \
+    libusb-1.0-0-dev \
     libyaml-cpp-dev \
     libzmq3-dev \
     locales \
@@ -48,6 +58,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     nano \
     net-tools \
     ninja-build \
+    nlohmann-json3-dev \
     patchelf \
     pkg-config \
     python3-dev \
@@ -59,10 +70,44 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     unzip \
     vim \
     wget \
+    zlib1g-dev \
     && locale-gen en_US.UTF-8 \
     && update-locale LC_ALL=en_US.UTF-8 LANG=en_US.UTF-8 \
     && git lfs install --system \
     && rm -rf /var/lib/apt/lists/*
+
+# TensorRT 10.13 (required by GR00T gear_sonic_deploy) + ONNX Runtime 1.16.3 C++
+ARG TRT_VERSION=10.13.3.9-1+cuda12.9
+ARG ONNX_VERSION=1.16.3
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libnvinfer10=${TRT_VERSION} \
+    libnvinfer-lean10=${TRT_VERSION} \
+    libnvinfer-dispatch10=${TRT_VERSION} \
+    libnvinfer-vc-plugin10=${TRT_VERSION} \
+    libnvinfer-headers-dev=${TRT_VERSION} \
+    libnvinfer-dev=${TRT_VERSION} \
+    libnvinfer-plugin10=${TRT_VERSION} \
+    libnvinfer-headers-plugin-dev=${TRT_VERSION} \
+    libnvinfer-plugin-dev=${TRT_VERSION} \
+    libnvonnxparsers10=${TRT_VERSION} \
+    libnvonnxparsers-dev=${TRT_VERSION} \
+    libnvinfer-bin=${TRT_VERSION} \
+    && mkdir -p /opt/TensorRT \
+    && ln -sfn /usr/include/x86_64-linux-gnu /opt/TensorRT/include \
+    && ln -sfn /usr/lib/x86_64-linux-gnu /opt/TensorRT/lib \
+    && ln -sfn /usr/src/tensorrt/bin /opt/TensorRT/bin \
+    && curl -fL --retry 3 --retry-delay 2 \
+        "https://github.com/microsoft/onnxruntime/releases/download/v${ONNX_VERSION}/onnxruntime-linux-x64-${ONNX_VERSION}.tgz" \
+        -o /tmp/onnxruntime.tgz \
+    && tar -xzf /tmp/onnxruntime.tgz -C /tmp \
+    && mv "/tmp/onnxruntime-linux-x64-${ONNX_VERSION}" /opt/onnxruntime \
+    && ln -sf /opt/onnxruntime/lib/libonnxruntime.so /usr/local/lib/ \
+    && ln -sfn /opt/onnxruntime/include /usr/local/include/onnxruntime \
+    && echo "/opt/onnxruntime/lib" > /etc/ld.so.conf.d/onnxruntime.conf \
+    && ldconfig \
+    && git clone --depth 1 https://github.com/zeromq/cppzmq.git /tmp/cppzmq \
+    && cp /tmp/cppzmq/zmq.hpp /tmp/cppzmq/zmq_addon.hpp /usr/local/include/ \
+    && rm -rf /tmp/cppzmq /tmp/onnxruntime.tgz /var/lib/apt/lists/*
 
 # OpenGL / EGL / GLFW / X11 / Wayland / Vulkan libraries for MuJoCo & RViz2
 RUN apt-get update && apt-get install -y --no-install-recommends \

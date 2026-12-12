@@ -33,6 +33,10 @@ done
 # Patterns covering GR00T, MuJoCo sim, deployment binaries, and ROS 2 nodes/tools
 PATTERNS=(
     'run_sim_loop'
+    'run_g1_control_loop'
+    'run_teleop_policy_loop'
+    'interactive_demo'
+    'motionbricks'
     'gear_sonic'
     'decoupled_wbc'
     'mujoco'
@@ -40,6 +44,7 @@ PATTERNS=(
     'pico_manager'
     'g1_deploy'
     'sonic_deploy'
+    'deploy_g1'
     'unitree_sdk'
     '/opt/ros/'
     '/workspace/install/'

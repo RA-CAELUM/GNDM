@@ -12,6 +12,8 @@ services:
     image: gndm-ros2-jazzy:latest
     container_name: gndm-dev
     hostname: gndm-dev
+    extra_hosts:
+      - "gndm-dev:127.0.0.1"
     stdin_open: true
     tty: true
     network_mode: host
@@ -36,9 +38,13 @@ services:
       - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-0}
       - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
       - MUJOCO_GL=${MUJOCO_GL:-glfw}
+      - __NV_PRIME_RENDER_OFFLOAD=1
+      - __GLX_VENDOR_LIBRARY_NAME=nvidia
       - UV_CACHE_DIR=/home/${USERNAME:-dev}/.cache/uv
       - UV_LINK_MODE=copy
       - HF_HOME=/home/${USERNAME:-dev}/.cache/huggingface
+      - TensorRT_ROOT=/opt/TensorRT
+      - onnxruntime_DIR=/opt/onnxruntime/lib/cmake/onnxruntime
     volumes:
       - .:/workspace:rw
       - /tmp/.X11-unix:/tmp/.X11-unix:rw
