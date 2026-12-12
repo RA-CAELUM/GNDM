@@ -71,7 +71,11 @@ case "${cmd}" in
         ;;
     exec)
         ensure_running
-        docker compose exec dev "$@"
+        if [ -t 0 ] && [ -t 1 ]; then
+            docker compose exec dev "$@"
+        else
+            docker compose exec -T dev "$@"
+        fi
         ;;
     import)
         ensure_running

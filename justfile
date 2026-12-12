@@ -68,22 +68,25 @@ setup-sim *args:
 # Build ROS 2 packages in src/ using colcon
 colcon-build *args:
     @if [ -f /.dockerenv ]; then \
-        source /opt/ros/${ROS_DISTRO:-jazzy}/setup.bash && colcon build --symlink-install {{args}}; \
+        set +u && source /opt/ros/${ROS_DISTRO:-jazzy}/setup.bash && set -u && \
+        colcon build --symlink-install {{args}}; \
     else \
-        ./scripts/dev.sh exec bash -lc "source /opt/ros/jazzy/setup.bash && colcon build --symlink-install {{args}}"; \
+        ./scripts/dev.sh exec bash -c "set +u && source /opt/ros/jazzy/setup.bash && set -u && colcon build --symlink-install {{args}}"; \
     fi
 
 # Verify GPU (CUDA/nvidia-smi), ROS 2 Jazzy, vcstool, git-lfs, uv, tmux, and just inside the container
 check-env:
     @if [ -f /.dockerenv ]; then \
+        set +u && source /opt/ros/${ROS_DISTRO:-jazzy}/setup.bash && set -u && \
         nvidia-smi --query-gpu=name,driver_version --format=csv,noheader && \
         nvcc --version | tail -n 1 && \
-        ros2 --version && \
+        ros2 --help | head -n 1 && \
+        echo "ROS_DISTRO=${ROS_DISTRO} | RMW_IMPLEMENTATION=${RMW_IMPLEMENTATION}" && \
         vcs --version && \
         git lfs version && \
         uv --version && \
         tmux -V && \
         just --version; \
     else \
-        ./scripts/dev.sh exec bash -lc "just check-env"; \
+        ./scripts/dev.sh exec just check-env; \
     fi
