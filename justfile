@@ -74,6 +74,7 @@ gr00t-sim *args:
     @if [ -f /.dockerenv ]; then \
         cd /workspace/thirdparty/GR00T-WholeBodyControl && \
         source .venv_sim/bin/activate && \
+        LD_LIBRARY_PATH="/workspace/thirdparty/GR00T-WholeBodyControl/.venv_sim/cyclonedds/lib:/usr/local/cuda/lib64" \
         __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia \
         python gear_sonic/scripts/run_sim_loop.py {{args}}; \
     else \
@@ -84,11 +85,13 @@ gr00t-sim *args:
 gr00t-deploy *args:
     @if [ -f /.dockerenv ]; then \
         cd /workspace/thirdparty/GR00T-WholeBodyControl/gear_sonic_deploy && \
-        export TensorRT_ROOT="${TensorRT_ROOT:-/opt/TensorRT}" && \
-        export onnxruntime_DIR="${onnxruntime_DIR:-/opt/onnxruntime/lib/cmake/onnxruntime}" && \
-        export LD_LIBRARY_PATH="${TensorRT_ROOT}/lib:/opt/onnxruntime/lib:${LD_LIBRARY_PATH:-}" && \
-        set +u && source scripts/setup_env.sh && set -u && \
-        bash deploy.sh sim {{args}}; \
+        LD_LIBRARY_PATH="/workspace/thirdparty/GR00T-WholeBodyControl/gear_sonic_deploy/thirdparty/unitree_sdk2/thirdparty/lib/x86_64:${TensorRT_ROOT:-/opt/TensorRT}/lib:/opt/onnxruntime/lib:/opt/ros/jazzy/lib:/usr/local/cuda/lib64" \
+        RMW_IMPLEMENTATION=rmw_fastrtps_cpp \
+        ./target/release/g1_deploy_onnx_ref lo policy/release/model_decoder.onnx reference/example/ \
+            --obs-config policy/release/observation_config.yaml \
+            --encoder-file policy/release/model_encoder.onnx \
+            --planner-file planner/target_vel/V2/planner_sonic.onnx \
+            --input-type keyboard --output-type all --zmq-host localhost --disable-crc-check {{args}}; \
     else \
         ./scripts/dev.sh exec just gr00t-deploy {{args}}; \
     fi
@@ -142,6 +145,7 @@ view-scene scene="flat":
 paintball-sim scene="flat" spawn="red" *args:
     @if [ -f /.dockerenv ]; then \
         source /workspace/thirdparty/GR00T-WholeBodyControl/.venv_sim/bin/activate && \
+        LD_LIBRARY_PATH="/workspace/thirdparty/GR00T-WholeBodyControl/.venv_sim/cyclonedds/lib:/usr/local/cuda/lib64" \
         __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia \
         python /workspace/sim/runners/run_paintball_sim.py --scene {{scene}} --spawn {{spawn}} {{args}}; \
     else \
@@ -156,9 +160,23 @@ paintball-control *args:
         ./scripts/dev.sh exec just paintball-control {{args}}; \
     fi
 
-# Open a 2-pane tmux session inside Docker running paintball-sim + arrow-key GR00T controller
+# Open a 2-pane tmux session running paintball-sim + arrow-key GR00T controller (works on host & inside container)
 paintball-tmux scene="flat" spawn="red":
-    ./scripts/dev.sh paintball-tmux {{scene}} {{spawn}}
+    @if [ -f /.dockerenv ]; then \
+        touch "${HOME}/.sudo_as_admin_successful"; \
+        cp -f /workspace/docker/tmux.conf "${HOME}/.tmux.conf"; \
+        tmux kill-session -t gndm-paintball 2>/dev/null || true; \
+        tmux new-session -d -s gndm-paintball -n paintball -c /workspace "bash --rcfile /workspace/docker/sim_bashrc -ic 'just paintball-sim {{scene}} {{spawn}}; exec bash --rcfile /workspace/docker/sim_bashrc'"; \
+        tmux split-window -h -t gndm-paintball:paintball -c /workspace "bash --rcfile /workspace/docker/sim_bashrc -ic 'just paintball-control; exec bash --rcfile /workspace/docker/sim_bashrc'"; \
+        tmux select-pane -t gndm-paintball:paintball.2; \
+        if [ -n "${TMUX:-}" ]; then \
+            tmux switch-client -t gndm-paintball; \
+        else \
+            tmux attach-session -t gndm-paintball; \
+        fi; \
+    else \
+        ./scripts/dev.sh paintball-tmux {{scene}} {{spawn}}; \
+    fi
 
 # Build ROS 2 packages in src/ using colcon
 colcon-build *args:

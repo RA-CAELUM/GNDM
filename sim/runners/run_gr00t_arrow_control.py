@@ -121,19 +121,45 @@ def main() -> int:
     env = os.environ.copy()
     env.setdefault("TensorRT_ROOT", "/opt/TensorRT")
     env.setdefault("onnxruntime_DIR", "/opt/onnxruntime/lib/cmake/onnxruntime")
-    ld_extra = f"{env['TensorRT_ROOT']}/lib:/opt/onnxruntime/lib"
-    env["LD_LIBRARY_PATH"] = f"{ld_extra}:{env.get('LD_LIBRARY_PATH', '')}".rstrip(":")
-
-    extra_args = " ".join(sys.argv[1:])
-    bash_cmd = (
-        f"cd '{DEPLOY_DIR}' && "
-        "source scripts/setup_env.sh && "
-        f"exec bash deploy.sh --input-type keyboard sim {extra_args}"
+    unitree_lib = DEPLOY_DIR / "thirdparty" / "unitree_sdk2" / "thirdparty" / "lib" / "x86_64"
+    env["LD_LIBRARY_PATH"] = (
+        f"{unitree_lib}:{env['TensorRT_ROOT']}/lib:/opt/onnxruntime/lib:"
+        "/opt/ros/jazzy/lib:/usr/local/cuda/lib64"
     )
+    env["RMW_IMPLEMENTATION"] = "rmw_fastrtps_cpp"
+
+    # Invoke g1_deploy_onnx_ref directly (instead of deploy.sh, which re-sources
+    # setup_env.sh -> /opt/ros/jazzy/setup.bash and injects Iceoryx libddsc.so.0).
+    binary = DEPLOY_DIR / "target" / "release" / "g1_deploy_onnx_ref"
+    if not binary.exists():
+        print(f"[ERROR] {binary} not found. Run `just setup-sim` first.", file=sys.stderr)
+        return 1
+
+    cmd = [
+        str(binary),
+        "lo",
+        "policy/release/model_decoder.onnx",
+        "reference/example/",
+        "--obs-config",
+        "policy/release/observation_config.yaml",
+        "--encoder-file",
+        "policy/release/model_encoder.onnx",
+        "--planner-file",
+        "planner/target_vel/V2/planner_sonic.onnx",
+        "--input-type",
+        "keyboard",
+        "--output-type",
+        "all",
+        "--zmq-host",
+        "localhost",
+        "--disable-crc-check",
+        *sys.argv[1:],
+    ]
 
     pid, master_fd = pty.fork()
     if pid == 0:
-        os.execvpe("bash", ["bash", "-c", bash_cmd], env)
+        os.chdir(DEPLOY_DIR)
+        os.execvpe(cmd[0], cmd, env)
 
     stdin_fd = sys.stdin.fileno()
     stdout_fd = sys.stdout.fileno()

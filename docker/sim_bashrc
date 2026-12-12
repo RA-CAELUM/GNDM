@@ -1,14 +1,19 @@
-# Interactive bashrc for GR00T MuJoCo sim tmux panes
-if [ -f "${HOME}/.bashrc" ]; then
-    # shellcheck disable=SC1091
-    source "${HOME}/.bashrc"
-fi
+# Interactive bashrc for GR00T MuJoCo sim & paintball tmux panes.
+# Intentionally does NOT source ROS 2 Jazzy so ROS's Iceoryx-enabled libddsc.so.0
+# never shadows Unitree SDK2 / .venv_sim's non-Iceoryx CycloneDDS library.
 
+export PS1='\[\033[01;32m\]\u@\h\[\033[00m\]:\[\033[01;34m\]\w\[\033[00m\]\$ '
+export PATH="${HOME}/.local/bin:/usr/local/cuda/bin:${PATH}"
 export TensorRT_ROOT="${TensorRT_ROOT:-/opt/TensorRT}"
 export onnxruntime_DIR="${onnxruntime_DIR:-/opt/onnxruntime/lib/cmake/onnxruntime}"
-export LD_LIBRARY_PATH="${TensorRT_ROOT}/lib:/opt/onnxruntime/lib:${LD_LIBRARY_PATH:-}"
 export __NV_PRIME_RENDER_OFFLOAD=1
 export __GLX_VENDOR_LIBRARY_NAME=nvidia
+
+# Clean LD_LIBRARY_PATH (strip /opt/ros/*/lib/x86_64-linux-gnu if inherited)
+export LD_LIBRARY_PATH="/workspace/thirdparty/GR00T-WholeBodyControl/.venv_sim/cyclonedds/lib:${TensorRT_ROOT}/lib:/opt/onnxruntime/lib:/usr/local/cuda/lib64"
+
+alias ll='ls -alF'
+alias gr00t-sim='source /workspace/thirdparty/GR00T-WholeBodyControl/.venv_sim/bin/activate'
 
 if [ -f /workspace/thirdparty/GR00T-WholeBodyControl/.venv_sim/bin/activate ]; then
     # shellcheck disable=SC1091
