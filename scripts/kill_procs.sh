@@ -33,9 +33,12 @@ done
 # Patterns covering GR00T, MuJoCo sim, deployment binaries, and ROS 2 nodes/tools
 PATTERNS=(
     'run_sim_loop'
+    'run_paintball_sim'
+    'run_gr00t_arrow_control'
     'run_g1_control_loop'
     'run_teleop_policy_loop'
     'interactive_demo'
+    'view_scene'
     'motionbricks'
     'gear_sonic'
     'decoupled_wbc'

@@ -73,6 +73,21 @@ case "${cmd}" in
             exec tmux attach-session -t '${session}'
         "
         ;;
+    paintball-tmux)
+        ensure_running
+        scene="${1:-flat}"
+        spawn="${2:-red}"
+        session="gndm-paintball"
+        docker compose exec dev bash -lc "
+            touch \"\${HOME}/.sudo_as_admin_successful\"
+            cp -f /workspace/docker/tmux.conf \"\${HOME}/.tmux.conf\"
+            tmux kill-session -t '${session}' 2>/dev/null || true
+            tmux new-session -d -s '${session}' -n paintball -c /workspace \"bash --rcfile /workspace/docker/sim_bashrc -ic 'just paintball-sim ${scene} ${spawn}; exec bash --rcfile /workspace/docker/sim_bashrc'\"
+            tmux split-window -h -t '${session}:paintball' -c /workspace \"bash --rcfile /workspace/docker/sim_bashrc -ic 'just paintball-control; exec bash --rcfile /workspace/docker/sim_bashrc'\"
+            tmux select-pane -t '${session}:paintball.2'
+            exec tmux attach-session -t '${session}'
+        "
+        ;;
     exec)
         ensure_running
         if [ -t 0 ] && [ -t 1 ]; then

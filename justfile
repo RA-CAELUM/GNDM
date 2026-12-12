@@ -115,6 +115,51 @@ gr00t-motionbricks *args:
         ./scripts/dev.sh exec just gr00t-motionbricks {{args}}; \
     fi
 
+# ---------------------------------------------------------------------------
+# Procedural MJCF paintball scenes (sim/mjcf/scenes)
+# ---------------------------------------------------------------------------
+
+# Procedurally regenerate paintball MJCF scenes (pass e.g. --seed 123)
+generate-scenes *args:
+    @if [ -f /.dockerenv ]; then \
+        source /workspace/thirdparty/GR00T-WholeBodyControl/.venv_sim/bin/activate && \
+        python /workspace/sim/mjcf/generate_scenes.py {{args}}; \
+    else \
+        ./scripts/dev.sh exec just generate-scenes {{args}}; \
+    fi
+
+# Open a generated paintball scene in the MuJoCo viewer ('flat' or 'two-level')
+view-scene scene="flat":
+    @if [ -f /.dockerenv ]; then \
+        source /workspace/thirdparty/GR00T-WholeBodyControl/.venv_sim/bin/activate && \
+        __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia \
+        python /workspace/sim/mjcf/view_scene.py {{scene}}; \
+    else \
+        ./scripts/dev.sh exec just view-scene {{scene}}; \
+    fi
+
+# Spawn GR00T G1 in a paintball arena (scene: flat|two-level, spawn: red|blue|center|open|stairs|ramp|upper)
+paintball-sim scene="flat" spawn="red" *args:
+    @if [ -f /.dockerenv ]; then \
+        source /workspace/thirdparty/GR00T-WholeBodyControl/.venv_sim/bin/activate && \
+        __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia \
+        python /workspace/sim/runners/run_paintball_sim.py --scene {{scene}} --spawn {{spawn}} {{args}}; \
+    else \
+        ./scripts/dev.sh exec just paintball-sim {{scene}} {{spawn}} {{args}}; \
+    fi
+
+# Launch GR00T GEAR-SONIC controller with ARROW KEY controls (Pane 2 alongside paintball-sim)
+paintball-control *args:
+    @if [ -f /.dockerenv ]; then \
+        python3 /workspace/sim/runners/run_gr00t_arrow_control.py {{args}}; \
+    else \
+        ./scripts/dev.sh exec just paintball-control {{args}}; \
+    fi
+
+# Open a 2-pane tmux session inside Docker running paintball-sim + arrow-key GR00T controller
+paintball-tmux scene="flat" spawn="red":
+    ./scripts/dev.sh paintball-tmux {{scene}} {{spawn}}
+
 # Build ROS 2 packages in src/ using colcon
 colcon-build *args:
     @if [ -f /.dockerenv ]; then \
