@@ -1,0 +1,10 @@
+.git
+thirdparty
+build
+install
+log
+.venv*
+models
+data
+__pycache__
+*.pyc

@@ -1,0 +1,36 @@
+# Third-party repos managed by vcstool (see thirdparty.repos)
+thirdparty/*
+!thirdparty/.gitkeep
+!thirdparty/COLCON_IGNORE
+
+# ROS 2 colcon workspace artifacts
+build/
+install/
+log/
+
+# Python virtual environments & caches
+.venv*/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Downloaded model weights & datasets
+models/
+data/
+*.pt
+*.pth
+*.onnx
+*.engine
+*.plan
+
+# Local env overrides & editor/OS files
+.env
+.DS_Store
+*.swp
+*.swo
+*~

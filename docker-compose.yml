@@ -1,0 +1,51 @@
+services:
+  dev:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args:
+        CUDA_VERSION: "12.8.1"
+        ROS_DISTRO: "jazzy"
+        USERNAME: "${USERNAME:-dev}"
+        USER_UID: "${USER_UID:-1000}"
+        USER_GID: "${USER_GID:-100}"
+    image: gndm-ros2-jazzy:latest
+    container_name: gndm-dev
+    hostname: gndm-dev
+    stdin_open: true
+    tty: true
+    network_mode: host
+    ipc: host
+    shm_size: "8gb"
+    # NixOS & modern NVIDIA Container Toolkit CDI GPU passthrough
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: cdi
+              device_ids:
+                - nvidia.com/gpu=all
+              capabilities: [gpu]
+    devices:
+      - /dev/dri:/dev/dri
+    environment:
+      - DISPLAY=${DISPLAY:-:0}
+      - WAYLAND_DISPLAY=${WAYLAND_DISPLAY:-}
+      - XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/tmp}
+      - QT_X11_NO_MITSHM=1
+      - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-0}
+      - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+      - MUJOCO_GL=${MUJOCO_GL:-glfw}
+      - UV_CACHE_DIR=/home/${USERNAME:-dev}/.cache/uv
+      - HF_HOME=/home/${USERNAME:-dev}/.cache/huggingface
+    volumes:
+      - .:/workspace:rw
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - ${XDG_RUNTIME_DIR:-/tmp}:${XDG_RUNTIME_DIR:-/tmp}:rw
+      - gndm-uv-cache:/home/${USERNAME:-dev}/.cache/uv
+      - gndm-hf-cache:/home/${USERNAME:-dev}/.cache/huggingface
+    command: ["sleep", "infinity"]
+
+volumes:
+  gndm-uv-cache:
+  gndm-hf-cache:

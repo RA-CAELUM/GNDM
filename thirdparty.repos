@@ -1,0 +1,5 @@
+repositories:
+  GR00T-WholeBodyControl:
+    type: git
+    url: https://github.com/NVlabs/GR00T-WholeBodyControl.git
+    version: main

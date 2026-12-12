@@ -1,0 +1,103 @@
+#!/usr/bin/env bash
+# Host-side helper for managing the GNDM ROS 2 Jazzy + CUDA 12.8 Docker dev container.
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
+
+export USERNAME="${USERNAME:-$(id -un)}"
+export USER_UID="${USER_UID:-$(id -u)}"
+export USER_GID="${USER_GID:-$(id -g)}"
+
+cd "${REPO_ROOT}"
+
+allow_x11() {
+    if command -v xhost >/dev/null 2>&1 && [ -n "${DISPLAY:-}" ]; then
+        xhost +local:docker >/dev/null 2>&1 || true
+    fi
+}
+
+ensure_running() {
+    if [ -z "$(docker compose ps -q dev 2>/dev/null)" ]; then
+        allow_x11
+        docker compose up -d dev
+    fi
+}
+
+cmd="${1:-shell}"
+shift || true
+
+case "${cmd}" in
+    build)
+        docker compose build "$@" dev
+        ;;
+    up)
+        allow_x11
+        docker compose up -d "$@" dev
+        ;;
+    down)
+        docker compose down "$@"
+        ;;
+    ps)
+        docker compose ps "$@"
+        ;;
+    logs)
+        docker compose logs -f dev "$@"
+        ;;
+    shell)
+        ensure_running
+        docker compose exec dev bash "$@"
+        ;;
+    tmux)
+        ensure_running
+        session="${1:-gndm}"
+        docker compose exec dev tmux new-session -A -s "${session}"
+        ;;
+    sim-tmux)
+        ensure_running
+        session="${1:-gndm-sim}"
+        docker compose exec dev bash -lc "
+            if ! tmux has-session -t '${session}' 2>/dev/null; then
+                tmux new-session -d -s '${session}' -n sim -c /workspace/thirdparty/GR00T-WholeBodyControl
+                tmux send-keys -t '${session}:sim' 'if [ -f .venv_sim/bin/activate ]; then source .venv_sim/bin/activate; fi' C-m
+                tmux split-window -h -t '${session}:sim' -c /workspace/thirdparty/GR00T-WholeBodyControl
+                tmux send-keys -t '${session}:sim.2' 'if [ -f .venv_sim/bin/activate ]; then source .venv_sim/bin/activate; fi' C-m
+                tmux new-window -t '${session}' -n ros2 -c /workspace
+                tmux select-window -t '${session}:sim'
+                tmux select-pane -t '${session}:sim.1'
+            fi
+            exec tmux attach-session -t '${session}'
+        "
+        ;;
+    exec)
+        ensure_running
+        docker compose exec dev "$@"
+        ;;
+    import)
+        ensure_running
+        docker compose exec -T dev bash /workspace/scripts/setup_thirdparty.sh "$@"
+        ;;
+    setup-sim)
+        ensure_running
+        docker compose exec -T dev bash /workspace/scripts/setup_gr00t_sim.sh "$@"
+        ;;
+    *)
+        cat <<EOF
+Usage: ./scripts/dev.sh <command> [args...]
+
+Commands:
+  build             Build the Ubuntu 24.04 / ROS 2 Jazzy / CUDA 12.8 Docker image
+  up                Start the dev container in the background
+  down              Stop and remove the dev container
+  ps                Show container status
+  logs              Follow dev container logs
+  shell             Open an interactive bash shell inside the dev container (default)
+  tmux [session]    Attach to (or create) a persistent tmux session inside the container
+  sim-tmux [name]   Open a multi-pane tmux layout (sim/policy + ros2 windows) inside the container
+  exec <cmd>        Run an arbitrary command inside the dev container
+  import            Import third-party repos (including Git LFS assets) via vcstool
+  setup-sim         Set up the GR00T-WholeBodyControl MuJoCo Python 3.11 venv (with CUDA 12.8 PyTorch)
+EOF
+        exit 1
+        ;;
+esac
