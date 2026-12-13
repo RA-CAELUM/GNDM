@@ -389,7 +389,7 @@ class StairPolicyRouter:
             self._cmd_target[2] = float(np.clip(turn, -1.0, 1.0)) * float(self.pol_cfg.get("max_ang_vel_z", 0.65))
 
             if stance_height is not None:
-                self._stance_height_target = float(np.clip(stance_height, 0.45, 0.78))
+                self._stance_height_target = float(np.clip(stance_height, 0.36, 0.78))
 
             max_p = float(self.router_cfg.get("max_aim_pitch_rad", 0.48))
             max_y = float(self.router_cfg.get("max_aim_yaw_rad", 0.52))

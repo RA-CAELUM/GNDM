@@ -11,6 +11,7 @@ from mjlab.envs.mdp.events import resolve_env_ids
 from mjlab.managers.scene_entity_config import SceneEntityCfg
 
 from .rifle_aim_command import RifleAimStanceCommand
+from .tactical_rewards import KNEEL_LEG_12_POSE
 
 if TYPE_CHECKING:
     from mjlab.envs import ManagerBasedRlEnv
@@ -125,3 +126,61 @@ def apply_upper_body_aim_targets(
         joint_ids=term.upper_joint_ids,
         env_ids=ids,
     )
+
+
+def reset_some_envs_to_kneel(
+    env: ManagerBasedRlEnv,
+    env_ids: torch.Tensor | None,
+    *,
+    kneel_rsi_prob: float = 0.12,
+    command_name: str = "rifle_aim",
+    asset_cfg: SceneEntityCfg = _TORSO_ASSET_CFG,
+) -> None:
+    """Reference State Initialization (RSI) for one-knee tactical kneeling.
+
+    Spawns `kneel_rsi_prob` of resetting envs directly in the exact 3-point ground-flush
+    right-knee-down firing pose (`z = terrain_z + 0.485 m`) with `is_kneel = True` and
+    rifle held. This lets PPO immediately discover the kneeling value peak (kneel stability
+    + aiming + recoil + standing back up when commands resample) and pulls standing envs
+    smoothly down onto one knee whenever `stance_height_cmd = 0.38 m` is commanded!
+    """
+    ids = resolve_env_ids(env, env_ids)
+    n = len(ids)
+    if n == 0:
+        return
+
+    mask = torch.rand(n, device=env.device) < kneel_rsi_prob
+    k_ids = ids[mask]
+    m = len(k_ids)
+    if m == 0:
+        return
+
+    robot: Entity = env.scene[asset_cfg.name]
+    term = env.command_manager.get_term(command_name)
+    assert isinstance(term, RifleAimStanceCommand)
+
+    # Set kneeling command flag & 0.38 m kneel code on these envs
+    term.is_kneel[k_ids] = True
+    term._cmd_4[k_ids, 0] = term.cfg.kneel_cmd_height
+    term._cmd_4[k_ids, 3] = 1.0
+    if term.cfg.twist_command_name in env.command_manager.active_terms:
+        twist = env.command_manager.get_term(term.cfg.twist_command_name)
+        if hasattr(twist, "vel_command_b"):
+            twist.vel_command_b[k_ids] = 0.0
+
+    # Lower root z from standing (~0.76 m above terrain) to exact 3-point kneel (~0.485 m above terrain)
+    root_pose = robot.data.root_link_pose_w[k_ids].clone()
+    root_pose[:, 2] -= 0.275
+    robot.write_root_link_pose_to_sim(root_pose, env_ids=k_ids)
+    robot.write_root_link_velocity_to_sim(torch.zeros(m, 6, device=env.device), env_ids=k_ids)
+
+    # Write the 12-DOF one-knee leg pose + 17-DOF C-clamp rifle upper body pose cleanly
+    q_full = robot.data.joint_pos[k_ids].clone()
+    if not hasattr(robot, "_gndm_kneel_rsi_12"):
+        robot._gndm_kneel_rsi_12 = torch.tensor(  # type: ignore[attr-defined]
+            KNEEL_LEG_12_POSE, dtype=torch.float32, device=env.device
+        ).unsqueeze(0)
+    noise = (torch.rand(m, 12, device=env.device) - 0.5) * 0.08
+    q_full[:, :12] = robot._gndm_kneel_rsi_12 + noise  # type: ignore[attr-defined]
+    q_full[:, term.upper_joint_ids] = term.upper_target_17[k_ids]
+    robot.write_joint_state_to_sim(q_full, torch.zeros_like(q_full), env_ids=k_ids)

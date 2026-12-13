@@ -1052,10 +1052,17 @@ def run_gameplay_viewer(
                     auto_turn = 0.0
                 stair_turn = float(np.clip(auto_turn if abs(auto_turn) > abs(turn) else turn, -1.0, 1.0))
 
+                is_moving = (abs(move_x) > 0.05) or (abs(move_y) > 0.05)
                 if state["stance"] == "CROUCH":
-                    target_h = state["crouch_height"]
+                    target_h = float(stair_router.router_cfg.get("stand_height_m", 0.74)) if (sprint and is_moving) else state["crouch_height"]
                 elif state["stance"] == "KNEEL":
-                    target_h = float(stair_router.router_cfg.get("kneel_height_m", 0.48))
+                    if sprint and is_moving:
+                        target_h = float(stair_router.router_cfg.get("stand_height_m", 0.74))
+                    elif is_moving:
+                        # Smoothly lift out of one-knee kneel into tactical crouch-walk while moving!
+                        target_h = state["crouch_height"]
+                    else:
+                        target_h = float(stair_router.router_cfg.get("kneel_height_m", 0.38))
                 else:
                     target_h = float(stair_router.router_cfg.get("stand_height_m", 0.74))
                 stair_router.update_perception(

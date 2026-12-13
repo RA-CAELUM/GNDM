@@ -45,10 +45,11 @@ just paintball-unified flat red
 ```
 
 ## Verified Training & Live MuJoCo Performance (`gndm_unified/policy.onnx`)
-Trained on RTX 5070 Laptop GPU (`1024 envs`, `~30–33k steps/s`, `7,500` iterations, `Mean reward = 117.79`, `Mean ep len = 845/1000`, terrain curriculum `linear_stairs_up = 5.80`, `pyramid_stairs_inv = 6.05`, `hf_pyramid_slope_inv = 6.34` out of `9.0`) and live-verified with 5-finger Inspire hands + 1.5 kg M4A1 C-clamp + live GPU `HeadRGBDSensor`:
-- **16-step staircase (`15 cm` risers → 2nd floor)**: climbed all 16 steps (`z: 0.78 → 3.21 m`, `min_up = 0.89–0.92`) while actively sweeping barrel `55°` (`-27°` to `+28°`) and firing recoil kicks.
-- **15° incline ramp → 2nd floor**: climbed cleanly to the 2nd-floor catwalk (`z: 0.78 → 3.18 m`, `min_up = 0.92`, `vx = 0.75–0.82 m/s`) while aiming & shooting.
-- **Flat walk / sprint / turns / crouch-walk**: straight walk (`0.71 m/s`), sprint bursts (`up to 1.75 m/s`), crisp left/right yaw turns (`+0.94 / -0.60 rad/s`), and tactical crouch-walk (`0.57–0.63 m`, `min_up = 0.97`).
+Trained on RTX 5070 Laptop GPU (`1024 envs`, `~30–33k steps/s`, `10,000` total iterations, `Mean reward = 135.5`, `Mean ep len = 932/1000`, `track_kneel_pose = 1.19`, `kneel_ground_contact = 0.55`, terrain curriculum `linear_stairs_up = 5.90`, `pyramid_stairs = 6.27`, `hf_pyramid_slope_inv = 6.19` out of `9.0`) and live-verified with 5-finger Inspire hands + 1.5 kg M4A1 C-clamp + 360° Livox Mid-360 LiDAR + Head RGB-D (`96.6–98.0%` sensor coverage):
+- **True one-knee tactical kneel (`K` key)**: drops from standing to a 3-point right-knee-down firing stance in `~1.0 s` (`R_knee_z = 0.064 m` flush on ground, `L_knee_z = 0.330 m`, `pel_z = 0.50 m`, `up = 1.00`) while sweeping aim ±30° and absorbing recoil, then stands cleanly back up (`0.743 m`) and walks away (`0.99 m/s`) on `WASD`.
+- **16-step staircase (`15 cm` risers → 2nd floor)**: climbed all 16 steps onto the 2nd-floor landing (`max_z = 3.20 m`, `end_pos = (-3.31, +5.36, 3.08)`) while actively aiming and firing.
+- **15° incline ramp → 2nd floor**: climbed cleanly to the 2nd-floor catwalk (`max_z = 3.03 m`, `min_up = 0.93`) while aiming & shooting.
+- **Flat walk / sprint / turns / crouch-walk**: walk (`max 1.04 m/s`), sprint (`max 1.77 m/s`), crisp left/right yaw turns (`+0.88 / -0.48 rad/s`), and tactical crouch-walk (`0.63 m`, `min_up = 0.95`).
 
 ## Architecture Summary
 - **`gndm_train/terrains/linear_stairs.py`**: Bidirectional full-width straight staircase (`LinearStairsTerrainCfg`, `0.32 m` tread, `4–20 cm` risers) matching `paintball_two_level.xml`.

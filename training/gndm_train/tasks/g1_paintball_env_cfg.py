@@ -25,6 +25,7 @@ from mjlab.managers.observation_manager import ObservationTermCfg
 from mjlab.managers.reward_manager import RewardTermCfg
 from mjlab.managers.scene_entity_config import SceneEntityCfg
 from mjlab.rl import RslRlModelCfg, RslRlOnPolicyRunnerCfg, RslRlPpoAlgorithmCfg
+from mjlab.sensor import ContactMatch, ContactSensorCfg
 from mjlab.tasks.registry import register_mjlab_task
 from mjlab.tasks.velocity.config.g1.env_cfgs import unitree_g1_rough_env_cfg
 from mjlab.tasks.velocity.mdp import UniformVelocityCommandCfg
@@ -35,9 +36,12 @@ from gndm_train.mdp import (
     aim_pitch_yaw_command,
     apply_rifle_recoil_impulse,
     apply_upper_body_aim_targets,
+    kneel_ground_contact,
     randomize_rifle_payload_mass,
+    reset_some_envs_to_kneel,
     rifle_barrel_stability,
     stance_height_command,
+    track_kneel_pose,
     track_stance_height,
     track_upper_body_rifle_pose,
     track_yaw_velocity,
@@ -171,17 +175,32 @@ def _configure_shared_paintball_mdp(cfg: ManagerBasedRlEnvCfg, *, play: bool = F
             {"step": 72_000, "lin_vel_x": (-0.9, 1.6), "ang_vel_z": (-0.95, 0.95)},
         ]
 
-    # 2. Add tactical stance-height + bimanual rifle aiming command generator (55% stand for stairs, 45% crouch!)
+    # 2. Add tactical stance-height + one-knee kneel + bimanual rifle aiming command generator
+    #    (50% stand for stairs/ramps/sprint, 28% crouch-walk, 22% right-knee-down tactical kneel!)
     cfg.commands["rifle_aim"] = RifleAimStanceCommandCfg(
         entity_name="robot",
-        resampling_time_range=(3.0, 7.0),
-        height_range=(0.48, 0.75),
-        rel_standing_height_envs=0.55,
+        resampling_time_range=(3.0, 6.0),
+        height_range=(0.50, 0.74),
+        rel_standing_height_envs=0.50,
+        rel_kneel_envs=0.22,
         nominal_stand_height=0.74,
+        kneel_cmd_height=0.38,
+        kneel_target_pelvis_height=0.483,
         aim_pitch_range=(-0.48, 0.42),
         aim_yaw_range=(-0.52, 0.52),
         rifle_hold_prob=0.88,
     )
+
+    # Add right-knee ground contact sensor so RL gets crisp reward for planting the knee flush on terrain
+    knee_contact_cfg = ContactSensorCfg(
+        name="right_knee_ground_contact",
+        primary=ContactMatch(mode="body", pattern="right_knee_link", entity="robot"),
+        secondary=ContactMatch(mode="body", pattern="terrain"),
+        fields=("found", "force"),
+        reduce="netforce",
+        num_slots=1,
+    )
+    cfg.scene.sensors = tuple(list(cfg.scene.sensors) + [knee_contact_cfg])
 
     # 3. Expose stance height + upper-body aim targets to BOTH actor and critic
     extra_obs = {
@@ -286,6 +305,21 @@ def _configure_shared_paintball_mdp(cfg: ManagerBasedRlEnvCfg, *, play: bool = F
         weight=2.20,
         params={"std": 0.08, "command_name": "rifle_aim"},
     )
+    cfg.rewards["track_kneel_pose"] = RewardTermCfg(
+        func=track_kneel_pose,
+        weight=10.0,
+        params={"std_fine": 0.35, "std_coarse": 0.90, "command_name": "rifle_aim"},
+    )
+    cfg.rewards["kneel_ground_contact"] = RewardTermCfg(
+        func=kneel_ground_contact,
+        weight=4.5,
+        params={
+            "command_name": "rifle_aim",
+            "knee_sensor_name": "right_knee_ground_contact",
+            "feet_sensor_name": "feet_ground_contact",
+            "terrain_sensor_name": "terrain_scan",
+        },
+    )
     cfg.rewards["rifle_barrel_stability"] = RewardTermCfg(
         func=rifle_barrel_stability,
         weight=-0.10,
@@ -366,7 +400,7 @@ def gndm_paintball_ppo_runner_cfg(experiment_name: str = "gndm_g1_paintball") ->
             value_loss_coef=1.0,
             use_clipped_value_loss=True,
             clip_param=0.2,
-            entropy_coef=0.002,
+            entropy_coef=0.004,
             num_learning_epochs=5,
             num_mini_batches=4,
             learning_rate=1.0e-3,

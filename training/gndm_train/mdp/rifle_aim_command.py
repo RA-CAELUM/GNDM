@@ -67,10 +67,17 @@ class RifleAimStanceCommandCfg(CommandTermCfg):
     resampling_time_range: tuple[float, float] = (2.5, 6.0)
     rifle_pose_yaml: str = str(DEFAULT_RIFLE_POSE_YAML)
 
-    # Stance height curriculum above local terrain (m): ~0.46 crouch, ~0.75 stand
-    height_range: tuple[float, float] = (0.48, 0.76)
-    rel_standing_height_envs: float = 0.65  # 65% nominal standing (~0.75m), 35% crouching/low
-    nominal_stand_height: float = 0.75
+    # Stance height curriculum above local terrain (m):
+    #   0.74 m       -> nominal standing / walk / sprint / stairs / ramps
+    #   0.50..0.72 m -> tactical crouch-walk (symmetric, mobile)
+    #   0.38 m       -> one-knee tactical kneel (right knee planted on ground, stationary aiming)
+    height_range: tuple[float, float] = (0.50, 0.74)
+    rel_standing_height_envs: float = 0.50  # 50% standing, ~28% crouch-walk, ~22% one-knee kneel
+    rel_kneel_envs: float = 0.22
+    nominal_stand_height: float = 0.74
+    kneel_cmd_height: float = 0.38
+    kneel_target_pelvis_height: float = 0.483
+    twist_command_name: str = "twist"
 
     # Upper-body aiming ranges (rad)
     aim_pitch_range: tuple[float, float] = (-0.50, 0.45)  # neg = aim UP, pos = aim DOWN
@@ -112,10 +119,12 @@ class RifleAimStanceCommand(CommandTerm):
 
         # Derived 17-DOF upper-body target positions (updated whenever command resamples)
         self.upper_target_17 = self.base_rifle_17.unsqueeze(0).repeat(self.num_envs, 1)
+        self.is_kneel = torch.zeros(self.num_envs, dtype=torch.bool, device=self.device)
 
         self.metrics["mean_target_height"] = torch.zeros(self.num_envs, device=self.device)
         self.metrics["mean_abs_aim_pitch"] = torch.zeros(self.num_envs, device=self.device)
         self.metrics["mean_abs_aim_yaw"] = torch.zeros(self.num_envs, device=self.device)
+        self.metrics["kneel_fraction"] = torch.zeros(self.num_envs, device=self.device)
 
     @property
     def command(self) -> torch.Tensor:
@@ -127,15 +136,24 @@ class RifleAimStanceCommand(CommandTerm):
         if n == 0:
             return
 
-        # 1. Sample stance height (65% nominal standing, 35% crouching/low-stance)
-        is_stand = torch.rand(n, device=self.device) < self.cfg.rel_standing_height_envs
+        # 1. Sample stance mode: stand | crouch-walk | one-knee tactical kneel
+        u = torch.rand(n, device=self.device)
+        is_stand = u < self.cfg.rel_standing_height_envs
+        is_kneel = (u >= self.cfg.rel_standing_height_envs) & (
+            u < (self.cfg.rel_standing_height_envs + self.cfg.rel_kneel_envs)
+        )
         h_lo, h_hi = self.cfg.height_range
         h_rand = h_lo + (h_hi - h_lo) * torch.rand(n, device=self.device)
         target_h = torch.where(
             is_stand,
             torch.full((n,), self.cfg.nominal_stand_height, device=self.device),
-            h_rand,
+            torch.where(
+                is_kneel,
+                torch.full((n,), self.cfg.kneel_cmd_height, device=self.device),
+                h_rand,
+            ),
         )
+        self.is_kneel[env_ids] = is_kneel
 
         # 2. Sample vertical pitch & horizontal yaw aim angles
         p_lo, p_hi = self.cfg.aim_pitch_range
@@ -143,8 +161,8 @@ class RifleAimStanceCommand(CommandTerm):
         aim_p = p_lo + (p_hi - p_lo) * torch.rand(n, device=self.device)
         aim_y = y_lo + (y_hi - y_lo) * torch.rand(n, device=self.device)
 
-        # 3. Sample rifle hold flag
-        hold = (torch.rand(n, device=self.device) < self.cfg.rifle_hold_prob).float()
+        # 3. Sample rifle hold flag (always hold rifle while kneeling!)
+        hold = ((torch.rand(n, device=self.device) < self.cfg.rifle_hold_prob) | is_kneel).float()
 
         self._cmd_4[env_ids, 0] = target_h
         self._cmd_4[env_ids, 1] = aim_p * hold
@@ -175,10 +193,66 @@ class RifleAimStanceCommand(CommandTerm):
 
         self.upper_target_17[env_ids] = base
 
-    def _update_command(self, env_ids: torch.Tensor | None) -> None:
-        pass
+    def _update_command(self, env_ids: torch.Tensor | None = None) -> None:
+        del env_ids
+        # Keep twist velocity zeroed on kneeling envs so gait/foot-swing terms auto-mute
+        # and G1 focuses cleanly on planting the right knee while aiming & firing!
+        if torch.any(self.is_kneel) and self.cfg.twist_command_name in self._env.command_manager.active_terms:
+            twist = self._env.command_manager.get_term(self.cfg.twist_command_name)
+            if hasattr(twist, "vel_command_b"):
+                twist.vel_command_b.masked_fill_(self.is_kneel.unsqueeze(-1), 0.0)
+
+    def reset(self, env_ids: torch.Tensor | slice | None) -> dict[str, float]:
+        """Resample commands & apply Reference State Initialization (RSI) on ~60% of kneeling resets."""
+        extras = super().reset(env_ids)
+        if env_ids is None:
+            ids = torch.arange(self.num_envs, device=self.device, dtype=torch.long)
+        elif isinstance(env_ids, slice):
+            ids = torch.arange(self.num_envs, device=self.device, dtype=torch.long)[env_ids]
+        else:
+            ids = env_ids
+        if len(ids) == 0:
+            return extras
+
+        # Zero twist velocity on all freshly-reset kneeling envs
+        kneel_reset_ids = ids[self.is_kneel[ids]]
+        if len(kneel_reset_ids) == 0:
+            return extras
+        if self.cfg.twist_command_name in self._env.command_manager.active_terms:
+            twist = self._env.command_manager.get_term(self.cfg.twist_command_name)
+            if hasattr(twist, "vel_command_b"):
+                twist.vel_command_b[kneel_reset_ids] = 0.0
+
+        # 60% of kneeling resets spawn directly in the exact 3-point ground-flush kneel (RSI),
+        # while 40% start standing so PPO practices BOTH Drop-to-Kneel AND Hold/Stand-Up!
+        rsi_mask = torch.rand(len(kneel_reset_ids), device=self.device) < 0.60
+        k_ids = kneel_reset_ids[rsi_mask]
+        m = len(k_ids)
+        if m == 0:
+            return extras
+
+        from .tactical_rewards import KNEEL_LEG_12_POSE
+
+        free_adr = self.robot.indexing.free_joint_q_adr
+        root_pose = self._env.sim.data.qpos[k_ids][:, free_adr].clone()
+        root_pose[:, 2] -= 0.275
+        self.robot.write_root_link_pose_to_sim(root_pose, env_ids=k_ids)
+        self.robot.write_root_link_velocity_to_sim(torch.zeros(m, 6, device=self.device), env_ids=k_ids)
+
+        j_adr = self.robot.indexing.joint_q_adr
+        q_full = self._env.sim.data.qpos[k_ids][:, j_adr].clone()
+        if not hasattr(self.robot, "_gndm_kneel_rsi_12"):
+            self.robot._gndm_kneel_rsi_12 = torch.tensor(  # type: ignore[attr-defined]
+                KNEEL_LEG_12_POSE, dtype=torch.float32, device=self.device
+            ).unsqueeze(0)
+        noise = (torch.rand(m, 12, device=self.device) - 0.5) * 0.06
+        q_full[:, :12] = self.robot._gndm_kneel_rsi_12 + noise  # type: ignore[attr-defined]
+        q_full[:, self.upper_joint_ids] = self.upper_target_17[k_ids]
+        self.robot.write_joint_state_to_sim(q_full, torch.zeros_like(q_full), env_ids=k_ids)
+        return extras
 
     def _update_metrics(self) -> None:
         self.metrics["mean_target_height"][:] = self._cmd_4[:, 0]
         self.metrics["mean_abs_aim_pitch"][:] = torch.abs(self._cmd_4[:, 1])
         self.metrics["mean_abs_aim_yaw"][:] = torch.abs(self._cmd_4[:, 2])
+        self.metrics["kneel_fraction"][:] = self.is_kneel.float()

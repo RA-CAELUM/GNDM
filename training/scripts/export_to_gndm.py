@@ -156,7 +156,7 @@ def main() -> None:
             "max_waist_pitch_rad": 0.22,
             "stand_height_m": 0.74,
             "crouch_height_m": 0.52,
-            "kneel_height_m": 0.48,
+            "kneel_height_m": 0.38,
         },
         "policy": {
             "control_dt": 0.02,
