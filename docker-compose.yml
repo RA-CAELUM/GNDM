@@ -50,9 +50,11 @@ services:
       - /tmp/.X11-unix:/tmp/.X11-unix:rw
       - ${XDG_RUNTIME_DIR:-/tmp}:${XDG_RUNTIME_DIR:-/tmp}:rw
       - gndm-uv-cache:/home/${USERNAME:-dev}/.cache/uv
+      - gndm-uv-data:/home/${USERNAME:-dev}/.local/share/uv
       - gndm-hf-cache:/home/${USERNAME:-dev}/.cache/huggingface
     command: ["sleep", "infinity"]
 
 volumes:
   gndm-uv-cache:
+  gndm-uv-data:
   gndm-hf-cache:

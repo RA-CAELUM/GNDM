@@ -1,0 +1,181 @@
+{
+  "source": "sim/assets/Low-Poly_M4a1 (Copy 1).usdz/scene.usdc",
+  "target_length_m": 0.74,
+  "bbox_min": [
+    -0.2331,
+    -0.0373,
+    -0.0696
+  ],
+  "bbox_max": [
+    0.5069,
+    0.0373,
+    0.1536
+  ],
+  "landmarks": {
+    "grip": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "foregrip": [
+      0.2257,
+      0.0,
+      0.045
+    ],
+    "muzzle": [
+      0.5069,
+      0.0,
+      0.078
+    ],
+    "stock": [
+      -0.2331,
+      0.0,
+      0.065
+    ]
+  },
+  "parts": [
+    {
+      "name": "m4a1_part_00",
+      "source_prim": "Cube_014_Material_004_0",
+      "file": "m4a1_part_00.obj",
+      "rgba": [
+        0.0952,
+        0.0952,
+        0.0952,
+        1.0
+      ],
+      "n_verts": 10795,
+      "n_tris": 4051
+    },
+    {
+      "name": "m4a1_part_01",
+      "source_prim": "Cube_014_Material_0",
+      "file": "m4a1_part_01.obj",
+      "rgba": [
+        0.0916,
+        0.0916,
+        0.0916,
+        1.0
+      ],
+      "n_verts": 6019,
+      "n_tris": 2295
+    },
+    {
+      "name": "m4a1_part_02",
+      "source_prim": "Cube_014_Material_005_0",
+      "file": "m4a1_part_02.obj",
+      "rgba": [
+        0.08,
+        0.08,
+        0.08,
+        1.0
+      ],
+      "n_verts": 2088,
+      "n_tris": 805
+    },
+    {
+      "name": "m4a1_part_03",
+      "source_prim": "Cube_014_Material_007_0",
+      "file": "m4a1_part_03.obj",
+      "rgba": [
+        0.1058,
+        0.1055,
+        0.1055,
+        1.0
+      ],
+      "n_verts": 324,
+      "n_tris": 112
+    },
+    {
+      "name": "m4a1_part_04",
+      "source_prim": "Cube_014_Material_011_0",
+      "file": "m4a1_part_04.obj",
+      "rgba": [
+        0.3483,
+        0.3273,
+        0.3164,
+        1.0
+      ],
+      "n_verts": 638,
+      "n_tris": 220
+    },
+    {
+      "name": "m4a1_part_05",
+      "source_prim": "Cube_014_Material_003_0",
+      "file": "m4a1_part_05.obj",
+      "rgba": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "n_verts": 126,
+      "n_tris": 46
+    },
+    {
+      "name": "m4a1_part_06",
+      "source_prim": "Cube_014_Material_002_0",
+      "file": "m4a1_part_06.obj",
+      "rgba": [
+        0.1376,
+        0.1376,
+        0.1376,
+        1.0
+      ],
+      "n_verts": 1139,
+      "n_tris": 398
+    },
+    {
+      "name": "m4a1_part_07",
+      "source_prim": "Cube_014_Material_001_0",
+      "file": "m4a1_part_07.obj",
+      "rgba": [
+        0.0972,
+        0.0972,
+        0.0972,
+        1.0
+      ],
+      "n_verts": 346,
+      "n_tris": 120
+    },
+    {
+      "name": "m4a1_part_08",
+      "source_prim": "Cube_014_Material_009_0",
+      "file": "m4a1_part_08.obj",
+      "rgba": [
+        0.1429,
+        0.1429,
+        0.1429,
+        1.0
+      ],
+      "n_verts": 2281,
+      "n_tris": 780
+    },
+    {
+      "name": "m4a1_part_09",
+      "source_prim": "Cube_014_Material_010_0",
+      "file": "m4a1_part_09.obj",
+      "rgba": [
+        0.08,
+        0.08,
+        0.08,
+        1.0
+      ],
+      "n_verts": 3847,
+      "n_tris": 1337
+    },
+    {
+      "name": "m4a1_part_10",
+      "source_prim": "Cube_014_Material_006_0",
+      "file": "m4a1_part_10.obj",
+      "rgba": [
+        0.1035,
+        0.1035,
+        0.1035,
+        1.0
+      ],
+      "n_verts": 1441,
+      "n_tris": 512
+    }
+  ]
+}

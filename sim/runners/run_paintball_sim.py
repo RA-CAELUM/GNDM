@@ -5,8 +5,14 @@ Dynamically merges GR00T's Unitree G1 (43-DOF) robot XML with one of the
 procedurally generated paintball arenas in `sim/mjcf/scenes/` without modifying
 anything inside `thirdparty/GR00T-WholeBodyControl`.
 
+With `--rifle`, visually swaps G1's 3-finger Dex3 hands for the posed 5-finger
+Inspire hands from `sim/configs/rifle_stance_pose.yaml` and welds the M4A1
+rifle onto `right_wrist_yaw_link` (while keeping the exact 29+7+7 DOF layout
+required by GEAR-SONIC's simulator and policy).
+
 Usage:
     python sim/runners/run_paintball_sim.py --scene flat
+    python sim/runners/run_paintball_sim.py --scene flat --rifle
     python sim/runners/run_paintball_sim.py --scene two-level --spawn ramp
     python sim/runners/run_paintball_sim.py --scene two-level --spawn stairs
     python sim/runners/run_paintball_sim.py --scene two-level --spawn upper
@@ -15,11 +21,17 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import json
+import math
 from pathlib import Path
+import sys
 import tempfile
+from typing import Any
 import xml.etree.ElementTree as ET
 
+import mujoco
 import numpy as np
+import yaml
 
 from gear_sonic.data.robot_model.instantiation.g1 import instantiate_g1_robot_model
 from gear_sonic.utils.mujoco_sim.configs import SimLoopConfig
@@ -27,11 +39,32 @@ from gear_sonic.utils.mujoco_sim.simulator_factory import SimulatorFactory, init
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+from sim.configs.rifle_config import (  # noqa: E402
+    DEFAULT_RIFLE_CONFIG_YAML,
+    load_rifle_config,
+    resolve_repo_path,
+)
 GROOT_ROOT = REPO_ROOT / "thirdparty" / "GR00T-WholeBodyControl"
 G1_MODEL_DIR = GROOT_ROOT / "gear_sonic" / "data" / "robot_model" / "model_data" / "g1"
 G1_ROBOT_XML = G1_MODEL_DIR / "g1_29dof_with_hand.xml"
 G1_MESH_DIR = G1_MODEL_DIR / "meshes"
 SCENES_DIR = REPO_ROOT / "sim" / "mjcf" / "scenes"
+M4A1_DIR = REPO_ROOT / "sim" / "assets" / "m4a1"
+RIFLE_POSE_XML = SCENES_DIR / "g1_rifle_pose.xml"
+DEFAULT_POSE_YAML = REPO_ROOT / "sim" / "configs" / "rifle_stance_pose.yaml"
+INSPIRE_MESH_DIR = REPO_ROOT / "thirdparty" / "unitree_ros" / "robots" / "g1_description" / "meshes"
+
+# Verified ergonomic weld transform of M4A1 pistol grip in right_wrist_yaw_link frame
+# (5-finger Inspire hand; +22 deg pitch matches real M4A1 pistol grip rake so barrel is dead level with ~0 rad wrist)
+DEFAULT_GRIP_POS = (0.142, 0.034, 0.004)
+DEFAULT_GRIP_EULER_DEG = (0.0, 22.0, 0.0)
+# Athletic forward tactical C-clamp: left 5-finger Inspire hand pocket <-> M4A1 quad-rail handguard (x=0.265 m)
+# (thumb over 12-o'clock top rail, palm hugging 9-o'clock left rail, 4 fingers curled under 6-o'clock rail)
+LEFT_PALM_ANCHOR = (0.154, -0.025, 0.004)
+HANDGUARD_GRASP_POS = (0.265, 0.008, 0.091)
+HANDGUARD_GRASP_QUAT = (0.944660, -0.266535, 0.189087, -0.028679)
 
 SCENE_FILES = {
     "flat": SCENES_DIR / "paintball_flat.xml",
@@ -39,7 +72,7 @@ SCENE_FILES = {
     "two_level": SCENES_DIR / "paintball_two_level.xml",
 }
 
-# Spawn presets: (x, y, floor_z, yaw_rad) — pelvis starts at floor_z + 0.80 m
+# Spawn presets: (x, y, floor_z, yaw_rad) — pelvis starts at floor_z + 0.90 m
 SPAWN_PRESETS: dict[str, dict[str, tuple[float, float, float, float]]] = {
     "flat": {
         "red": (-14.2, -1.0, 0.0, 0.0),       # Red spawn yard facing +X toward doorway
@@ -58,20 +91,362 @@ SPAWN_PRESETS: dict[str, dict[str, tuple[float, float, float, float]]] = {
 }
 
 
+def _euler_xyz_to_quat(rx: float, ry: float, rz: float) -> tuple[float, float, float, float]:
+    cx, sx = math.cos(rx / 2), math.sin(rx / 2)
+    cy, sy = math.cos(ry / 2), math.sin(ry / 2)
+    cz, sz = math.cos(rz / 2), math.sin(rz / 2)
+    w = cx * cy * cz - sx * sy * sz
+    x = sx * cy * cz + cx * sy * sz
+    y = cx * sy * cz - sx * cy * sz
+    z = cx * cy * sz + sx * cy * cz
+    return (w, x, y, z)
+
+
+def _extract_posed_inspire_hand_geoms(
+    pose_yaml_path: Path,
+) -> dict[str, list[dict[str, object]]]:
+    """Compute posed 5-finger Inspire hand mesh transforms relative to wrist_yaw_link frames.
+
+    Evaluates FK on `sim/mjcf/scenes/g1_rifle_pose.xml` using the finger joint
+    angles from `pose_yaml_path` so the 5-finger Inspire hands visually replace
+    the 3-finger Dex3 hands while preserving G1's 43-DOF physics topology.
+    """
+    if not RIFLE_POSE_XML.exists():
+        raise FileNotFoundError(
+            f"5-finger rifle pose MJCF not found at {RIFLE_POSE_XML}. "
+            "Run `python sim/mjcf/build_g1_rifle_pose.py` first."
+        )
+
+    pose_tree = ET.parse(RIFLE_POSE_XML)
+    pose_root = pose_tree.getroot()
+    mesh_files: dict[str, str] = {}
+    pose_asset = pose_root.find("asset")
+    if pose_asset is not None:
+        for child in pose_asset:
+            if child.tag == "mesh" and "name" in child.attrib and "file" in child.attrib:
+                mesh_files[child.attrib["name"]] = child.attrib["file"]
+
+    # Read raw XML <geom pos="..." quat="..."> per body (including geoms nested
+    # inside MuJoCo <frame> elements like L_hand_base_link / R_hand_base_link!)
+    # BEFORE MuJoCo's internal mesh-center offset is baked into m.geom_pos.
+    def _quat_to_mat(q: np.ndarray) -> np.ndarray:
+        mat = np.zeros(9, dtype=np.float64)
+        mujoco.mju_quat2Mat(mat, q)
+        return mat.reshape(3, 3)
+
+    def _collect_geoms_in_body(
+        elem: ET.Element,
+        p_acc: np.ndarray,
+        R_acc: np.ndarray,
+        seen_in_body: set[str],
+        out_list: list[tuple[str, np.ndarray, np.ndarray]],
+    ) -> None:
+        for child in elem:
+            if child.tag == "body":
+                continue  # Child bodies are evaluated using their own d.xpos/d.xmat
+            if child.tag == "frame":
+                fpos = np.fromstring(child.attrib.get("pos", "0 0 0"), sep=" ", dtype=np.float64)
+                fquat = np.fromstring(child.attrib.get("quat", "1 0 0 0"), sep=" ", dtype=np.float64)
+                p_next = p_acc + R_acc @ fpos
+                R_next = R_acc @ _quat_to_mat(fquat)
+                _collect_geoms_in_body(child, p_next, R_next, seen_in_body, out_list)
+            elif child.tag == "geom":
+                mname = child.attrib.get("mesh", "")
+                if not mname or mname in seen_in_body:
+                    continue
+                if mname in ("left_wrist_yaw_link", "right_wrist_yaw_link") or mname.startswith("m4a1_"):
+                    continue
+                seen_in_body.add(mname)
+                gpos = np.fromstring(child.attrib.get("pos", "0 0 0"), sep=" ", dtype=np.float64)
+                gquat = np.fromstring(child.attrib.get("quat", "1 0 0 0"), sep=" ", dtype=np.float64)
+                p_local = p_acc + R_acc @ gpos
+                R_local = R_acc @ _quat_to_mat(gquat)
+                out_list.append((mname, p_local, R_local))
+
+    xml_body_geoms: dict[str, list[tuple[str, np.ndarray, np.ndarray]]] = {}
+    for body_el in pose_root.iter("body"):
+        bname = body_el.attrib.get("name", "")
+        if not bname or bname == "m4a1_rifle":
+            continue
+        geoms_here: list[tuple[str, np.ndarray, np.ndarray]] = []
+        _collect_geoms_in_body(
+            body_el,
+            np.zeros(3, dtype=np.float64),
+            np.eye(3, dtype=np.float64),
+            set(),
+            geoms_here,
+        )
+        if geoms_here:
+            xml_body_geoms[bname] = geoms_here
+
+    m = mujoco.MjModel.from_xml_path(str(RIFLE_POSE_XML))
+    d = mujoco.MjData(m)
+
+    # Start from rifle_stance keyframe if present, then overlay YAML joint angles
+    key_id = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_KEY, "rifle_stance")
+    if key_id >= 0:
+        mujoco.mj_resetDataKeyframe(m, d, key_id)
+
+    if pose_yaml_path.exists():
+        cfg = yaml.safe_load(pose_yaml_path.read_text(encoding="utf-8")) or {}
+        joint_angles = cfg.get("joint_angles", {})
+        for jname, angle in joint_angles.items():
+            jid = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_JOINT, jname)
+            if jid >= 0:
+                d.qpos[m.jnt_qposadr[jid]] = float(angle)
+
+    mujoco.mj_forward(m, d)
+
+    result: dict[str, list[dict[str, object]]] = {
+        "left_wrist_yaw_link": [],
+        "right_wrist_yaw_link": [],
+    }
+
+    for wrist_name in result:
+        wid = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, wrist_name)
+        if wid < 0:
+            continue
+
+        # Collect wrist + all Inspire finger descendant bodies (excluding m4a1_rifle)
+        descendants: list[int] = [wid]
+        for b in range(m.nbody):
+            bname = mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_BODY, b) or ""
+            if bname == "m4a1_rifle":
+                continue
+            p = m.body_parentid[b]
+            while p > 0:
+                if p == wid:
+                    descendants.append(b)
+                    break
+                p = m.body_parentid[p]
+
+        p_wrist = d.xpos[wid].copy()
+        R_wrist = d.xmat[wid].reshape(3, 3).copy()
+        seen_meshes: set[str] = set()
+
+        for b in descendants:
+            bname = mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_BODY, b) or ""
+            if bname not in xml_body_geoms:
+                continue
+            p_body = d.xpos[b]
+            R_body = d.xmat[b].reshape(3, 3)
+
+            for mname, gpos, R_local in xml_body_geoms[bname]:
+                if mname in seen_meshes:
+                    continue
+                seen_meshes.add(mname)
+
+                p_world = p_body + R_body @ gpos
+                R_world = R_body @ R_local
+
+                p_rel = R_wrist.T @ (p_world - p_wrist)
+                R_rel = R_wrist.T @ R_world
+                q_rel = np.zeros(4, dtype=np.float64)
+                mujoco.mju_mat2Quat(q_rel, R_rel.reshape(9))
+
+                mfile = mesh_files.get(mname) or str((INSPIRE_MESH_DIR / f"{mname}.STL").resolve())
+                result[wrist_name].append(
+                    {
+                        "mesh_name": f"inspire_{mname}",
+                        "file": mfile,
+                        "pos": p_rel.tolist(),
+                        "quat": q_rel.tolist(),
+                        "rgba": [0.85, 0.87, 0.90, 1.0],
+                    }
+                )
+
+    return result
+
+
+def _attach_rifle_and_inspire_hands(
+    asset_el: ET.Element,
+    pelvis_el: ET.Element,
+    pose_yaml_path: Path,
+    rifle_mass: float,
+    rifle_cfg: dict[str, Any] | None = None,
+) -> None:
+    """Visually swap 3-finger Dex3 hands for posed 5-finger Inspire hands and weld M4A1."""
+    cfg = rifle_cfg if rifle_cfg is not None else load_rifle_config()
+    phys = cfg["physics"]
+    hw = phys["handguard_weld"]
+    grip_pos = tuple(float(v) for v in phys.get("grip_pos", DEFAULT_GRIP_POS))
+    grip_euler_deg = tuple(float(v) for v in phys.get("grip_euler_deg", DEFAULT_GRIP_EULER_DEG))
+    left_palm_anchor = tuple(float(v) for v in hw.get("left_palm_anchor", LEFT_PALM_ANCHOR))
+    hg_pos = tuple(float(v) for v in hw.get("handguard_pos", HANDGUARD_GRASP_POS))
+    hg_quat = tuple(float(v) for v in hw.get("handguard_quat", HANDGUARD_GRASP_QUAT))
+
+    manifest_path = M4A1_DIR / "manifest.json"
+    if not manifest_path.exists():
+        raise FileNotFoundError(
+            f"M4A1 OBJ manifest not found at {manifest_path}. "
+            "Run `python sim/assets/convert_m4a1_usd.py` first."
+        )
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    inspire_geoms = _extract_posed_inspire_hand_geoms(pose_yaml_path)
+
+    # Register Inspire hand STL meshes and M4A1 OBJ meshes in <asset>
+    added_meshes: set[str] = set()
+    for geom_list in inspire_geoms.values():
+        for spec in geom_list:
+            mname = str(spec["mesh_name"])
+            if mname not in added_meshes:
+                ET.SubElement(asset_el, "mesh", name=mname, file=str(spec["file"]))
+                added_meshes.add(mname)
+
+    for part in manifest["parts"]:
+        ET.SubElement(
+            asset_el,
+            "mesh",
+            name=part["name"],
+            file=str((M4A1_DIR / part["file"]).resolve()),
+        )
+
+    wrist_bodies: dict[str, ET.Element] = {}
+    for body in pelvis_el.iter("body"):
+        bname = body.attrib.get("name", "")
+        if bname in ("left_wrist_yaw_link", "right_wrist_yaw_link"):
+            wrist_bodies[bname] = body
+            # Hide Dex3 palm meshes on the wrist body while keeping the wrist mesh visible
+            for g in body.findall("geom"):
+                gmesh = g.attrib.get("mesh", "")
+                if gmesh.startswith(("left_hand_", "right_hand_")):
+                    g.attrib["rgba"] = "0 0 0 0"
+                    g.attrib["contype"] = "0"
+                    g.attrib["conaffinity"] = "0"
+        elif bname.startswith(("left_hand_", "right_hand_")):
+            # Hide 3-finger Dex3 phalanges (keep bodies & joints for BaseSim 29+7+7 asserts)
+            for g in body.findall("geom"):
+                g.attrib["rgba"] = "0 0 0 0"
+                g.attrib["contype"] = "0"
+                g.attrib["conaffinity"] = "0"
+
+    # Inject pre-posed 5-finger Inspire hand visual meshes onto both wrist_yaw_links
+    for wrist_name, geom_list in inspire_geoms.items():
+        wbody = wrist_bodies.get(wrist_name)
+        if wbody is None:
+            continue
+        for spec in geom_list:
+            px, py, pz = spec["pos"]  # type: ignore[misc]
+            qw, qx, qy, qz = spec["quat"]  # type: ignore[misc]
+            r, g, b, a = spec["rgba"]  # type: ignore[misc]
+            ET.SubElement(
+                wbody,
+                "geom",
+                type="mesh",
+                mesh=str(spec["mesh_name"]),
+                pos=f"{px:.6f} {py:.6f} {pz:.6f}",
+                quat=f"{qw:.6f} {qx:.6f} {qy:.6f} {qz:.6f}",
+                rgba=f"{r:.3f} {g:.3f} {b:.3f} {a:.3f}",
+                contype="0",
+                conaffinity="0",
+            )
+
+    # Add invisible palm grasp site on left_wrist_yaw_link for bimanual foregrip constraint
+    left_wrist = wrist_bodies.get("left_wrist_yaw_link")
+    if left_wrist is not None:
+        ET.SubElement(
+            left_wrist,
+            "site",
+            name="left_palm_site",
+            pos=f"{left_palm_anchor[0]:.4f} {left_palm_anchor[1]:.4f} {left_palm_anchor[2]:.4f}",
+            size="0.008",
+            rgba="0.1 0.9 1.0 0.0",
+        )
+
+    # Weld the M4A1 rifle body onto right_wrist_yaw_link
+    right_wrist = wrist_bodies.get("right_wrist_yaw_link")
+    if right_wrist is None:
+        raise RuntimeError("Could not find `right_wrist_yaw_link` in G1 robot XML")
+
+    rx, ry, rz = (math.radians(a) for a in grip_euler_deg)
+    qw, qx, qy, qz = _euler_xyz_to_quat(rx, ry, rz)
+    rifle_body = ET.SubElement(
+        right_wrist,
+        "body",
+        name="m4a1_rifle",
+        pos=f"{grip_pos[0]:.4f} {grip_pos[1]:.4f} {grip_pos[2]:.4f}",
+        quat=f"{qw:.6f} {qx:.6f} {qy:.6f} {qz:.6f}",
+    )
+    # Near-massless inertial by default so G1's 4010 wrist motor (5 Nm) does not sag
+    mass = max(float(rifle_mass), 0.005)
+    ix = mass * 0.004
+    iy = mass * 0.035
+    iz = mass * 0.035
+    ET.SubElement(
+        rifle_body,
+        "inertial",
+        pos="0.10 0 0.05",
+        mass=f"{mass:.4f}",
+        diaginertia=f"{ix:.6f} {iy:.6f} {iz:.6f}",
+    )
+    for part in manifest["parts"]:
+        r, g, b, a = part["rgba"]
+        ET.SubElement(
+            rifle_body,
+            "geom",
+            name=part["name"],
+            type="mesh",
+            mesh=part["name"],
+            contype="0",
+            conaffinity="0",
+            rgba=f"{r:.3f} {g:.3f} {b:.3f} {a:.3f}",
+        )
+
+    lm = manifest["landmarks"]
+    for sname, key, srgba in (
+        ("rifle_muzzle_site", "muzzle", "1.0 0.2 0.2 0.0"),
+        ("rifle_foregrip_site", "foregrip", "0.1 0.9 1.0 0.0"),
+        ("rifle_stock_site", "stock", "1.0 0.85 0.1 0.0"),
+    ):
+        spos = lm[key]
+        ET.SubElement(
+            rifle_body,
+            "site",
+            name=sname,
+            pos=f"{spos[0]:.4f} {spos[1]:.4f} {spos[2]:.4f}",
+            size="0.010",
+            rgba=srgba,
+        )
+
+    ET.SubElement(
+        rifle_body,
+        "site",
+        name="rifle_handguard_grasp_site",
+        pos=f"{hg_pos[0]:.4f} {hg_pos[1]:.4f} {hg_pos[2]:.4f}",
+        quat=f"{hg_quat[0]:.6f} {hg_quat[1]:.6f} {hg_quat[2]:.6f} {hg_quat[3]:.6f}",
+        size="0.008",
+        rgba="0.1 0.9 1.0 0.0",
+    )
+
+
 def compose_g1_arena_xml(
     arena_xml_path: Path,
     spawn_xyz: tuple[float, float, float],
     spawn_yaw: float,
     out_xml_path: Path,
+    *,
+    with_rifle: bool = False,
+    pose_yaml_path: Path = DEFAULT_POSE_YAML,
+    rifle_mass: float | None = None,
+    foregrip_lock: bool | None = None,
+    rifle_cfg: dict[str, Any] | None = None,
 ) -> Path:
     """Merge the paintball arena MJCF and G1 robot MJCF into a standalone XML file."""
+    cfg = rifle_cfg if rifle_cfg is not None else load_rifle_config()
+    eff_mass = float(cfg["physics"]["mass_kg"]) if rifle_mass is None else float(rifle_mass)
+    hw_cfg = cfg["physics"]["handguard_weld"]
+    eff_lock = bool(hw_cfg["enabled"]) if foregrip_lock is None else bool(foregrip_lock)
+    solref = hw_cfg.get("solref", [0.018, 1.0])
+    solimp = hw_cfg.get("solimp", [0.92, 0.97, 0.004])
+
     arena_tree = ET.parse(arena_xml_path)
     arena_root = arena_tree.getroot()
 
     g1_tree = ET.parse(G1_ROBOT_XML)
     g1_root = g1_tree.getroot()
 
-    merged = ET.Element("mujoco", model=f"g1_{arena_xml_path.stem}")
+    suffix = "_rifle" if with_rifle else ""
+    merged = ET.Element("mujoco", model=f"g1_{arena_xml_path.stem}{suffix}")
 
     # Single unified compiler block with absolute meshdir so G1 STL meshes resolve anywhere
     ET.SubElement(
@@ -120,6 +495,7 @@ def compose_g1_arena_xml(
         for child in arena_world:
             world_el.append(child)
 
+    pelvis_el: ET.Element | None = None
     g1_world = g1_root.find("worldbody")
     if g1_world is not None:
         sx, sy, sz = spawn_xyz
@@ -129,7 +505,13 @@ def compose_g1_arena_xml(
             if child.tag == "body" and child.attrib.get("name") == "pelvis":
                 child.attrib["pos"] = f"{sx:.4f} {sy:.4f} {sz:.4f}"
                 child.attrib["quat"] = f"{qw:.6f} 0 0 {qz:.6f}"
+                pelvis_el = child
             world_el.append(child)
+
+    if with_rifle:
+        if pelvis_el is None:
+            raise RuntimeError("Could not find `pelvis` body in G1 robot XML")
+        _attach_rifle_and_inspire_hands(asset_el, pelvis_el, pose_yaml_path, eff_mass, cfg)
 
     ET.SubElement(
         world_el,
@@ -137,16 +519,32 @@ def compose_g1_arena_xml(
         name="com_marker",
         pos=f"{spawn_xyz[0] + 0.1:.4f} {spawn_xyz[1]:.4f} {spawn_xyz[2]:.4f}",
         size="0.05",
-        rgba="1 0 0 1",
+        rgba="1 0 0 0" if with_rifle else "1 0 0 1",
         type="sphere",
     )
 
-    # Copy G1 actuators, sensors, contact, equality, tendons, keyframes (if any)
+    # Copy G1 actuators, sensors, contact, equality, tendons (if any)
     for tag in ("contact", "equality", "tendon", "actuator", "sensor"):
         for src in (arena_root, g1_root):
             elem = src.find(tag)
             if elem is not None:
                 merged.append(elem)
+
+    # Compliant bimanual C-clamp weld: couples both 3D position AND C-clamp orientation
+    # of the left 5-finger Inspire hand directly onto the M4A1 quad-rail handguard.
+    if with_rifle and eff_lock:
+        eq_el = merged.find("equality")
+        if eq_el is None:
+            eq_el = ET.SubElement(merged, "equality")
+        ET.SubElement(
+            eq_el,
+            "weld",
+            name="left_hand_handguard",
+            site1="left_palm_site",
+            site2="rifle_handguard_grasp_site",
+            solref=f"{float(solref[0]):.4f} {float(solref[1]):.4f}",
+            solimp=f"{float(solimp[0]):.4f} {float(solimp[1]):.4f} {float(solimp[2]):.4f}",
+        )
 
     out_xml_path.parent.mkdir(parents=True, exist_ok=True)
     ET.ElementTree(merged).write(out_xml_path, encoding="utf-8", xml_declaration=True)
@@ -171,6 +569,67 @@ def main() -> None:
         action="store_true",
         help="Start with the virtual support elastic band disabled (robot stands directly on ground)",
     )
+    parser.add_argument(
+        "--rifle",
+        action="store_true",
+        help="Equip G1 with posed 5-finger Inspire hands and welded M4A1 rifle",
+    )
+    parser.add_argument(
+        "--rifle-config",
+        type=Path,
+        default=DEFAULT_RIFLE_CONFIG_YAML,
+        help="Path to rifle properties YAML (default: sim/configs/rifle_config.yaml)",
+    )
+    parser.add_argument(
+        "--pose",
+        type=Path,
+        default=None,
+        help="Override rifle stance YAML path (defaults to `pose_yaml` in rifle_config.yaml)",
+    )
+    parser.add_argument(
+        "--rifle-mass",
+        type=float,
+        default=None,
+        help="Override simulated mass of welded M4A1 rifle in kg (defaults to rifle_config.yaml)",
+    )
+    parser.add_argument(
+        "--no-foregrip-lock",
+        action="store_true",
+        help="Disable compliant left-hand-to-handguard MuJoCo weld constraint",
+    )
+    parser.add_argument(
+        "--headless",
+        action="store_true",
+        help="Run MuJoCo physics loop without opening a GUI window (for testing/training)",
+    )
+    parser.add_argument(
+        "--camera",
+        default="third-person",
+        choices=["third-person", "free"],
+        help="Viewer camera mode (default: third-person over-the-shoulder follow; press 'v' to toggle)",
+    )
+    parser.add_argument(
+        "--cam-dist",
+        type=float,
+        default=2.65,
+        help="Initial third-person camera distance in meters (default: 2.65)",
+    )
+    parser.add_argument(
+        "--fullscreen",
+        action="store_true",
+        help="Start the GLFW gameplay viewport in borderless fullscreen (toggle anytime with F11)",
+    )
+    parser.add_argument(
+        "--classic-viewer",
+        action="store_true",
+        help="Use MuJoCo's built-in Simulate viewer instead of the fullscreen-ready GLFW gameplay viewport",
+    )
+    parser.add_argument(
+        "--input-port",
+        type=int,
+        default=5557,
+        help="Localhost UDP port for forwarding gameplay window WASD/Shift/Mouse input (default: 5557)",
+    )
     args = parser.parse_args()
 
     scene_key = "two-level" if args.scene in ("two-level", "two_level") else "flat"
@@ -185,8 +644,24 @@ def main() -> None:
     sx, sy, floor_z, syaw = presets[args.spawn]
     pelvis_z = floor_z + 0.90
 
-    tmp_xml = Path(tempfile.gettempdir()) / f"gndm_g1_{scene_key}_{args.spawn}.xml"
-    compose_g1_arena_xml(arena_xml, (sx, sy, pelvis_z), syaw, tmp_xml)
+    rifle_cfg = load_rifle_config(args.rifle_config)
+    pose_path = resolve_repo_path(args.pose if args.pose is not None else rifle_cfg["pose_yaml"])
+    eff_mass = float(rifle_cfg["physics"]["mass_kg"]) if args.rifle_mass is None else float(args.rifle_mass)
+    eff_lock = False if args.no_foregrip_lock else bool(rifle_cfg["physics"]["handguard_weld"]["enabled"])
+
+    tag = "_rifle" if args.rifle else ""
+    tmp_xml = Path(tempfile.gettempdir()) / f"gndm_g1_{scene_key}_{args.spawn}{tag}.xml"
+    compose_g1_arena_xml(
+        arena_xml,
+        (sx, sy, pelvis_z),
+        syaw,
+        tmp_xml,
+        with_rifle=args.rifle,
+        pose_yaml_path=pose_path,
+        rifle_mass=eff_mass,
+        foregrip_lock=eff_lock,
+        rifle_cfg=rifle_cfg,
+    )
 
     sim_cfg = SimLoopConfig()
     wbc_config = sim_cfg.load_wbc_yaml()
@@ -196,10 +671,12 @@ def main() -> None:
     init_channel(config=wbc_config)
     _ = instantiate_g1_robot_model()
 
+    use_gameplay_viewer = args.rifle and not args.headless and not args.classic_viewer
+
     sim = SimulatorFactory.create_simulator(
         config=wbc_config,
         env_name=sim_cfg.env_name,
-        onscreen=True,
+        onscreen=(not args.headless) and (not use_gameplay_viewer),
         offscreen=False,
         enable_image_publish=False,
     )
@@ -229,23 +706,198 @@ def main() -> None:
         if args.no_band:
             band.enable = False
 
-    print("=" * 66)
-    print(f" GNDM Paintball Arena + GR00T GEAR-SONIC MuJoCo Simulator")
+    # Configure smooth third-person over-the-shoulder follow camera (toggle with 'v' in viewer)
+    sim_env = getattr(sim, "sim_env", None)
+    viewer = getattr(sim_env, "viewer", None)
+    if sim_env is not None and viewer is not None:
+        tpv_state = {
+            "enabled": args.camera == "third-person",
+            "yaw": float(syaw),
+            "pitch": 0.0,
+            "lookat": np.array([sx, sy, pelvis_z + 0.25], dtype=float),
+            "pelvis_id": mujoco.mj_name2id(sim_env.mj_model, mujoco.mjtObj.mjOBJ_BODY, "pelvis"),
+            "torso_id": mujoco.mj_name2id(sim_env.mj_model, mujoco.mjtObj.mjOBJ_BODY, "torso_link"),
+        }
+
+        def _apply_tpv(instant: bool = False) -> None:
+            if not tpv_state["enabled"]:
+                return
+            d = sim_env.mj_data
+            pid = tpv_state["pelvis_id"]
+            tid = tpv_state["torso_id"]
+            p = d.xpos[pid]
+            R = d.xmat[pid].reshape(3, 3)
+            raw_yaw = math.atan2(float(R[1, 0]), float(R[0, 0]))
+            # Track torso pitch slightly so mouse aiming up/down tilts the third-person view gently
+            R_t = d.xmat[tid].reshape(3, 3) if tid >= 0 else R
+            raw_pitch = math.asin(float(np.clip(-R_t[2, 0], -0.8, 0.8)))
+
+            if instant:
+                tpv_state["yaw"] = raw_yaw
+                tpv_state["pitch"] = raw_pitch
+            else:
+                # Smooth shortest-arc yaw interpolation so turning feels cinematic with zero step jitter
+                diff = math.atan2(
+                    math.sin(raw_yaw - tpv_state["yaw"]),
+                    math.cos(raw_yaw - tpv_state["yaw"]),
+                )
+                tpv_state["yaw"] += 0.14 * diff
+                tpv_state["pitch"] += 0.14 * (raw_pitch - tpv_state["pitch"])
+
+            cy = tpv_state["yaw"]
+            fwd = np.array([math.cos(cy), math.sin(cy), 0.0], dtype=float)
+            right = np.array([math.sin(cy), -math.cos(cy), 0.0], dtype=float)
+            target_lookat = p + fwd * 0.55 + right * 0.22 + np.array([0.0, 0.0, 0.25], dtype=float)
+
+            if instant:
+                tpv_state["lookat"] = target_lookat
+            else:
+                tpv_state["lookat"] = 0.78 * tpv_state["lookat"] + 0.22 * target_lookat
+
+            viewer.cam.type = mujoco.mjtCamera.mjCAMERA_FREE
+            viewer.cam.lookat[:] = tpv_state["lookat"]
+            viewer.cam.azimuth = math.degrees(cy)
+            viewer.cam.elevation = float(np.clip(-15.0 + 0.55 * math.degrees(tpv_state["pitch"]), -35.0, 15.0))
+
+        # Initialize framing immediately
+        viewer.cam.type = mujoco.mjtCamera.mjCAMERA_FREE
+        viewer.cam.elevation = -15.0
+        viewer.cam.distance = float(args.cam_dist)
+        _apply_tpv(instant=True)
+
+        orig_update_viewer = sim_env.update_viewer
+
+        def _tpv_update_viewer() -> None:
+            _apply_tpv(instant=False)
+            orig_update_viewer()
+
+        def _tpv_toggle_camera() -> None:
+            tpv_state["enabled"] = not tpv_state["enabled"]
+            if tpv_state["enabled"]:
+                viewer.cam.elevation = -15.0
+                _apply_tpv(instant=True)
+                print("[Camera] Third-person follow ON (press 'v' for free orbit)", flush=True)
+            else:
+                viewer.cam.type = mujoco.mjtCamera.mjCAMERA_FREE
+                print("[Camera] Free orbit ON (press 'v' for third-person follow)", flush=True)
+
+        sim_env.update_viewer = _tpv_update_viewer
+        sim_env.update_viewer_camera = _tpv_toggle_camera
+
+    print("=" * 68)
+    print(" GNDM Paintball Arena + GR00T GEAR-SONIC MuJoCo Simulator")
     print(f"   Scene : {arena_xml.name}")
     print(f"   Spawn : {args.spawn} -> pos=({sx:.2f}, {sy:.2f}, z={floor_z:.2f}) yaw={np.rad2deg(syaw):.0f} deg")
-    print("   Next  : In Pane 2 run `just paintball-control` (Arrow Keys!)")
-    print("           1. Press `]` in Pane 2 to enable policy")
-    print("           2. Click MuJoCo viewer & press `9` to drop G1 to ground")
-    print("           3. Back in Pane 2, press `Enter` (Planner Mode), `2` (Walk), then Arrow Keys!")
-    print("=" * 66)
+    if args.rifle:
+        print(
+            f"   Loadout: {rifle_cfg['name']} (C-clamp) + 5-finger Inspire hands "
+            f"(cfg={args.rifle_config.name}, pose={pose_path.name}, mass={eff_mass:.2f} kg)"
+        )
+        if use_gameplay_viewer:
+            print("   Viewer : Fullscreen-ready GLFW Gameplay Window (ZERO MuJoCo rendering hotkeys!)")
+            print("           - Click window (or press M) to lock FPS Mouse Aim, Esc to unlock, F11 Fullscreen")
+            print("           - Press `]` to start policy, `9` to drop G1, then drive directly in the window:")
+            print("             WASD move/strafe | Shift sprint | Mouse/Q,E aim | C/Space crouch | K kneel")
+        else:
+            print("   Next  : In Pane 2 run `just paintball-rifle-control`")
+            print("           1. Press `]` in Pane 2 to enable policy + rifle hold")
+            print("           2. Click MuJoCo viewer & press `9` to drop G1 to ground")
+            print("           3. Back in Pane 2: WASD to move/strafe, Shift sprint, Q/E turn, C crouch, K kneel!")
+    else:
+        print("   Next  : In Pane 2 run `just paintball-control` (Arrow Keys!)")
+        print("           1. Press `]` in Pane 2 to enable policy")
+        print("           2. Click MuJoCo viewer & press `9` to drop G1 to ground")
+        print("           3. Back in Pane 2, press `Enter` (Planner Mode), `2` (Walk), then Arrow Keys!")
+    print("=" * 68, flush=True)
 
-    SimulatorFactory.start_simulator(
-        sim,
-        as_thread=False,
-        enable_image_publish=False,
-        mp_start_method=sim_cfg.mp_start_method,
-        camera_port=sim_cfg.camera_port,
-    )
+    if use_gameplay_viewer:
+        import sys
+        import threading
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from gameplay_viewer import run_gameplay_viewer
+
+        # Hook crisp 500 Hz physical recoil impulses into sim_env.sim_step() so G1's
+        # arms, shoulders, and SONIC balance policy physically absorb each shot's kick!
+        sim_env = sim.sim_env
+        rifle_body_id = mujoco.mj_name2id(sim_env.mj_model, mujoco.mjtObj.mjOBJ_BODY, "m4a1_rifle")
+        torso_body_id = mujoco.mj_name2id(sim_env.mj_model, mujoco.mjtObj.mjOBJ_BODY, "torso_link")
+        recoil_cfg = rifle_cfg["recoil"]
+        recoil_lock = threading.Lock()
+        recoil_buf = {
+            "timer": 0.0,
+            "duration": max(float(recoil_cfg["physics_duration_s"]), 0.004),
+            "rifle_force": np.zeros(3, dtype=float),
+            "rifle_torque": np.zeros(3, dtype=float),
+            "torso_force": np.zeros(3, dtype=float),
+        }
+
+        def _trigger_recoil_impulse(barrel_fwd: np.ndarray, barrel_up: np.ndarray, barrel_right: np.ndarray) -> None:
+            with recoil_lock:
+                # Backward kick into shoulder + upward muzzle climb + pitch-up torque from rifle_config.yaml
+                recoil_buf["timer"] = recoil_buf["duration"]
+                recoil_buf["rifle_force"] = (
+                    -float(recoil_cfg["rifle_kick_back_n"]) * barrel_fwd
+                    + float(recoil_cfg["rifle_kick_up_n"]) * barrel_up
+                )
+                recoil_buf["rifle_torque"] = -float(recoil_cfg["rifle_pitch_torque_nm"]) * barrel_right
+                recoil_buf["torso_force"] = (
+                    -float(recoil_cfg["torso_kick_back_n"]) * barrel_fwd
+                    + float(recoil_cfg["torso_kick_up_n"]) * barrel_up
+                )
+
+        orig_sim_step = sim_env.sim_step
+        sim_dt = float(sim_env.mj_model.opt.timestep)
+
+        def _recoil_sim_step() -> None:
+            with recoil_lock:
+                t_rem = recoil_buf["timer"]
+                if t_rem > 0.0:
+                    # Smooth half-sine recoil envelope so impulse feels sharp yet physically clean
+                    phase = 1.0 - (t_rem / recoil_buf["duration"])
+                    env_scale = math.sin(math.pi * phase)
+                    if rifle_body_id >= 0:
+                        sim_env.mj_data.xfrc_applied[rifle_body_id, 0:3] = env_scale * recoil_buf["rifle_force"]
+                        sim_env.mj_data.xfrc_applied[rifle_body_id, 3:6] = env_scale * recoil_buf["rifle_torque"]
+                    if torso_body_id >= 0:
+                        sim_env.mj_data.xfrc_applied[torso_body_id, 0:3] = env_scale * recoil_buf["torso_force"]
+                    recoil_buf["timer"] = max(0.0, t_rem - sim_dt)
+                    if recoil_buf["timer"] == 0.0:
+                        if rifle_body_id >= 0:
+                            sim_env.mj_data.xfrc_applied[rifle_body_id, :] = 0.0
+                        if torso_body_id >= 0:
+                            sim_env.mj_data.xfrc_applied[torso_body_id, :] = 0.0
+            orig_sim_step()
+
+        sim_env.sim_step = _recoil_sim_step
+
+        # Start MuJoCo physics loop in background thread; run clean GLFW gameplay window on main thread
+        SimulatorFactory.start_simulator(
+            sim,
+            as_thread=True,
+            enable_image_publish=False,
+            mp_start_method=sim_cfg.mp_start_method,
+            camera_port=sim_cfg.camera_port,
+        )
+        run_gameplay_viewer(
+            sim.sim_env,
+            spawn_xyz=(sx, sy, pelvis_z),
+            spawn_yaw=syaw,
+            camera_mode=args.camera,
+            cam_dist=args.cam_dist,
+            fullscreen=args.fullscreen,
+            udp_port=args.input_port,
+            rifle_cfg=rifle_cfg,
+            on_fire=_trigger_recoil_impulse,
+            on_close=sim.close,
+        )
+    else:
+        SimulatorFactory.start_simulator(
+            sim,
+            as_thread=False,
+            enable_image_publish=False,
+            mp_start_method=sim_cfg.mp_start_method,
+            camera_port=sim_cfg.camera_port,
+        )
 
 
 if __name__ == "__main__":

@@ -88,6 +88,21 @@ case "${cmd}" in
             exec tmux attach-session -t '${session}'
         "
         ;;
+    paintball-rifle)
+        ensure_running
+        scene="${1:-flat}"
+        spawn="${2:-red}"
+        session="gndm-paintball-rifle"
+        docker compose exec dev bash -lc "
+            touch \"\${HOME}/.sudo_as_admin_successful\"
+            cp -f /workspace/docker/tmux.conf \"\${HOME}/.tmux.conf\"
+            tmux kill-session -t '${session}' 2>/dev/null || true
+            tmux new-session -d -s '${session}' -n rifle -c /workspace \"bash --rcfile /workspace/docker/sim_bashrc -ic 'just paintball-rifle-sim ${scene} ${spawn}; exec bash --rcfile /workspace/docker/sim_bashrc'\"
+            tmux split-window -h -t '${session}:rifle' -c /workspace \"bash --rcfile /workspace/docker/sim_bashrc -ic 'just paintball-rifle-control; exec bash --rcfile /workspace/docker/sim_bashrc'\"
+            tmux select-pane -t '${session}:rifle.2'
+            exec tmux attach-session -t '${session}'
+        "
+        ;;
     exec)
         ensure_running
         if [ -t 0 ] && [ -t 1 ]; then
@@ -123,7 +138,9 @@ Commands:
   logs              Follow dev container logs
   shell             Open an interactive bash shell inside the dev container (default)
   tmux [session]    Attach to (or create) a persistent tmux session inside the container
-  sim-tmux [name]   Open a multi-pane tmux layout (sim/policy + ros2 windows) inside the container
+  sim-tmux [name]           Open a multi-pane tmux layout (sim/policy + ros2 windows) inside the container
+  paintball-tmux [s] [sp]   Open 2-pane tmux for paintball arena + arrow-key GR00T controller
+  paintball-rifle [s] [sp]  Open 2-pane tmux for G1 + M4A1 rifle + crouch + WASD ZMQ controller
   exec <cmd>        Run an arbitrary command inside the dev container
   import            Import third-party repos (including Git LFS assets) via vcstool
   setup-sim         Set up the GR00T-WholeBodyControl MuJoCo Python 3.11 venv (with CUDA 12.8 PyTorch)

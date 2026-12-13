@@ -3,3 +3,7 @@ repositories:
     type: git
     url: https://github.com/NVlabs/GR00T-WholeBodyControl.git
     version: main
+  unitree_ros:
+    type: git
+    url: https://github.com/unitreerobotics/unitree_ros.git
+    version: master

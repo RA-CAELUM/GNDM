@@ -1,0 +1,68 @@
+# GNDM M4A1 Paintball Rifle Configuration
+# Edit any value below to tune ballistics, fire rate, recoil, visuals, or mounting.
+# Pass a custom file via `--rifle-config path/to/custom.yaml`.
+
+name: m4a1_paintball
+pose_yaml: sim/configs/rifle_stance_pose.yaml
+
+# Physical mounting & mass in MuJoCo
+physics:
+  mass_kg: 0.02                          # Light mass prevents G1's 4010 wrist motor (5 Nm) from sagging
+  grip_pos: [0.142, 0.034, 0.004]        # Pistol grip origin in right_wrist_yaw_link frame (m)
+  grip_euler_deg: [0.0, 22.0, 0.0]       # Rifle orientation in right_wrist_yaw_link frame (deg)
+  handguard_weld:
+    enabled: true                        # Compliant 6-DOF C-clamp weld onto quad-rail handguard
+    left_palm_anchor: [0.154, -0.025, 0.004]
+    handguard_pos: [0.265, 0.008, 0.091]
+    handguard_quat: [0.944660, -0.266535, 0.189087, -0.028679]
+    solref: [0.018, 1.0]
+    solimp: [0.92, 0.97, 0.004]
+
+# Firing & ballistics
+firing:
+  default_mode: AUTO                     # AUTO | SEMI (toggle live in-game with 'B')
+  rpm: 650.0                             # Cyclic rate of fire (rounds per minute)
+  muzzle_velocity_mps: 78.0              # Launch speed of paintball/tracer projectile (m/s)
+  gravity_mps2: 9.81                     # Gravity affecting ballistic drop (m/s^2)
+  spread_deg: 0.25                       # 1-sigma barrel dispersion per shot (degrees)
+  max_flight_time_s: 1.6                 # Max projectile flight lifetime before despawn (s)
+
+# Two-layer recoil: MuJoCo physics wrench + SONIC kinematic muzzle climb + camera kick
+recoil:
+  # 1) Direct 500 Hz MuJoCo force/torque impulse applied to m4a1_rifle and torso_link
+  physics_duration_s: 0.032              # Half-sine impulse duration (s)
+  rifle_kick_back_n: 20.0                # Backward kick force along -barrel_fwd (N)
+  rifle_kick_up_n: 7.5                   # Upward muzzle lift force (N)
+  rifle_pitch_torque_nm: 1.6             # Nose-up pitch torque on rifle body (Nm)
+  torso_kick_back_n: 16.0                # Backward shoulder kick on torso_link (N)
+  torso_kick_up_n: 2.5                   # Slight upward torso kick (N)
+
+  # 2) Kinematic upper-body muzzle climb (sent to SONIC via ZMQ controller)
+  kinematic_pitch_kick_rad: 0.052        # Upward waist/shoulder kick per shot (rad)
+  kinematic_max_pitch_rad: 0.24          # Max accumulated vertical climb during sustained spray (rad)
+  kinematic_yaw_jitter_rad: 0.016        # Random horizontal recoil bounce per shot (±rad)
+  kinematic_max_yaw_rad: 0.06            # Max accumulated horizontal recoil (±rad)
+  kinematic_shoulder_ratio: 0.35         # Fraction of pitch kick shared with left/right shoulders
+  kinematic_pitch_recovery_rate: 7.5     # Exponential pitch recovery rate (1/s)
+  kinematic_yaw_recovery_rate: 9.0       # Exponential yaw recovery rate (1/s)
+
+  # 3) Third-person camera visual recoil micro-kick
+  camera_pitch_kick_deg: 1.35            # Upward elevation kick per shot (deg)
+  camera_max_pitch_deg: 5.5              # Max camera recoil climb (deg)
+  camera_yaw_jitter_deg: 0.45            # Random horizontal camera shake (±deg)
+  camera_recovery_rate: 10.0             # Camera recoil recovery rate (1/s)
+
+# Visuals: glowing bullet trails, muzzle flash, and paintball impact splats
+visuals:
+  trail_lifetime_s: 0.34                 # How long each tracer trail segment stays visible (s)
+  trail_radius_m: 0.0085                 # Base capsule radius of glowing bullet trail (m)
+  bullet_head_radius_m: 0.015            # Active tracer bullet head sphere radius (m)
+  bullet_head_rgba: [1.0, 0.96, 0.72, 1.0]
+  muzzle_flash_duration_s: 0.048         # Muzzle flash duration (s)
+  muzzle_flash_radius_m: 0.052           # Muzzle flash core sphere radius (m)
+  muzzle_flash_length_m: 0.19            # Forward muzzle flame cone/capsule length (m)
+  splat_radius_m: 0.048                  # Paintball impact splat radius on walls/obstacles (m)
+  splat_rgba: [1.0, 0.36, 0.06, 0.95]    # Paintball color [R, G, B, A]
+  splat_max_count: 80                    # Max persistent paintball splats kept in arena
+  splash_particles: 5                    # Impact paint splash droplets spawned per hit
+  splash_lifetime_s: 0.28                # Splash droplet lifetime (s)

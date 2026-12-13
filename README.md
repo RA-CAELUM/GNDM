@@ -22,16 +22,24 @@ GNDM/
 ├── docker-compose.yml              # NixOS CDI NVIDIA GPU passthrough + PRIME GLX + X11/Wayland GUI + host networking
 ├── docs/                           # Project banners & documentation assets
 ├── sim/                            # Pure MuJoCo / Python sim stack (no ROS 2 needed)
+│   ├── assets/                     # Converted M4A1 rifle OBJ meshes & manifest
+│   ├── configs/
+│   │   ├── rifle_config.yaml            # Tunable rifle properties (RPM, muzzle velocity, recoil, trails, splats, mount)
+│   │   └── rifle_stance_pose.yaml       # Saved 53-DOF 5-finger Inspire bimanual C-clamp rifle stance
 │   ├── mjcf/
 │   │   ├── generate_scenes.py      # Procedural MJCF paintball arena generator (--seed, --asymmetric)
+│   │   ├── build_g1_rifle_pose.py  # Generates 53-DOF 5-finger Inspire G1 + welded M4A1 posing scene
 │   │   ├── view_scene.py           # Standalone MuJoCo interactive scene viewer
 │   │   └── scenes/
 │   │       ├── assets/             # Generated heightfield terrain assets
+│   │       ├── g1_rifle_pose.xml        # 5-finger Inspire G1 + welded M4A1 posing studio
 │   │       ├── paintball_flat.xml       # Single-level flat CQB / speedball arena (no stairs/inclines)
 │   │       └── paintball_two_level.xml  # Two-level fort + stairs + incline ramps + heightfield terrain
 │   ├── runners/
-│   │   ├── run_paintball_sim.py         # Spawns GR00T G1 in paintball arenas (Unitree SDK2 loopback)
-│   │   └── run_gr00t_arrow_control.py   # Arrow-key PTY wrapper for GEAR-SONIC keyboard controller
+│   │   ├── pose_rifle_stance.py         # Interactive MuJoCo rifle posing studio & YAML exporter
+│   │   ├── run_paintball_sim.py         # Spawns GR00T G1 (+ optional --rifle & 5-finger hands) in paintball arenas
+│   │   ├── run_gr00t_arrow_control.py   # Arrow-key PTY wrapper for GEAR-SONIC keyboard controller
+│   │   └── run_rifle_zmq_controller.py  # Arrow-key + crouch + kneel + rifle-stance ZMQ controller (port 5556)
 │   └── envs/                       # (Planned) Multi-agent paintball RL environments (projectiles, hitboxes, rewards)
 ├── policies/                       # (Planned) High-level paintball tactics, aiming, & navigation policies
 ├── thirdparty.repos                # vcstool manifest (GR00T-WholeBodyControl, etc.)
@@ -133,6 +141,36 @@ just paintball-tmux two-level upper
    - **`n` / `p`**: cycle motion styles (Locomotion, Squat, Boxing, Styled Walk…)
    - **`r`**: instant stop / zero momentum
    - **`o`**: emergency stop & exit *(or run `just kill` anytime)*
+
+### Tactical Rifle Stance + Crouch (Flat Arena)
+Equip Unitree G1 with the posed 5-finger Inspire hands + welded M4A1 rifle and drive locomotion, crouching, kneeling, and torso-pitch aiming via GEAR-SONIC's ZMQ planner interface (`--input-type zmq_manager`):
+```bash
+# Optional: tweak & re-export the 53-DOF bimanual rifle grip in MuJoCo Viewer
+just pose-rifle
+
+# Launch 2-pane tmux: G1 + M4A1 in flat paintball arena + WASD/Crouch ZMQ controller
+just paintball-rifle             # defaults: flat red
+just paintball-rifle flat open   # open mid-field lane
+just paintball-rifle flat center # central CQB killhouse
+```
+*(Or launch the two panes manually: `just paintball-rifle-sim flat red` and `just paintball-rifle-control`.)*
+
+**Controls (drive directly inside the fullscreen-ready MuJoCo gameplay window — zero MuJoCo rendering hotkeys!):**
+1. Wait for `[READY (press ])]` in the right pane, then press **`]`** (directly in the gameplay window or terminal) to activate the policy with Planner Mode + C-Clamp Rifle Hold.
+2. Press **`9`** in the gameplay window to drop G1 onto the ground.
+3. Click inside the gameplay window (or press **`M`**) to lock FPS Mouse Aim, press **`F11`** for fullscreen, and drive:
+   - **Left-Click** *(or `F`)*: **Shoot M4A1** with real physics + muzzle-climb recoil, glowing bullet tracer trails, muzzle flash, and paintball impact splats (**`B`** toggles `AUTO` ~650 RPM ↔ `SEMI`)
+   - **`W` / `A` / `S` / `D`**: 8-way walk / crouch-walk / strafe (diagonals supported)
+   - **`Shift` + `WASD`**: **Sprint** (`RUN`) while held
+   - **Mouse Move** *(or `Q` / `E`)*: aim rifle yaw (left/right) & pitch (up/down) — **`Esc`** unlocks cursor
+   - **`C`** / **`Ctrl`** / **`Space`**: toggle **Crouch** (`IDEL_SQUAT` in place, `STEALTH_WALK` crouch-walk when moving)
+   - **`K`**: toggle **One-Knee Kneel** (`IDEL_KNEEL` behind cover; auto-transitions to crouch-walk when moving)
+   - **`-` / `=`**: adjust crouch / kneel pelvis height (`0.25–0.80 m`)
+   - **`1` / `2` / `3` / `4`**: standing gait (`Slow Walk` / `Walk` / `Run` / `Gun Walk`)
+   - **`T`**: toggle Rifle Upper-Body Hold ON / OFF
+   - **`U` / `J` / `H`**: aim rifle Up / Down / Reset level
+   - **`R`**: instant brake | **`O` / `Ctrl-C`**: emergency stop & exit
+   - **`V`**: toggle **Third-Person Follow** ↔ Free Orbit camera | **`F1`**: toggle HUD | **`F11`**: toggle Fullscreen
 
 ### Inside the Container
 - ROS 2 Jazzy (`rmw_cyclonedds_cpp`) is sourced automatically; run `just colcon-build` to build packages in `src/`.

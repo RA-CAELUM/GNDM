@@ -76,39 +76,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && git lfs install --system \
     && rm -rf /var/lib/apt/lists/*
 
-# TensorRT 10.13 (required by GR00T gear_sonic_deploy) + ONNX Runtime 1.16.3 C++
-ARG TRT_VERSION=10.13.3.9-1+cuda12.9
-ARG ONNX_VERSION=1.16.3
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    libnvinfer10=${TRT_VERSION} \
-    libnvinfer-lean10=${TRT_VERSION} \
-    libnvinfer-dispatch10=${TRT_VERSION} \
-    libnvinfer-vc-plugin10=${TRT_VERSION} \
-    libnvinfer-headers-dev=${TRT_VERSION} \
-    libnvinfer-dev=${TRT_VERSION} \
-    libnvinfer-plugin10=${TRT_VERSION} \
-    libnvinfer-headers-plugin-dev=${TRT_VERSION} \
-    libnvinfer-plugin-dev=${TRT_VERSION} \
-    libnvonnxparsers10=${TRT_VERSION} \
-    libnvonnxparsers-dev=${TRT_VERSION} \
-    libnvinfer-bin=${TRT_VERSION} \
-    && mkdir -p /opt/TensorRT \
-    && ln -sfn /usr/include/x86_64-linux-gnu /opt/TensorRT/include \
-    && ln -sfn /usr/lib/x86_64-linux-gnu /opt/TensorRT/lib \
-    && ln -sfn /usr/src/tensorrt/bin /opt/TensorRT/bin \
-    && curl -fL --retry 3 --retry-delay 2 \
-        "https://github.com/microsoft/onnxruntime/releases/download/v${ONNX_VERSION}/onnxruntime-linux-x64-${ONNX_VERSION}.tgz" \
-        -o /tmp/onnxruntime.tgz \
-    && tar -xzf /tmp/onnxruntime.tgz -C /tmp \
-    && mv "/tmp/onnxruntime-linux-x64-${ONNX_VERSION}" /opt/onnxruntime \
-    && ln -sf /opt/onnxruntime/lib/libonnxruntime.so /usr/local/lib/ \
-    && ln -sfn /opt/onnxruntime/include /usr/local/include/onnxruntime \
-    && echo "/opt/onnxruntime/lib" > /etc/ld.so.conf.d/onnxruntime.conf \
-    && ldconfig \
-    && git clone --depth 1 https://github.com/zeromq/cppzmq.git /tmp/cppzmq \
-    && cp /tmp/cppzmq/zmq.hpp /tmp/cppzmq/zmq_addon.hpp /usr/local/include/ \
-    && rm -rf /tmp/cppzmq /tmp/onnxruntime.tgz /var/lib/apt/lists/*
-
 # OpenGL / EGL / GLFW / X11 / Wayland / Vulkan libraries for MuJoCo & RViz2
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libegl1 \
@@ -157,6 +124,39 @@ RUN add-apt-repository -y universe \
     && rm -rf /var/lib/apt/lists/* \
     && (rosdep init || true)
 
+# TensorRT 10.13 (required by GR00T gear_sonic_deploy) + ONNX Runtime 1.16.3 C++ + cppzmq
+ARG TRT_VERSION=10.13.3.9-1+cuda12.9
+ARG ONNX_VERSION=1.16.3
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libnvinfer10=${TRT_VERSION} \
+    libnvinfer-lean10=${TRT_VERSION} \
+    libnvinfer-dispatch10=${TRT_VERSION} \
+    libnvinfer-vc-plugin10=${TRT_VERSION} \
+    libnvinfer-headers-dev=${TRT_VERSION} \
+    libnvinfer-dev=${TRT_VERSION} \
+    libnvinfer-plugin10=${TRT_VERSION} \
+    libnvinfer-headers-plugin-dev=${TRT_VERSION} \
+    libnvinfer-plugin-dev=${TRT_VERSION} \
+    libnvonnxparsers10=${TRT_VERSION} \
+    libnvonnxparsers-dev=${TRT_VERSION} \
+    libnvinfer-bin=${TRT_VERSION} \
+    && mkdir -p /opt/TensorRT \
+    && ln -sfn /usr/include/x86_64-linux-gnu /opt/TensorRT/include \
+    && ln -sfn /usr/lib/x86_64-linux-gnu /opt/TensorRT/lib \
+    && ln -sfn /usr/src/tensorrt/bin /opt/TensorRT/bin \
+    && curl -fL --retry 3 --retry-delay 2 \
+        "https://github.com/microsoft/onnxruntime/releases/download/v${ONNX_VERSION}/onnxruntime-linux-x64-${ONNX_VERSION}.tgz" \
+        -o /tmp/onnxruntime.tgz \
+    && tar -xzf /tmp/onnxruntime.tgz -C /tmp \
+    && mv "/tmp/onnxruntime-linux-x64-${ONNX_VERSION}" /opt/onnxruntime \
+    && ln -sf /opt/onnxruntime/lib/libonnxruntime.so /usr/local/lib/ \
+    && ln -sfn /opt/onnxruntime/include /usr/local/include/onnxruntime \
+    && echo "/opt/onnxruntime/lib" > /etc/ld.so.conf.d/onnxruntime.conf \
+    && ldconfig \
+    && git clone --depth 1 https://github.com/zeromq/cppzmq.git /tmp/cppzmq \
+    && cp /tmp/cppzmq/zmq.hpp /tmp/cppzmq/zmq_addon.hpp /usr/local/include/ \
+    && rm -rf /tmp/cppzmq /tmp/onnxruntime.tgz /var/lib/apt/lists/*
+
 # Install uv for fast, isolated Python 3.11 venvs (GR00T gear_sonic / decoupled_wbc)
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /usr/local/bin/
 
@@ -186,7 +186,7 @@ RUN set -eux; \
     done; \
     echo "${USERNAME} ALL=(ALL) NOPASSWD:ALL" > "/etc/sudoers.d/${USERNAME}"; \
     chmod 0440 "/etc/sudoers.d/${USERNAME}"; \
-    mkdir -p /workspace "/home/${USERNAME}/.cache/uv" "/home/${USERNAME}/.cache/huggingface"; \
+    mkdir -p /workspace "/home/${USERNAME}/.cache/uv" "/home/${USERNAME}/.local/share/uv" "/home/${USERNAME}/.cache/huggingface"; \
     chown -R "${USER_UID}:${USER_GID}" /workspace "/home/${USERNAME}"
 
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
