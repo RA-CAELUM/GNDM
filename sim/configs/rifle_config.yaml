@@ -1,13 +1,17 @@
-# GNDM M4A1 Paintball Rifle Configuration
+# GNDM M4A1 Paintball Rifle Configuration (M4A1-realistic revision)
 # Edit any value below to tune ballistics, fire rate, recoil, visuals, or mounting.
 # Pass a custom file via `--rifle-config path/to/custom.yaml`.
+#
+# Changes vs. previous revision are marked "CHANGED". Keys under `reference:` and
+# the two marked "NEW KEY" lines are only read if the code is updated to use them.
 
 name: m4a1_paintball
 pose_yaml: sim/configs/rifle_stance_pose.yaml
 
 # Physical mounting & mass in MuJoCo
 physics:
-  mass_kg: 0.02                          # Light mass prevents G1's 4010 wrist motor (5 Nm) from sagging
+  mass_kg: 1.5                           # CHANGED (was 0.02). Real rifle is ~2.9 kg, too heavy for G1 arms; 1.5 kg is the sim target.
+                                         # Fallback if the wrist sags: sweep 0.5 -> 1.0 -> 1.5, or reduce to what the weld test allows.
   grip_pos: [0.142, 0.034, 0.004]        # Pistol grip origin in right_wrist_yaw_link frame (m)
   grip_euler_deg: [0.0, 22.0, 0.0]       # Rifle orientation in right_wrist_yaw_link frame (deg)
   handguard_weld:
@@ -21,13 +25,18 @@ physics:
 # Firing & ballistics
 firing:
   default_mode: AUTO                     # AUTO | SEMI (toggle live in-game with 'B')
-  rpm: 650.0                             # Cyclic rate of fire (rounds per minute)
-  muzzle_velocity_mps: 78.0              # Launch speed of paintball/tracer projectile (m/s)
+  rpm: 800.0                             # CHANGED (was 650). Real M4A1 cyclic rate is 700-950 rpm.
+  muzzle_velocity_mps: 884.0             # CHANGED (was 78). Real 5.56 mm M4A1 ~884-910 m/s. Set back to 78 for a true paintball feel.
   gravity_mps2: 9.81                     # Gravity affecting ballistic drop (m/s^2)
-  spread_deg: 0.25                       # 1-sigma barrel dispersion per shot (degrees)
-  max_flight_time_s: 1.6                 # Max projectile flight lifetime before despawn (s)
+  spread_deg: 0.07                       # CHANGED (was 0.25). 1-sigma dispersion; my estimate for a ~4 MOA service carbine, not a sourced figure.
+  max_flight_time_s: 0.6                 # CHANGED (was 1.6). At ~880 m/s this already covers hundreds of meters.
+  magazine_rounds: 30                    # NEW KEY: needs code support (reload action in the planner)
+  reload_time_s: 2.0                     # NEW KEY: estimate, needs code support
+  # NOTE: at 884 m/s a projectile moves ~1.8 m per 500 Hz physics step, so hits must be a swept raycast
+  # per step, not a position check at each step, or fast shots will pass through targets.
 
 # Two-layer recoil: MuJoCo physics wrench + SONIC kinematic muzzle climb + camera kick
+# Unchanged. These values are scaled for a ~1.5 kg rifle on a G1, NOT for real 5.56 mm recoil.
 recoil:
   # 1) Direct 500 Hz MuJoCo force/torque impulse applied to m4a1_rifle and torso_link
   physics_duration_s: 0.032              # Half-sine impulse duration (s)
