@@ -226,6 +226,56 @@ paintball-rifle scene="flat" spawn="red":
         ./scripts/dev.sh paintball-rifle {{scene}} {{spawn}}; \
     fi
 
+# Download pretrained Unitree G1 rough-terrain / stair-climbing ONNX policy (~1.3 MB from HuggingFace)
+fetch-stair-policy *args:
+    @if [ -f /.dockerenv ]; then \
+        /workspace/thirdparty/GR00T-WholeBodyControl/.venv_sim/bin/python /workspace/scripts/fetch_stair_policy.py {{args}}; \
+    else \
+        ./scripts/dev.sh exec just fetch-stair-policy {{args}}; \
+    fi
+
+# Shortcut: spawn G1 + M4A1 + Head RGB-D + Stair Policy Router right at the two-level staircase
+paintball-stairs:
+    @just paintball-rifle two-level stairs
+
+# Launch G1 + M4A1 with our trained unified mjlab ONNX policy (flat, sprint, crouch-walk, aim & shoot)
+paintball-unified scene="flat" spawn="open":
+    @just paintball-rifle-sim {{scene}} {{spawn}} --stair-config /workspace/sim/configs/gndm_unified_policy_config.yaml
+
+# Create isolated `.venv_train` (mjlab / MuJoCo-Warp + RSL-RL) for unified G1 paintball RL training
+setup-train:
+    @if [ -f /.dockerenv ]; then \
+        bash /workspace/training/scripts/setup_train_env.sh; \
+    else \
+        ./scripts/dev.sh exec just setup-train; \
+    fi
+
+# Train unified perceptive G1 paintball policy (stairs + ramps + crouch + aiming + recoil)
+train-paintball task="GNDM-Paintball-Decoupled-G1-v0" *args:
+    @if [ -f /.dockerenv ]; then \
+        LD_LIBRARY_PATH="" WANDB_MODE=disabled \
+        /workspace/.venv_train/bin/python /workspace/training/scripts/train_gndm.py train {{task}} --env.scene.num-envs 1024 --agent.max-iterations 4500 --agent.save-interval 250 --agent.logger tensorboard {{args}}; \
+    else \
+        ./scripts/dev.sh exec just train-paintball {{task}} {{args}}; \
+    fi
+
+# Visualize a trained GNDM paintball checkpoint in mjlab's viewer (and export policy.onnx)
+play-paintball task="GNDM-Paintball-Decoupled-G1-v0" *args:
+    @if [ -f /.dockerenv ]; then \
+        LD_LIBRARY_PATH="" __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia \
+        /workspace/.venv_train/bin/python /workspace/training/scripts/train_gndm.py play {{task}} {{args}}; \
+    else \
+        ./scripts/dev.sh exec just play-paintball {{task}} {{args}}; \
+    fi
+
+# Export trained mjlab ONNX checkpoint + GNDM router YAML into policies/checkpoints/gndm_unified/
+export-paintball-policy run_dir *args:
+    @if [ -f /.dockerenv ]; then \
+        /workspace/thirdparty/GR00T-WholeBodyControl/.venv_sim/bin/python /workspace/training/scripts/export_to_gndm.py {{run_dir}} {{args}}; \
+    else \
+        ./scripts/dev.sh exec just export-paintball-policy {{run_dir}} {{args}}; \
+    fi
+
 # Build ROS 2 packages in src/ using colcon
 colcon-build *args:
     @if [ -f /.dockerenv ]; then \

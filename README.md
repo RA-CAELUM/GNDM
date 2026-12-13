@@ -25,7 +25,10 @@ GNDM/
 │   ├── assets/                     # Converted M4A1 rifle OBJ meshes & manifest
 │   ├── configs/
 │   │   ├── rifle_config.yaml            # Tunable rifle properties (RPM, muzzle velocity, recoil, trails, splats, mount)
-│   │   └── rifle_stance_pose.yaml       # Saved 53-DOF 5-finger Inspire bimanual C-clamp rifle stance
+│   │   ├── rifle_stance_pose.yaml       # Saved 53-DOF 5-finger Inspire bimanual C-clamp rifle stance
+│   │   └── stair_policy_config.yaml     # Drop-in pretrained G1 stair-climbing ONNX/TorchScript policy & router config
+│   ├── sensors/
+│   │   └── head_rgbd.py                 # Live MuJoCo head RGB-D camera, local height_scan, stair/ramp detector & PiP
 │   ├── mjcf/
 │   │   ├── generate_scenes.py      # Procedural MJCF paintball arena generator (--seed, --asymmetric)
 │   │   ├── build_g1_rifle_pose.py  # Generates 53-DOF 5-finger Inspire G1 + welded M4A1 posing scene
@@ -41,7 +44,9 @@ GNDM/
 │   │   ├── run_gr00t_arrow_control.py   # Arrow-key PTY wrapper for GEAR-SONIC keyboard controller
 │   │   └── run_rifle_zmq_controller.py  # Arrow-key + crouch + kneel + rifle-stance ZMQ controller (port 5556)
 │   └── envs/                       # (Planned) Multi-agent paintball RL environments (projectiles, hitboxes, rewards)
-├── policies/                       # (Planned) High-level paintball tactics, aiming, & navigation policies
+├── policies/
+│   ├── stair_policy_router.py           # Smoothly blends GEAR-SONIC <-> pretrained G1 stair ONNX/PT policy (+ rifle hold)
+│   └── checkpoints/                     # Drop pretrained G1 stair-climbing `.onnx` or `.pt` checkpoint here
 ├── thirdparty.repos                # vcstool manifest (GR00T-WholeBodyControl, etc.)
 ├── thirdparty/                     # Gitignored external repos (contains COLCON_IGNORE)
 ├── src/                            # GNDM ROS 2 Jazzy packages (hardware bridges, teleop, visualization)
@@ -162,15 +167,44 @@ just paintball-rifle flat center # central CQB killhouse
    - **Left-Click** *(or `F`)*: **Shoot M4A1** with real physics + muzzle-climb recoil, glowing bullet tracer trails, muzzle flash, and paintball impact splats (**`B`** toggles `AUTO` ~650 RPM ↔ `SEMI`)
    - **`W` / `A` / `S` / `D`**: 8-way walk / crouch-walk / strafe (diagonals supported)
    - **`Shift` + `WASD`**: **Sprint** (`RUN`) while held
-   - **Mouse Move** *(or `Q` / `E`)*: aim rifle yaw (left/right) & pitch (up/down) — **`Esc`** unlocks cursor
+   - **Mouse Move** *(or `Q` / `E` / `U` / `J`)*: aim center-screen **FPS Crosshair** — the M4A1 barrel actively converges onto the exact 3D world point under the crosshair (works in both GEAR-SONIC & Unified/Stair modes); **`Esc`** unlocks cursor
    - **`C`** / **`Ctrl`** / **`Space`**: toggle **Crouch** (`IDEL_SQUAT` in place, `STEALTH_WALK` crouch-walk when moving)
    - **`K`**: toggle **One-Knee Kneel** (`IDEL_KNEEL` behind cover; auto-transitions to crouch-walk when moving)
    - **`-` / `=`**: adjust crouch / kneel pelvis height (`0.25–0.80 m`)
    - **`1` / `2` / `3` / `4`**: standing gait (`Slow Walk` / `Walk` / `Run` / `Gun Walk`)
    - **`T`**: toggle Rifle Upper-Body Hold ON / OFF
-   - **`U` / `J` / `H`**: aim rifle Up / Down / Reset level
+   - **`U` / `J` / `H`**: aim crosshair Up / Down / Reset level
    - **`R`**: instant brake | **`O` / `Ctrl-C`**: emergency stop & exit
-   - **`V`**: toggle **Third-Person Follow** ↔ Free Orbit camera | **`F1`**: toggle HUD | **`F11`**: toggle Fullscreen
+   - **`X`**: toggle **FPS Crosshair & Barrel Pip** | **`F2`**: toggle Head RGB-D PiP | **`F3`**: toggle **360° LiDAR Radar Minimap** | **`L`**: toggle 3D LiDAR Point Cloud | **`V`**: toggle Third-Person ↔ Free Orbit | **`F1`**: toggle HUD | **`G`**: cycle Policy Router (`AUTO` / `STAIR` / `SONIC`) | **`F11`**: toggle Fullscreen
+
+### Head RGB-D Stair Climbing & Pretrained Stair Policy Router
+G1's downward-pitched `head_camera` renders live RGB + metric Depth (`160×120` @ 15 Hz) into a rolling world-frame elevation map (`17×11` `height_scan`), classifies `FLAT` / `STAIRS_UP` / `STAIRS_DOWN` / `RAMP_UP` / `RAMP_DOWN`, and auto-routes lower-body locomotion onto a pretrained **Isaac Lab rough-terrain / stair-climbing ONNX policy** (`cagataydev/strands-isaaclab-g1-rough-policy`, trained on 5–23 cm pyramid stairs & slopes) while preserving G1's C-clamp M4A1 rifle hold:
+```bash
+# Download the 1.3 MB pretrained G1 stair-climbing ONNX checkpoint (once)
+just fetch-stair-policy
+
+# Spawn G1 + M4A1 + Head RGB-D + Stair ONNX Router at the 2-level stairs or 15° ramp
+just paintball-stairs                 # two-level staircase (16 × 15 cm risers to 2nd floor)
+just paintball-rifle two-level ramp   # two-level 15° incline ramp
+```
+- Toggle the top-right **Head RGB + Depth PiP** with **`F2`** and cycle router mode (**`AUTO`** / **`STAIR`** / **`SONIC`**) with **`G`**.
+- Tune speed, routing hysteresis, `height_scan_source` (`rgbd_fused` | `raycast` | `rgbd_only`), or swap in another `.onnx`/`.pt` checkpoint in `sim/configs/stair_policy_config.yaml`.
+
+### Unified Perceptive Paintball Policy (`just paintball-unified`) & RL Training (`training/`)
+A **single trained MuJoCo-native ONNX policy** (`policies/checkpoints/gndm_unified/policy.onnx`, `290 → 12` leg policy co-trained with direct 17-DOF C-clamp rifle aiming via `mjlab` / MuJoCo-Warp + RSL-RL) handles **every terrain & combat stance with zero policy switching**:
+- **Launch right away (already trained & exported):**
+  ```bash
+  just paintball-unified two-level stairs   # 16 × 15 cm stairs to 2nd floor + live aim & shoot
+  just paintball-unified two-level ramp     # 15° incline ramp to 2nd floor + live aim & shoot
+  just paintball-unified flat red           # flat CQB walk, sprint, crouch-walk, aim & shoot
+  ```
+- **Re-train or customize (`training/`):**
+  ```bash
+  just setup-train                # one-time isolated .venv_train setup (leaves .venv_sim untouched)
+  just train-paintball            # trains GNDM-Paintball-Decoupled-G1-v0 (1024 envs on RTX 5070)
+  just export-paintball-policy training/logs/rsl_rl/gndm_g1_paintball_decoupled/<run>
+  ```
+See `training/README.md` for verified metrics, task architecture, 29-DOF vs 12-DOF decoupled variants, and GPU presets.
 
 ### Inside the Container
 - ROS 2 Jazzy (`rmw_cyclonedds_cpp`) is sourced automatically; run `just colcon-build` to build packages in `src/`.

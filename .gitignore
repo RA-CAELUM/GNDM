@@ -22,9 +22,13 @@ __pycache__/
 # Downloaded model weights & datasets
 models/
 data/
+training/logs/
+policies/checkpoints/g1_rough_isaaclab/
+policies/checkpoints/gndm_unified/
 *.pt
 *.pth
 *.onnx
+*.onnx.data
 *.engine
 *.plan
 

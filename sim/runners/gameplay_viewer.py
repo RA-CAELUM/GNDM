@@ -37,6 +37,8 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 from sim.configs.rifle_config import load_rifle_config  # noqa: E402
+from sim.sensors.head_rgbd import HeadRGBDSensor, TerrainAssessment  # noqa: E402
+from sim.sensors.lidar_3d import Lidar3DSensor  # noqa: E402
 
 
 DEFAULT_INPUT_UDP_PORT = 5557
@@ -353,6 +355,146 @@ class BulletSystem:
             )
 
 
+def _raycast_arena(
+    mj_model: mujoco.MjModel,
+    data: mujoco.MjData,
+    origin: np.ndarray,
+    ray_dir: np.ndarray,
+    robot_bodies: set[int],
+    *,
+    start_dist: float = 0.05,
+    max_dist: float = 60.0,
+) -> tuple[bool, np.ndarray, float]:
+    """Cast a world ray skipping G1 + rifle geoms and return `(hit, world_point, dist_m)`."""
+    d_unit = ray_dir / max(float(np.linalg.norm(ray_dir)), 1e-9)
+    geomid = np.array([-1], dtype=np.int32)
+    traveled = float(start_dist)
+    for _ in range(10):
+        if traveled >= max_dist:
+            break
+        p_cur = origin + d_unit * traveled
+        dist = float(
+            mujoco.mj_ray(
+                mj_model,
+                data,
+                p_cur.astype(np.float64),
+                d_unit.astype(np.float64),
+                None,
+                1,
+                -1,
+                geomid,
+            )
+        )
+        if dist < 0.0 or geomid[0] < 0:
+            break
+        total_d = traveled + dist
+        if total_d > max_dist:
+            break
+        if int(mj_model.geom_bodyid[int(geomid[0])]) not in robot_bodies:
+            return True, origin + d_unit * total_d, total_d
+        traveled = total_d + 0.03
+    fallback_d = min(40.0, max_dist)
+    return False, origin + d_unit * fallback_d, fallback_d
+
+
+def _project_world_to_pixel(
+    scene: mujoco.MjvScene,
+    world_pt: np.ndarray,
+    fb_w: int,
+    fb_h: int,
+) -> tuple[int, int] | None:
+    """Project a 3D world point onto OpenGL framebuffer pixels `(x, y)` (bottom-left origin)."""
+    cam0 = scene.camera[0]
+    cam1 = scene.camera[1]
+    eye = 0.5 * (np.asarray(cam0.pos, dtype=np.float64) + np.asarray(cam1.pos, dtype=np.float64))
+    fwd = np.asarray(cam0.forward, dtype=np.float64)
+    fwd /= max(float(np.linalg.norm(fwd)), 1e-9)
+    up = np.asarray(cam0.up, dtype=np.float64)
+    up /= max(float(np.linalg.norm(up)), 1e-9)
+    right = np.cross(fwd, up)
+    right /= max(float(np.linalg.norm(right)), 1e-9)
+
+    rel = world_pt - eye
+    z = float(np.dot(rel, fwd))
+    if z <= max(float(cam0.frustum_near), 0.05):
+        return None
+    x_cam = float(np.dot(rel, right))
+    y_cam = float(np.dot(rel, up))
+
+    near = float(cam0.frustum_near)
+    top = float(cam0.frustum_top)
+    bottom = float(cam0.frustum_bottom)
+    center_x = float(cam0.frustum_center)
+    half_h = 0.5 * (top - bottom)
+    if half_h <= 1e-6 or fb_h <= 0 or fb_w <= 0:
+        return None
+    aspect = float(fb_w) / float(fb_h)
+    half_w = half_h * aspect
+    ndc_x = ((x_cam * near / z) - center_x) / half_w
+    ndc_y = ((y_cam * near / z) - 0.5 * (top + bottom)) / half_h
+    if abs(ndc_x) > 1.05 or abs(ndc_y) > 1.05:
+        return None
+    px = int(round((ndc_x * 0.5 + 0.5) * fb_w))
+    py = int(round((ndc_y * 0.5 + 0.5) * fb_h))
+    return (px, py)
+
+
+class CrosshairHUD:
+    """Crisp, alpha-blended GPU FPS crosshair + live M4A1 barrel-convergence pip using `mjr_rectangle`."""
+
+    def __init__(self) -> None:
+        self._tick_len = 13
+        self._tick_thick = 2
+
+    @staticmethod
+    def _outlined_rect(
+        x: int,
+        y: int,
+        w: int,
+        h: int,
+        rgba: tuple[float, float, float, float],
+        fb_w: int,
+        fb_h: int,
+    ) -> None:
+        if x < 1 or y < 1 or (x + w + 1) >= fb_w or (y + h + 1) >= fb_h:
+            return
+        # 1-px dark shadow outline for crisp visibility against bright sky & dark cover
+        mujoco.mjr_rectangle(mujoco.MjrRect(x - 1, y - 1, w + 2, h + 2), 0.04, 0.06, 0.08, 0.85)
+        mujoco.mjr_rectangle(mujoco.MjrRect(x, y, w, h), rgba[0], rgba[1], rgba[2], rgba[3])
+
+    def draw(
+        self,
+        ctx: mujoco.MjrContext,
+        fb_w: int,
+        fb_h: int,
+        *,
+        bloom_px: int = 0,
+        locked_mode: bool = False,
+        barrel_pip_xy: tuple[int, int] | None = None,
+    ) -> None:
+        del ctx  # mjr_rectangle draws directly onto the active viewport
+        cx = fb_w // 2
+        cy = fb_h // 2
+        gap = 7 + int(np.clip(bloom_px, 0, 24))
+        tlen = self._tick_len
+        tth = self._tick_thick
+        col = (0.35, 0.96, 1.00, 0.95) if locked_mode else (0.30, 1.00, 0.52, 0.92)
+
+        # 4 outer tactical ticks + crisp 2x2 center dot
+        self._outlined_rect(cx - gap - tlen, cy - tth // 2, tlen, tth, col, fb_w, fb_h)
+        self._outlined_rect(cx + gap, cy - tth // 2, tlen, tth, col, fb_w, fb_h)
+        self._outlined_rect(cx - tth // 2, cy + gap, tth, tlen, col, fb_w, fb_h)
+        self._outlined_rect(cx - tth // 2, cy - gap - tlen, tth, tlen, col, fb_w, fb_h)
+        self._outlined_rect(cx - 1, cy - 1, 2, 2, col, fb_w, fb_h)
+
+        # Live M4A1 barrel-ray impact pip (amber while slewing/recoiling, bright lime when locked on!)
+        if barrel_pip_xy is not None:
+            bx, by = barrel_pip_xy
+            dist_px = math.hypot(bx - cx, by - cy)
+            pip_col = (0.45, 1.00, 0.35, 0.95) if dist_px <= 16.0 else (1.00, 0.75, 0.18, 0.92)
+            self._outlined_rect(bx - 2, by - 2, 4, 4, pip_col, fb_w, fb_h)
+
+
 def run_gameplay_viewer(
     sim_env,
     *,
@@ -363,6 +505,8 @@ def run_gameplay_viewer(
     fullscreen: bool = False,
     udp_port: int = DEFAULT_INPUT_UDP_PORT,
     rifle_cfg: dict[str, Any] | None = None,
+    enable_rgbd: bool = True,
+    stair_router: Any = None,
     on_fire: Callable[[np.ndarray, np.ndarray, np.ndarray], None] | None = None,
     on_close: Callable[[], None] | None = None,
 ) -> None:
@@ -407,6 +551,21 @@ def run_gameplay_viewer(
     rpm = max(float(firing_cfg["rpm"]), 1.0)
 
     bullets = BulletSystem(mj_model, cfg)
+    crosshair = CrosshairHUD()
+    head_rgbd = HeadRGBDSensor(mj_model) if enable_rgbd else None
+    lidar_3d = Lidar3DSensor(mj_model)
+    if head_rgbd is not None and head_rgbd.available and stair_router is not None:
+        stair_router.attach_rgbd_sensor(head_rgbd)
+    if lidar_3d.available and stair_router is not None:
+        stair_router.attach_lidar_sensor(lidar_3d)
+    terrain_info = TerrainAssessment()
+    rgbd_terrain = TerrainAssessment()
+    lidar_terrain = TerrainAssessment()
+    last_rgbd_t = 0.0
+    last_lidar_t = 0.0
+    rgbd_interval = 1.0 / 15.0   # 15 Hz live head RGB-D + stair detection
+    lidar_interval = 1.0 / 30.0  # 30 Hz live 360° Livox Mid-360 LiDAR (~1.5 ms CPU)
+
     pelvis_id = mujoco.mj_name2id(mj_model, mujoco.mjtObj.mjOBJ_BODY, "pelvis")
     torso_id = mujoco.mj_name2id(mj_model, mujoco.mjtObj.mjOBJ_BODY, "torso_link")
 
@@ -417,11 +576,26 @@ def run_gameplay_viewer(
         "tpv": camera_mode == "third-person",
         "mouse_locked": False,
         "show_hud": True,
+        "show_crosshair": True,
+        "show_rgbd_pip": enable_rgbd,
+        "show_lidar_pip": lidar_3d.available,
+        "show_lidar_3d": False,
         "yaw": float(spawn_yaw),
         "pitch": 0.0,
+        "cam_yaw": float(spawn_yaw),
+        "cam_el": -0.14,  # ~ -8 deg natural over-the-shoulder look
+        "aim_yaw": float(spawn_yaw),
+        "aim_pitch": -0.22,
+        "trim_pitch": -0.22,  # Feedforward compensation for 1.5 kg M4A1 gravity sag + stance lean
+        "trim_yaw": -0.12,    # Feedforward compensation for +7.4 deg neutral rifle C-clamp offset
+        "crosshair_range_m": 40.0,
+        "crosshair_err_deg": 0.0,
+        "crouch_height": 0.52,
+        "rifle_hold": True,
+        "was_stair_active": False,
         "cam_recoil_el": 0.0,
         "cam_recoil_az": 0.0,
-        "lookat": np.array([spawn_xyz[0], spawn_xyz[1], spawn_xyz[2] + 0.25], dtype=float),
+        "lookat": np.array([spawn_xyz[0], spawn_xyz[1], spawn_xyz[2] + 0.34], dtype=float),
         "last_cursor": None,
         "mouse_dx": 0.0,
         "mouse_dy": 0.0,
@@ -437,7 +611,7 @@ def run_gameplay_viewer(
     }
 
     cam.type = mujoco.mjtCamera.mjCAMERA_FREE
-    cam.elevation = -15.0
+    cam.elevation = math.degrees(state["cam_el"])
     cam.distance = float(cam_dist)
     cam.azimuth = math.degrees(spawn_yaw)
     cam.lookat[:] = state["lookat"]
@@ -490,6 +664,14 @@ def run_gameplay_viewer(
         # Physical MuJoCo recoil impulse on rifle + torso
         if on_fire is not None:
             on_fire(fwd, up, right)
+        # Kinematic muzzle-climb recoil when stair policy is active
+        if stair_router is not None:
+            stair_router.trigger_recoil_kick(
+                pitch_kick_rad=float(recoil_cfg.get("kinematic_pitch_kick_rad", 0.052)),
+                max_pitch_rad=float(recoil_cfg.get("kinematic_max_pitch_rad", 0.24)),
+                yaw_jitter_rad=float(recoil_cfg.get("kinematic_yaw_jitter_rad", 0.016)),
+                max_yaw_rad=float(recoil_cfg.get("kinematic_max_yaw_rad", 0.06)),
+            )
         # Notify ZMQ controller for kinematic muzzle-climb recoil kick
         state["events"].append("fire")
 
@@ -505,6 +687,20 @@ def run_gameplay_viewer(
             _toggle_fullscreen()
         elif key == glfw.KEY_F1:
             state["show_hud"] = not state["show_hud"]
+        elif key == glfw.KEY_F2:
+            if head_rgbd is not None:
+                state["show_rgbd_pip"] = not state["show_rgbd_pip"]
+        elif key == glfw.KEY_F3:
+            if lidar_3d.available:
+                state["show_lidar_pip"] = not state["show_lidar_pip"]
+        elif key == glfw.KEY_L:
+            if lidar_3d.available:
+                state["show_lidar_3d"] = not state["show_lidar_3d"]
+        elif key == glfw.KEY_X:
+            state["show_crosshair"] = not state["show_crosshair"]
+        elif key == glfw.KEY_G:
+            if stair_router is not None:
+                stair_router.cycle_route_mode()
         elif key == glfw.KEY_M:
             _set_mouse_lock(not state["mouse_locked"])
         elif key == glfw.KEY_B:
@@ -514,7 +710,9 @@ def run_gameplay_viewer(
         elif key == glfw.KEY_V:
             state["tpv"] = not state["tpv"]
             if state["tpv"]:
-                cam.elevation = -15.0
+                R_p = render_data.xmat[pelvis_id].reshape(3, 3)
+                state["cam_yaw"] = math.atan2(float(R_p[1, 0]), float(R_p[0, 0]))
+                state["cam_el"] = -0.14
         elif key == glfw.KEY_9:
             band = getattr(sim_env, "elastic_band", None)
             if band is not None:
@@ -551,12 +749,24 @@ def run_gameplay_viewer(
             state["stance"] = "STAND"
         elif key == glfw.KEY_MINUS:
             state["events"].append("-")
+            state["crouch_height"] = round(max(0.45, state["crouch_height"] - 0.04), 2)
         elif key == glfw.KEY_EQUAL:
             state["events"].append("=")
+            state["crouch_height"] = round(min(0.76, state["crouch_height"] + 0.04), 2)
         elif key == glfw.KEY_T:
             state["events"].append("t")
+            state["rifle_hold"] = not state["rifle_hold"]
         elif key == glfw.KEY_H:
             state["events"].append("h")
+            state["aim_pitch"] = 0.0
+            state["trim_pitch"] = 0.0
+            state["trim_yaw"] = 0.0
+            state["cam_el"] = -0.10
+            # Re-center crosshair camera & horizontal aim onto current pelvis heading
+            R_p = render_data.xmat[pelvis_id].reshape(3, 3)
+            pyaw = math.atan2(float(R_p[1, 0]), float(R_p[0, 0]))
+            state["cam_yaw"] = pyaw
+            state["aim_yaw"] = pyaw
         elif key == glfw.KEY_R:
             state["events"].append("r")
         elif key == glfw.KEY_O:
@@ -625,41 +835,38 @@ def run_gameplay_viewer(
         if not state["tpv"]:
             return
         p = render_data.xpos[pelvis_id]
-        R = render_data.xmat[pelvis_id].reshape(3, 3)
-        raw_yaw = math.atan2(float(R[1, 0]), float(R[0, 0]))
-        R_t = render_data.xmat[torso_id].reshape(3, 3) if torso_id >= 0 else R
-        raw_pitch = math.asin(float(np.clip(-R_t[2, 0], -0.8, 0.8)))
-
-        if instant:
-            state["yaw"] = raw_yaw
-            state["pitch"] = raw_pitch
-        else:
-            diff = math.atan2(
-                math.sin(raw_yaw - state["yaw"]),
-                math.cos(raw_yaw - state["yaw"]),
-            )
-            state["yaw"] += 0.16 * diff
-            state["pitch"] += 0.16 * (raw_pitch - state["pitch"])
+        if not instant:
             # Exponential camera recoil recovery from rifle_config.yaml
             decay = math.exp(-float(recoil_cfg["camera_recovery_rate"]) * dt)
             state["cam_recoil_el"] *= decay
             state["cam_recoil_az"] *= decay
 
-        cy = state["yaw"]
+        cy = state["cam_yaw"]
         fwd = np.array([math.cos(cy), math.sin(cy), 0.0], dtype=float)
         right = np.array([math.sin(cy), -math.cos(cy), 0.0], dtype=float)
-        target_lookat = p + fwd * 0.55 + right * 0.22 + np.array([0.0, 0.0, 0.25], dtype=float)
+        # Clean over-the-right-shoulder tactical framing so the crosshair sits unobstructed above G1's rifle
+        target_lookat = p + fwd * 0.55 + right * 0.24 + np.array([0.0, 0.0, 0.34], dtype=float)
         if instant:
             state["lookat"] = target_lookat
         else:
-            state["lookat"] = 0.78 * state["lookat"] + 0.22 * target_lookat
+            alpha = 1.0 - math.exp(-16.0 * dt)
+            state["lookat"] = (1.0 - alpha) * state["lookat"] + alpha * target_lookat
 
         cam.type = mujoco.mjtCamera.mjCAMERA_FREE
         cam.lookat[:] = state["lookat"]
         cam.azimuth = math.degrees(cy) + state["cam_recoil_az"]
-        cam.elevation = float(
-            np.clip(-15.0 + 0.55 * math.degrees(state["pitch"]) + state["cam_recoil_el"], -35.0, 20.0)
+        cam.elevation = float(np.clip(math.degrees(state["cam_el"]) + state["cam_recoil_el"], -38.0, 28.0))
+
+    def _compute_crosshair_ray() -> tuple[np.ndarray, np.ndarray]:
+        """Return exact un-recoiled center-screen `(cam_eye, cam_dir)` in world coordinates."""
+        az_r = state["cam_yaw"] if state["tpv"] else math.radians(float(cam.azimuth))
+        el_r = state["cam_el"] if state["tpv"] else math.radians(float(cam.elevation))
+        c_dir = np.array(
+            [math.cos(el_r) * math.cos(az_r), math.cos(el_r) * math.sin(az_r), math.sin(el_r)],
+            dtype=np.float64,
         )
+        c_eye = np.asarray(cam.lookat, dtype=np.float64) - float(cam.distance) * c_dir
+        return c_eye, c_dir
 
     render_data.qpos[:] = sim_env.mj_data.qpos
     mujoco.mj_forward(mj_model, render_data)
@@ -674,7 +881,7 @@ def run_gameplay_viewer(
 
             glfw.poll_events()
 
-            # Snapshot qpos from physics thread into local render_data BEFORE shooting so muzzle pos is exact
+            # Snapshot qpos from physics thread into local render_data BEFORE shooting/aiming
             render_data.qpos[:] = sim_env.mj_data.qpos
             mujoco.mj_forward(mj_model, render_data)
 
@@ -688,6 +895,22 @@ def run_gameplay_viewer(
 
             # Advance ballistic tracer bullets, trails, muzzle flash, and splash particles
             bullets.step(render_data, dt)
+
+            # Scan live 360° Livox Mid-360 LiDAR at ~30 Hz (~1.5 ms CPU) & Head RGB-D at ~15 Hz
+            if lidar_3d.available and (now - last_lidar_t) >= lidar_interval:
+                last_lidar_t = now
+                lidar_terrain = lidar_3d.scan(render_data)
+            if head_rgbd is not None and head_rgbd.available and (now - last_rgbd_t) >= rgbd_interval:
+                last_rgbd_t = now
+                rgbd_terrain = head_rgbd.capture(render_data, ctx)
+
+            # Fuse terrain labels: if either LiDAR or RGB-D detects STAIRS or RAMP, prioritize it
+            if lidar_terrain.label != "FLAT":
+                terrain_info = lidar_terrain
+            elif rgbd_terrain.label != "FLAT":
+                terrain_info = rgbd_terrain
+            else:
+                terrain_info = lidar_terrain if lidar_3d.available else rgbd_terrain
 
             # Read live continuous key-hold states (zero key-repeat stutter, real Shift sprint!)
             move_x = 0.0
@@ -721,6 +944,83 @@ def run_gameplay_viewer(
             state["mouse_dx"] = 0.0
             state["mouse_dy"] = 0.0
 
+            # Rotate smooth over-the-shoulder FPS crosshair camera directly with mouse or Q/E/U/J
+            if state["tpv"]:
+                if state["mouse_locked"]:
+                    if mdx != 0.0:
+                        state["cam_yaw"] = math.atan2(
+                            math.sin(state["cam_yaw"] - mdx * 0.0038),
+                            math.cos(state["cam_yaw"] - mdx * 0.0038),
+                        )
+                    if mdy != 0.0:
+                        state["cam_el"] = float(np.clip(state["cam_el"] - mdy * 0.0030, -0.50, 0.44))
+                if turn != 0.0:
+                    state["cam_yaw"] = math.atan2(
+                        math.sin(state["cam_yaw"] + turn * 1.45 * dt),
+                        math.cos(state["cam_yaw"] + turn * 1.45 * dt),
+                    )
+                if pitch_key != 0.0:
+                    state["cam_el"] = float(np.clip(state["cam_el"] - pitch_key * 1.05 * dt, -0.50, 0.44))
+
+            # Update camera BEFORE crosshair raycast so reticle & rifle target are 100% frame-synced
+            _update_tpv(dt, instant=False)
+
+            # Exact 3D world point under the center-screen crosshair (zero parallax error!)
+            cam_eye, cam_dir = _compute_crosshair_ray()
+            start_d = max(0.4, float(cam.distance) - 0.15) if state["tpv"] else 0.15
+            _, target_world, range_m = _raycast_arena(
+                mj_model, render_data, cam_eye, cam_dir, bullets.robot_bodies, start_dist=start_d, max_dist=60.0
+            )
+            state["crosshair_range_m"] = range_m
+
+            # Closed-loop 3D M4A1 barrel-to-crosshair aim solver (works in BOTH SONIC and Unified/Stair!)
+            R_pel_now = render_data.xmat[pelvis_id].reshape(3, 3)
+            pelvis_yaw_now = math.atan2(float(R_pel_now[1, 0]), float(R_pel_now[0, 0]))
+            muzzle_pos, barrel_fwd, _, _ = bullets.get_muzzle_frame(render_data)
+            des_vec = target_world - muzzle_pos
+            des_dist = float(np.linalg.norm(des_vec))
+            if des_dist > 0.35:
+                des_dir = des_vec / des_dist
+            else:
+                des_dir = cam_dir
+
+            des_yaw = math.atan2(float(des_dir[1]), float(des_dir[0]))
+            des_pitch = math.asin(float(np.clip(des_dir[2], -0.92, 0.92)))  # + = UP
+            act_yaw = math.atan2(float(barrel_fwd[1]), float(barrel_fwd[0]))
+            act_pitch = math.asin(float(np.clip(barrel_fwd[2], -0.92, 0.92)))  # + = UP
+
+            err_pitch = des_pitch - act_pitch
+            err_yaw = math.atan2(math.sin(des_yaw - act_yaw), math.cos(des_yaw - act_yaw))
+            state["crosshair_err_deg"] = math.degrees(math.hypot(err_pitch, err_yaw))
+
+            # Integrate smooth closed-loop trim only when rifle hold is active and NOT recoiling
+            # (eliminates rifle sag, camera parallax, crouch height shift, and ramp/stair pitch lean!)
+            band = getattr(sim_env, "elastic_band", None)
+            is_grounded = (band is None) or (not band.enable)
+            not_recoiling = (now - state["last_shot_t"]) > 0.22 and abs(state["cam_recoil_el"]) < 0.35
+            stair_active = (stair_router is not None) and (stair_router.active_policy == "STAIR")
+            if state["tpv"] and state["rifle_hold"] and not_recoiling and (state["policy_started"] or stair_active) and is_grounded:
+                # Fast PI convergence onto crosshair (only integrate yaw trim within waist_yaw reachable cone)
+                pel_to_des = math.atan2(math.sin(des_yaw - pelvis_yaw_now), math.cos(des_yaw - pelvis_yaw_now))
+                state["trim_pitch"] = float(np.clip(state["trim_pitch"] - 4.5 * err_pitch * dt, -0.45, 0.45))
+                if abs(pel_to_des) < 0.48:
+                    state["trim_yaw"] = float(np.clip(state["trim_yaw"] + 3.5 * err_yaw * dt, -0.35, 0.35))
+                else:
+                    state["trim_yaw"] *= math.exp(-3.0 * dt)
+            elif not state["rifle_hold"]:
+                state["trim_pitch"] *= math.exp(-4.0 * dt)
+                state["trim_yaw"] *= math.exp(-4.0 * dt)
+
+            yaw_from_pelvis = math.atan2(math.sin(des_yaw - pelvis_yaw_now), math.cos(des_yaw - pelvis_yaw_now))
+            p_kick = -0.65 * err_pitch if not_recoiling else 0.0
+            y_kick = 0.55 * err_yaw if (not_recoiling and abs(yaw_from_pelvis) < 0.48) else 0.0
+            cmd_aim_pitch = float(np.clip(-des_pitch + state["trim_pitch"] + p_kick, -0.62, 0.52))
+            cmd_aim_yaw = float(np.clip(yaw_from_pelvis + state["trim_yaw"] + y_kick, -0.52, 0.52))
+            state["aim_pitch"] = cmd_aim_pitch
+            state["aim_yaw"] = des_yaw
+
+            # Stream crosshair-convergent aim + continuous WASD/Sprint inputs to ZMQ SONIC controller
+            use_crosshair_ctrl = state["tpv"] and state["show_crosshair"]
             pkt = {
                 "move_x": move_x,
                 "move_y": move_y,
@@ -730,37 +1030,141 @@ def run_gameplay_viewer(
                 "mouse_dx": mdx,
                 "mouse_dy": mdy,
                 "events": events,
+                "crosshair_active": use_crosshair_ctrl,
+                "aim_facing_yaw": des_yaw,
+                "aim_waist_yaw": cmd_aim_yaw,
+                "aim_pitch_cmd": cmd_aim_pitch,
             }
             try:
                 sock.sendto(json.dumps(pkt).encode("utf-8"), udp_target)
             except OSError:
                 pass
 
-            _update_tpv(dt, instant=False)
+            if stair_router is not None:
+                # Dual-zone leg turning toward crosshair:
+                #   - Instant upper-body waist_yaw snaps rifle onto crosshair across ±28 deg
+                #   - Beyond deadzone (20 deg walking, 10 deg standing), legs smoothly turn to follow!
+                deadzone = 0.35 if abs(move_x) > 0.1 else 0.17
+                if abs(yaw_from_pelvis) > deadzone:
+                    excess = math.copysign(abs(yaw_from_pelvis) - deadzone, yaw_from_pelvis)
+                    auto_turn = float(np.clip(2.4 * excess, -1.0, 1.0))
+                else:
+                    auto_turn = 0.0
+                stair_turn = float(np.clip(auto_turn if abs(auto_turn) > abs(turn) else turn, -1.0, 1.0))
+
+                if state["stance"] == "CROUCH":
+                    target_h = state["crouch_height"]
+                elif state["stance"] == "KNEEL":
+                    target_h = float(stair_router.router_cfg.get("kneel_height_m", 0.48))
+                else:
+                    target_h = float(stair_router.router_cfg.get("stand_height_m", 0.74))
+                stair_router.update_perception(
+                    terrain_info.label,
+                    None,
+                    move_x=move_x,
+                    move_y=move_y,
+                    turn=stair_turn,
+                    sprint=sprint,
+                    stance_height=target_h,
+                    aim_pitch=cmd_aim_pitch,
+                    aim_yaw=cmd_aim_yaw,
+                    rifle_hold=state["rifle_hold"],
+                )
 
             fb_w, fb_h = glfw.get_framebuffer_size(window)
             viewport = mujoco.MjrRect(0, 0, fb_w, fb_h)
+            mujoco.mjr_setBuffer(mujoco.mjtFramebuffer.mjFB_WINDOW.value, ctx)
             mujoco.mjv_updateScene(
                 mj_model, render_data, opt, None, cam, mujoco.mjtCatBit.mjCAT_ALL.value, scene
             )
             bullets.render_to_scene(scene, render_data)
+            if state["show_lidar_3d"] and lidar_3d.available:
+                lidar_3d.render_points_to_scene(scene, render_data, stride=2)
             mujoco.mjr_render(viewport, scene, ctx)
 
+            # Center-screen tactical FPS crosshair + live projected M4A1 barrel-convergence pip (toggle X)
+            if state["show_crosshair"] and state["tpv"] and fb_w >= 200 and fb_h >= 200:
+                _, barrel_hit_w, _ = _raycast_arena(
+                    mj_model, render_data, muzzle_pos, barrel_fwd, bullets.robot_bodies, start_dist=0.04, max_dist=60.0
+                )
+                barrel_pip_xy = _project_world_to_pixel(scene, barrel_hit_w, fb_w, fb_h)
+                bloom_px = int(round(abs(state["cam_recoil_el"]) * 2.4))
+                crosshair.draw(
+                    ctx,
+                    fb_w,
+                    fb_h,
+                    bloom_px=bloom_px,
+                    locked_mode=state["mouse_locked"],
+                    barrel_pip_xy=barrel_pip_xy,
+                )
+
+            # Top-right GPU-accelerated Head RGB-D Picture-in-Picture overlay (toggle with F2)
+            if (
+                state["show_rgbd_pip"]
+                and head_rgbd is not None
+                and head_rgbd.available
+                and fb_w >= 400
+                and fb_h >= 260
+            ):
+                pip_w = min(260, fb_w // 4)
+                pip_h = int(pip_w * 0.75)
+                pip_rect = mujoco.MjrRect(fb_w - pip_w - 14, fb_h - pip_h - 14, pip_w, pip_h)
+                mujoco.mjr_render(pip_rect, head_rgbd.scene, ctx)
+                pip_lbl = f"HEAD RGB-D: {terrain_info.label}"
+                if terrain_info.label.startswith("STAIRS"):
+                    pip_lbl += f" ({terrain_info.step_height_m*100:.0f}cm)"
+                elif terrain_info.label.startswith("RAMP"):
+                    pip_lbl += f" ({terrain_info.slope_deg:+.0f}deg)"
+                mujoco.mjr_overlay(
+                    mujoco.mjtFont.mjFONT_NORMAL.value,
+                    mujoco.mjtGridPos.mjGRID_TOPRIGHT.value,
+                    pip_rect,
+                    pip_lbl,
+                    "",
+                    ctx,
+                )
+
+            # Bottom-right 360° Livox Mid-360 LiDAR Radar Minimap PiP (toggle with F3)
+            if state["show_lidar_pip"] and lidar_3d.available and fb_w >= 420 and fb_h >= 340:
+                radar_sz = min(176, fb_h // 4)
+                radar_rect = mujoco.MjrRect(fb_w - radar_sz - 14, 14, radar_sz, radar_sz)
+                lidar_3d.draw_radar_overlay(render_data, radar_rect, range_m=6.0)
+                cov_pct = int(round(stair_router.last_sensor_coverage * 100.0)) if stair_router is not None else 100
+                mujoco.mjr_overlay(
+                    mujoco.mjtFont.mjFONT_NORMAL.value,
+                    mujoco.mjtGridPos.mjGRID_TOPRIGHT.value,
+                    radar_rect,
+                    f"360 LiDAR ({lidar_3d.last_hit_count} pts | {cov_pct}%)",
+                    "",
+                    ctx,
+                )
+
             if state["show_hud"]:
-                band = getattr(sim_env, "elastic_band", None)
                 band_str = "HANGING (press 9)" if (band is not None and band.enable) else "GROUNDED"
                 cam_str = "3RD-PERSON" if state["tpv"] else "FREE ORBIT"
                 mouse_str = "LOCKED (LMB Shoot | Esc Unlock)" if state["mouse_locked"] else "CLICK or M to lock aim"
                 sprint_str = " | SPRINTING" if (sprint and (move_x != 0 or move_y != 0)) else ""
                 pol_str = "ACTIVE" if state["policy_started"] else "PRESS ] TO START"
+                router_str = stair_router.status_summary() if stair_router is not None else "SONIC"
+                cov_str = (
+                    f"{int(round(stair_router.last_sensor_coverage * 100.0))}%"
+                    if stair_router is not None
+                    else "N/A"
+                )
+                terr_extra = (
+                    f" (step {terrain_info.step_height_m*100:.0f}cm)"
+                    if terrain_info.label.startswith("STAIRS")
+                    else (f" ({terrain_info.slope_deg:+.0f}deg)" if terrain_info.label.startswith("RAMP") else "")
+                )
                 top_left = (
                     f"GNDM PAINTBALL | {pol_str} | {band_str}{sprint_str}\n"
-                    f"M4A1: {state['fire_mode']} (B) | Shots: {bullets.shots_fired} | Hits: {bullets.hits}\n"
+                    f"M4A1: {state['fire_mode']} (B) | Shots: {bullets.shots_fired} | Hits: {bullets.hits} | Range: {state['crosshair_range_m']:.1f}m (err {state['crosshair_err_deg']:.1f}deg)\n"
+                    f"360 LiDAR + RGB-D: {terrain_info.label}{terr_extra} ({cov_str}) | Policy: {router_str} (G)\n"
                     f"Camera: {cam_str} | Mouse: {mouse_str}"
                 )
                 bot_left = (
-                    "LMB / F: Shoot | B: Auto/Semi | WASD: Move | Shift: Sprint | Mouse: Aim | C/Space: Crouch | K: Kneel\n"
-                    "Click/M: Lock Mouse | Esc: Unlock | F11: Fullscreen | V: Camera | 9: Drop | ]: Start | F1: HUD"
+                    "LMB/F: Shoot | B: Auto/Semi | WASD: Move | Shift: Sprint | Mouse: Aim Crosshair | C/Space: Crouch | K: Kneel\n"
+                    "X: Crosshair | F2: RGB-D | F3: LiDAR Radar | L: 3D LiDAR | G: Route | F11: Fullscreen | V: Cam | 9: Drop | ]: Start"
                 )
                 mujoco.mjr_overlay(
                     mujoco.mjtFont.mjFONT_NORMAL.value,

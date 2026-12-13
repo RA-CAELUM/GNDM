@@ -275,7 +275,8 @@ class ControllerState:
     stance: str = "stand"  # "stand" | "crouch" | "kneel"
     stand_mode: int = MODE_WALK
     crouch_height: float = 0.48
-    aim_pitch_offset: float = 0.0  # radians added to waist_pitch_joint (neg = aim up)
+    aim_pitch_offset: float = 0.0  # radians (neg = aim up; split 28% waist_pitch + 72% L/R shoulders)
+    aim_waist_yaw: float = 0.0     # radians added to waist_yaw_joint for instant crosshair snap
     recoil_pitch: float = 0.0      # transient upward muzzle-climb kick (neg = nose up)
     recoil_yaw: float = 0.0        # transient horizontal recoil bounce
     recoil_cfg: dict[str, float] = field(default_factory=lambda: dict(DEFAULT_RIFLE_CONFIG["recoil"]))
@@ -293,15 +294,18 @@ class ControllerState:
 
     def target_upper_body(self) -> np.ndarray:
         pose = self.base_upper_body.copy()
-        # Pitch waist_pitch_joint (index 2) so torso + both arms + rifle tilt rigidly
-        # together, keeping the left 5-finger C-clamp locked onto the quad-rail handguard.
-        pose[0] = float(np.clip(pose[0] + self.recoil_yaw, -0.35, 0.35))
-        pose[2] = float(np.clip(pose[2] + self.aim_pitch_offset + self.recoil_pitch, -0.42, 0.45))
-        # Subtle coordinated shoulder recoil kick (both arms lift together with the rifle!)
+        # Apply horizontal crosshair fine-aim + recoil bounce on waist_yaw (index 0)
+        pose[0] = float(np.clip(pose[0] + self.aim_waist_yaw + self.recoil_yaw, -0.52, 0.52))
+        # Split vertical crosshair aiming: 28% waist_pitch (clamped for balance) + 72% coordinated
+        # L/R shoulder_pitch (indices 3 & 4) so torso stays balanced AND the 5-finger C-clamp
+        # moves rigidly with the rifle across ±28 deg!
+        wp_delta = float(np.clip(0.28 * self.aim_pitch_offset, -0.22, 0.22))
+        sh_delta = 0.72 * self.aim_pitch_offset
+        pose[2] = float(np.clip(pose[2] + wp_delta + self.recoil_pitch, -0.42, 0.45))
         sh_ratio = float(self.recoil_cfg.get("kinematic_shoulder_ratio", 0.35))
-        if self.recoil_pitch != 0.0 and sh_ratio != 0.0:
-            pose[3] = float(np.clip(pose[3] + sh_ratio * self.recoil_pitch, -2.0, 0.5))
-            pose[4] = float(np.clip(pose[4] + sh_ratio * self.recoil_pitch, -1.5, 0.5))
+        sh_recoil = sh_ratio * self.recoil_pitch
+        pose[3] = float(np.clip(pose[3] + sh_delta + sh_recoil, -2.2, 0.7))
+        pose[4] = float(np.clip(pose[4] + sh_delta + sh_recoil, -2.2, 0.7))
         return pose
 
     def apply_recoil_kick(self) -> None:
@@ -380,6 +384,7 @@ class ControllerState:
             self.aim_pitch_offset = round(min(0.40, self.aim_pitch_offset + 0.04), 3)
         elif tok in ("h", "H"):
             self.aim_pitch_offset = 0.0
+            self.aim_waist_yaw = 0.0
         return None
 
     def apply_mouse_delta(
@@ -772,25 +777,37 @@ def main() -> int:
                     elif ev == "stop":
                         stop_requested = True
 
+            crosshair_driven = False
             if latest_glfw_pkt is not None:
                 mx = float(latest_glfw_pkt.get("move_x", 0.0))
                 my = float(latest_glfw_pkt.get("move_y", 0.0))
                 sp = bool(latest_glfw_pkt.get("sprint", False))
                 if state.apply_continuous_move(mx, my, sp):
                     move_key_pressed = True
-                turn_val = float(latest_glfw_pkt.get("turn", 0.0))
-                if turn_val != 0.0:
-                    state.facing_angle += turn_val * 2.2 * dt
-                pitch_val = float(latest_glfw_pkt.get("pitch_key", 0.0))
-                if pitch_val != 0.0:
-                    state.aim_pitch_offset = float(
-                        np.clip(state.aim_pitch_offset + pitch_val * 0.9 * dt, -0.35, 0.40)
+                if bool(latest_glfw_pkt.get("crosshair_active", False)):
+                    # Direct closed-loop crosshair-convergent aiming from gameplay_viewer!
+                    crosshair_driven = True
+                    state.facing_angle = float(latest_glfw_pkt.get("aim_facing_yaw", state.facing_angle))
+                    state.aim_waist_yaw = float(
+                        np.clip(float(latest_glfw_pkt.get("aim_waist_yaw", 0.0)), -0.52, 0.52)
                     )
+                    state.aim_pitch_offset = float(
+                        np.clip(float(latest_glfw_pkt.get("aim_pitch_cmd", state.aim_pitch_offset)), -0.62, 0.52)
+                    )
+                else:
+                    turn_val = float(latest_glfw_pkt.get("turn", 0.0))
+                    if turn_val != 0.0:
+                        state.facing_angle += turn_val * 2.2 * dt
+                    pitch_val = float(latest_glfw_pkt.get("pitch_key", 0.0))
+                    if pitch_val != 0.0:
+                        state.aim_pitch_offset = float(
+                            np.clip(state.aim_pitch_offset + pitch_val * 0.9 * dt, -0.45, 0.45)
+                        )
 
-            # 2. Poll X11 cursor delta only when GLFW window isn't already sending mouse-lock deltas
+            # 2. Poll X11 cursor delta only when GLFW window isn't already driving crosshair / mouse-lock
             x11_dx, x11_dy = (
                 (0, 0)
-                if (got_glfw_pkt and (glfw_mouse_dx != 0.0 or glfw_mouse_dy != 0.0))
+                if (crosshair_driven or (got_glfw_pkt and (glfw_mouse_dx != 0.0 or glfw_mouse_dy != 0.0)))
                 else (x11_mouse.poll_delta() if state.mouse_aim else (0, 0))
             )
             sgr_dx, sgr_dy = 0, 0
@@ -845,18 +862,19 @@ def main() -> int:
                 if pending_esc and (time.monotonic() - esc_timestamp) > 0.035:
                     pending_esc = b""
 
-            # Prefer GLFW mouse-lock deltas (360° FPS aim) -> X11 pixel deltas -> terminal SGR deltas
-            if glfw_mouse_dx != 0.0 or glfw_mouse_dy != 0.0:
-                state.apply_mouse_delta(
-                    glfw_mouse_dx, glfw_mouse_dy, args.mouse_yaw_sens, args.mouse_pitch_sens
-                )
-            elif x11_dx != 0 or x11_dy != 0:
-                state.apply_mouse_delta(x11_dx, x11_dy, args.mouse_yaw_sens, args.mouse_pitch_sens)
-            elif sgr_dx != 0 or sgr_dy != 0:
-                # Terminal cell is ~9x18 px -> scale cell deltas to match pixel sensitivity
-                state.apply_mouse_delta(
-                    sgr_dx * 9.0, sgr_dy * 18.0, args.mouse_yaw_sens, args.mouse_pitch_sens
-                )
+            # Prefer direct crosshair aiming -> GLFW mouse deltas -> X11 deltas -> terminal SGR deltas
+            if not crosshair_driven:
+                if glfw_mouse_dx != 0.0 or glfw_mouse_dy != 0.0:
+                    state.apply_mouse_delta(
+                        glfw_mouse_dx, glfw_mouse_dy, args.mouse_yaw_sens, args.mouse_pitch_sens
+                    )
+                elif x11_dx != 0 or x11_dy != 0:
+                    state.apply_mouse_delta(x11_dx, x11_dy, args.mouse_yaw_sens, args.mouse_pitch_sens)
+                elif sgr_dx != 0 or sgr_dy != 0:
+                    # Terminal cell is ~9x18 px -> scale cell deltas to match pixel sensitivity
+                    state.apply_mouse_delta(
+                        sgr_dx * 9.0, sgr_dy * 18.0, args.mouse_yaw_sens, args.mouse_pitch_sens
+                    )
 
             # Advance controller state and publish 50 Hz planner packet
             plan = state.step(dt, move_key_pressed)

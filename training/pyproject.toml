@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gndm-train"
+version = "0.1.0"
+description = "Unified perceptive loco-manipulation RL training tasks for GNDM Unitree G1 (mjlab / MuJoCo-Warp)"
+requires-python = ">=3.11"
+dependencies = [
+    "pyyaml>=6.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["gndm_train*"]

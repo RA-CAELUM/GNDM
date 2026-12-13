@@ -630,6 +630,17 @@ def main() -> None:
         default=5557,
         help="Localhost UDP port for forwarding gameplay window WASD/Shift/Mouse input (default: 5557)",
     )
+    parser.add_argument(
+        "--stair-config",
+        type=Path,
+        default=REPO_ROOT / "sim" / "configs" / "stair_policy_config.yaml",
+        help="Path to stair policy router YAML (default: sim/configs/stair_policy_config.yaml)",
+    )
+    parser.add_argument(
+        "--no-rgbd",
+        action="store_true",
+        help="Disable head RGB-D depth sensor & PiP overlay in gameplay window",
+    )
     args = parser.parse_args()
 
     scene_key = "two-level" if args.scene in ("two-level", "two_level") else "flat"
@@ -811,14 +822,30 @@ def main() -> None:
     print("=" * 68, flush=True)
 
     if use_gameplay_viewer:
-        import sys
         import threading
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         from gameplay_viewer import run_gameplay_viewer
+        from policies.stair_policy_router import StairPolicyRouter
+
+        # Attach modular Policy Router (blends GEAR-SONIC <-> pretrained G1 stair ONNX/PT policy
+        # inside compute_body_torques while preserving G1's 17-DOF C-clamp rifle stance!)
+        sim_env = sim.sim_env
+        stair_router = StairPolicyRouter(
+            sim_env.mj_model,
+            config_path=args.stair_config,
+            rifle_pose_path=pose_path,
+        )
+        orig_compute_body_torques = sim_env.compute_body_torques
+        router_dt = float(sim_env.mj_model.opt.timestep)
+
+        def _routed_compute_body_torques() -> np.ndarray:
+            sonic_torques = orig_compute_body_torques()
+            return stair_router.blend_torques(sim_env.mj_data, sonic_torques, router_dt)
+
+        sim_env.compute_body_torques = _routed_compute_body_torques
 
         # Hook crisp 500 Hz physical recoil impulses into sim_env.sim_step() so G1's
         # arms, shoulders, and SONIC balance policy physically absorb each shot's kick!
-        sim_env = sim.sim_env
         rifle_body_id = mujoco.mj_name2id(sim_env.mj_model, mujoco.mjtObj.mjOBJ_BODY, "m4a1_rifle")
         torso_body_id = mujoco.mj_name2id(sim_env.mj_model, mujoco.mjtObj.mjOBJ_BODY, "torso_link")
         recoil_cfg = rifle_cfg["recoil"]
@@ -887,6 +914,8 @@ def main() -> None:
             fullscreen=args.fullscreen,
             udp_port=args.input_port,
             rifle_cfg=rifle_cfg,
+            enable_rgbd=not args.no_rgbd,
+            stair_router=stair_router,
             on_fire=_trigger_recoil_impulse,
             on_close=sim.close,
         )
