@@ -85,6 +85,7 @@ class LoadedRLPolicy:
         self._torch_model = None
         self.expected_obs_dim: int | None = None
         self.expected_act_dim: int | None = None
+        self.meta: dict[str, str] = {}
 
         suffix = checkpoint_path.suffix.lower()
         if suffix == ".onnx":
@@ -100,6 +101,7 @@ class LoadedRLPolicy:
                 self.expected_obs_dim = int(inp.shape[-1])
             if len(out.shape) >= 2 and isinstance(out.shape[-1], int):
                 self.expected_act_dim = int(out.shape[-1])
+            self.meta = dict(self._ort_session.get_modelmeta().custom_metadata_map)
             self.backend = "onnxruntime"
         elif suffix in (".pt", ".pth"):
             import torch
@@ -144,6 +146,7 @@ class StairPolicyRouter:
             self.cfg.get("checkpoint_path", "policies/checkpoints/g1_rough_isaaclab/policy.onnx")
         )
         self.policy: LoadedRLPolicy | None = None
+        self.hurdle_policy: LoadedRLPolicy | None = None
         self.load_error: str | None = None
         if self.checkpoint_path.exists():
             try:
@@ -163,6 +166,95 @@ class StairPolicyRouter:
                 flush=True,
             )
 
+        # Optional specialist pure-RL hurdling policy (12-DOF legacy fallback)
+        self.athletic_policy: LoadedRLPolicy | None = None
+        self._athletic_scale_29 = np.array([0.25] * 15 + [0.35] * 4 + [0.15] * 3 + [0.35] * 4 + [0.15] * 3, dtype=np.float64)
+        self._athletic_kps_29 = np.array(
+            [100, 100, 100, 150, 40, 40, 100, 100, 100, 150, 40, 40, 80, 60, 60,
+             40, 40, 40, 40, 20, 20, 20, 40, 40, 40, 40, 20, 20, 20],
+            dtype=np.float64,
+        )
+        self._athletic_kds_29 = np.array(
+            [3.5, 4.5, 3.5, 4.5, 2.0, 2.0, 3.5, 4.5, 3.5, 4.5, 2.0, 2.0, 4.0, 3.5, 3.5,
+             2.5, 2.5, 2.5, 2.5, 1.2, 1.2, 1.2, 2.5, 2.5, 2.5, 2.5, 1.2, 1.2, 1.2],
+            dtype=np.float64,
+        )
+        self._athletic_default_29: np.ndarray | None = None
+        self._athletic_last_action = np.zeros(29, dtype=np.float64)
+
+        athletic_ckpt = _resolve_path(
+            self.cfg.get("athletic_checkpoint_path", "policies/checkpoints/gndm_athletic/policy.onnx")
+        )
+        if athletic_ckpt.exists():
+            try:
+                ap = LoadedRLPolicy(athletic_ckpt)
+                if ap.expected_act_dim == 29:
+                    self.athletic_policy = ap
+                    self._parse_athletic_metadata(ap.meta)
+                    print(
+                        f"[StairRouter] Loaded 29-DOF General/Athletic policy: {athletic_ckpt.parent.name}/{athletic_ckpt.name} "
+                        f"(obs_dim={ap.expected_obs_dim}, act_dim={ap.expected_act_dim})",
+                        flush=True,
+                    )
+            except Exception as exc:
+                print(f"[StairRouter] WARNING: failed to load athletic policy {athletic_ckpt}: {exc}", flush=True)
+
+        hurdle_ckpt = _resolve_path(
+            self.cfg.get("hurdle_checkpoint_path", "policies/checkpoints/gndm_hurdle/policy.onnx")
+        )
+        if hurdle_ckpt.exists():
+            try:
+                hp = LoadedRLPolicy(hurdle_ckpt)
+                if self.policy is None or hp.expected_obs_dim == self.policy.expected_obs_dim:
+                    self.hurdle_policy = hp
+                    print(
+                        f"[StairRouter] Loaded specialist RL hurdling policy: {hurdle_ckpt.parent.name}/{hurdle_ckpt.name} "
+                        f"(obs_dim={hp.expected_obs_dim}, act_dim={hp.expected_act_dim})",
+                        flush=True,
+                    )
+            except Exception as exc:
+                print(f"[StairRouter] WARNING: failed to load hurdling policy {hurdle_ckpt}: {exc}", flush=True)
+
+        # General Soldier physical foot-KICK breaching skill (29-DOF RL, `GNDM-Soldier-Kick-G1-v0`).
+        # Drives ONLY actuator PD targets; the door is breached purely through foot<->kickplate contact.
+        self.kick_policy: LoadedRLPolicy | None = None
+        self._kick_scale_29 = self._athletic_scale_29.copy()
+        self._kick_kps_29 = self._athletic_kps_29.copy()
+        self._kick_kds_29 = self._athletic_kds_29.copy()
+        self._kick_default_29: np.ndarray | None = None
+        kick_ckpt = _resolve_path(
+            self.cfg.get("kick_checkpoint_path", "policies/checkpoints/gndm_soldier_kick/policy.onnx")
+        )
+        if kick_ckpt.exists():
+            try:
+                kp_pol = LoadedRLPolicy(kick_ckpt)
+                if kp_pol.expected_act_dim == 29:
+                    self.kick_policy = kp_pol
+                    self._parse_kick_metadata(kp_pol.meta)
+                    print(
+                        f"[StairRouter] Loaded 29-DOF General Soldier KICK skill: {kick_ckpt.parent.name}/{kick_ckpt.name} "
+                        f"(obs_dim={kp_pol.expected_obs_dim}, act_dim={kp_pol.expected_act_dim})",
+                        flush=True,
+                    )
+            except Exception as exc:
+                print(f"[StairRouter] WARNING: failed to load kick skill {kick_ckpt}: {exc}", flush=True)
+        self._kick_mode: bool = False
+        self._kick_t: float = 0.0
+        self._kick_trigger_t: float = 0.4
+        self._kick_duration_s: float = 1.0
+        self._kick_post_s: float = 1.2
+        self._kick_target_w = np.zeros(3, dtype=np.float64)
+        self._kick_target_fixed = False
+        # Trained strike-target band in the pelvis yaw frame (GNDM-Soldier-Kick-Robust-G1-v0: x 0.50-0.75 m)
+        _rx = self.cfg.get("kick_reach_x_range", (0.50, 0.75))
+        self._kick_reach_x = (float(_rx[0]), float(_rx[1]))
+        self._kick_reach_y = (-0.26, -0.06)
+        self._kick_floor_z: float = 0.0
+        self._kick_last_action = np.zeros(29, dtype=np.float64)
+        self._kick_target_29: np.ndarray | None = None
+        self._kick_last_infer_t: float = -1.0
+        self.kicks_completed: int = 0
+
         # Resolve MuJoCo qpos/qvel indices for G1's 29 body joints
         self._qpos_adr = np.array(
             [mj_model.jnt_qposadr[mujoco.mj_name2id(mj_model, mujoco.mjtObj.mjOBJ_JOINT, n)] for n in BODY_29_MUJOCO_NAMES],
@@ -177,9 +269,36 @@ class StairPolicyRouter:
         if self._torso_id < 0:
             self._torso_id = self._pelvis_id
 
-        # Collect all body IDs belonging to G1 + rifle so downward raycasts hit only world terrain
+        # Physical M4A1 hand vs back-sling body/geom IDs for live COMBAT <-> GENERAL mode switching!
+        self._rifle_hand_bid = mujoco.mj_name2id(mj_model, mujoco.mjtObj.mjOBJ_BODY, "m4a1_rifle")
+        self._rifle_slung_bid = mujoco.mj_name2id(mj_model, mujoco.mjtObj.mjOBJ_BODY, "m4a1_rifle_slung")
+        self._weld_eq_id = mujoco.mj_name2id(mj_model, mujoco.mjtObj.mjOBJ_EQUALITY, "left_hand_handguard")
+        self._rifle_hand_geoms: list[int] = []
+        self._rifle_slung_geoms: list[int] = []
+        for gid in range(mj_model.ngeom):
+            gname = mujoco.mj_id2name(mj_model, mujoco.mjtObj.mjOBJ_GEOM, gid) or ""
+            bid = int(mj_model.geom_bodyid[gid])
+            if self._rifle_hand_bid >= 0 and bid == self._rifle_hand_bid:
+                self._rifle_hand_geoms.append(gid)
+            if (self._rifle_slung_bid >= 0 and bid == self._rifle_slung_bid) or gname.startswith("slung_"):
+                self._rifle_slung_geoms.append(gid)
+        m_hand = float(mj_model.body_mass[self._rifle_hand_bid]) if self._rifle_hand_bid >= 0 else 0.0
+        m_slung = float(mj_model.body_mass[self._rifle_slung_bid]) if self._rifle_slung_bid >= 0 else 0.0
+        self._rifle_real_mass: float = max(m_hand, m_slung, 1.5)
+        self._rifle_real_inertia: np.ndarray = (
+            (mj_model.body_inertia[self._rifle_hand_bid] if m_hand >= m_slung else mj_model.body_inertia[self._rifle_slung_bid]).copy()
+            if (self._rifle_hand_bid >= 0 and self._rifle_slung_bid >= 0)
+            else np.array([0.006, 0.0525, 0.0525], dtype=np.float64)
+        )
+        self._const_tmp_data = mujoco.MjData(mj_model)
+
+        # Collect all body IDs belonging to G1 + rifle (+ pushable movable crates so parkour pushes rather than vaults them)
         self._robot_bodies: set[int] = set()
         for b in range(mj_model.nbody):
+            bname = mujoco.mj_id2name(mj_model, mujoco.mjtObj.mjOBJ_BODY, b) or ""
+            if bname.startswith("movable_crate"):
+                self._robot_bodies.add(b)
+                continue
             cur = b
             while cur > 0:
                 if cur == self._pelvis_id:
@@ -262,6 +381,7 @@ class StairPolicyRouter:
         self._terrain_label = "FLAT"
         self._rgbd_sensor = None
         self._lidar_sensor = None
+        self._offhand = None
         self._last_sensor_coverage: float = 0.0
         self._rgbd_height_scan = np.zeros(187, dtype=np.float32)
         self._rgbd_height_valid = np.zeros(187, dtype=bool)
@@ -276,12 +396,274 @@ class StairPolicyRouter:
         self._aim_yaw: float = 0.0
         self._recoil_pitch: float = 0.0
         self._recoil_yaw: float = 0.0
+        self._last_recoil_t: float = -10.0
+        self._lean_target: float = 0.0
+        self._lean: float = 0.0
+        self._jump_active: bool = False
+        self._jump_prev_req: bool = False
+        self._pending_jump_req: bool = False
+        self._hurdle_mode_rem: float = 0.0
+        # Dual-Mode Tactical State: COMBAT (M4A1 in hands, shooting/aiming) <-> GENERAL (M4A1 slung on back, 29-DOF parkour & 2-handed!)
+        self.rifle_slung: bool = False
+        self._desired_rifle_slung: bool = False
+        self._manual_general_mode: bool = False
+        self._sling_anim_rem: float = 0.0
+        self._sling_anim_dur: float = 0.18
+        self._sling_anim_swapped: bool = True
+        self._auto_sling_parkour_rem: float = 0.0
+        self._draw_relock_rem: float = 0.0
+        self._raw_move_x: float = 0.0
+        self._jump_runup_rem: float = 0.0
+        self._jump_vault_rem: float = 0.0
+        self._jump_follow_rem: float = 0.0
+        self._hurdle_at_takeoff: bool = False
+        self._sprinting: bool = False
+        self._sprint_tuck: float = 0.0
+        self._base_waist_yaw: float | None = None
+        self.stabilize_rifle_gyro: bool = bool(self.router_cfg.get("stabilize_rifle_gyro", True))
         self._rifle_hold_enabled: bool = True
         self._last_action = np.zeros(self.action_dof, dtype=np.float64)
         self._target_29 = np.concatenate([default_legs, self.upper_target_17])
         self._obs_history: deque[list[np.ndarray]] = deque(maxlen=self.history_len)
         self._sim_time = 0.0
         self._last_infer_time = -1.0
+
+    def _parse_athletic_metadata(self, meta: dict[str, str]) -> None:
+        """Read exact 29-DOF action_scale, PD gains, and default_joint_pos directly from ONNX metadata."""
+        def _csv(key: str) -> np.ndarray | None:
+            raw = meta.get(key)
+            if not raw:
+                return None
+            vals = [float(x.strip()) for x in raw.split(",") if x.strip()]
+            return np.asarray(vals, dtype=np.float64) if vals else None
+
+        sc = _csv("action_scale")
+        if sc is not None:
+            self._athletic_scale_29 = sc if sc.shape[0] == 29 else np.full(29, float(sc[0]), dtype=np.float64)
+        kp = _csv("joint_stiffness")
+        if kp is not None and kp.shape[0] == 29:
+            self._athletic_kps_29 = kp
+        kd = _csv("joint_damping")
+        if kd is not None and kd.shape[0] == 29:
+            self._athletic_kds_29 = kd
+        dp = _csv("default_joint_pos")
+        if dp is not None and dp.shape[0] == 29:
+            self._athletic_default_29 = dp
+
+    def _parse_kick_metadata(self, meta: dict[str, str]) -> None:
+        """Read the KICK skill's exact 29-DOF action_scale, PD gains and default pose from ONNX metadata."""
+        def _csv(key: str) -> np.ndarray | None:
+            raw = meta.get(key)
+            if not raw:
+                return None
+            vals = [float(x.strip()) for x in raw.split(",") if x.strip()]
+            return np.asarray(vals, dtype=np.float64) if vals else None
+
+        sc = _csv("action_scale")
+        if sc is not None:
+            self._kick_scale_29 = sc if sc.shape[0] == 29 else np.full(29, float(sc[0]), dtype=np.float64)
+        kp = _csv("joint_stiffness")
+        if kp is not None and kp.shape[0] == 29:
+            self._kick_kps_29 = kp
+        kd = _csv("joint_damping")
+        if kd is not None and kd.shape[0] == 29:
+            self._kick_kds_29 = kd
+        dp = _csv("default_joint_pos")
+        if dp is not None and dp.shape[0] == 29:
+            self._kick_default_29 = dp
+
+    # ------------------------------------------------------------------
+    # Physical KICK skill API (General Soldier breaching)
+    # ------------------------------------------------------------------
+    @property
+    def has_kick_skill(self) -> bool:
+        return self.kick_policy is not None
+
+    @property
+    def is_kick_mode(self) -> bool:
+        """True while the 29-DOF physical foot-kick breaching skill owns all 29 actuators."""
+        return self._kick_mode
+
+    @property
+    def active_skill(self) -> str:
+        """Current high-level skill: KICK | GENERAL (rifle slung, athletic) | COMBAT (rifle in hands)."""
+        if self._kick_mode:
+            return "KICK"
+        return "GENERAL" if self.rifle_slung else "COMBAT"
+
+    @property
+    def kick_phase(self) -> float:
+        return float(np.clip((self._kick_t - self._kick_trigger_t) / max(self._kick_duration_s, 1e-3), 0.0, 1.0))
+
+    def set_kick_target(self, target_w: np.ndarray, floor_z: float | None = None) -> None:
+        """Update the world-frame strike point (e.g. door kickplate) used by the KICK skill observation."""
+        with self._lock:
+            self._kick_target_w = np.asarray(target_w, dtype=np.float64).copy()
+            if floor_z is not None:
+                self._kick_floor_z = float(floor_z)
+
+    def start_kick(
+        self,
+        target_w: np.ndarray,
+        *,
+        floor_z: float = 0.0,
+        pre_s: float = 0.35,
+        duration_s: float = 1.0,
+        post_s: float = 1.2,
+    ) -> bool:
+        """Begin a physical right-foot breaching kick toward `target_w` (requires GENERAL mode / slung rifle)."""
+        with self._lock:
+            if self.kick_policy is None or self._kick_mode:
+                return False
+            if not self.rifle_slung or self._sling_anim_rem > 0.0:
+                return False
+            self._kick_mode = True
+            self._kick_t = 0.0
+            self._kick_trigger_t = float(pre_s)
+            self._kick_duration_s = float(duration_s)
+            self._kick_post_s = float(post_s)
+            self._kick_target_w = np.asarray(target_w, dtype=np.float64).copy()
+            self._kick_target_fixed = False
+            self._kick_floor_z = float(floor_z)
+            self._kick_last_action[:] = 0.0
+            self._kick_target_29 = None
+            self._kick_last_infer_t = -1.0
+            self._cmd_target[:] = 0.0
+            self._cmd_vel[:] = 0.0
+            print("[StairRouter] KICK skill engaged (29-DOF physical foot breach)", flush=True)
+            return True
+
+    def abort_kick(self) -> None:
+        with self._lock:
+            self._end_kick_locked()
+
+    def _end_kick_locked(self) -> None:
+        if self._kick_mode:
+            self._kick_mode = False
+            self.kicks_completed += 1
+            self._athletic_last_action[:] = 0.0
+            self._last_action[:] = 0.0
+            print("[StairRouter] KICK skill complete -> GENERAL", flush=True)
+
+    def _build_kick_observation(self, mj_data: mujoco.MjData) -> np.ndarray:
+        """104-D KICK observation: proprio(99, athletic layout without height scan) + kick command(5)."""
+        q_29 = mj_data.qpos[self._qpos_adr]
+        dq_29 = mj_data.qvel[self._qvel_adr]
+        def_29 = self._kick_default_29 if self._kick_default_29 is not None else self.default_29
+        R = mj_data.xmat[self._pelvis_id].reshape(3, 3)
+        lin_vel_body = R.T @ mj_data.qvel[0:3]
+        ang_vel_body = mj_data.qvel[3:6]
+        proj_grav = R.T @ np.array([0.0, 0.0, -1.0], dtype=np.float64)
+        ph = self.kick_phase
+        active = 1.0 if (self._kick_trigger_t <= self._kick_t < self._kick_trigger_t + self._kick_duration_s) else 0.0
+        p_pel = mj_data.xpos[self._pelvis_id]
+        yaw = math.atan2(float(R[1, 0]), float(R[0, 0]))
+        cy, sy = math.cos(yaw), math.sin(yaw)
+        rel = self._kick_target_w[:2] - p_pel[:2]
+        tx = cy * rel[0] + sy * rel[1]
+        ty = -sy * rel[0] + cy * rel[1]
+        if not self._kick_target_fixed:
+            # Same contract as training (KickBreachCommand): until the trigger the target is a pelvis-frame
+            # preview inside the trained reach band; at the trigger it is frozen in the world.
+            tx = float(np.clip(tx, self._kick_reach_x[0], self._kick_reach_x[1]))
+            ty = float(np.clip(ty, self._kick_reach_y[0], self._kick_reach_y[1]))
+            if self._kick_t >= self._kick_trigger_t:
+                self._kick_target_w[0] = p_pel[0] + cy * tx - sy * ty
+                self._kick_target_w[1] = p_pel[1] + sy * tx + cy * ty
+                self._kick_target_fixed = True
+        tz = float(self._kick_target_w[2]) - self._kick_floor_z
+        kick_cmd = np.array([active, ph, tx, ty, tz], dtype=np.float64)
+        obs = np.concatenate([
+            lin_vel_body,
+            ang_vel_body,
+            proj_grav,
+            q_29 - def_29,
+            dq_29,
+            self._kick_last_action,
+            np.zeros(3, dtype=np.float64),
+            kick_cmd,
+        ]).astype(np.float32)
+        return np.clip(obs, -100.0, 100.0)
+
+    @property
+    def is_general_mode(self) -> bool:
+        """True when GENERAL 29-DOF Robotics / Parkour mode (M4A1 slung on back) is the commanded mode.
+
+        Reflects the mode switch immediately; the physical sling / draw animation may still be running
+        (see `general_mode_ready` / `combat_mode_ready`).
+        """
+        return bool(self._desired_rifle_slung)
+
+    @property
+    def general_mode_ready(self) -> bool:
+        """True once the rifle is physically slung and the sling animation has finished (GENERAL legs active)."""
+        return bool(self.rifle_slung and self._desired_rifle_slung and self._sling_anim_rem <= 0.0)
+
+    @property
+    def combat_mode_ready(self) -> bool:
+        """True once the rifle is physically back in hands and the draw animation has finished (COMBAT active)."""
+        return bool((not self.rifle_slung) and (not self._desired_rifle_slung) and self._sling_anim_rem <= 0.0)
+
+    def set_rifle_slung(self, slung: bool, *, manual: bool = True) -> bool:
+        """Command smooth switch between COMBAT (M4A1 in hands) and GENERAL (M4A1 slung on back)."""
+        with self._lock:
+            want = bool(slung)
+            if manual:
+                self._manual_general_mode = want
+                if not want:
+                    self._auto_sling_parkour_rem = 0.0
+            if want == self._desired_rifle_slung and self._sling_anim_rem <= 0.0:
+                return self.rifle_slung
+            self._desired_rifle_slung = want
+            self._sling_anim_rem = self._sling_anim_dur
+            self._sling_anim_swapped = False
+            mode_str = "GENERAL (Rifle Slung -> 29-DOF Parkour & 2-Handed)" if want else "COMBAT (Drawing M4A1 -> Shooting/Aiming)"
+            print(f"[StairRouter] Switching mode -> {mode_str}", flush=True)
+            return want
+
+    def toggle_rifle_slung(self) -> bool:
+        """Toggle COMBAT <-> GENERAL mode (bound to 'H' / 'Tab' key)."""
+        with self._lock:
+            next_slung = not self._desired_rifle_slung
+        return self.set_rifle_slung(next_slung, manual=True)
+
+    def _apply_rifle_sling_state(self, mj_data: mujoco.MjData, slung: bool) -> None:
+        """Atomically swap visual alpha, real 1.5 kg body mass, and handguard weld between hand & back mount."""
+        self.rifle_slung = bool(slung)
+        for gid in self._rifle_hand_geoms:
+            self.mj_model.geom_rgba[gid, 3] = 0.0 if slung else 1.0
+        for gid in self._rifle_slung_geoms:
+            self.mj_model.geom_rgba[gid, 3] = 1.0 if slung else 0.0
+
+        # Physically move the real 1.5 kg M4A1 mass between right_wrist_yaw_link and torso_link!
+        if self._rifle_hand_bid >= 0 and self._rifle_slung_bid >= 0:
+            tiny_m = 0.005
+            tiny_i = np.array([2.0e-5, 1.75e-4, 1.75e-4], dtype=np.float64)
+            if slung:
+                self.mj_model.body_mass[self._rifle_hand_bid] = tiny_m
+                self.mj_model.body_inertia[self._rifle_hand_bid] = tiny_i
+                self.mj_model.body_mass[self._rifle_slung_bid] = self._rifle_real_mass
+                self.mj_model.body_inertia[self._rifle_slung_bid] = self._rifle_real_inertia
+            else:
+                self.mj_model.body_mass[self._rifle_hand_bid] = self._rifle_real_mass
+                self.mj_model.body_inertia[self._rifle_hand_bid] = self._rifle_real_inertia
+                self.mj_model.body_mass[self._rifle_slung_bid] = tiny_m
+                self.mj_model.body_inertia[self._rifle_slung_bid] = tiny_i
+            # Use scratch MjData so mj_setConst NEVER overwrites live mj_data.qpos/qvel!
+            mujoco.mj_setConst(self.mj_model, self._const_tmp_data)
+
+        if self._weld_eq_id >= 0:
+            if slung:
+                mj_data.eq_active[self._weld_eq_id] = 0
+                self._draw_relock_rem = 0.0
+            else:
+                # Delay C-clamp weld re-lock ~0.28s while left hand smoothly guides back to handguard
+                mj_data.eq_active[self._weld_eq_id] = 0
+                self._draw_relock_rem = 0.30
+
+        # Reset action history cleanly across policy switch so there is zero torque discontinuity
+        self._athletic_last_action[:] = 0.0
+        self._last_action[:] = 0.0
 
     @property
     def has_checkpoint(self) -> bool:
@@ -300,6 +682,11 @@ class StairPolicyRouter:
         """Attach live 360° Lidar3DSensor so 50 Hz policy ticks sample 360° terrain elevation."""
         with self._lock:
             self._lidar_sensor = lidar_sensor
+
+    def attach_offhand_manipulator(self, offhand: Any) -> None:
+        """Attach live OffhandManipulator for dynamic left-arm door/object manipulation."""
+        with self._lock:
+            self._offhand = offhand
 
     @property
     def last_sensor_coverage(self) -> float:
@@ -324,13 +711,18 @@ class StairPolicyRouter:
     ) -> None:
         """Inject kinematic muzzle-climb + yaw bounce when shooting while on stairs/unified mode."""
         with self._lock:
+            self._last_recoil_t = self._sim_time
             self._recoil_pitch = max(-abs(max_pitch_rad), self._recoil_pitch - abs(pitch_kick_rad))
             self._recoil_yaw = float(
                 np.clip(self._recoil_yaw + random.uniform(-yaw_jitter_rad, yaw_jitter_rad), -max_yaw_rad, max_yaw_rad)
             )
 
-    def _compute_upper_target_17(self, base_waist_yaw: float | None = None) -> np.ndarray:
-        """Build 17-DOF upper-body targets from rifle_stance_pose + live aim_pitch/aim_yaw/recoil."""
+    def _compute_upper_target_17(
+        self,
+        mj_data: mujoco.MjData | None = None,
+        base_waist_yaw: float | None = None,
+    ) -> np.ndarray:
+        """Build 17-DOF upper-body targets with aim, recoil, cover lean, sprint tuck & 2-axis IMU gyro stabilization."""
         if not self._rifle_hold_enabled:
             return self.default_upper_17.copy()
 
@@ -342,13 +734,39 @@ class StairPolicyRouter:
         wp_max = float(self.router_cfg.get("max_waist_pitch_rad", 0.22))
         max_wyaw = float(self.router_cfg.get("max_aim_yaw_rad", 0.52))
 
+        # 1. Active 2-axis IMU gyro barrel stabilization (cancels pelvis/torso pitch & roll bob on walk/sprint/stairs!)
+        gyro_sh_pitch = 0.0
+        gyro_w_roll = 0.0
+        if self.stabilize_rifle_gyro and mj_data is not None:
+            R_pel = mj_data.xmat[self._pelvis_id].reshape(3, 3)
+            # Pelvis pitch (+ nose down) and roll (+ right tilt) in local frame
+            pel_pitch = math.atan2(-float(R_pel[2, 0]), math.hypot(float(R_pel[2, 1]), float(R_pel[2, 2])))
+            pel_roll = math.atan2(float(R_pel[2, 1]), float(R_pel[2, 2]))
+            wx_body = float(mj_data.qvel[3])
+            wy_body = float(mj_data.qvel[4])
+            # Counter pelvis pitch bob in coordinated shoulders (+shoulder_pitch pitches barrel down; - pitches up)
+            gyro_sh_pitch = float(np.clip(-0.55 * pel_pitch - 0.045 * wy_body, -0.20, 0.20))
+            # Counter pelvis roll sway in waist_roll (when not intentionally leaning)
+            gyro_w_roll = float(np.clip(-0.45 * pel_roll - 0.030 * wx_body, -0.14, 0.14))
+
+        # 2. Dynamic sprint low-ready tuck (lowers yaw inertia while sprinting; snaps back when firing!)
+        tuck = self._sprint_tuck
+        tuck_sh = 0.14 * tuck
+        tuck_el = 0.10 * tuck
+
         wy_base = float(target[0]) if base_waist_yaw is None else float(base_waist_yaw)
         target[0] = float(np.clip(wy_base + self._aim_yaw + self._recoil_yaw, -max_wyaw, max_wyaw))
-        target[1] = 0.0  # Keep waist_roll level for balance
+        # Safe ergonomic cover lean: +lean = LEFT (+Y) -> -0.24 rad waist_roll; attenuated during sprint/crouch
+        crouch_scale = float(np.clip((self._stance_height - 0.44) / 0.28, 0.55, 1.0))
+        eff_lean = self._lean * (0.45 if self._sprinting else crouch_scale)
+        target[1] = float(np.clip(-0.24 * eff_lean + gyro_w_roll * (1.0 - 0.6 * abs(eff_lean)), -0.28, 0.28))
         target[2] = float(np.clip(wp_ratio * total_pitch, -wp_max, wp_max))
-        sh_delta = sh_ratio * total_pitch + pitch_bias
+        sh_delta = sh_ratio * total_pitch + pitch_bias + gyro_sh_pitch + tuck_sh
         target[3] = float(np.clip(self.upper_target_17[3] + sh_delta, -2.2, 0.7))   # left_shoulder_pitch
         target[10] = float(np.clip(self.upper_target_17[10] + sh_delta, -2.2, 0.7)) # right_shoulder_pitch
+        if tuck_el > 1e-4:
+            target[6] = float(np.clip(self.upper_target_17[6] + tuck_el, -0.5, 1.8))   # left_elbow
+            target[13] = float(np.clip(self.upper_target_17[13] + tuck_el, -0.5, 1.8)) # right_elbow
         return target
 
     def update_perception(
@@ -365,6 +783,8 @@ class StairPolicyRouter:
         aim_pitch: float = 0.0,
         aim_yaw: float = 0.0,
         rifle_hold: bool = True,
+        lean: float = 0.0,
+        jump: bool = False,
     ) -> None:
         """Called by gameplay_viewer at ~15-60 Hz with live head RGB-D perception + user commands."""
         now = time.monotonic()
@@ -384,9 +804,11 @@ class StairPolicyRouter:
                 if (sprint and move_x > 0.0)
                 else self.pol_cfg.get("max_lin_vel_x", 0.50)
             )
-            self._cmd_target[0] = float(np.clip(move_x, -1.0, 1.0)) * max_vx
+            self._raw_move_x = float(np.clip(move_x, -1.0, 1.0))
+            self._cmd_target[0] = self._raw_move_x * max_vx
             self._cmd_target[1] = float(np.clip(move_y, -1.0, 1.0)) * float(self.pol_cfg.get("max_lin_vel_y", 0.25))
             self._cmd_target[2] = float(np.clip(turn, -1.0, 1.0)) * float(self.pol_cfg.get("max_ang_vel_z", 0.65))
+            self._sprinting = bool(sprint and move_x > 0.2)
 
             if stance_height is not None:
                 self._stance_height_target = float(np.clip(stance_height, 0.36, 0.78))
@@ -396,6 +818,13 @@ class StairPolicyRouter:
             self._aim_pitch_target = float(np.clip(aim_pitch, -max_p, max_p))
             self._aim_yaw_target = float(np.clip(aim_yaw, -max_y, max_y))
             self._rifle_hold_enabled = bool(rifle_hold)
+            self._lean_target = float(np.clip(lean, -1.0, 1.0))
+
+            # Queue rising-edge Space tap for 500 Hz physics tick (checks waist-high parkour vault first, else RL jump!)
+            req_jump = bool(jump)
+            if req_jump and (not self._jump_prev_req):
+                self._pending_jump_req = True
+            self._jump_prev_req = req_jump
 
             route_ramps = bool(self.router_cfg.get("route_on_ramps", True))
             is_stair_terrain = terrain_label in ("STAIRS_UP", "STAIRS_DOWN") or (
@@ -455,7 +884,8 @@ class StairPolicyRouter:
             ly = float(self._ray_grid_xy[k, 1])
             pnt[0] = px + cy * lx - sy * ly
             pnt[1] = py + sy * lx + cy * ly
-            z_cur = fz + 1.5
+            # Start ray below doorway lintels (~2.1 m) & ceilings while still above any climbable crate/stair/hurdle!
+            z_cur = fz + 0.65
             hit_z = fz - 0.74
             for _ in range(8):
                 pnt[2] = z_cur
@@ -464,7 +894,9 @@ class StairPolicyRouter:
                     break
                 z_hit = z_cur - dist
                 if int(self.mj_model.geom_bodyid[int(geomid[0])]) not in robot_bodies:
-                    hit_z = z_hit
+                    # Full-height wall / closed door (>= 1.35 m above floor): ignore so parkour doesn't jump walls!
+                    if dist > 0.04:
+                        hit_z = z_hit
                     break
                 z_cur = z_hit - 0.02
             hscan[k] = float(np.clip(fz - hit_z - hoff, -clip_h, clip_h))
@@ -472,7 +904,12 @@ class StairPolicyRouter:
 
     def _clamp_height_scan(self, scan: np.ndarray) -> np.ndarray:
         """Clamp terrain-relative height scan so vertical walls/handrails never inject OOD spikes."""
-        lo = self.height_scan_min_dist
+        # During GENERAL 29-DOF parkour (not during 2-hand IK), allow tall hurdles & crates up to ~0.69 m!
+        offhand_ik = (self._offhand is not None) and self._offhand.is_active
+        in_parkour = (self.rifle_slung and self.athletic_policy is not None and (not offhand_ik)) or (
+            self._hurdle_mode_rem > 0.0 and self.hurdle_policy is not None
+        )
+        lo = 0.05 if in_parkour else self.height_scan_min_dist
         hi = self.height_scan_max_dist
         if lo is not None or hi is not None:
             return np.clip(
@@ -483,6 +920,11 @@ class StairPolicyRouter:
         return scan
 
     def _get_height_scan(self, mj_data: mujoco.MjData) -> np.ndarray:
+        # In GENERAL 29-DOF parkour mode, use crisp occlusion-free downward elevation scan
+        # so tall hurdles (46 cm) and vertical crate lips never suffer 2D LiDAR shadow blur!
+        offhand_ik = (self._offhand is not None) and self._offhand.is_active
+        if self.rifle_slung and self.athletic_policy is not None and (not offhand_ik):
+            return self._clamp_height_scan(self._compute_raycast_height_scan(mj_data))
         src = self.height_scan_source
         if src == "raycast":
             self._last_sensor_coverage = 0.0
@@ -593,7 +1035,11 @@ class StairPolicyRouter:
             q_sel = q_29[idx] - self.default_29[idx]
             dq_sel = dq_29[idx]
 
-        upper_des_17 = self._compute_upper_target_17()
+        upper_des_17 = (
+            self._target_29[12:]
+            if (self.rifle_slung or (self._offhand is not None and self._offhand.is_active))
+            else self._compute_upper_target_17(mj_data=mj_data, base_waist_yaw=self._base_waist_yaw)
+        )
         clip_o = float(self.pol_cfg.get("clip_obs", 100.0))
         blocks: list[np.ndarray] = []
         for term in self.obs_terms:
@@ -618,14 +1064,29 @@ class StairPolicyRouter:
                 ph = (self._sim_time % period) / period
                 b = np.array([math.sin(2.0 * math.pi * ph), math.cos(2.0 * math.pi * ph)])
             elif term == "height_scan":
-                b = self._get_height_scan(mj_data).astype(np.float64) * float(self.obs_scales.get("height_scan", 1.0))
+                hscan_raw = self._get_height_scan(mj_data).astype(np.float64)
+                # Detect hurdle entering the exact 0.30..0.60 m sweet-spot takeoff zone (smaller pel_z - hit_z = raised ridge!)
+                if hscan_raw.shape[0] == 187:
+                    g2d = hscan_raw.reshape(11, 17)
+                    floor_d = float(np.median(g2d[4:7, 7:10]))
+                    takeoff_d = float(np.min(g2d[4:7, 10:12]))  # front edge at +0.20..+0.30 m -> hurdle center at +0.32..+0.42 m!
+                    far_d = float(np.max(g2d[4:7, 16]))         # x = +0.80 m (drops back to floor past hurdle)
+                    self._hurdle_at_takeoff = ((floor_d - takeoff_d) > 0.14) and ((floor_d - far_d) < 0.08)
+                b = hscan_raw * float(self.obs_scales.get("height_scan", 1.0))
             elif term == "stance_height_cmd":
                 b = np.array([self._stance_height], dtype=np.float64)
             elif term == "aim_pitch_yaw_cmd":
-                hold_f = 1.0 if self._rifle_hold_enabled else 0.0
-                b = np.array([self._aim_pitch * hold_f, self._aim_yaw * hold_f, hold_f], dtype=np.float64)
+                hold_f = 1.0 if (self._rifle_hold_enabled or self.rifle_slung) else 0.0
+                p_cmd = 0.0 if self.rifle_slung else self._aim_pitch
+                y_cmd = 0.0 if self.rifle_slung else self._aim_yaw
+                b = np.array([p_cmd * hold_f, y_cmd * hold_f, hold_f], dtype=np.float64)
             elif term == "upper_body_target":
                 b = upper_des_17 - self.default_upper_17
+            elif term == "lean_cmd":
+                crouch_scale = float(np.clip((self._stance_height - 0.44) / 0.28, 0.55, 1.0))
+                b = np.array([self._lean * crouch_scale], dtype=np.float64)
+            elif term == "jump_cmd":
+                b = np.array([1.0 if self._jump_active else 0.0], dtype=np.float64)
             else:
                 continue
             blocks.append(np.clip(b.astype(np.float32), -clip_o, clip_o))
@@ -649,6 +1110,30 @@ class StairPolicyRouter:
 
         return np.concatenate([np.concatenate(frame) for frame in self._obs_history])
 
+    def _build_athletic_observation(self, mj_data: mujoco.MjData) -> np.ndarray:
+        """Build 286-D observation vector for 29-DOF General Robotics & Athletic Parkour policy."""
+        q_29 = mj_data.qpos[self._qpos_adr]
+        dq_29 = mj_data.qvel[self._qvel_adr]
+        def_29 = self._athletic_default_29 if self._athletic_default_29 is not None else self.default_29
+
+        R = mj_data.xmat[self._pelvis_id].reshape(3, 3)
+        lin_vel_body = R.T @ mj_data.qvel[0:3]
+        ang_vel_body = mj_data.qvel[3:6]
+        proj_grav = R.T @ np.array([0.0, 0.0, -1.0], dtype=np.float64)
+        hscan = self._get_height_scan(mj_data).astype(np.float64) * 0.2
+
+        obs = np.concatenate([
+            lin_vel_body,
+            ang_vel_body,
+            proj_grav,
+            q_29 - def_29,
+            dq_29,
+            self._athletic_last_action,
+            self._cmd_vel,
+            hscan,
+        ]).astype(np.float32)
+        return np.clip(obs, -100.0, 100.0)
+
     def blend_torques(self, mj_data: mujoco.MjData, sonic_torques_29: np.ndarray, sim_dt: float) -> np.ndarray:
         """Blend GEAR-SONIC torques with stair/unified policy torques inside 500 Hz `compute_body_torques()`."""
         with self._lock:
@@ -664,9 +1149,144 @@ class StairPolicyRouter:
             if alpha <= 1e-4 or self.policy is None:
                 return sonic_torques_29
 
-            # Slew-limit velocity commands + smooth stance height / aim & recover gunshot recoil
+            # 1. Advance animated M4A1 sling / draw transition (atomically swaps visual + 1.5 kg mass at midpoint!)
+            if self._sling_anim_rem > 0.0:
+                self._sling_anim_rem = max(0.0, self._sling_anim_rem - sim_dt)
+                if (not self._sling_anim_swapped) and self._sling_anim_rem <= 0.55 * self._sling_anim_dur:
+                    self._sling_anim_swapped = True
+                    self._apply_rifle_sling_state(mj_data, self._desired_rifle_slung)
+            if self._draw_relock_rem > 0.0:
+                self._draw_relock_rem = max(0.0, self._draw_relock_rem - sim_dt)
+                if self._weld_eq_id >= 0 and not self.rifle_slung:
+                    if self._draw_relock_rem <= 0.0:
+                        mj_data.eq_active[self._weld_eq_id] = 1
+                    else:
+                        mj_data.eq_active[self._weld_eq_id] = 0
+
+            # 1a. Physical KICK skill owns all 29 actuators (pure actuator PD torques, zero external forces)
+            if self._kick_mode and self.kick_policy is not None:
+                self._kick_t += sim_dt
+                if (self._kick_t - self._kick_last_infer_t) >= self.control_dt - 1e-6 or self._kick_target_29 is None:
+                    self._kick_last_infer_t = self._kick_t
+                    obs_k = self._build_kick_observation(mj_data)
+                    act_k = np.clip(self.kick_policy.infer(obs_k), -100.0, 100.0)[:29]
+                    self._kick_last_action = act_k
+                    def_k = self._kick_default_29 if self._kick_default_29 is not None else self.default_29
+                    self._kick_target_29 = def_k + act_k * self._kick_scale_29
+                q_k = mj_data.qpos[self._qpos_adr]
+                dq_k = mj_data.qvel[self._qvel_adr]
+                tau_k = self._kick_kps_29 * (self._kick_target_29 - q_k) - self._kick_kds_29 * dq_k
+                self._target_29 = self._kick_target_29.copy()
+                if self._kick_t >= self._kick_trigger_t + self._kick_duration_s + self._kick_post_s:
+                    self._end_kick_locked()
+                return (1.0 - alpha) * sonic_torques_29 + alpha * tau_k
+
+            # 1b. Automatic hinged-door breaching (1-arm in COMBAT, 2-arm in GENERAL) + 2-arm crate push!
+            if self._offhand is not None and self._sling_anim_rem <= 0.0:
+                self._offhand.check_auto_door(mj_data, self._raw_move_x, rifle_slung=self.rifle_slung)
+
+            # 2. Handle rising-edge Space tap -> pure-RL 29-DOF Athletic Parkour (auto-slings rifle if in COMBAT!)
+            if self._pending_jump_req:
+                self._pending_jump_req = False
+                if self.athletic_policy is not None:
+                    if not self._desired_rifle_slung:
+                        # Auto-sling M4A1 onto back for hands-free 29-DOF hurdling / climbing, then auto-draw!
+                        self._desired_rifle_slung = True
+                        self._sling_anim_rem = self._sling_anim_dur
+                        self._sling_anim_swapped = False
+                        self._auto_sling_parkour_rem = 2.60
+                        print("[StairRouter] Space -> Auto-slinging M4A1 onto back for 29-DOF parkour!", flush=True)
+                    else:
+                        # Already in GENERAL mode: brief forward surge if approaching hurdle/crate from close range
+                        self._hurdle_mode_rem = max(self._hurdle_mode_rem, 1.40)
+                elif self.hurdle_policy is not None:
+                    self._hurdle_mode_rem = 2.20
+                    self._jump_runup_rem = 0.0
+                    self._jump_vault_rem = 0.65
+                    self._jump_follow_rem = 0.40
+                elif self._jump_runup_rem <= 0.0 and self._jump_vault_rem <= 0.0:
+                    if self._cmd_vel[0] >= 1.25:
+                        self._jump_runup_rem = 0.0
+                        self._jump_vault_rem = 0.65
+                        self._jump_follow_rem = 0.35
+                    else:
+                        self._jump_runup_rem = 0.55
+                        self._jump_vault_rem = 0.65
+                        self._jump_follow_rem = 0.40
+
+            # Auto-redraw M4A1 back to COMBAT mode after Space auto-sling hurdle/climb finishes safely upright!
+            if self._auto_sling_parkour_rem > 0.0:
+                self._auto_sling_parkour_rem = max(0.0, self._auto_sling_parkour_rem - sim_dt)
+                if self._auto_sling_parkour_rem <= 0.0 and (not self._manual_general_mode) and self._desired_rifle_slung:
+                    R_u = mj_data.xmat[self._pelvis_id].reshape(3, 3)
+                    if float(R_u[2, 2]) > 0.90:
+                        self._desired_rifle_slung = False
+                        self._sling_anim_rem = self._sling_anim_dur
+                        self._sling_anim_swapped = False
+                        print("[StairRouter] Parkour clear -> Auto-drawing M4A1 back to COMBAT mode!", flush=True)
+                    else:
+                        # Wait briefly until landing is completely upright before drawing rifle
+                        self._auto_sling_parkour_rem = 0.25
+
+            if self._hurdle_mode_rem > 0.0:
+                self._hurdle_mode_rem = max(0.0, self._hurdle_mode_rem - sim_dt)
+
+            # 3. Advance jump command timers (purely feeds `jump_cmd` obs to RL policy!)
+            in_jump_seq = (
+                (self._hurdle_mode_rem > 0.0)
+                or (self._auto_sling_parkour_rem > 0.0)
+                or (self._jump_runup_rem > 0.0)
+                or (self._jump_vault_rem > 0.0)
+                or (self._jump_follow_rem > 0.0)
+            )
+            if self._hurdle_mode_rem > 0.0:
+                self._jump_active = True
+                if self._jump_vault_rem > 0.0:
+                    self._jump_vault_rem = max(0.0, self._jump_vault_rem - sim_dt)
+            elif self._jump_runup_rem > 0.0:
+                self._jump_runup_rem = max(0.0, self._jump_runup_rem - sim_dt)
+                R_p = mj_data.xmat[self._pelvis_id].reshape(3, 3)
+                fwd_vx = float(R_p[:, 0] @ mj_data.qvel[0:3])
+                if fwd_vx >= 1.15 and self._hurdle_at_takeoff:
+                    self._jump_runup_rem = 0.0
+                self._jump_active = False
+            elif self._jump_vault_rem > 0.0:
+                self._jump_vault_rem = max(0.0, self._jump_vault_rem - sim_dt)
+                self._jump_active = True
+            elif self._jump_follow_rem > 0.0:
+                self._jump_follow_rem = max(0.0, self._jump_follow_rem - sim_dt)
+                self._jump_active = False
+            else:
+                self._jump_active = False
+
+            # Slew-limit velocity commands smoothly + gentle auto-door pacing while door clears 55 deg
             slew = float(self.pol_cfg.get("cmd_slew_rate", 2.0)) * sim_dt
-            diff = self._cmd_target - self._cmd_vel
+            cmd_tgt = self._cmd_target.copy()
+            if self._sling_anim_rem > 0.0 and self._desired_rifle_slung:
+                # Gently settle forward speed during 0.18s sling handoff so 29-DOF parkour takeoff is rock-solid
+                cmd_tgt[0] = min(cmd_tgt[0], 1.05)
+            elif self._hurdle_mode_rem > 0.0:
+                # Ensure healthy forward hurdle approach speed (at least 1.10 m/s if user is walking/standing)
+                cmd_tgt[0] = max(cmd_tgt[0], 1.15)
+                self._stance_height_target = self._stand_h
+                self._lean_target = 0.0
+            elif self._auto_sling_parkour_rem > 0.0:
+                cmd_tgt[0] = max(cmd_tgt[0], 1.00)
+                self._stance_height_target = self._stand_h
+                self._lean_target = 0.0
+            elif in_jump_seq:
+                cmd_tgt[0] = max(cmd_tgt[0], 1.45)
+                self._stance_height_target = self._stand_h
+                self._lean_target = 0.0
+            if self._offhand is not None:
+                door_cap = self._offhand.door_approach_speed_cap(mj_data)
+                if self._offhand.mode == "PUSHING_CRATE":
+                    door_cap = 0.55 if door_cap is None else min(door_cap, 0.55)
+                if door_cap is not None and cmd_tgt[0] > door_cap:
+                    cmd_tgt[0] = door_cap
+                    if self._cmd_vel[0] > door_cap:
+                        self._cmd_vel[0] = max(door_cap, self._cmd_vel[0] - 4.5 * sim_dt)
+            diff = cmd_tgt - self._cmd_vel
             self._cmd_vel += np.clip(diff, -slew, slew)
 
             h_alpha = 1.0 - math.exp(-6.0 * sim_dt)
@@ -674,63 +1294,140 @@ class StairPolicyRouter:
             aim_alpha = 1.0 - math.exp(-16.0 * sim_dt)
             self._aim_pitch += aim_alpha * (self._aim_pitch_target - self._aim_pitch)
             self._aim_yaw += aim_alpha * (self._aim_yaw_target - self._aim_yaw)
+            lean_alpha = 1.0 - math.exp(-5.5 * sim_dt)
+            self._lean += lean_alpha * (self._lean_target - self._lean)
+            want_tuck = 1.0 if ((self._sprinting or in_jump_seq) and (self._sim_time - self._last_recoil_t) > 0.45 and abs(self._lean) < 0.2) else 0.0
+            tuck_alpha = 1.0 - math.exp(-10.0 * sim_dt)
+            self._sprint_tuck += tuck_alpha * (want_tuck - self._sprint_tuck)
             self._recoil_pitch *= math.exp(-7.5 * sim_dt)
             self._recoil_yaw *= math.exp(-9.0 * sim_dt)
 
-            # Run 50 Hz RL inference when due
+            # Use unified 12-DOF lower-body balance (upper_body_target-aware!) during COMBAT mode
+            # or during 2-handed IK manipulation in GENERAL mode; otherwise 29-DOF Athletic RL owns all 29 DOFs!
+            offhand_ik_active = (self._offhand is not None) and self._offhand.is_active
+            use_athletic = self.rifle_slung and (self.athletic_policy is not None) and (not offhand_ik_active)
             if (self._sim_time - self._last_infer_time) >= self.control_dt - 1e-6:
                 self._last_infer_time = self._sim_time
-                obs = self._build_observation(mj_data)
-                if self.policy.expected_obs_dim is not None and obs.shape[0] != self.policy.expected_obs_dim:
-                    print(
-                        f"[StairRouter] Obs dim mismatch: built {obs.shape[0]}, "
-                        f"checkpoint expects {self.policy.expected_obs_dim}. Falling back to SONIC.",
-                        flush=True,
-                    )
-                    self.policy = None
-                    self.active_policy = "SONIC"
-                    self.blend_alpha = 0.0
-                    return sonic_torques_29
-
-                act = self.policy.infer(obs)
-                clip_a = float(self.pol_cfg.get("clip_actions", 100.0))
-                act = np.clip(act, -clip_a, clip_a)
-                self._last_action = act[: self.action_dof]
-
-                if self.joint_order == "isaaclab_g1_37":
-                    for i37, (m29, dpos) in enumerate(ISAACLAB_G1_37_SPEC):
-                        if m29 >= 0:
-                            self._target_29[m29] = dpos + self._last_action[i37] * float(self.action_scale)
-                    self._target_29[13] = 0.0
-                    self._target_29[14] = 0.0
-                    if self.preserve_upper_body and self._rifle_hold_enabled:
-                        base_wyaw = (
-                            float(np.clip(self._target_29[12], -0.15, 0.15))
-                            if self.allow_policy_waist_yaw
-                            else float(self.upper_target_17[0])
-                        )
-                        self._target_29[12:] = self._compute_upper_target_17(base_waist_yaw=base_wyaw)
-                elif self.action_dof == 12:
-                    idx = LEG_12_ISAACLAB_IN_MUJOCO if self.joint_order == "isaaclab" else np.arange(12)
-                    self._target_29[:12] = self.default_29[:12]
-                    self._target_29[idx] = self.default_29[idx] + self._last_action * self.action_scale
-                    self._target_29[12:] = self._compute_upper_target_17()
+                if use_athletic:
+                    assert self.athletic_policy is not None
+                    obs_a = self._build_athletic_observation(mj_data)
+                    act_29 = np.clip(self.athletic_policy.infer(obs_a), -100.0, 100.0)[:29]
+                    self._athletic_last_action = act_29
+                    def_29 = self._athletic_default_29 if self._athletic_default_29 is not None else self.default_29
+                    self._target_29 = def_29 + act_29 * self._athletic_scale_29
+                    self._base_waist_yaw = None
                 else:
-                    idx = BODY_29_ISAACLAB_IN_MUJOCO if self.joint_order == "isaaclab" else np.arange(29)
-                    self._target_29[idx] = self.default_29[idx] + self._last_action * self.action_scale
-                    if self.preserve_upper_body and self._rifle_hold_enabled:
-                        self._target_29[12:] = self._compute_upper_target_17()
+                    obs = self._build_observation(mj_data)
+                    if self.policy.expected_obs_dim is not None and obs.shape[0] != self.policy.expected_obs_dim:
+                        print(
+                            f"[StairRouter] Obs dim mismatch: built {obs.shape[0]}, "
+                            f"checkpoint expects {self.policy.expected_obs_dim}. Falling back to SONIC.",
+                            flush=True,
+                        )
+                        self.policy = None
+                        self.active_policy = "SONIC"
+                        self.blend_alpha = 0.0
+                        return sonic_torques_29
+
+                    active_pol = (
+                        self.hurdle_policy
+                        if (self._hurdle_mode_rem > 0.0 and self.hurdle_policy is not None)
+                        else self.policy
+                    )
+                    act = active_pol.infer(obs)
+                    clip_a = float(self.pol_cfg.get("clip_actions", 100.0))
+                    act = np.clip(act, -clip_a, clip_a)
+                    self._last_action = act[: self.action_dof]
+
+                    if self.joint_order == "isaaclab_g1_37":
+                        for i37, (m29, dpos) in enumerate(ISAACLAB_G1_37_SPEC):
+                            if m29 >= 0:
+                                self._target_29[m29] = dpos + self._last_action[i37] * float(self.action_scale)
+                        self._target_29[13] = 0.0
+                        self._target_29[14] = 0.0
+                        if self.preserve_upper_body and self._rifle_hold_enabled:
+                            self._base_waist_yaw = (
+                                float(np.clip(self._target_29[12], -0.15, 0.15))
+                                if self.allow_policy_waist_yaw
+                                else float(self.upper_target_17[0])
+                            )
+                    elif self.action_dof == 12:
+                        idx = LEG_12_ISAACLAB_IN_MUJOCO if self.joint_order == "isaaclab" else np.arange(12)
+                        self._target_29[:12] = self.default_29[:12]
+                        self._target_29[idx] = self.default_29[idx] + self._last_action * self.action_scale
+                        self._base_waist_yaw = None
+                    else:
+                        idx = BODY_29_ISAACLAB_IN_MUJOCO if self.joint_order == "isaaclab" else np.arange(29)
+                        self._target_29[idx] = self.default_29[idx] + self._last_action * self.action_scale
+                        self._base_waist_yaw = None
+
+            # Update upper-body target at full 500 Hz:
+            #  - GENERAL (rifle slung): 29-DOF RL owns arms natively, OR neutral/2-hand IK while unified legs stabilize!
+            #  - COMBAT (rifle in hands): 500 Hz IMU gyro C-clamp rifle aiming + 1-hand auto-door IK!
+            weld_detached = self.rifle_slung or (self._draw_relock_rem > 0.0)
+            if use_athletic:
+                if self._offhand is not None:
+                    u17, _ = self._offhand.step_upper_override(mj_data, self._target_29[12:], sim_dt, rifle_slung=True)
+                    if self._offhand.is_active:
+                        self._target_29[12:] = u17
+            elif self.rifle_slung:
+                # Rifle is slung on back while unified legs handle 2-hand manipulation or stairs -> neutral arms + 2-hand IK!
+                upper_17 = self.default_upper_17.copy()
+                if self._offhand is not None:
+                    upper_17, _ = self._offhand.step_upper_override(mj_data, upper_17, sim_dt, rifle_slung=True)
+                self._target_29[12:] = upper_17
+            elif self.action_dof == 12 or (self.preserve_upper_body and self._rifle_hold_enabled):
+                upper_17 = self._compute_upper_target_17(mj_data=mj_data, base_waist_yaw=self._base_waist_yaw)
+                if self._offhand is not None:
+                    upper_17, wd = self._offhand.step_upper_override(mj_data, upper_17, sim_dt, rifle_slung=self.rifle_slung)
+                    weld_detached = weld_detached or wd
+                self._target_29[12:] = upper_17
+
+            # Smooth reach-over-right-shoulder visual cue during 0.28s sling/draw transition
+            if self._sling_anim_rem > 0.0:
+                prog = 1.0 - (self._sling_anim_rem / max(self._sling_anim_dur, 1e-4))
+                peak = math.sin(math.pi * float(np.clip(prog, 0.0, 1.0)))  # 0 -> 1 -> 0
+                # Right arm reaches smoothly up toward right shoulder sling point; left arm releases cleanly
+                self._target_29[22] = (1.0 - peak) * self._target_29[22] + peak * (-1.75)  # right_shoulder_pitch
+                self._target_29[23] = (1.0 - peak) * self._target_29[23] + peak * (-0.30)  # right_shoulder_roll
+                self._target_29[25] = (1.0 - peak) * self._target_29[25] + peak * (1.35)   # right_elbow
+                if self._weld_eq_id >= 0:
+                    mj_data.eq_active[self._weld_eq_id] = 0
+                weld_detached = True
 
             q_29 = mj_data.qpos[self._qpos_adr]
             dq_29 = mj_data.qvel[self._qvel_adr]
-            stair_torques = self._kps_29 * (self._target_29 - q_29) - self._kds_29 * dq_29
+            kps = self._athletic_kps_29 if use_athletic else self._kps_29
+            kds = self._athletic_kds_29 if use_athletic else self._kds_29
+            # Dynamic PD impedance modulation in COMBAT mode:
+            recoil_age = self._sim_time - self._last_recoil_t
+            if (not use_athletic) and (weld_detached or (0.0 <= recoil_age < 0.16)):
+                kps = kps.copy()
+                if weld_detached and not self.rifle_slung:
+                    kps[22:26] = np.minimum(kps[22:26] * 1.55, 90.0)
+                    kps[26:29] = np.minimum(kps[26:29] * 1.85, 50.0)
+                if 0.0 <= recoil_age < 0.16:
+                    comp = 0.80 + 0.20 * (recoil_age / 0.16)
+                    kps[15] *= comp
+                    kps[22] *= comp
+            stair_torques = kps * (self._target_29 - q_29) - kds * dq_29
             return (1.0 - alpha) * sonic_torques_29 + alpha * stair_torques
 
     def status_summary(self) -> str:
         with self._lock:
             if self.policy is None:
                 return f"SONIC ({self.route_mode} | no .onnx)"
-            tag = "UNIFIED_ONNX" if self.is_unified_policy else "STAIR_ONNX"
+            if self._kick_mode:
+                return f"KICK 29-DOF (phase {self.kick_phase:.2f})"
+            if self._sling_anim_rem > 0.0:
+                return "SLINGING M4A1..." if self._desired_rifle_slung else "DRAWING M4A1..."
+            if self.rifle_slung:
+                if self.athletic_policy is not None:
+                    return "GENERAL 29-DOF (SLUNG)"
+                return "SLUNG (NO ATHLETIC .onnx)"
+            if self._hurdle_mode_rem > 0.0 and self.hurdle_policy is not None:
+                return "HURDLE_RL (100% torque)"
+            tag = "COMBAT_ONNX" if self.is_unified_policy else "STAIR_ONNX"
             if self.blend_alpha > 0.01:
                 return f"{tag} ({self.route_mode} {int(self.blend_alpha * 100)}%)"
             return f"SONIC ({self.route_mode} | {tag.lower()} ready)"

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Procedural MuJoCo (MJCF) paintball arena generator for humanoid RL training.
+"""Procedural MuJoCo (MJCF) paintball & combat obstacle course scene generator.
 
-Generates two distinct arena archetypes in `sim/mjcf/scenes/`:
+Generates three arena archetypes in `sim/mjcf/scenes/`:
   1. `paintball_flat.xml`
        Strictly single-level (z = 0) flat CQB/speedball paintball arena with
        walls, doorways, shoot-through windows, slatted fences, crates, barrels,
@@ -13,9 +13,16 @@ Generates two distinct arena archetypes in `sim/mjcf/scenes/`:
        walkable inclines/ramps (~14 deg), surrounded by procedurally sculpted
        MuJoCo heightfield terrain (berms, mounds, trenches), windows, fences,
        and cover obstacles.
+  3. `combat_obstacle_course.xml`
+       Sequential Combat Obstacle Course for evaluating the General Soldier
+       Policy: Stage 1 combat firing targets, Stage 2 physical hand-pushed door
+       (`door_hand_01`), Stage 3 hurdle + movable crate + 2-tier climb crate,
+       Stage 4 pure-contact latched kick-breach door (`door_kick_01`), and
+       Stage 5 ramp/stairs up to an elevated finish platform with final targets.
 
 Usage:
     python sim/mjcf/generate_scenes.py
+    python sim/mjcf/generate_scenes.py --scene course
     python sim/mjcf/generate_scenes.py --seed 123 --output-dir sim/mjcf/scenes
 """
 
@@ -320,6 +327,7 @@ class ArenaBuilder:
                         "zb": max(0.0, op.get("z_bottom", 0.0)),
                         "zt": min(height, op.get("z_top", height)),
                         "kind": op.get("kind", "window"),
+                        "hinged": bool(op.get("hinged", False)),
                     }
                 )
         parsed_openings.sort(key=lambda o: o["s0"])
@@ -364,7 +372,7 @@ class ArenaBuilder:
             if op["zt"] < height - 0.02:
                 _place_piece(op["s0"], op["s1"], op["zt"], height, material, f"{prefix}_lintel")
 
-            # Side jamb trim for windows & doors
+            # Side jamb trim for windows & doors + optional physical hinged door!
             if op["kind"] == "window":
                 for s_edge in (op["s0"], op["s1"]):
                     cx = p0[0] + ux * s_edge
@@ -376,11 +384,407 @@ class ArenaBuilder:
                         "mat_window_frame",
                         euler=(0.0, 0.0, yaw),
                     )
+            elif op["kind"] == "door" and op.get("hinged", False):
+                door_w = max(0.75, (op["s1"] - op["s0"]) - 0.08)
+                door_h = max(1.75, (op["zt"] - op["zb"]) - 0.06)
+                hx_p = p0[0] + ux * (op["s0"] + 0.04)
+                hy_p = p0[1] + uy * (op["s0"] + 0.04)
+                self.add_hinged_door(
+                    hinge_pos=(hx_p, hy_p, z0 + op["zb"]),
+                    yaw=yaw,
+                    width=door_w,
+                    height=door_h,
+                    prefix=f"{prefix}_door",
+                )
             cursor = op["s1"]
 
         # Final solid wall piece
         if cursor < length:
             _place_piece(cursor, length, 0.0, height, material, prefix)
+
+    def add_hinged_door(
+        self,
+        hinge_pos: tuple[float, float, float],
+        yaw: float,
+        width: float = 1.40,
+        height: float = 2.02,
+        prefix: str = "door",
+        exact_name: str | None = None,
+    ) -> str:
+        """Add a physical hinged door with collidable handles/pushplate & tuned dynamics."""
+        door_tag = exact_name if exact_name else self._next_id(prefix)
+        body = ET.SubElement(
+            self.worldbody,
+            "body",
+            name=door_tag,
+            pos=_fmt(hinge_pos),
+            euler=_fmt((0.0, 0.0, yaw)),
+        )
+        ET.SubElement(
+            body,
+            "joint",
+            name=f"{door_tag}_hinge",
+            type="hinge",
+            pos="0 0 0",
+            axis="0 0 1",
+            limited="true",
+            range="-2.15 2.15",
+            damping="0.45",
+            frictionloss="0.08",
+            armature="0.04",
+        )
+        # Main wooden tactical door panel (4 cm bottom clearance so it swings freely without scraping)
+        panel_hz = max(0.50, (height - 0.02) * 0.5)
+        ET.SubElement(
+            body,
+            "geom",
+            name=f"{door_tag}_panel",
+            type="box",
+            pos=_fmt((width * 0.5, 0.0, 0.04 + panel_hz)),
+            size=_fmt((width * 0.5 - 0.01, 0.026, panel_hz)),
+            mass="2.5",
+            material="mat_wood",
+            contype="1",
+            conaffinity="1",
+        )
+        # Collidable steel kickplate + mid-height pushplate + double-sided lever handles
+        hx = width - 0.16
+        hz = 0.96
+        ET.SubElement(
+            body,
+            "geom",
+            name=f"{door_tag}_kickplate",
+            type="box",
+            pos=_fmt((width * 0.5, 0.0, 0.18)),
+            size=_fmt((width * 0.46, 0.030, 0.10)),
+            mass="0.12",
+            material="mat_steel",
+            contype="1",
+            conaffinity="1",
+        )
+        ET.SubElement(
+            body,
+            "geom",
+            name=f"{door_tag}_pushplate",
+            type="box",
+            pos=_fmt((width * 0.68, 0.0, 1.00)),
+            size=_fmt((width * 0.24, 0.032, 0.18)),
+            mass="0.12",
+            material="mat_steel",
+            contype="1",
+            conaffinity="1",
+        )
+        for side_tag, sy in (("pos", 0.075), ("neg", -0.075)):
+            ET.SubElement(
+                body,
+                "geom",
+                name=f"{door_tag}_handle_{side_tag}",
+                type="box",
+                pos=_fmt((hx, sy, hz)),
+                size="0.075 0.018 0.018",
+                mass="0.06",
+                material="mat_hazard",
+                contype="1",
+                conaffinity="1",
+            )
+            ET.SubElement(
+                body,
+                "site",
+                name=f"door_handle_{door_tag}_{side_tag}",
+                pos=_fmt((hx, sy * 1.15, hz)),
+                size="0.03",
+                rgba="0.95 0.78 0.15 0.55",
+            )
+        return door_tag
+
+    def add_kick_door(
+        self,
+        hinge_pos: tuple[float, float, float],
+        yaw: float,
+        width: float = 1.44,
+        height: float = 2.04,
+        prefix: str = "door_kick",
+        exact_name: str | None = None,
+    ) -> str:
+        """Add a physical foot-kicked breaching door with pure-contact spring bevel-detent latch.
+
+        Uses ONLY MuJoCo joint/contact physics (zero qfrc_applied, zero xfrc_applied):
+        light nudges (< ~15 N) are held closed by the bevel ball-detent latch near q = 0,
+        while a genuine foot kick against the collidable kickplate (F_peak >= 30 N)
+        compresses the spring latch bolt past the jamb catch and swings the door open.
+        """
+        door_tag = exact_name if exact_name else self._next_id(prefix)
+        ux, uy = math.cos(yaw), math.sin(yaw)
+        nx, ny = -uy, ux
+
+        def _to_world(lx: float, ly: float, lz: float) -> tuple[float, float, float]:
+            return (
+                hinge_pos[0] + ux * lx + nx * ly,
+                hinge_pos[1] + uy * lx + ny * ly,
+                hinge_pos[2] + lz,
+            )
+
+        # Static jamb doorstop (-Y_local) & bevel catch (+Y_local) in worldbody
+        stop_pos = _to_world(width - 0.04, -0.062, 1.00)
+        self.add_box(
+            f"{door_tag}_stop",
+            stop_pos,
+            (0.06, 0.022, 0.15),
+            "mat_steel",
+            euler=(0.0, 0.0, yaw),
+        )
+        c_p0 = _to_world(width + 0.022, 0.038, 0.94)
+        c_p1 = _to_world(width + 0.022, 0.038, 1.06)
+        ET.SubElement(
+            self.worldbody,
+            "geom",
+            name=f"{door_tag}_latch_catch",
+            type="capsule",
+            fromto=_fmt((*c_p0, *c_p1)),
+            size="0.018",
+            material="mat_bunker_red",
+            friction="0.30 0.005 0.0001",
+            contype="1",
+            conaffinity="1",
+        )
+
+        body = ET.SubElement(
+            self.worldbody,
+            "body",
+            name=door_tag,
+            pos=_fmt(hinge_pos),
+            euler=_fmt((0.0, 0.0, yaw)),
+        )
+        ET.SubElement(
+            body,
+            "joint",
+            name=f"{door_tag}_hinge",
+            type="hinge",
+            pos="0 0 0",
+            axis="0 0 1",
+            limited="true",
+            range="-0.04 2.15",
+            damping="0.16",
+            frictionloss="0.04",
+            armature="0.03",
+        )
+        # Main tactical breach door panel (5 cm hinge-side clearance so door swings cleanly past jamb)
+        panel_hx = max(0.35, (width - 0.06) * 0.5)
+        panel_hz = max(0.50, (height - 0.02) * 0.5)
+        ET.SubElement(
+            body,
+            "geom",
+            name=f"{door_tag}_panel",
+            type="box",
+            pos=_fmt((0.05 + panel_hx, 0.0, 0.04 + panel_hz)),
+            size=_fmt((panel_hx, 0.026, panel_hz)),
+            mass="2.2",
+            material="mat_bunker_dark",
+            contype="1",
+            conaffinity="1",
+        )
+        # High-visibility collidable steel/hazard kickplate spanning z in [0.11, 0.45] m
+        kp_hx = max(0.30, (width - 0.14) * 0.5)
+        ET.SubElement(
+            body,
+            "geom",
+            name=f"{door_tag}_kickplate",
+            type="box",
+            pos=_fmt((0.09 + kp_hx, 0.0, 0.28)),
+            size=_fmt((kp_hx, 0.032, 0.17)),
+            mass="0.25",
+            material="mat_hazard",
+            contype="1",
+            conaffinity="1",
+        )
+        # Red breach target stripe across upper door panel (visual cue only)
+        ET.SubElement(
+            body,
+            "geom",
+            name=f"{door_tag}_breach_stripe",
+            type="box",
+            pos=_fmt((0.09 + kp_hx, 0.0, 1.32)),
+            size=_fmt((kp_hx * 0.85, 0.029, 0.08)),
+            mass="0.02",
+            material="mat_bunker_red",
+            contype="0",
+            conaffinity="0",
+        )
+        # Spring-loaded bevel/ball-detent latch bolt retracting along local -X
+        latch_body = ET.SubElement(
+            body,
+            "body",
+            name=f"{door_tag}_latch",
+            pos=_fmt((width, 0.0, 1.00)),
+        )
+        ET.SubElement(
+            latch_body,
+            "joint",
+            name=f"{door_tag}_latch_slide",
+            type="slide",
+            axis="-1 0 0",
+            limited="true",
+            range="0 0.035",
+            stiffness="2600",
+            damping="12",
+            springref="0",
+        )
+        ET.SubElement(
+            latch_body,
+            "geom",
+            name=f"{door_tag}_latch_bolt",
+            type="sphere",
+            pos="0 0 0",
+            size="0.018",
+            mass="0.05",
+            material="mat_hazard",
+            friction="0.30 0.005 0.0001",
+            contype="1",
+            conaffinity="1",
+        )
+        # Kick target zone site (deliberately NOT named door_handle_* so OffhandManipulator won't hand-grab it)
+        ET.SubElement(
+            body,
+            "site",
+            name=f"kick_zone_{door_tag}",
+            pos=_fmt((width * 0.58, -0.04, 0.28)),
+            size="0.06",
+            rgba="0.95 0.25 0.15 0.70",
+        )
+        return door_tag
+
+    def add_jump_hurdle(
+        self,
+        center_xy: tuple[float, float],
+        z0: float = 0.0,
+        yaw: float = 0.0,
+        width: float = 2.4,
+        height: float = 0.44,
+        prefix: str = "hurdle",
+    ) -> None:
+        """Add an athletic tactical hurdle barrier (~0.44 m on Unitree G1) with high-vis top rail."""
+        cx, cy = center_xy
+        top_h = 0.05
+        base_h = max(0.08, height - top_h)
+        # Concrete jersey-style hurdle base + high-vis yellow top rail
+        self.add_box(
+            self._next_id(f"{prefix}_base"),
+            (cx, cy, z0 + base_h * 0.5),
+            (0.11, width * 0.5, base_h * 0.5),
+            "mat_barrier",
+            euler=(0.0, 0.0, yaw),
+        )
+        self.add_box(
+            self._next_id(f"{prefix}_top"),
+            (cx, cy, z0 + base_h + top_h * 0.5),
+            (0.11, width * 0.5, top_h * 0.5),
+            "mat_hazard",
+            euler=(0.0, 0.0, yaw),
+        )
+
+    def add_climb_crate_stack(
+        self,
+        center_xy: tuple[float, float],
+        z0: float = 0.0,
+        yaw: float = 0.0,
+        step_h: float = 0.40,
+        prefix: str = "climb_crate",
+    ) -> None:
+        """Add a 2-tier climbable tactical crate stack (Tier 1 = step_h, Tier 2 = 2*step_h sniper perch!)."""
+        cx, cy = center_xy
+        ux, uy = math.cos(yaw), math.sin(yaw)
+        # Tier 1 front step-up crate (depth 1.40 m, width 2.40 m, height = step_h)
+        t1_cx, t1_cy = cx - ux * 0.70, cy - uy * 0.70
+        self.add_box(
+            self._next_id(f"{prefix}_tier1"),
+            (t1_cx, t1_cy, z0 + step_h * 0.5),
+            (0.70, 1.20, step_h * 0.5),
+            "mat_crate",
+            euler=(0.0, 0.0, yaw),
+            friction="1.05 0.005 0.0001",
+        )
+        # Tier 2 elevated sniper crate (depth 1.40 m, width 2.40 m, height = 2*step_h)
+        t2_cx, t2_cy = cx + ux * 0.70, cy + uy * 0.70
+        self.add_box(
+            self._next_id(f"{prefix}_tier2"),
+            (t2_cx, t2_cy, z0 + step_h),
+            (0.70, 1.20, step_h),
+            "mat_barrel_olive",
+            euler=(0.0, 0.0, yaw),
+            friction="1.05 0.005 0.0001",
+        )
+
+    def add_movable_crate(
+        self,
+        center_xy: tuple[float, float],
+        z0: float = 0.0,
+        size: tuple[float, float, float] = (0.38, 0.52, 0.42),
+        mass: float = 6.5,
+        prefix: str = "movable_crate",
+        exact_name: str | None = None,
+        damping: float = 10.0,
+        friction: str = "0.16 0.005 0.0001",
+    ) -> str:
+        """Add a physical 2D-sliding tactical cover crate that G1 can push with BOTH hands (rifle slung!)."""
+        cx, cy = center_xy
+        hx, hy, hz = size
+        tag = exact_name if exact_name else self._next_id(prefix)
+        body = ET.SubElement(
+            self.worldbody,
+            "body",
+            name=tag,
+            pos=_fmt((cx, cy, z0 + hz)),
+        )
+        ET.SubElement(
+            body,
+            "inertial",
+            pos="0 0 0",
+            mass=f"{mass:.2f}",
+            diaginertia=f"{mass * 0.14:.4f} {mass * 0.14:.4f} {mass * 0.14:.4f}",
+        )
+        ET.SubElement(
+            body,
+            "joint",
+            name=f"{tag}_slide_x",
+            type="slide",
+            axis="1 0 0",
+            limited="true",
+            range="-3.5 3.5",
+            damping=f"{damping:.2f}",
+        )
+        ET.SubElement(
+            body,
+            "joint",
+            name=f"{tag}_slide_y",
+            type="slide",
+            axis="0 1 0",
+            limited="true",
+            range="-3.5 3.5",
+            damping=f"{damping:.2f}",
+        )
+        ET.SubElement(
+            body,
+            "geom",
+            name=f"{tag}_box",
+            type="box",
+            pos="0 0 0",
+            size=_fmt((hx, hy, hz)),
+            material="mat_barrel_orange",
+            friction=friction,
+        )
+        # Visual dark grip stripe around mid-height indicating pushable cover
+        ET.SubElement(
+            body,
+            "geom",
+            name=f"{tag}_trim",
+            type="box",
+            pos="0 0 0.06",
+            size=_fmt((hx + 0.008, hy + 0.008, 0.05)),
+            material="mat_bunker_dark",
+            contype="0",
+            conaffinity="0",
+        )
+        return tag
 
     def add_fence(
         self,
@@ -780,7 +1184,7 @@ def generate_flat_arena(out_path: Path, seed: int = 42, cfg: FlatArenaConfig | N
             prefix=tag,
             openings=[
                 {"center_frac": 0.28, "width": 1.35, "z_bottom": 0.90, "z_top": 1.85, "kind": "window"},
-                {"center_frac": 0.72, "width": 1.55, "z_bottom": 0.0, "z_top": 2.15, "kind": "door"},
+                {"center_frac": 0.72, "width": 1.55, "z_bottom": 0.0, "z_top": 2.15, "kind": "door", "hinged": True},
             ],
         )
     # North & South walls: two windows + central doorway
@@ -802,6 +1206,14 @@ def generate_flat_arena(out_path: Path, seed: int = 42, cfg: FlatArenaConfig | N
     # Interior CQB diagonal partition walls (low & mid cover inside killhouse)
     b.add_box(b._next_id("kh_int_wall"), (-1.4, -0.7, 0.65), (0.95, 0.11, 0.65), "mat_wall_int", euler=(0, 0, 0.45))
     b.add_box(b._next_id("kh_int_wall"), (1.4, 0.7, 0.65), (0.95, 0.11, 0.65), "mat_wall_int", euler=(0, 0, 0.45))
+
+    # Pure-RL athletic hurdles (46 cm) + 2-tier climbable crate perches (42/84 cm) + 2-handed pushable cover crates
+    b.add_jump_hurdle((-9.2, -2.5), z0=0.0, yaw=0.0, width=2.4, height=0.46, prefix="lane_hurdle_w")
+    b.add_jump_hurdle((9.2, 2.5), z0=0.0, yaw=0.0, width=2.4, height=0.46, prefix="lane_hurdle_e")
+    b.add_climb_crate_stack((-8.8, 3.2), z0=0.0, yaw=0.0, step_h=0.40, prefix="climb_crate_w")
+    b.add_climb_crate_stack((8.8, -3.2), z0=0.0, yaw=math.pi, step_h=0.40, prefix="climb_crate_e")
+    b.add_movable_crate((-10.0, 0.0), z0=0.0, prefix="movable_crate_w")
+    b.add_movable_crate((10.0, 0.0), z0=0.0, prefix="movable_crate_e")
 
     # Mid-field flank shoot-walls with windows + tactical see-through divider fences
     for side in (-1.0, 1.0):
@@ -1110,7 +1522,7 @@ def generate_two_level_arena(
             prefix=tag,
             openings=[
                 {"center_frac": 0.25, "width": 1.30, "z_bottom": 0.88, "z_top": 1.78, "kind": "window"},
-                {"center_frac": 0.68, "width": 1.65, "z_bottom": 0.0, "z_top": 2.08, "kind": "door"},
+                {"center_frac": 0.68, "width": 1.65, "z_bottom": 0.0, "z_top": 2.08, "kind": "door", "hinged": True},
             ],
         )
     for sy, tag in [(-fy, "fort_l0_south"), (fy, "fort_l0_north")]:
@@ -1135,6 +1547,14 @@ def generate_two_level_arena(
     b.add_cover_obstacle("crate_stack", (-0.2, 1.3), z0=0.0, yaw=0.2)
     b.add_cover_obstacle("barrel_cluster", (0.4, -1.3), z0=0.0, yaw=-0.4)
     b.add_site("flag_center_l0", (0.0, 0.0, 0.05), (0.95, 0.85, 0.15, 0.75), size=0.45)
+
+    # Pure-RL athletic hurdles (46 cm) + 2-tier climbable crate perches (42/84 cm) + 2-handed pushable cover crates
+    b.add_jump_hurdle((-11.8, -1.8), z0=0.0, yaw=0.0, width=2.4, height=0.46, prefix="fort_hurdle_w")
+    b.add_jump_hurdle((11.8, 1.8), z0=0.0, yaw=0.0, width=2.4, height=0.46, prefix="fort_hurdle_e")
+    b.add_climb_crate_stack((-11.6, 2.4), z0=0.0, yaw=0.0, step_h=0.42, prefix="fort_climb_crate_w")
+    b.add_climb_crate_stack((11.6, -2.4), z0=0.0, yaw=math.pi, step_h=0.42, prefix="fort_climb_crate_e")
+    b.add_movable_crate((-14.2, 0.2), z0=0.0, prefix="movable_crate_fort_w")
+    b.add_movable_crate((14.2, -0.2), z0=0.0, prefix="movable_crate_fort_e")
 
     # Upper deck (Level 1, top surface at z = uz = 2.40 m)
     b.add_box(
@@ -1451,14 +1871,278 @@ def generate_two_level_arena(
     b.write(out_path)
 
 
+# ---------------------------------------------------------------------------
+# Scene 3: Combat Obstacle Course (Physical Doors, Obstacles & Combat Targets)
+# ---------------------------------------------------------------------------
+
+
+def generate_combat_obstacle_course(out_path: Path, seed: int = 42) -> None:
+    """Build the sequential Combat Obstacle Course MJCF for General Soldier Policy evaluation.
+
+    Course layout along +X (center lane y = 0, corridor y in [-3.4, +3.4]):
+      Stage 1 (x in [-3.5, 9.0]):   `wp_start` combat firing bay + `target_plate_start_*`
+      Stage 2 (x = 9.0):            `wp_hand_door` -> `door_hand_01` -> `wp_after_hand_door`
+      Stage 3 (x in [12.0, 25.5]):  `wp_obstacles` -> hurdle + `movable_crate_course_01` + 2-tier climb crate
+      Stage 4 (x = 28.0):           `wp_kick_door` -> `door_kick_01` (pure-contact latch) -> `wp_after_kick_door`
+      Stage 5 (x in [31.2, 47.0]):  12.5 deg ramp + 0.15x0.34 m stairs -> elevated finish deck (`wp_finish`)
+                                    + `target_plate_finish_*`
+    """
+    b = ArenaBuilder("combat_obstacle_course", seed=seed)
+    b.add_lighting(extent=32.0)
+
+    # Extra directional key light focused along the +X obstacle corridor for crisp GIF shadows
+    ET.SubElement(
+        b.worldbody,
+        "light",
+        name="course_fill",
+        pos="24 8 22",
+        dir="-0.15 -0.35 -0.92",
+        directional="true",
+        diffuse="0.35 0.37 0.40",
+        specular="0.10 0.10 0.10",
+        castshadow="false",
+    )
+
+    # Level-0 ground plane (strictly z = 0.0 across the entire course)
+    ET.SubElement(
+        b.worldbody,
+        "geom",
+        name="floor",
+        type="plane",
+        pos="22 0 0",
+        size="34 10 0.05",
+        material="mat_turf",
+        friction="0.9 0.005 0.0001",
+    )
+
+    # Non-colliding visual lane markings along the center corridor
+    for seg_i, sx in enumerate(range(0, 32, 4)):
+        g = b.add_box(
+            f"lane_stripe_{seg_i:02d}",
+            (float(sx) + 1.0, 0.0, 0.001),
+            (0.95, 0.08, 0.001),
+            "mat_hazard",
+        )
+        g.set("contype", "0")
+        g.set("conaffinity", "0")
+
+    # Corridor perimeter curbs + see-through slatted fences (y = +/- 3.4, x in [-3.5, 47.0])
+    x_min, x_max, y_lim = -3.5, 47.0, 3.4
+    for sy in (-y_lim, y_lim):
+        b.add_wall_segment((x_min, sy), (x_max, sy), z0=0.0, height=0.45, thickness=0.22, material="mat_barrier", prefix="course_curb")
+        b.add_fence((x_min, sy), (x_max, sy), z0=0.45, height=1.85, post_spacing=2.5, slat_spacing=0.38, prefix="course_fence")
+
+    # Rear safety wall (x = -3.5) & downrange backstop wall (x = 47.0)
+    b.add_wall_segment((x_min, -y_lim), (x_min, y_lim), z0=0.0, height=2.45, thickness=0.24, material="mat_wall_ext", prefix="course_rear_wall")
+    b.add_wall_segment((x_max, -y_lim), (x_max, y_lim), z0=0.0, height=3.20, thickness=0.26, material="mat_wall_ext", prefix="course_backstop_wall")
+
+    # ------------------------------------------------------------------
+    # Stage 1: Combat Start & Firing Range (`wp_start`, `target_plate_start_*`)
+    # ------------------------------------------------------------------
+    b.add_site("spawn_course", (0.0, 0.0, 0.02), (0.20, 0.85, 0.30, 0.70), size=0.38)
+    b.add_site("wp_start", (0.0, 0.0, 0.02), (0.15, 0.95, 0.25, 0.80), size=0.30)
+
+    # Low tactical side firing cover (leaves central y in [-1.1, +1.1] corridor completely clear)
+    for tag, sy in (("n", 2.05), ("s", -2.05)):
+        b.add_box(f"stage1_cover_base_{tag}", (1.60, sy, 0.24), (0.28, 0.80, 0.24), "mat_sandbag")
+        b.add_box(f"stage1_cover_top_{tag}", (1.60, sy, 0.58), (0.22, 0.70, 0.12), "mat_sandbag")
+
+    # Stage 1 combat targets at ~6.2 m range (z = 1.15 m rifle height, lateral +/-1.65 m)
+    for idx, ty in enumerate((1.65, -1.65), start=1):
+        b.add_box(
+            f"target_plate_start_{idx:02d}",
+            (6.20, ty, 1.15),
+            (0.03, 0.30, 0.30),
+            "mat_bunker_red",
+        )
+        b.add_box(
+            f"target_stand_start_{idx:02d}",
+            (6.28, ty, 0.58),
+            (0.04, 0.05, 0.58),
+            "mat_steel",
+        )
+
+    # ------------------------------------------------------------------
+    # Stage 2: Physical Hand-Pushed Door (`wp_hand_door` -> `door_hand_01` -> `wp_after_hand_door`)
+    # ------------------------------------------------------------------
+    b.add_site("wp_hand_door", (7.75, 0.0, 0.02), (0.20, 0.65, 0.95, 0.80), size=0.28)
+    b.add_wall_segment(
+        (9.0, y_lim),
+        (9.0, -y_lim),
+        z0=0.0,
+        height=2.45,
+        thickness=0.22,
+        material="mat_wall_ext",
+        prefix="stage2_wall",
+        openings=[
+            {"center_dist": 1.30, "width": 1.15, "z_bottom": 0.90, "z_top": 1.85, "kind": "window"},
+            {"center_dist": 3.40, "width": 1.60, "z_bottom": 0.0, "z_top": 2.15, "kind": "door", "hinged": False},
+            {"center_dist": 5.50, "width": 1.15, "z_bottom": 0.90, "z_top": 1.85, "kind": "window"},
+        ],
+    )
+    b.add_hinged_door(
+        hinge_pos=(9.0, 0.75, 0.0),
+        yaw=-math.pi / 2.0,
+        width=1.50,
+        height=2.06,
+        exact_name="door_hand_01",
+    )
+    b.add_site("wp_after_hand_door", (10.90, 0.0, 0.02), (0.20, 0.85, 0.95, 0.80), size=0.28)
+
+    # ------------------------------------------------------------------
+    # Stage 3: Athletic Traversal & Movable Crate (`wp_obstacles`)
+    # ------------------------------------------------------------------
+    b.add_site("wp_obstacles", (12.40, 0.0, 0.02), (0.95, 0.75, 0.15, 0.80), size=0.28)
+
+    # 3a. Low athletic hurdle (0.36 m tall, 2.60 m wide lane)
+    b.add_jump_hurdle((14.20, 0.0), z0=0.0, yaw=0.0, width=2.60, height=0.36, prefix="course_hurdle")
+
+    # 3b. Movable tactical crate (`movable_crate_course_01`, 6.0 kg, clear push lane)
+    b.add_movable_crate(
+        (17.20, 0.0),
+        z0=0.0,
+        size=(0.38, 0.52, 0.42),
+        mass=6.0,
+        exact_name="movable_crate_course_01",
+        damping=8.5,
+        friction="0.14 0.005 0.0001",
+    )
+
+    # 3c. 2-tier climb crate (0.38 m / 0.76 m) with 0.38 m descent step so G1 traverses sequentially without drop-fall
+    b.add_box(
+        "course_climb_crate_tier1",
+        (21.80, 0.0, 0.19),
+        (0.70, 1.20, 0.19),
+        "mat_crate",
+        friction="1.05 0.005 0.0001",
+    )
+    b.add_box(
+        "course_climb_crate_tier2",
+        (23.20, 0.0, 0.38),
+        (0.70, 1.20, 0.38),
+        "mat_barrel_olive",
+        friction="1.05 0.005 0.0001",
+    )
+    b.add_box(
+        "course_climb_crate_stepdown",
+        (24.45, 0.0, 0.19),
+        (0.55, 1.20, 0.19),
+        "mat_crate",
+        friction="1.05 0.005 0.0001",
+    )
+
+    # ------------------------------------------------------------------
+    # Stage 4: Foot-Kicked Breaching Door (`wp_kick_door` -> `door_kick_01` -> `wp_after_kick_door`)
+    # ------------------------------------------------------------------
+    b.add_site("wp_kick_door", (26.75, 0.0, 0.02), (0.95, 0.35, 0.15, 0.80), size=0.28)
+    b.add_wall_segment(
+        (28.0, y_lim),
+        (28.0, -y_lim),
+        z0=0.0,
+        height=2.45,
+        thickness=0.22,
+        material="mat_wall_ext",
+        prefix="stage4_wall",
+        openings=[
+            {"center_dist": 1.30, "width": 1.15, "z_bottom": 0.90, "z_top": 1.85, "kind": "window"},
+            {"center_dist": 3.40, "width": 1.60, "z_bottom": 0.0, "z_top": 2.15, "kind": "door", "hinged": False},
+            {"center_dist": 5.50, "width": 1.15, "z_bottom": 0.90, "z_top": 1.85, "kind": "window"},
+        ],
+    )
+    b.add_kick_door(
+        hinge_pos=(28.0, 0.74, 0.0),
+        yaw=-math.pi / 2.0,
+        width=1.44,
+        height=2.04,
+        exact_name="door_kick_01",
+    )
+    b.add_site("wp_after_kick_door", (29.90, 0.0, 0.02), (0.95, 0.55, 0.20, 0.80), size=0.28)
+
+    # ------------------------------------------------------------------
+    # Stage 5: Ramp & Stairs -> Elevated Combat Finish (`wp_finish`, `target_plate_finish_*`)
+    # ------------------------------------------------------------------
+    finish_z = 1.20
+    deck_thick = 0.16
+
+    # Centered gentle 12.5 deg ramp (run = 5.40 m, rise = 1.20 m)
+    b.add_ramp(
+        start_xy=(31.20, 0.0),
+        end_xy=(36.60, 0.0),
+        z_bottom=0.0,
+        z_top=finish_z,
+        width=2.40,
+        thickness=deck_thick,
+        prefix="course_ramp",
+        with_curbs=True,
+    )
+    # Parallel staircase alongside ramp (8 steps x 0.15 m rise x 0.34 m tread = 2.72 m run)
+    b.add_stairs(
+        start_xy=(33.88, 2.25),
+        direction=(1.0, 0.0),
+        z_bottom=0.0,
+        z_top=finish_z,
+        width=1.60,
+        step_rise=0.15,
+        step_tread=0.34,
+        prefix="course_stair",
+    )
+
+    # Elevated finish platform (x in [36.60, 41.60], y in [-3.20, +3.20], top at z = 1.20 m)
+    b.add_box(
+        "deck_course_finish",
+        (39.10, 0.0, finish_z - deck_thick * 0.5),
+        (2.50, 3.20, deck_thick * 0.5),
+        "mat_deck",
+        friction="0.95 0.005 0.0001",
+    )
+    for px in (36.85, 41.35):
+        for py in (-2.95, 2.95):
+            b.add_box(
+                b._next_id("finish_pier"),
+                (px, py, (finish_z - deck_thick) * 0.5),
+                (0.12, 0.12, (finish_z - deck_thick) * 0.5),
+                "mat_steel",
+            )
+    # Side guardrails on finish deck + front waist-high corner sandbags leaving central firing line clear
+    b.add_guardrail((36.65, 3.12), (41.55, 3.12), z0=finish_z, height=0.95, prefix="rail_finish_n")
+    b.add_guardrail((36.65, -3.12), (41.55, -3.12), z0=finish_z, height=0.95, prefix="rail_finish_s")
+    for tag, sy in (("n", 2.05), ("s", -2.05)):
+        b.add_box(f"finish_cover_{tag}", (41.25, sy, finish_z + 0.25), (0.24, 0.75, 0.25), "mat_sandbag")
+
+    b.add_site("wp_finish", (38.60, 0.0, finish_z + 0.02), (0.20, 0.95, 0.55, 0.85), size=0.38)
+
+    # Final elevated combat target array at x = 45.0 m (z = finish_z + 1.15 = 2.35 m)
+    for idx, ty in enumerate((-1.60, 0.0, 1.60), start=1):
+        b.add_box(
+            f"target_plate_finish_{idx:02d}",
+            (45.00, ty, finish_z + 1.15),
+            (0.03, 0.30, 0.30),
+            "mat_bunker_red",
+        )
+        b.add_box(
+            f"target_stand_finish_{idx:02d}",
+            (45.08, ty, (finish_z + 1.15) * 0.5),
+            (0.04, 0.05, (finish_z + 1.15) * 0.5),
+            "mat_steel",
+        )
+
+    b.write(out_path)
+
+
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Procedurally generate MuJoCo MJCF paintball training scenes.")
+    parser = argparse.ArgumentParser(description="Procedurally generate MuJoCo MJCF paintball & course scenes.")
     parser.add_argument("--seed", type=int, default=42, help="Random seed for procedural cover & terrain (default: 42)")
     parser.add_argument(
         "--output-dir",
         type=Path,
         default=Path(__file__).resolve().parent / "scenes",
         help="Directory where MJCF scenes and assets are written (default: sim/mjcf/scenes)",
+    )
+    parser.add_argument(
+        "--scene",
+        default="all",
+        choices=["all", "flat", "two-level", "two_level", "combat_obstacle_course", "course"],
+        help="Which scene(s) to generate (default: all)",
     )
     parser.add_argument(
         "--asymmetric",
@@ -1473,14 +2157,21 @@ def main() -> None:
     out_dir: Path = args.output_dir
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    flat_path = out_dir / "paintball_flat.xml"
-    two_level_path = out_dir / "paintball_two_level.xml"
+    scene = args.scene
+    if scene in ("all", "flat"):
+        flat_path = out_dir / "paintball_flat.xml"
+        generate_flat_arena(flat_path, seed=args.seed, cfg=FlatArenaConfig(symmetric=not args.asymmetric))
+        print(f"[OK] Generated single-level flat paintball arena: {flat_path}")
 
-    generate_flat_arena(flat_path, seed=args.seed, cfg=FlatArenaConfig(symmetric=not args.asymmetric))
-    print(f"[OK] Generated single-level flat paintball arena: {flat_path}")
+    if scene in ("all", "two-level", "two_level"):
+        two_level_path = out_dir / "paintball_two_level.xml"
+        generate_two_level_arena(two_level_path, seed=args.seed)
+        print(f"[OK] Generated two-level paintball arena (stairs + ramps + terrain): {two_level_path}")
 
-    generate_two_level_arena(two_level_path, seed=args.seed)
-    print(f"[OK] Generated two-level paintball arena (stairs + ramps + terrain): {two_level_path}")
+    if scene in ("all", "combat_obstacle_course", "course"):
+        course_path = out_dir / "combat_obstacle_course.xml"
+        generate_combat_obstacle_course(course_path, seed=args.seed)
+        print(f"[OK] Generated combat obstacle course: {course_path}")
 
 
 if __name__ == "__main__":

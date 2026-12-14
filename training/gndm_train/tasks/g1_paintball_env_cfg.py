@@ -33,14 +33,19 @@ from mjlab.tasks.velocity.rl import VelocityOnPolicyRunner
 
 from gndm_train.mdp import (
     RifleAimStanceCommandCfg,
+    action_rate_l2_jump_masked,
     aim_pitch_yaw_command,
     apply_rifle_recoil_impulse,
     apply_upper_body_aim_targets,
+    cover_lean_command,
+    jump_barrier_clearance,
+    jump_command,
     kneel_ground_contact,
     randomize_rifle_payload_mass,
     reset_some_envs_to_kneel,
     rifle_barrel_stability,
     stance_height_command,
+    track_cover_lean,
     track_kneel_pose,
     track_stance_height,
     track_upper_body_rifle_pose,
@@ -48,7 +53,7 @@ from gndm_train.mdp import (
     upper_body_target_rel,
     yaw_rate_error_l2,
 )
-from gndm_train.terrains import LinearStairsTerrainCfg
+from gndm_train.terrains import BarrierHurdleTerrainCfg, LinearStairsTerrainCfg
 
 LEG_12_ACTUATOR_PATTERNS: tuple[str, ...] = (
     r".*_hip_pitch_joint",
@@ -125,37 +130,45 @@ def _configure_shared_paintball_mdp(cfg: ManagerBasedRlEnvCfg, *, play: bool = F
     """Apply GNDM's shared rough-terrain + linear-stairs + rifle-aiming + crouch + recoil curriculum."""
     _upgrade_leg_actuators_for_stairs(cfg)
 
-    # 0. Terrain curriculum: 50% uphill stairs (30% straight linear arena-twin stairs + 20% 4-way
-    #    inverted pyramid stairs with compact 1.6 m landing), 15% downhill stairs, 25% ramps, 10% flat!
+    # 0. Terrain curriculum: 26% straight linear arena-twin stairs, 18% 4-way inverted pyramid stairs,
+    #    12% downhill stairs, 14% barrier hurdles (0.10->0.38 m jumps), 12% uphill ramps, 10% downhill ramps, 8% flat!
     if cfg.scene.terrain is not None and cfg.scene.terrain.terrain_generator is not None:
         sub = cfg.scene.terrain.terrain_generator.sub_terrains
         sub["linear_stairs_up"] = LinearStairsTerrainCfg(
-            proportion=0.30,
+            proportion=0.26,
             step_height_range=(0.04, 0.20),
             step_width=0.32,
             platform_width=1.40,
             border_width=0.50,
         )
+        sub["barrier_hurdles"] = BarrierHurdleTerrainCfg(
+            proportion=0.20,
+            hurdle_height_range=(0.10, 0.38),
+            hurdle_thickness=0.22,
+            hurdle_spacing=2.00,
+            platform_width=1.40,
+            border_width=0.50,
+        )
         if "pyramid_stairs_inv" in sub:
-            sub["pyramid_stairs_inv"].proportion = 0.20
+            sub["pyramid_stairs_inv"].proportion = 0.18
             sub["pyramid_stairs_inv"].step_height_range = (0.04, 0.20)
             sub["pyramid_stairs_inv"].step_width = 0.30
             sub["pyramid_stairs_inv"].platform_width = 1.60
         if "pyramid_stairs" in sub:
-            sub["pyramid_stairs"].proportion = 0.15
+            sub["pyramid_stairs"].proportion = 0.10
             sub["pyramid_stairs"].step_height_range = (0.04, 0.20)
             sub["pyramid_stairs"].step_width = 0.30
             sub["pyramid_stairs"].platform_width = 1.60
         if "hf_pyramid_slope_inv" in sub:
-            sub["hf_pyramid_slope_inv"].proportion = 0.15
+            sub["hf_pyramid_slope_inv"].proportion = 0.12
             sub["hf_pyramid_slope_inv"].slope_range = (0.0, 0.36)  # up to ~20 deg uphill ramp
             sub["hf_pyramid_slope_inv"].platform_width = 1.60
         if "hf_pyramid_slope" in sub:
-            sub["hf_pyramid_slope"].proportion = 0.10
+            sub["hf_pyramid_slope"].proportion = 0.08
             sub["hf_pyramid_slope"].slope_range = (0.0, 0.36)
             sub["hf_pyramid_slope"].platform_width = 1.60
         if "flat" in sub:
-            sub["flat"].proportion = 0.10
+            sub["flat"].proportion = 0.06
         sub.pop("random_rough", None)
         sub.pop("wave_terrain", None)
 
@@ -202,7 +215,7 @@ def _configure_shared_paintball_mdp(cfg: ManagerBasedRlEnvCfg, *, play: bool = F
     )
     cfg.scene.sensors = tuple(list(cfg.scene.sensors) + [knee_contact_cfg])
 
-    # 3. Expose stance height + upper-body aim targets to BOTH actor and critic
+    # 3. Expose stance height + upper-body aim targets + cover lean & barrier jump to BOTH actor and critic
     extra_obs = {
         "stance_height_cmd": ObservationTermCfg(
             func=stance_height_command,
@@ -214,6 +227,14 @@ def _configure_shared_paintball_mdp(cfg: ManagerBasedRlEnvCfg, *, play: bool = F
         ),
         "upper_body_target": ObservationTermCfg(
             func=upper_body_target_rel,
+            params={"command_name": "rifle_aim"},
+        ),
+        "lean_cmd": ObservationTermCfg(
+            func=cover_lean_command,
+            params={"command_name": "rifle_aim"},
+        ),
+        "jump_cmd": ObservationTermCfg(
+            func=jump_command,
             params={"command_name": "rifle_aim"},
         ),
     }
@@ -288,16 +309,20 @@ def _configure_shared_paintball_mdp(cfg: ManagerBasedRlEnvCfg, *, play: bool = F
     cfg.rewards["upright"].weight = 0.65
     cfg.rewards["pose"].weight = 0.15
     cfg.rewards["body_ang_vel"].weight = -0.08
-    cfg.rewards["action_rate_l2"].weight = -0.10
+    cfg.rewards["action_rate_l2"] = RewardTermCfg(
+        func=action_rate_l2_jump_masked,
+        weight=-0.10,
+        params={"command_name": "rifle_aim"},
+    )
 
-    # Rhythmic stepping + 15 cm peak swing target (keep foot_clearance mild so landing on stair treads isn't penalized!)
+    # Rhythmic stepping + gentle swing-height target so high hurdle tucks aren't suppressed
     cfg.rewards["air_time"].weight = 0.80
     cfg.rewards["air_time"].params["threshold_min"] = 0.10
     cfg.rewards["air_time"].params["threshold_max"] = 0.45
     cfg.rewards["air_time"].params["command_threshold"] = 0.15
-    cfg.rewards["foot_clearance"].weight = -0.35
+    cfg.rewards["foot_clearance"].weight = -0.20
     cfg.rewards["foot_clearance"].params["target_height"] = 0.12
-    cfg.rewards["foot_swing_height"].weight = -0.30
+    cfg.rewards["foot_swing_height"].weight = -0.20
     cfg.rewards["foot_swing_height"].params["target_height"] = 0.15
 
     cfg.rewards["track_stance_height"] = RewardTermCfg(
@@ -319,6 +344,16 @@ def _configure_shared_paintball_mdp(cfg: ManagerBasedRlEnvCfg, *, play: bool = F
             "feet_sensor_name": "feet_ground_contact",
             "terrain_sensor_name": "terrain_scan",
         },
+    )
+    cfg.rewards["track_cover_lean"] = RewardTermCfg(
+        func=track_cover_lean,
+        weight=6.5,
+        params={"target_shift_m": 0.13, "std": 0.06, "command_name": "rifle_aim"},
+    )
+    cfg.rewards["jump_barrier_clearance"] = RewardTermCfg(
+        func=jump_barrier_clearance,
+        weight=24.0,
+        params={"command_name": "rifle_aim", "terrain_sensor_name": "terrain_scan"},
     )
     cfg.rewards["rifle_barrel_stability"] = RewardTermCfg(
         func=rifle_barrel_stability,
@@ -435,6 +470,60 @@ def register_gndm_tasks() -> None:
         env_cfg=gndm_paintball_rough_env_cfg(play=False),
         play_env_cfg=gndm_paintball_rough_env_cfg(play=True),
         rl_cfg=gndm_paintball_ppo_runner_cfg("gndm_g1_paintball_rough"),
+        runner_cls=VelocityOnPolicyRunner,
+    )
+    from gndm_train.tasks.g1_hurdle_env_cfg import gndm_hurdle_env_cfg
+    from gndm_train.tasks.g1_athletic_env_cfg import gndm_athletic_env_cfg
+
+    hurdle_rl_cfg = gndm_paintball_ppo_runner_cfg("gndm_g1_hurdle")
+    hurdle_rl_cfg.algorithm.entropy_coef = 0.0025
+    hurdle_rl_cfg.save_interval = 250
+    register_mjlab_task(
+        task_id="GNDM-Hurdle-G1-v0",
+        env_cfg=gndm_hurdle_env_cfg(play=False),
+        play_env_cfg=gndm_hurdle_env_cfg(play=True),
+        rl_cfg=hurdle_rl_cfg,
+        runner_cls=VelocityOnPolicyRunner,
+    )
+
+    athletic_rl_cfg = gndm_paintball_ppo_runner_cfg("gndm_g1_athletic")
+    athletic_rl_cfg.algorithm.entropy_coef = 0.003
+    athletic_rl_cfg.save_interval = 250
+    athletic_rl_cfg.max_iterations = 4_500
+    register_mjlab_task(
+        task_id="GNDM-Athletic-G1-v0",
+        env_cfg=gndm_athletic_env_cfg(play=False),
+        play_env_cfg=gndm_athletic_env_cfg(play=True),
+        rl_cfg=athletic_rl_cfg,
+        runner_cls=VelocityOnPolicyRunner,
+    )
+
+    # General Soldier physical foot-kick breaching skill (29-DOF, warm-started from GENERAL athletic)
+    from gndm_train.tasks.g1_soldier_kick_env_cfg import gndm_soldier_kick_env_cfg
+
+    kick_rl_cfg = gndm_paintball_ppo_runner_cfg("gndm_g1_soldier_kick")
+    kick_rl_cfg.algorithm.entropy_coef = 0.004
+    kick_rl_cfg.algorithm.learning_rate = 3.0e-4
+    kick_rl_cfg.save_interval = 100
+    kick_rl_cfg.max_iterations = 3_000
+    register_mjlab_task(
+        task_id="GNDM-Soldier-Kick-G1-v0",
+        env_cfg=gndm_soldier_kick_env_cfg(play=False),
+        play_env_cfg=gndm_soldier_kick_env_cfg(play=True),
+        rl_cfg=kick_rl_cfg,
+        runner_cls=VelocityOnPolicyRunner,
+    )
+    # Stage-2 robust fine-tune of the kick (straight front kick, entered from locomotion; resume from stage 1)
+    kick_robust_rl_cfg = gndm_paintball_ppo_runner_cfg("gndm_g1_soldier_kick")
+    kick_robust_rl_cfg.algorithm.entropy_coef = 0.003
+    kick_robust_rl_cfg.algorithm.learning_rate = 2.0e-4
+    kick_robust_rl_cfg.save_interval = 100
+    kick_robust_rl_cfg.max_iterations = 1_200
+    register_mjlab_task(
+        task_id="GNDM-Soldier-Kick-Robust-G1-v0",
+        env_cfg=gndm_soldier_kick_env_cfg(play=False, robust=True),
+        play_env_cfg=gndm_soldier_kick_env_cfg(play=True, robust=True),
+        rl_cfg=kick_robust_rl_cfg,
         runner_cls=VelocityOnPolicyRunner,
     )
     _TASKS_REGISTERED = True

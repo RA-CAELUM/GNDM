@@ -70,6 +70,8 @@ SCENE_FILES = {
     "flat": SCENES_DIR / "paintball_flat.xml",
     "two-level": SCENES_DIR / "paintball_two_level.xml",
     "two_level": SCENES_DIR / "paintball_two_level.xml",
+    "course": SCENES_DIR / "combat_obstacle_course.xml",
+    "combat_obstacle_course": SCENES_DIR / "combat_obstacle_course.xml",
 }
 
 # Spawn presets: (x, y, floor_z, yaw_rad) — pelvis starts at floor_z + 0.90 m
@@ -302,8 +304,11 @@ def _attach_rifle_and_inspire_hands(
         )
 
     wrist_bodies: dict[str, ET.Element] = {}
+    torso_body: ET.Element | None = None
     for body in pelvis_el.iter("body"):
         bname = body.attrib.get("name", "")
+        if bname == "torso_link":
+            torso_body = body
         if bname in ("left_wrist_yaw_link", "right_wrist_yaw_link"):
             wrist_bodies[bname] = body
             # Hide Dex3 palm meshes on the wrist body while keeping the wrist mesh visible
@@ -321,6 +326,7 @@ def _attach_rifle_and_inspire_hands(
                 g.attrib["conaffinity"] = "0"
 
     # Inject pre-posed 5-finger Inspire hand visual meshes onto both wrist_yaw_links
+    # (keep heavy visual STL meshes non-colliding; add lightweight primitive palm/knuckle colliders below)
     for wrist_name, geom_list in inspire_geoms.items():
         wbody = wrist_bodies.get(wrist_name)
         if wbody is None:
@@ -340,6 +346,39 @@ def _attach_rifle_and_inspire_hands(
                 contype="0",
                 conaffinity="0",
             )
+
+    # Inject physical primitive palm & finger/knuckle colliders onto both wrist_yaw_links
+    # so G1 makes genuine MuJoCo contact with doors and movable crates in both COMBAT and GENERAL modes.
+    for side, y_sign in (("left", -1.0), ("right", 1.0)):
+        wbody = wrist_bodies.get(f"{side}_wrist_yaw_link")
+        if wbody is None:
+            continue
+        ET.SubElement(
+            wbody,
+            "geom",
+            name=f"{side}_hand_palm_col",
+            type="box",
+            pos=f"0.105 {y_sign * 0.006:.4f} 0.002",
+            size="0.045 0.020 0.038",
+            contype="1",
+            conaffinity="1",
+            friction="0.9 0.005 0.0001",
+            rgba="0 0 0 0",
+            density="0",
+        )
+        ET.SubElement(
+            wbody,
+            "geom",
+            name=f"{side}_hand_fingers_col",
+            type="box",
+            pos=f"0.165 {y_sign * 0.012:.4f} 0.002",
+            size="0.026 0.018 0.036",
+            contype="1",
+            conaffinity="1",
+            friction="0.9 0.005 0.0001",
+            rgba="0 0 0 0",
+            density="0",
+        )
 
     # Add invisible palm grasp site on left_wrist_yaw_link for bimanual foregrip constraint
     left_wrist = wrist_bodies.get("left_wrist_yaw_link")
@@ -418,6 +457,107 @@ def _attach_rifle_and_inspire_hands(
         rgba="0.1 0.9 1.0 0.0",
     )
 
+    # Secondary back-slung mount on torso_link: starts invisible & massless (0.005 kg) in COMBAT mode.
+    # When G1 switches to GENERAL / ATHLETIC mode (`H` or Space auto-sling), visibility & real 1.5 kg
+    # mass swap atomically onto `m4a1_rifle_slung` so both arms are 100% free for 29-DOF hurdling,
+    # box climbing, and two-handed manipulation!
+    if torso_body is not None:
+        sling_cfg = phys.get("back_sling", {})
+        # Compute exact diagonal back-sling quaternion:
+        #   rifle +X (barrel) = down-left across back (0, +0.45, -0.893)
+        #   rifle +Y (receiver flat) = forward into back (+1, 0, 0) -> lies completely flat on back!
+        #   rifle +Z (top optic rail) = X x Y = (0, +0.893, +0.45)
+        sl_pos = tuple(float(v) for v in sling_cfg.get("pos", (-0.118, -0.055, 0.245)))
+        if "quat" in sling_cfg:
+            sqw, sqx, sqy, sqz = (float(v) for v in sling_cfg["quat"])
+        else:
+            ax_x = np.array([0.0, 0.45, -0.89302855], dtype=np.float64)
+            ax_x /= np.linalg.norm(ax_x)
+            ax_y = np.array([1.0, 0.0, 0.0], dtype=np.float64)
+            ax_z = np.cross(ax_x, ax_y)
+            R_sl = np.column_stack([ax_x, ax_y, ax_z])
+            sq = np.zeros(4, dtype=np.float64)
+            mujoco.mju_mat2Quat(sq, R_sl.reshape(-1))
+            sqw, sqx, sqy, sqz = (float(sq[0]), float(sq[1]), float(sq[2]), float(sq[3]))
+        slung_body = ET.SubElement(
+            torso_body,
+            "body",
+            name="m4a1_rifle_slung",
+            pos=f"{sl_pos[0]:.4f} {sl_pos[1]:.4f} {sl_pos[2]:.4f}",
+            quat=f"{sqw:.6f} {sqx:.6f} {sqy:.6f} {sqz:.6f}",
+        )
+        ET.SubElement(
+            slung_body,
+            "inertial",
+            pos="0.10 0 0.05",
+            mass="0.0050",
+            diaginertia="0.000020 0.000175 0.000175",
+        )
+        for part in manifest["parts"]:
+            r, g, b, _ = part["rgba"]
+            ET.SubElement(
+                slung_body,
+                "geom",
+                name=f"slung_{part['name']}",
+                type="mesh",
+                mesh=part["name"],
+                contype="0",
+                conaffinity="0",
+                rgba=f"{r:.3f} {g:.3f} {b:.3f} 0.000",
+            )
+        # Tactical 2-point nylon sling strap flush across chest & right shoulder (visible only when slung)
+        ET.SubElement(
+            torso_body,
+            "geom",
+            name="slung_tactical_strap_front",
+            type="capsule",
+            fromto="0.088 -0.075 0.282 0.086 0.085 0.105",
+            size="0.009",
+            contype="0",
+            conaffinity="0",
+            rgba="0.10 0.11 0.10 0.000",
+        )
+        ET.SubElement(
+            torso_body,
+            "geom",
+            name="slung_tactical_strap_shoulder",
+            type="capsule",
+            fromto="0.088 -0.075 0.282 -0.105 -0.075 0.275",
+            size="0.009",
+            contype="0",
+            conaffinity="0",
+            rgba="0.10 0.11 0.10 0.000",
+        )
+
+
+def _inject_foot_toe_colliders(pelvis_el: ET.Element) -> None:
+    """Inject physical toe/instep collision geoms onto both feet without editing thirdparty XML."""
+    foot_bodies: dict[str, ET.Element] = {}
+    for body in pelvis_el.iter("body"):
+        bname = body.attrib.get("name", "")
+        if bname in ("left_ankle_roll_link", "right_ankle_roll_link"):
+            foot_bodies[bname] = body
+
+    for side in ("left", "right"):
+        fbody = foot_bodies.get(f"{side}_ankle_roll_link")
+        if fbody is None:
+            continue
+        # Sits cleanly at the forward toe cap (x in [0.066, 0.138], z in [-0.030, -0.010]) above
+        # the sole box and clear of the shin/ankle cylinder during ankle dorsiflexion.
+        ET.SubElement(
+            fbody,
+            "geom",
+            name=f"{side}_foot_toe_col",
+            type="box",
+            pos="0.102 0 -0.020",
+            size="0.036 0.028 0.010",
+            contype="1",
+            conaffinity="1",
+            friction="0.9 0.005 0.0001",
+            rgba="0 0 0 0",
+            density="0",
+        )
+
 
 def compose_g1_arena_xml(
     arena_xml_path: Path,
@@ -488,12 +628,18 @@ def compose_g1_arena_xml(
         for child in g1_asset:
             asset_el.append(child)
 
-    # Merge <worldbody>: arena geometry + G1 robot positioned at spawn_xyz/yaw + com_marker
+    # Merge <worldbody>: static arena geoms/lights/sites -> G1 robot (always qpos[0:7]!) ->
+    # dynamic arena bodies (hinged doors, movable props) appended AFTER G1 so G1's freejoint
+    # and 0..42 joint indices stay bit-for-bit identical for GEAR-SONIC & RL policies!
     world_el = ET.SubElement(merged, "worldbody")
+    arena_dynamic_bodies: list[ET.Element] = []
     arena_world = arena_root.find("worldbody")
     if arena_world is not None:
         for child in arena_world:
-            world_el.append(child)
+            if child.tag == "body":
+                arena_dynamic_bodies.append(child)
+            else:
+                world_el.append(child)
 
     pelvis_el: ET.Element | None = None
     g1_world = g1_root.find("worldbody")
@@ -507,6 +653,12 @@ def compose_g1_arena_xml(
                 child.attrib["quat"] = f"{qw:.6f} 0 0 {qz:.6f}"
                 pelvis_el = child
             world_el.append(child)
+
+    for dyn_body in arena_dynamic_bodies:
+        world_el.append(dyn_body)
+
+    if pelvis_el is not None:
+        _inject_foot_toe_colliders(pelvis_el)
 
     if with_rifle:
         if pelvis_el is None:
@@ -530,6 +682,18 @@ def compose_g1_arena_xml(
             if elem is not None:
                 merged.append(elem)
 
+    # Prevent foot toe colliders from self-colliding against the shin cylinder during deep ankle dorsiflexion.
+    contact_el = merged.find("contact")
+    if contact_el is None:
+        contact_el = ET.SubElement(merged, "contact")
+    for side in ("left", "right"):
+        ET.SubElement(
+            contact_el,
+            "exclude",
+            body1=f"{side}_knee_link",
+            body2=f"{side}_ankle_roll_link",
+        )
+
     # Compliant bimanual C-clamp weld: couples both 3D position AND C-clamp orientation
     # of the left 5-finger Inspire hand directly onto the M4A1 quad-rail handguard.
     if with_rifle and eff_lock:
@@ -551,18 +715,317 @@ def compose_g1_arena_xml(
     return out_xml_path
 
 
+_CHANNEL_INITIALIZED = False
+
+
+def _resolve_spawn(
+    scene_key: str,
+    arena_xml: Path,
+    spawn: str,
+) -> tuple[float, float, float, float]:
+    presets = SPAWN_PRESETS.get(scene_key, {})
+    if spawn in presets:
+        return presets[spawn]
+    if spawn in ("start", "wp_start"):
+        tree = ET.parse(arena_xml)
+        for site in tree.getroot().iter("site"):
+            if site.attrib.get("name") == "wp_start":
+                vals = [float(v) for v in site.attrib.get("pos", "0 0 0").split()]
+                floor_z = max(0.0, vals[2] - 0.85) if len(vals) >= 3 and vals[2] > 0.5 else (vals[2] if len(vals) >= 3 else 0.0)
+                return (vals[0], vals[1], floor_z, 0.0)
+    if presets:
+        raise ValueError(f"Unknown spawn '{spawn}' for '{scene_key}'. Choose from: {', '.join(presets)}")
+    return (0.0, 0.0, 0.0, 0.0)
+
+
+def create_paintball_runtime(
+    *,
+    scene: str = "flat",
+    spawn: str = "red",
+    spawn_override: tuple[float, float, float, float] | None = None,
+    no_band: bool = False,
+    with_rifle: bool = True,
+    rifle_config: Path = DEFAULT_RIFLE_CONFIG_YAML,
+    pose_path_override: Path | None = None,
+    rifle_mass: float | None = None,
+    no_foregrip_lock: bool = False,
+    stair_config: Path = REPO_ROOT / "sim" / "configs" / "stair_policy_config.yaml",
+    headless: bool = False,
+    classic_viewer: bool = False,
+    camera: str = "third-person",
+    cam_dist: float = 2.65,
+    enable_telemetry: bool = False,
+) -> dict[str, Any]:
+    """Build and wire the unified MuJoCo simulation + policy/offhand/telemetry runtime."""
+    global _CHANNEL_INITIALIZED
+
+    if scene in ("two-level", "two_level"):
+        scene_key = "two-level"
+    elif scene in ("course", "combat_obstacle_course"):
+        scene_key = "course"
+    else:
+        scene_key = "flat"
+
+    arena_xml = SCENE_FILES[scene_key]
+    if not arena_xml.exists():
+        raise FileNotFoundError(f"Arena XML not found: {arena_xml}. Run `just generate-scenes` first.")
+
+    if spawn_override is not None:
+        sx, sy, floor_z, syaw = spawn_override
+    else:
+        sx, sy, floor_z, syaw = _resolve_spawn(scene_key, arena_xml, spawn)
+    pelvis_z = floor_z + 0.90
+
+    rifle_cfg = load_rifle_config(rifle_config)
+    pose_path = resolve_repo_path(pose_path_override if pose_path_override is not None else rifle_cfg["pose_yaml"])
+    eff_mass = float(rifle_cfg["physics"]["mass_kg"]) if rifle_mass is None else float(rifle_mass)
+    eff_lock = False if no_foregrip_lock else bool(rifle_cfg["physics"]["handguard_weld"]["enabled"])
+
+    tag = "_rifle" if with_rifle else ""
+    tmp_xml = Path(tempfile.gettempdir()) / f"gndm_g1_{scene_key}_{spawn}{tag}.xml"
+    compose_g1_arena_xml(
+        arena_xml,
+        (sx, sy, pelvis_z),
+        syaw,
+        tmp_xml,
+        with_rifle=with_rifle,
+        pose_yaml_path=pose_path,
+        rifle_mass=eff_mass,
+        foregrip_lock=eff_lock,
+        rifle_cfg=rifle_cfg,
+    )
+
+    sim_cfg = SimLoopConfig()
+    wbc_config = sim_cfg.load_wbc_yaml()
+    wbc_config["ENV_NAME"] = sim_cfg.env_name
+    wbc_config["ROBOT_SCENE"] = str(tmp_xml)
+
+    if not _CHANNEL_INITIALIZED:
+        init_channel(config=wbc_config)
+        _CHANNEL_INITIALIZED = True
+    _ = instantiate_g1_robot_model()
+
+    use_gameplay_viewer = with_rifle and (not headless) and (not classic_viewer)
+
+    sim = SimulatorFactory.create_simulator(
+        config=wbc_config,
+        env_name=sim_cfg.env_name,
+        onscreen=(not headless) and (not use_gameplay_viewer),
+        offscreen=False,
+        enable_image_publish=False,
+    )
+
+    sim_env = getattr(sim, "sim_env", None)
+
+    # Anchor the elastic band at our paintball spawn position AND target yaw so
+    # it holds G1 steadily at any spawn orientation without snapping back to (0, 0, yaw=0).
+    band = getattr(sim_env, "elastic_band", None)
+    if band is not None:
+        from scipy.spatial.transform import Rotation
+
+        band.point = np.array([sx, sy, pelvis_z], dtype=float)
+        target_rot_inv = Rotation.from_euler("z", syaw).inv()
+
+        def _anchored_advance(pose):
+            pos = pose[0:3]
+            quat = pose[3:7]
+            lin_vel = pose[7:10]
+            ang_vel = pose[10:13]
+            dx = band.point - pos
+            f = band.kp_pos * (dx + np.array([0.0, 0.0, band.length])) + band.kd_pos * (-lin_vel)
+            rot = Rotation.from_quat([quat[1], quat[2], quat[3], quat[0]])
+            rel_rotvec = (rot * target_rot_inv).as_rotvec()
+            torque = -band.kp_ang * rel_rotvec - band.kd_ang * ang_vel
+            return np.concatenate([f, torque])
+
+        band.Advance = _anchored_advance
+        if no_band:
+            band.enable = False
+            if sim_env is not None:
+                sim_env.mj_data.xfrc_applied[:] = 0.0
+                sim_env.mj_data.qfrc_applied[:] = 0.0
+
+    # Configure smooth third-person over-the-shoulder follow camera (toggle with 'v' in classic viewer)
+    viewer = getattr(sim_env, "viewer", None)
+    if sim_env is not None and viewer is not None:
+        tpv_state = {
+            "enabled": camera == "third-person",
+            "yaw": float(syaw),
+            "pitch": 0.0,
+            "lookat": np.array([sx, sy, pelvis_z + 0.25], dtype=float),
+            "pelvis_id": mujoco.mj_name2id(sim_env.mj_model, mujoco.mjtObj.mjOBJ_BODY, "pelvis"),
+            "torso_id": mujoco.mj_name2id(sim_env.mj_model, mujoco.mjtObj.mjOBJ_BODY, "torso_link"),
+        }
+
+        def _apply_tpv(instant: bool = False) -> None:
+            if not tpv_state["enabled"]:
+                return
+            d = sim_env.mj_data
+            pid = tpv_state["pelvis_id"]
+            tid = tpv_state["torso_id"]
+            p = d.xpos[pid]
+            R = d.xmat[pid].reshape(3, 3)
+            raw_yaw = math.atan2(float(R[1, 0]), float(R[0, 0]))
+            R_t = d.xmat[tid].reshape(3, 3) if tid >= 0 else R
+            raw_pitch = math.asin(float(np.clip(-R_t[2, 0], -0.8, 0.8)))
+
+            if instant:
+                tpv_state["yaw"] = raw_yaw
+                tpv_state["pitch"] = raw_pitch
+            else:
+                diff = math.atan2(
+                    math.sin(raw_yaw - tpv_state["yaw"]),
+                    math.cos(raw_yaw - tpv_state["yaw"]),
+                )
+                tpv_state["yaw"] += 0.14 * diff
+                tpv_state["pitch"] += 0.14 * (raw_pitch - tpv_state["pitch"])
+
+            cy = tpv_state["yaw"]
+            fwd = np.array([math.cos(cy), math.sin(cy), 0.0], dtype=float)
+            right = np.array([math.sin(cy), -math.cos(cy), 0.0], dtype=float)
+            target_lookat = p + fwd * 0.55 + right * 0.22 + np.array([0.0, 0.0, 0.25], dtype=float)
+
+            if instant:
+                tpv_state["lookat"] = target_lookat
+            else:
+                tpv_state["lookat"] = 0.78 * tpv_state["lookat"] + 0.22 * target_lookat
+
+            viewer.cam.type = mujoco.mjtCamera.mjCAMERA_FREE
+            viewer.cam.lookat[:] = tpv_state["lookat"]
+            viewer.cam.azimuth = math.degrees(cy)
+            viewer.cam.elevation = float(np.clip(-15.0 + 0.55 * math.degrees(tpv_state["pitch"]), -35.0, 15.0))
+
+        viewer.cam.type = mujoco.mjtCamera.mjCAMERA_FREE
+        viewer.cam.elevation = -15.0
+        viewer.cam.distance = float(cam_dist)
+        _apply_tpv(instant=True)
+
+        orig_update_viewer = sim_env.update_viewer
+
+        def _tpv_update_viewer() -> None:
+            _apply_tpv(instant=False)
+            orig_update_viewer()
+
+        def _tpv_toggle_camera() -> None:
+            tpv_state["enabled"] = not tpv_state["enabled"]
+            if tpv_state["enabled"]:
+                viewer.cam.elevation = -15.0
+                _apply_tpv(instant=True)
+                print("[Camera] Third-person follow ON (press 'v' for free orbit)", flush=True)
+            else:
+                viewer.cam.type = mujoco.mjtCamera.mjCAMERA_FREE
+                print("[Camera] Free orbit ON (press 'v' for third-person follow)", flush=True)
+
+        sim_env.update_viewer = _tpv_update_viewer
+        sim_env.update_viewer_camera = _tpv_toggle_camera
+
+    stair_router = None
+    offhand = None
+    bullets = None
+    lidar_3d = None
+    telemetry = None
+
+    if sim_env is not None and (with_rifle or enable_telemetry):
+        from sim.telemetry import PhysicsTelemetryRecorder
+
+        if enable_telemetry:
+            telemetry = PhysicsTelemetryRecorder(sim_env.mj_model)
+
+    if sim_env is not None and with_rifle:
+        runner_dir = str(Path(__file__).resolve().parent)
+        if runner_dir not in sys.path:
+            sys.path.insert(0, runner_dir)
+        from gameplay_viewer import BulletSystem
+        from policies.offhand_manipulator import OffhandManipulator
+        from policies.stair_policy_router import StairPolicyRouter
+        from sim.sensors.lidar_3d import Lidar3DSensor
+
+        stair_router = StairPolicyRouter(
+            sim_env.mj_model,
+            config_path=stair_config,
+            rifle_pose_path=pose_path,
+        )
+        offhand = OffhandManipulator(sim_env.mj_model)
+        stair_router.attach_offhand_manipulator(offhand)
+
+        lidar_3d = Lidar3DSensor(sim_env.mj_model)
+        if lidar_3d.available and (not headless):
+            stair_router.attach_lidar_sensor(lidar_3d)
+
+        bullets = BulletSystem(sim_env.mj_model, rifle_cfg)
+
+        orig_compute_body_torques = sim_env.compute_body_torques
+        router_dt = float(sim_env.mj_model.opt.timestep)
+
+        def _routed_compute_body_torques() -> np.ndarray:
+            sonic_torques = orig_compute_body_torques()
+            return stair_router.blend_torques(sim_env.mj_data, sonic_torques, router_dt)
+
+        sim_env.compute_body_torques = _routed_compute_body_torques
+
+    # Unified sim_step wrapper: zero external xfrc_applied / qfrc_applied!
+    # In headless mode, advances BulletSystem & 30 Hz CPU LiDAR; always feeds telemetry if enabled.
+    if sim_env is not None and (telemetry is not None or (with_rifle and not use_gameplay_viewer)):
+        orig_sim_step = sim_env.sim_step
+        sim_dt = float(sim_env.mj_model.opt.timestep)
+        step_counter = {"n": 0}
+        lidar_stride = max(1, int(round((1.0 / 30.0) / max(sim_dt, 1e-4))))
+
+        def _unified_sim_step() -> None:
+            orig_sim_step()
+            step_counter["n"] += 1
+            if (not use_gameplay_viewer) and bullets is not None:
+                bullets.step(sim_env.mj_data, sim_dt)
+            if (
+                (not use_gameplay_viewer)
+                and lidar_3d is not None
+                and lidar_3d.available
+                and (step_counter["n"] % lidar_stride == 0)
+            ):
+                lidar_3d.scan(sim_env.mj_data)
+            if telemetry is not None:
+                telemetry.record_step(sim_env.mj_data, sim_dt)
+                if bullets is not None:
+                    telemetry.shots_fired = bullets.shots_fired
+                    telemetry.bullet_impacts = bullets.hits
+                    telemetry.targets_hit = int(getattr(bullets, "target_hits", 0))
+                    telemetry.target_hit_names = list(getattr(bullets, "target_hit_names", []))
+
+        sim_env.sim_step = _unified_sim_step
+
+    return {
+        "sim": sim,
+        "sim_env": sim_env,
+        "sim_cfg": sim_cfg,
+        "arena_xml": arena_xml,
+        "scene_key": scene_key,
+        "spawn_xyz": (sx, sy, pelvis_z),
+        "floor_z": floor_z,
+        "spawn_yaw": syaw,
+        "rifle_cfg": rifle_cfg,
+        "pose_path": pose_path,
+        "eff_mass": eff_mass,
+        "use_gameplay_viewer": use_gameplay_viewer,
+        "stair_router": stair_router,
+        "offhand": offhand,
+        "bullets": bullets,
+        "lidar_3d": lidar_3d,
+        "telemetry": telemetry,
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run GR00T GEAR-SONIC MuJoCo simulator in a paintball arena.")
     parser.add_argument(
         "--scene",
         default="flat",
-        choices=["flat", "two-level", "two_level"],
+        choices=["flat", "two-level", "two_level", "course", "combat_obstacle_course"],
         help="Which paintball arena to load (default: flat)",
     )
     parser.add_argument(
         "--spawn",
         default="red",
-        help="Spawn preset (flat: red/blue/center/open; two-level: red/blue/center/stairs/ramp/upper)",
+        help="Spawn preset (flat: red/blue/center/open; two-level: red/blue/center/stairs/ramp/upper; course: start)",
     )
     parser.add_argument(
         "--no-band",
@@ -601,6 +1064,18 @@ def main() -> None:
         "--headless",
         action="store_true",
         help="Run MuJoCo physics loop without opening a GUI window (for testing/training)",
+    )
+    parser.add_argument(
+        "--max-steps",
+        type=int,
+        default=0,
+        help="If > 0 in --headless mode, run exact N physics steps and exit cleanly",
+    )
+    parser.add_argument(
+        "--telemetry-out",
+        type=Path,
+        default=None,
+        help="Optional JSON path to write PhysicsTelemetryRecorder summary",
     )
     parser.add_argument(
         "--camera",
@@ -643,157 +1118,40 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    scene_key = "two-level" if args.scene in ("two-level", "two_level") else "flat"
-    arena_xml = SCENE_FILES[scene_key]
-    if not arena_xml.exists():
-        raise FileNotFoundError(f"Arena XML not found: {arena_xml}. Run `just generate-scenes` first.")
-
-    presets = SPAWN_PRESETS[scene_key]
-    if args.spawn not in presets:
-        raise ValueError(f"Unknown spawn '{args.spawn}' for '{scene_key}'. Choose from: {', '.join(presets)}")
-
-    sx, sy, floor_z, syaw = presets[args.spawn]
-    pelvis_z = floor_z + 0.90
-
-    rifle_cfg = load_rifle_config(args.rifle_config)
-    pose_path = resolve_repo_path(args.pose if args.pose is not None else rifle_cfg["pose_yaml"])
-    eff_mass = float(rifle_cfg["physics"]["mass_kg"]) if args.rifle_mass is None else float(args.rifle_mass)
-    eff_lock = False if args.no_foregrip_lock else bool(rifle_cfg["physics"]["handguard_weld"]["enabled"])
-
-    tag = "_rifle" if args.rifle else ""
-    tmp_xml = Path(tempfile.gettempdir()) / f"gndm_g1_{scene_key}_{args.spawn}{tag}.xml"
-    compose_g1_arena_xml(
-        arena_xml,
-        (sx, sy, pelvis_z),
-        syaw,
-        tmp_xml,
+    enable_tel = (args.telemetry_out is not None) or (args.headless and args.max_steps > 0)
+    rt = create_paintball_runtime(
+        scene=args.scene,
+        spawn=args.spawn,
+        no_band=args.no_band,
         with_rifle=args.rifle,
-        pose_yaml_path=pose_path,
-        rifle_mass=eff_mass,
-        foregrip_lock=eff_lock,
-        rifle_cfg=rifle_cfg,
+        rifle_config=args.rifle_config,
+        pose_path_override=args.pose,
+        rifle_mass=args.rifle_mass,
+        no_foregrip_lock=args.no_foregrip_lock,
+        stair_config=args.stair_config,
+        headless=args.headless,
+        classic_viewer=args.classic_viewer,
+        camera=args.camera,
+        cam_dist=args.cam_dist,
+        enable_telemetry=enable_tel,
     )
 
-    sim_cfg = SimLoopConfig()
-    wbc_config = sim_cfg.load_wbc_yaml()
-    wbc_config["ENV_NAME"] = sim_cfg.env_name
-    wbc_config["ROBOT_SCENE"] = str(tmp_xml)
-
-    init_channel(config=wbc_config)
-    _ = instantiate_g1_robot_model()
-
-    use_gameplay_viewer = args.rifle and not args.headless and not args.classic_viewer
-
-    sim = SimulatorFactory.create_simulator(
-        config=wbc_config,
-        env_name=sim_cfg.env_name,
-        onscreen=(not args.headless) and (not use_gameplay_viewer),
-        offscreen=False,
-        enable_image_publish=False,
-    )
-
-    # Anchor the elastic band at our paintball spawn position AND target yaw so
-    # it holds G1 steadily at any spawn orientation without snapping back to (0, 0, yaw=0).
-    band = getattr(getattr(sim, "sim_env", None), "elastic_band", None)
-    if band is not None:
-        from scipy.spatial.transform import Rotation
-
-        band.point = np.array([sx, sy, pelvis_z], dtype=float)
-        target_rot_inv = Rotation.from_euler("z", syaw).inv()
-
-        def _anchored_advance(pose):
-            pos = pose[0:3]
-            quat = pose[3:7]
-            lin_vel = pose[7:10]
-            ang_vel = pose[10:13]
-            dx = band.point - pos
-            f = band.kp_pos * (dx + np.array([0.0, 0.0, band.length])) + band.kd_pos * (-lin_vel)
-            rot = Rotation.from_quat([quat[1], quat[2], quat[3], quat[0]])
-            rel_rotvec = (rot * target_rot_inv).as_rotvec()
-            torque = -band.kp_ang * rel_rotvec - band.kd_ang * ang_vel
-            return np.concatenate([f, torque])
-
-        band.Advance = _anchored_advance
-        if args.no_band:
-            band.enable = False
-
-    # Configure smooth third-person over-the-shoulder follow camera (toggle with 'v' in viewer)
-    sim_env = getattr(sim, "sim_env", None)
-    viewer = getattr(sim_env, "viewer", None)
-    if sim_env is not None and viewer is not None:
-        tpv_state = {
-            "enabled": args.camera == "third-person",
-            "yaw": float(syaw),
-            "pitch": 0.0,
-            "lookat": np.array([sx, sy, pelvis_z + 0.25], dtype=float),
-            "pelvis_id": mujoco.mj_name2id(sim_env.mj_model, mujoco.mjtObj.mjOBJ_BODY, "pelvis"),
-            "torso_id": mujoco.mj_name2id(sim_env.mj_model, mujoco.mjtObj.mjOBJ_BODY, "torso_link"),
-        }
-
-        def _apply_tpv(instant: bool = False) -> None:
-            if not tpv_state["enabled"]:
-                return
-            d = sim_env.mj_data
-            pid = tpv_state["pelvis_id"]
-            tid = tpv_state["torso_id"]
-            p = d.xpos[pid]
-            R = d.xmat[pid].reshape(3, 3)
-            raw_yaw = math.atan2(float(R[1, 0]), float(R[0, 0]))
-            # Track torso pitch slightly so mouse aiming up/down tilts the third-person view gently
-            R_t = d.xmat[tid].reshape(3, 3) if tid >= 0 else R
-            raw_pitch = math.asin(float(np.clip(-R_t[2, 0], -0.8, 0.8)))
-
-            if instant:
-                tpv_state["yaw"] = raw_yaw
-                tpv_state["pitch"] = raw_pitch
-            else:
-                # Smooth shortest-arc yaw interpolation so turning feels cinematic with zero step jitter
-                diff = math.atan2(
-                    math.sin(raw_yaw - tpv_state["yaw"]),
-                    math.cos(raw_yaw - tpv_state["yaw"]),
-                )
-                tpv_state["yaw"] += 0.14 * diff
-                tpv_state["pitch"] += 0.14 * (raw_pitch - tpv_state["pitch"])
-
-            cy = tpv_state["yaw"]
-            fwd = np.array([math.cos(cy), math.sin(cy), 0.0], dtype=float)
-            right = np.array([math.sin(cy), -math.cos(cy), 0.0], dtype=float)
-            target_lookat = p + fwd * 0.55 + right * 0.22 + np.array([0.0, 0.0, 0.25], dtype=float)
-
-            if instant:
-                tpv_state["lookat"] = target_lookat
-            else:
-                tpv_state["lookat"] = 0.78 * tpv_state["lookat"] + 0.22 * target_lookat
-
-            viewer.cam.type = mujoco.mjtCamera.mjCAMERA_FREE
-            viewer.cam.lookat[:] = tpv_state["lookat"]
-            viewer.cam.azimuth = math.degrees(cy)
-            viewer.cam.elevation = float(np.clip(-15.0 + 0.55 * math.degrees(tpv_state["pitch"]), -35.0, 15.0))
-
-        # Initialize framing immediately
-        viewer.cam.type = mujoco.mjtCamera.mjCAMERA_FREE
-        viewer.cam.elevation = -15.0
-        viewer.cam.distance = float(args.cam_dist)
-        _apply_tpv(instant=True)
-
-        orig_update_viewer = sim_env.update_viewer
-
-        def _tpv_update_viewer() -> None:
-            _apply_tpv(instant=False)
-            orig_update_viewer()
-
-        def _tpv_toggle_camera() -> None:
-            tpv_state["enabled"] = not tpv_state["enabled"]
-            if tpv_state["enabled"]:
-                viewer.cam.elevation = -15.0
-                _apply_tpv(instant=True)
-                print("[Camera] Third-person follow ON (press 'v' for free orbit)", flush=True)
-            else:
-                viewer.cam.type = mujoco.mjtCamera.mjCAMERA_FREE
-                print("[Camera] Free orbit ON (press 'v' for third-person follow)", flush=True)
-
-        sim_env.update_viewer = _tpv_update_viewer
-        sim_env.update_viewer_camera = _tpv_toggle_camera
+    sim = rt["sim"]
+    sim_env = rt["sim_env"]
+    sim_cfg = rt["sim_cfg"]
+    arena_xml = rt["arena_xml"]
+    sx, sy, pelvis_z = rt["spawn_xyz"]
+    floor_z = rt["floor_z"]
+    syaw = rt["spawn_yaw"]
+    rifle_cfg = rt["rifle_cfg"]
+    pose_path = rt["pose_path"]
+    eff_mass = rt["eff_mass"]
+    use_gameplay_viewer = rt["use_gameplay_viewer"]
+    stair_router = rt["stair_router"]
+    offhand = rt["offhand"]
+    bullets = rt["bullets"]
+    lidar_3d = rt["lidar_3d"]
+    telemetry = rt["telemetry"]
 
     print("=" * 68)
     print(" GNDM Paintball Arena + GR00T GEAR-SONIC MuJoCo Simulator")
@@ -809,6 +1167,8 @@ def main() -> None:
             print("           - Click window (or press M) to lock FPS Mouse Aim, Esc to unlock, F11 Fullscreen")
             print("           - Press `]` to start policy, `9` to drop G1, then drive directly in the window:")
             print("             WASD move/strafe | Shift sprint | Mouse/Q,E aim | C/Space crouch | K kneel")
+        elif args.headless:
+            print("   Mode   : Headless Unified Policy + Physical Manipulation + Telemetry")
         else:
             print("   Next  : In Pane 2 run `just paintball-rifle-control`")
             print("           1. Press `]` in Pane 2 to enable policy + rifle hold")
@@ -822,80 +1182,10 @@ def main() -> None:
     print("=" * 68, flush=True)
 
     if use_gameplay_viewer:
-        import threading
-        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        runner_dir = str(Path(__file__).resolve().parent)
+        if runner_dir not in sys.path:
+            sys.path.insert(0, runner_dir)
         from gameplay_viewer import run_gameplay_viewer
-        from policies.stair_policy_router import StairPolicyRouter
-
-        # Attach modular Policy Router (blends GEAR-SONIC <-> pretrained G1 stair ONNX/PT policy
-        # inside compute_body_torques while preserving G1's 17-DOF C-clamp rifle stance!)
-        sim_env = sim.sim_env
-        stair_router = StairPolicyRouter(
-            sim_env.mj_model,
-            config_path=args.stair_config,
-            rifle_pose_path=pose_path,
-        )
-        orig_compute_body_torques = sim_env.compute_body_torques
-        router_dt = float(sim_env.mj_model.opt.timestep)
-
-        def _routed_compute_body_torques() -> np.ndarray:
-            sonic_torques = orig_compute_body_torques()
-            return stair_router.blend_torques(sim_env.mj_data, sonic_torques, router_dt)
-
-        sim_env.compute_body_torques = _routed_compute_body_torques
-
-        # Hook crisp 500 Hz physical recoil impulses into sim_env.sim_step() so G1's
-        # arms, shoulders, and SONIC balance policy physically absorb each shot's kick!
-        rifle_body_id = mujoco.mj_name2id(sim_env.mj_model, mujoco.mjtObj.mjOBJ_BODY, "m4a1_rifle")
-        torso_body_id = mujoco.mj_name2id(sim_env.mj_model, mujoco.mjtObj.mjOBJ_BODY, "torso_link")
-        recoil_cfg = rifle_cfg["recoil"]
-        recoil_lock = threading.Lock()
-        recoil_buf = {
-            "timer": 0.0,
-            "duration": max(float(recoil_cfg["physics_duration_s"]), 0.004),
-            "rifle_force": np.zeros(3, dtype=float),
-            "rifle_torque": np.zeros(3, dtype=float),
-            "torso_force": np.zeros(3, dtype=float),
-        }
-
-        def _trigger_recoil_impulse(barrel_fwd: np.ndarray, barrel_up: np.ndarray, barrel_right: np.ndarray) -> None:
-            with recoil_lock:
-                # Backward kick into shoulder + upward muzzle climb + pitch-up torque from rifle_config.yaml
-                recoil_buf["timer"] = recoil_buf["duration"]
-                recoil_buf["rifle_force"] = (
-                    -float(recoil_cfg["rifle_kick_back_n"]) * barrel_fwd
-                    + float(recoil_cfg["rifle_kick_up_n"]) * barrel_up
-                )
-                recoil_buf["rifle_torque"] = -float(recoil_cfg["rifle_pitch_torque_nm"]) * barrel_right
-                recoil_buf["torso_force"] = (
-                    -float(recoil_cfg["torso_kick_back_n"]) * barrel_fwd
-                    + float(recoil_cfg["torso_kick_up_n"]) * barrel_up
-                )
-
-        orig_sim_step = sim_env.sim_step
-        sim_dt = float(sim_env.mj_model.opt.timestep)
-
-        def _recoil_sim_step() -> None:
-            with recoil_lock:
-                t_rem = recoil_buf["timer"]
-                if t_rem > 0.0:
-                    # Smooth half-sine recoil envelope so impulse feels sharp yet physically clean
-                    phase = 1.0 - (t_rem / recoil_buf["duration"])
-                    env_scale = math.sin(math.pi * phase)
-                    if rifle_body_id >= 0:
-                        sim_env.mj_data.xfrc_applied[rifle_body_id, 0:3] = env_scale * recoil_buf["rifle_force"]
-                        sim_env.mj_data.xfrc_applied[rifle_body_id, 3:6] = env_scale * recoil_buf["rifle_torque"]
-                    if torso_body_id >= 0:
-                        sim_env.mj_data.xfrc_applied[torso_body_id, 0:3] = env_scale * recoil_buf["torso_force"]
-                    recoil_buf["timer"] = max(0.0, t_rem - sim_dt)
-                    if recoil_buf["timer"] == 0.0:
-                        if rifle_body_id >= 0:
-                            sim_env.mj_data.xfrc_applied[rifle_body_id, :] = 0.0
-                        if torso_body_id >= 0:
-                            sim_env.mj_data.xfrc_applied[torso_body_id, :] = 0.0
-            orig_sim_step()
-
-        sim_env.sim_step = _recoil_sim_step
 
         # Start MuJoCo physics loop in background thread; run clean GLFW gameplay window on main thread
         SimulatorFactory.start_simulator(
@@ -916,18 +1206,38 @@ def main() -> None:
             rifle_cfg=rifle_cfg,
             enable_rgbd=not args.no_rgbd,
             stair_router=stair_router,
-            on_fire=_trigger_recoil_impulse,
+            offhand=offhand,
+            bullets=bullets,
+            lidar_3d=lidar_3d,
+            on_fire=None,
             on_close=sim.close,
         )
+        if telemetry is not None and args.telemetry_out is not None:
+            telemetry.save_json(args.telemetry_out)
+    elif args.headless and args.max_steps > 0:
+        try:
+            for _ in range(args.max_steps):
+                sim_env.sim_step()
+        finally:
+            if telemetry is not None:
+                if args.telemetry_out is not None:
+                    telemetry.save_json(args.telemetry_out)
+                telemetry.assert_zero_cheat_forces()
+            sim.close()
     else:
-        SimulatorFactory.start_simulator(
-            sim,
-            as_thread=False,
-            enable_image_publish=False,
-            mp_start_method=sim_cfg.mp_start_method,
-            camera_port=sim_cfg.camera_port,
-        )
+        try:
+            SimulatorFactory.start_simulator(
+                sim,
+                as_thread=False,
+                enable_image_publish=False,
+                mp_start_method=sim_cfg.mp_start_method,
+                camera_port=sim_cfg.camera_port,
+            )
+        finally:
+            if telemetry is not None and args.telemetry_out is not None:
+                telemetry.save_json(args.telemetry_out)
 
 
 if __name__ == "__main__":
     main()
+

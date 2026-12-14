@@ -1,0 +1,175 @@
+{
+  "max_abs_qfrc_applied": 0.0,
+  "max_abs_xfrc_applied": 0.0,
+  "cheat_force_step_violations": 0,
+  "hand_door_max_force_n": 106.11317003605816,
+  "hand_door_impulse_ns": 4.303111501223421,
+  "hand_door_max_angle_rad": 1.751893341016026,
+  "foot_door_max_force_n": 0.0,
+  "foot_door_impulse_ns": 0.0,
+  "foot_door_max_angle_rad": 0.0,
+  "foot_any_door_max_force_n": 0.0,
+  "hand_crate_max_force_n": 3899.780763713028,
+  "hand_crate_impulse_ns": 70.53062777934788,
+  "crate_max_displacement_m": 2.8483641290918027,
+  "min_pelvis_z_m": 0.6160840069662968,
+  "fell": false,
+  "waypoints_reached": [
+    "wp_start",
+    "wp_hand_door",
+    "wp_after_hand_door",
+    "wp_obstacles",
+    "wp_kick_door"
+  ],
+  "shots_fired": 4,
+  "targets_hit": 4,
+  "bullet_impacts": 4,
+  "target_hit_names": [
+    "target_plate_start_01",
+    "target_plate_start_01",
+    "target_plate_start_02",
+    "target_plate_start_02"
+  ],
+  "completed": false,
+  "duration_s": 123.03999999996059,
+  "steps": 24608,
+  "doors": {
+    "door_hand_01": {
+      "is_kick_door": false,
+      "max_abs_angle_rad": 1.751893341016026,
+      "last_angle_rad": 1.6360029993744016,
+      "hand_max_force_n": 106.11317003605816,
+      "hand_impulse_ns": 4.303111501223421,
+      "foot_max_force_n": 0.0,
+      "foot_impulse_ns": 0.0
+    },
+    "door_kick_01": {
+      "is_kick_door": true,
+      "max_abs_angle_rad": 0.0,
+      "last_angle_rad": 0.0,
+      "hand_max_force_n": 0.0,
+      "hand_impulse_ns": 0.0,
+      "foot_max_force_n": 0.0,
+      "foot_impulse_ns": 0.0
+    }
+  },
+  "crates": {
+    "movable_crate_course_01": {
+      "max_displacement_m": 2.8483641290918027,
+      "last_displacement_m": 2.770821893217754,
+      "hand_max_force_n": 3899.780763713028,
+      "hand_impulse_ns": 70.53062777934788
+    }
+  },
+  "scene": "combat_obstacle_course.xml",
+  "exit_code": 5,
+  "exit_reason": "stage KICK_ALIGN stalled (> 45 s)",
+  "elastic_band": false,
+  "seed": 8,
+  "spawn_jitter": 0.15,
+  "wall_time_s": 39.54,
+  "realtime_factor": 3.11,
+  "general_soldier": {
+    "final_stage": "KICK_ALIGN",
+    "done": false,
+    "failed": true,
+    "fail_reason": "stage KICK_ALIGN stalled (> 45 s)",
+    "kick_attempts": 0,
+    "kick_log": [],
+    "shots_by_stage": {
+      "start": 4
+    },
+    "stages": [
+      {
+        "name": "SETTLE",
+        "t_start": 0.0,
+        "t_end": 1.22,
+        "note": ""
+      },
+      {
+        "name": "ENGAGE_START_TARGETS",
+        "t_start": 1.22,
+        "t_end": 8.84,
+        "note": "2 plates"
+      },
+      {
+        "name": "ADVANCE_TO_HAND_DOOR",
+        "t_start": 8.84,
+        "t_end": 18.44,
+        "note": ""
+      },
+      {
+        "name": "BREACH_HAND_DOOR",
+        "t_start": 18.44,
+        "t_end": 24.4,
+        "note": "COMBAT one-hand physical push"
+      },
+      {
+        "name": "ADVANCE_TO_OBSTACLES",
+        "t_start": 24.4,
+        "t_end": 26.46,
+        "note": "door_hand |q|=1.65 rad"
+      },
+      {
+        "name": "SLING_RIFLE",
+        "t_start": 26.46,
+        "t_end": 27.28,
+        "note": "COMBAT -> GENERAL"
+      },
+      {
+        "name": "HURDLE",
+        "t_start": 27.28,
+        "t_end": 32.78,
+        "note": ""
+      },
+      {
+        "name": "CRATE_APPROACH",
+        "t_start": 32.78,
+        "t_end": 42.38,
+        "note": "flank movable crate"
+      },
+      {
+        "name": "CRATE_FACE",
+        "t_start": 42.38,
+        "t_end": 45.72,
+        "note": ""
+      },
+      {
+        "name": "CRATE_PUSH",
+        "t_start": 45.72,
+        "t_end": 51.04,
+        "note": "GENERAL two-hand physical shove out of the lane (+y)"
+      },
+      {
+        "name": "CRATE_CLEAR",
+        "t_start": 51.04,
+        "t_end": 69.46,
+        "note": "crate shoved 1.28 m (now at y=1.28)"
+      },
+      {
+        "name": "SLING_FOR_CLIMB",
+        "t_start": 69.46,
+        "t_end": 70.28,
+        "note": "COMBAT -> GENERAL"
+      },
+      {
+        "name": "CLIMB_CRATES",
+        "t_start": 70.28,
+        "t_end": 78.02,
+        "note": "2-tier climb + step-down (athletic RL)"
+      },
+      {
+        "name": "KICK_ALIGN",
+        "t_start": 78.02,
+        "t_end": null,
+        "note": "attempt 1, off the climb at (26.21,-1.46) yaw=+0.27"
+      }
+    ]
+  },
+  "skills": {
+    "combat": "policies/checkpoints/gndm_unified/policy.onnx",
+    "general_athletic": true,
+    "kick": true,
+    "kicks_completed": 0
+  }
+}

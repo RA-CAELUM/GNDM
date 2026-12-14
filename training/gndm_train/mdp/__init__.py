@@ -12,12 +12,17 @@ from .tactical_events import (
 )
 from .tactical_observations import (
     aim_pitch_yaw_command,
+    cover_lean_command,
+    jump_command,
     stance_height_command,
     upper_body_target_rel,
 )
 from .tactical_rewards import (
+    action_rate_l2_jump_masked,
+    jump_barrier_clearance,
     kneel_ground_contact,
     rifle_barrel_stability,
+    track_cover_lean,
     track_kneel_pose,
     track_stance_height,
     track_upper_body_rifle_pose,
@@ -33,10 +38,15 @@ __all__ = [
     "randomize_rifle_payload_mass",
     "reset_some_envs_to_kneel",
     "aim_pitch_yaw_command",
+    "cover_lean_command",
+    "jump_command",
     "stance_height_command",
     "upper_body_target_rel",
+    "action_rate_l2_jump_masked",
+    "jump_barrier_clearance",
     "kneel_ground_contact",
     "rifle_barrel_stability",
+    "track_cover_lean",
     "track_kneel_pose",
     "track_stance_height",
     "track_upper_body_rifle_pose",

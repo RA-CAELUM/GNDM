@@ -44,3 +44,23 @@ def upper_body_target_rel(
     term = env.command_manager.get_term(command_name)
     assert isinstance(term, RifleAimStanceCommand), f"Expected RifleAimStanceCommand for '{command_name}'."
     return term.upper_target_17 - term.default_upper_17.unsqueeze(0)
+
+
+def cover_lean_command(
+    env: ManagerBasedRlEnv,
+    command_name: str = "rifle_aim",
+) -> torch.Tensor:
+    """Commanded lateral cover lean/peek `[-1, +1]` (`+1` = LEFT, `-1` = RIGHT) `(num_envs, 1)`."""
+    term = env.command_manager.get_term(command_name)
+    assert isinstance(term, RifleAimStanceCommand), f"Expected RifleAimStanceCommand for '{command_name}'."
+    return term.lean_cmd
+
+
+def jump_command(
+    env: ManagerBasedRlEnv,
+    command_name: str = "rifle_aim",
+) -> torch.Tensor:
+    """Commanded barrier jump pulse `{0.0, 1.0}` `(num_envs, 1)`."""
+    term = env.command_manager.get_term(command_name)
+    assert isinstance(term, RifleAimStanceCommand), f"Expected RifleAimStanceCommand for '{command_name}'."
+    return term.jump_cmd

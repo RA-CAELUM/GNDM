@@ -21,6 +21,8 @@ physics:
     handguard_quat: [0.944660, -0.266535, 0.189087, -0.028679]
     solref: [0.018, 1.0]
     solimp: [0.92, 0.97, 0.004]
+  back_sling:
+    pos: [-0.118, -0.055, 0.245]         # Diagonal back-sling mount origin on torso_link (m) in GENERAL mode
 
 # Firing & ballistics
 firing:
@@ -35,16 +37,15 @@ firing:
   # NOTE: at 884 m/s a projectile moves ~1.8 m per 500 Hz physics step, so hits must be a swept raycast
   # per step, not a position check at each step, or fast shots will pass through targets.
 
-# Two-layer recoil: MuJoCo physics wrench + SONIC kinematic muzzle climb + camera kick
-# Unchanged. These values are scaled for a ~1.5 kg rifle on a G1, NOT for real 5.56 mm recoil.
+# Two-layer recoil: SONIC/router internal joint muzzle climb + camera kick (zero external xfrc_applied)
 recoil:
-  # 1) Direct 500 Hz MuJoCo force/torque impulse applied to m4a1_rifle and torso_link
-  physics_duration_s: 0.032              # Half-sine impulse duration (s)
-  rifle_kick_back_n: 20.0                # Backward kick force along -barrel_fwd (N)
-  rifle_kick_up_n: 7.5                   # Upward muzzle lift force (N)
-  rifle_pitch_torque_nm: 1.6             # Nose-up pitch torque on rifle body (Nm)
-  torso_kick_back_n: 16.0                # Backward shoulder kick on torso_link (N)
-  torso_kick_up_n: 2.5                   # Slight upward torso kick (N)
+  external_xfrc_enabled: false           # Strictly prohibited under R1 (zero xfrc_applied on robot or rifle)
+  physics_duration_s: 0.032              # Legacy parameter retained for config schema compatibility
+  rifle_kick_back_n: 0.0                 # Disabled (zero external xfrc_applied)
+  rifle_kick_up_n: 0.0                   # Disabled (zero external xfrc_applied)
+  rifle_pitch_torque_nm: 0.0             # Disabled (zero external xfrc_applied)
+  torso_kick_back_n: 0.0                 # Disabled (zero external xfrc_applied)
+  torso_kick_up_n: 0.0                   # Disabled (zero external xfrc_applied)
 
   # 2) Kinematic upper-body muzzle climb (sent to SONIC via ZMQ controller)
   kinematic_pitch_kick_rad: 0.052        # Upward waist/shoulder kick per shot (rad)

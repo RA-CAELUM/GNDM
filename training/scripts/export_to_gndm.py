@@ -124,6 +124,8 @@ def main() -> None:
         "stance_height_cmd": "stance_height_cmd",
         "aim_pitch_yaw_cmd": "aim_pitch_yaw_cmd",
         "upper_body_target": "upper_body_target",
+        "lean_cmd": "lean_cmd",
+        "jump_cmd": "jump_cmd",
     }
     raw_obs = [s.strip() for s in meta.get("observation_names", "").split(",") if s.strip()]
     obs_terms = [mjlab_to_router.get(n, n) for n in raw_obs] if raw_obs else list(mjlab_to_router.values())
@@ -139,6 +141,7 @@ def main() -> None:
 
     cfg = {
         "checkpoint_path": str(dst_onnx.relative_to(REPO_ROOT)),
+        "athletic_checkpoint_path": "policies/checkpoints/gndm_athletic/policy.onnx",
         "router": {
             "auto_route": False,
             "default_route_mode": "STAIR",  # Unified policy runs everywhere (flat, stairs, ramps, crouch, sprint, aim!)
@@ -147,6 +150,7 @@ def main() -> None:
             "exit_flat_hold_s": 9999.0,
             "blend_duration_s": 0.25,
             "preserve_upper_body_rifle": True,
+            "stabilize_rifle_gyro": True,
             "allow_policy_waist_yaw": False,
             "max_aim_pitch_rad": 0.62,
             "max_aim_yaw_rad": 0.52,

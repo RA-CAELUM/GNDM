@@ -456,143 +456,185 @@
     <geom name="window_jamb_0396" type="box" pos="-3.6 -0.733 1.375" size="0.03 0.135 0.475" material="mat_window_frame" euler="0 0 1.5708" />
     <geom name="kh_west_0397" type="box" pos="-3.6 -0.05 1.225" size="0.683 0.11 1.225" material="mat_wall_ext" euler="0 0 1.5708" />
     <geom name="kh_west_lintel_0398" type="box" pos="-3.6 1.408 2.3" size="0.775 0.11 0.15" material="mat_wall_ext" euler="0 0 1.5708" />
-    <geom name="kh_west_0399" type="box" pos="-3.6 2.6915 1.225" size="0.5085 0.11 1.225" material="mat_wall_ext" euler="0 0 1.5708" />
-    <geom name="kh_east_0400" type="box" pos="3.6 -2.6415 1.225" size="0.5585 0.11 1.225" material="mat_wall_ext" euler="0 0 1.5708" />
-    <geom name="kh_east_sill_0401" type="box" pos="3.6 -1.408 0.45" size="0.675 0.11 0.45" material="mat_wall_ext" euler="0 0 1.5708" />
-    <geom name="window_sill_trim_0402" type="box" pos="3.6 -1.408 0.925" size="0.705 0.15 0.025" material="mat_window_frame" euler="0 0 1.5708" />
-    <geom name="kh_east_lintel_0403" type="box" pos="3.6 -1.408 2.15" size="0.675 0.11 0.3" material="mat_wall_ext" euler="0 0 1.5708" />
-    <geom name="window_jamb_0404" type="box" pos="3.6 -2.083 1.375" size="0.03 0.135 0.475" material="mat_window_frame" euler="0 0 1.5708" />
-    <geom name="window_jamb_0405" type="box" pos="3.6 -0.733 1.375" size="0.03 0.135 0.475" material="mat_window_frame" euler="0 0 1.5708" />
-    <geom name="kh_east_0406" type="box" pos="3.6 -0.05 1.225" size="0.683 0.11 1.225" material="mat_wall_ext" euler="0 0 1.5708" />
-    <geom name="kh_east_lintel_0407" type="box" pos="3.6 1.408 2.3" size="0.775 0.11 0.15" material="mat_wall_ext" euler="0 0 1.5708" />
-    <geom name="kh_east_0408" type="box" pos="3.6 2.6915 1.225" size="0.5085 0.11 1.225" material="mat_wall_ext" euler="0 0 1.5708" />
-    <geom name="kh_south_0409" type="box" pos="-3.1205 -3.2 1.225" size="0.4795 0.11 1.225" material="mat_wall_ext" euler="0 0 0" />
-    <geom name="kh_south_sill_0410" type="box" pos="-2.016 -3.2 0.46" size="0.625 0.11 0.46" material="mat_wall_ext" euler="0 0 0" />
-    <geom name="window_sill_trim_0411" type="box" pos="-2.016 -3.2 0.945" size="0.655 0.15 0.025" material="mat_window_frame" euler="0 0 0" />
-    <geom name="kh_south_lintel_0412" type="box" pos="-2.016 -3.2 2.15" size="0.625 0.11 0.3" material="mat_wall_ext" euler="0 0 0" />
-    <geom name="window_jamb_0413" type="box" pos="-2.641 -3.2 1.385" size="0.03 0.135 0.465" material="mat_window_frame" euler="0 0 0" />
-    <geom name="window_jamb_0414" type="box" pos="-1.391 -3.2 1.385" size="0.03 0.135 0.465" material="mat_window_frame" euler="0 0 0" />
-    <geom name="kh_south_0415" type="box" pos="-1.0705 -3.2 1.225" size="0.3205 0.11 1.225" material="mat_wall_ext" euler="0 0 0" />
-    <geom name="kh_south_lintel_0416" type="box" pos="0 -3.2 2.3" size="0.75 0.11 0.15" material="mat_wall_ext" euler="0 0 0" />
-    <geom name="kh_south_0417" type="box" pos="1.0705 -3.2 1.225" size="0.3205 0.11 1.225" material="mat_wall_ext" euler="0 0 0" />
-    <geom name="kh_south_sill_0418" type="box" pos="2.016 -3.2 0.46" size="0.625 0.11 0.46" material="mat_wall_ext" euler="0 0 0" />
-    <geom name="window_sill_trim_0419" type="box" pos="2.016 -3.2 0.945" size="0.655 0.15 0.025" material="mat_window_frame" euler="0 0 0" />
-    <geom name="kh_south_lintel_0420" type="box" pos="2.016 -3.2 2.15" size="0.625 0.11 0.3" material="mat_wall_ext" euler="0 0 0" />
-    <geom name="window_jamb_0421" type="box" pos="1.391 -3.2 1.385" size="0.03 0.135 0.465" material="mat_window_frame" euler="0 0 0" />
-    <geom name="window_jamb_0422" type="box" pos="2.641 -3.2 1.385" size="0.03 0.135 0.465" material="mat_window_frame" euler="0 0 0" />
-    <geom name="kh_south_0423" type="box" pos="3.1205 -3.2 1.225" size="0.4795 0.11 1.225" material="mat_wall_ext" euler="0 0 0" />
-    <geom name="kh_north_0424" type="box" pos="-3.1205 3.2 1.225" size="0.4795 0.11 1.225" material="mat_wall_ext" euler="0 0 0" />
-    <geom name="kh_north_sill_0425" type="box" pos="-2.016 3.2 0.46" size="0.625 0.11 0.46" material="mat_wall_ext" euler="0 0 0" />
-    <geom name="window_sill_trim_0426" type="box" pos="-2.016 3.2 0.945" size="0.655 0.15 0.025" material="mat_window_frame" euler="0 0 0" />
-    <geom name="kh_north_lintel_0427" type="box" pos="-2.016 3.2 2.15" size="0.625 0.11 0.3" material="mat_wall_ext" euler="0 0 0" />
-    <geom name="window_jamb_0428" type="box" pos="-2.641 3.2 1.385" size="0.03 0.135 0.465" material="mat_window_frame" euler="0 0 0" />
-    <geom name="window_jamb_0429" type="box" pos="-1.391 3.2 1.385" size="0.03 0.135 0.465" material="mat_window_frame" euler="0 0 0" />
-    <geom name="kh_north_0430" type="box" pos="-1.0705 3.2 1.225" size="0.3205 0.11 1.225" material="mat_wall_ext" euler="0 0 0" />
-    <geom name="kh_north_lintel_0431" type="box" pos="0 3.2 2.3" size="0.75 0.11 0.15" material="mat_wall_ext" euler="0 0 0" />
-    <geom name="kh_north_0432" type="box" pos="1.0705 3.2 1.225" size="0.3205 0.11 1.225" material="mat_wall_ext" euler="0 0 0" />
-    <geom name="kh_north_sill_0433" type="box" pos="2.016 3.2 0.46" size="0.625 0.11 0.46" material="mat_wall_ext" euler="0 0 0" />
-    <geom name="window_sill_trim_0434" type="box" pos="2.016 3.2 0.945" size="0.655 0.15 0.025" material="mat_window_frame" euler="0 0 0" />
-    <geom name="kh_north_lintel_0435" type="box" pos="2.016 3.2 2.15" size="0.625 0.11 0.3" material="mat_wall_ext" euler="0 0 0" />
-    <geom name="window_jamb_0436" type="box" pos="1.391 3.2 1.385" size="0.03 0.135 0.465" material="mat_window_frame" euler="0 0 0" />
-    <geom name="window_jamb_0437" type="box" pos="2.641 3.2 1.385" size="0.03 0.135 0.465" material="mat_window_frame" euler="0 0 0" />
-    <geom name="kh_north_0438" type="box" pos="3.1205 3.2 1.225" size="0.4795 0.11 1.225" material="mat_wall_ext" euler="0 0 0" />
-    <geom name="kh_int_wall_0439" type="box" pos="-1.4 -0.7 0.65" size="0.95 0.11 0.65" material="mat_wall_int" euler="0 0 0.45" />
-    <geom name="kh_int_wall_0440" type="box" pos="1.4 0.7 0.65" size="0.95 0.11 0.65" material="mat_wall_int" euler="0 0 0.45" />
-    <geom name="flank_wall_n_0441" type="box" pos="-7.3317 5.3877 1.125" size="0.5639 0.1 1.125" material="mat_wall_ext" euler="0 0 2.8023" />
-    <geom name="flank_wall_n_sill_0442" type="box" pos="-8.5 5.8 0.45" size="0.675 0.1 0.45" material="mat_wall_ext" euler="0 0 2.8023" />
-    <geom name="window_sill_trim_0443" type="box" pos="-8.5 5.8 0.925" size="0.705 0.14 0.025" material="mat_window_frame" euler="0 0 2.8023" />
-    <geom name="flank_wall_n_lintel_0444" type="box" pos="-8.5 5.8 2.035" size="0.675 0.1 0.215" material="mat_wall_ext" euler="0 0 2.8023" />
-    <geom name="window_jamb_0445" type="box" pos="-7.8635 5.5753 1.36" size="0.03 0.125 0.46" material="mat_window_frame" euler="0 0 2.8023" />
-    <geom name="window_jamb_0446" type="box" pos="-9.1365 6.0247 1.36" size="0.03 0.125 0.46" material="mat_window_frame" euler="0 0 2.8023" />
-    <geom name="flank_wall_n_0447" type="box" pos="-9.6683 6.2123 1.125" size="0.5639 0.1 1.125" material="mat_wall_ext" euler="0 0 2.8023" />
-    <geom name="tactical_fence_s_post_0448" type="box" pos="-6.2 -5.8 0.875" size="0.055 0.055 0.875" material="mat_fence_post" euler="0 0 3.1416" />
-    <geom name="tactical_fence_s_post_0449" type="box" pos="-8.1 -5.8 0.875" size="0.055 0.055 0.875" material="mat_fence_post" euler="0 0 3.1416" />
-    <geom name="tactical_fence_s_post_0450" type="box" pos="-10 -5.8 0.875" size="0.055 0.055 0.875" material="mat_fence_post" euler="0 0 3.1416" />
-    <geom name="tactical_fence_s_rail_0451" type="box" pos="-8.1 -5.8 0.21" size="1.9 0.03 0.035" material="mat_fence_post" euler="0 0 3.1416" />
-    <geom name="tactical_fence_s_rail_0452" type="box" pos="-8.1 -5.8 0.91" size="1.9 0.03 0.035" material="mat_fence_post" euler="0 0 3.1416" />
-    <geom name="tactical_fence_s_rail_0453" type="box" pos="-8.1 -5.8 1.645" size="1.9 0.03 0.035" material="mat_fence_post" euler="0 0 3.1416" />
-    <geom name="tactical_fence_s_slat_0454" type="box" pos="-6.4923 -5.8 0.91" size="0.018 0.018 0.77" material="mat_fence_slat" euler="0 0 3.1416" />
-    <geom name="tactical_fence_s_slat_0455" type="box" pos="-6.7846 -5.8 0.91" size="0.018 0.018 0.77" material="mat_fence_slat" euler="0 0 3.1416" />
-    <geom name="tactical_fence_s_slat_0456" type="box" pos="-7.0769 -5.8 0.91" size="0.018 0.018 0.77" material="mat_fence_slat" euler="0 0 3.1416" />
-    <geom name="tactical_fence_s_slat_0457" type="box" pos="-7.3692 -5.8 0.91" size="0.018 0.018 0.77" material="mat_fence_slat" euler="0 0 3.1416" />
-    <geom name="tactical_fence_s_slat_0458" type="box" pos="-7.6615 -5.8 0.91" size="0.018 0.018 0.77" material="mat_fence_slat" euler="0 0 3.1416" />
-    <geom name="tactical_fence_s_slat_0459" type="box" pos="-7.9538 -5.8 0.91" size="0.018 0.018 0.77" material="mat_fence_slat" euler="0 0 3.1416" />
-    <geom name="tactical_fence_s_slat_0460" type="box" pos="-8.2462 -5.8 0.91" size="0.018 0.018 0.77" material="mat_fence_slat" euler="0 0 3.1416" />
-    <geom name="tactical_fence_s_slat_0461" type="box" pos="-8.5385 -5.8 0.91" size="0.018 0.018 0.77" material="mat_fence_slat" euler="0 0 3.1416" />
-    <geom name="tactical_fence_s_slat_0462" type="box" pos="-8.8308 -5.8 0.91" size="0.018 0.018 0.77" material="mat_fence_slat" euler="0 0 3.1416" />
-    <geom name="tactical_fence_s_slat_0463" type="box" pos="-9.1231 -5.8 0.91" size="0.018 0.018 0.77" material="mat_fence_slat" euler="0 0 3.1416" />
-    <geom name="tactical_fence_s_slat_0464" type="box" pos="-9.4154 -5.8 0.91" size="0.018 0.018 0.77" material="mat_fence_slat" euler="0 0 3.1416" />
-    <geom name="tactical_fence_s_slat_0465" type="box" pos="-9.7077 -5.8 0.91" size="0.018 0.018 0.77" material="mat_fence_slat" euler="0 0 3.1416" />
-    <geom name="lane_fence_n_post_0466" type="box" pos="-4.8 7.6 0.9" size="0.055 0.055 0.9" material="mat_fence_post" euler="0 0 1.5708" />
-    <geom name="lane_fence_n_post_0467" type="box" pos="-4.8 9.1 0.9" size="0.055 0.055 0.9" material="mat_fence_post" euler="0 0 1.5708" />
-    <geom name="lane_fence_n_post_0468" type="box" pos="-4.8 10.6 0.9" size="0.055 0.055 0.9" material="mat_fence_post" euler="0 0 1.5708" />
-    <geom name="lane_fence_n_rail_0469" type="box" pos="-4.8 9.1 0.216" size="1.5 0.03 0.035" material="mat_fence_post" euler="0 0 1.5708" />
-    <geom name="lane_fence_n_rail_0470" type="box" pos="-4.8 9.1 0.936" size="1.5 0.03 0.035" material="mat_fence_post" euler="0 0 1.5708" />
-    <geom name="lane_fence_n_rail_0471" type="box" pos="-4.8 9.1 1.692" size="1.5 0.03 0.035" material="mat_fence_post" euler="0 0 1.5708" />
-    <geom name="lane_fence_n_slat_0472" type="box" pos="-4.8 7.9 0.936" size="0.018 0.018 0.792" material="mat_fence_slat" euler="0 0 1.5708" />
-    <geom name="lane_fence_n_slat_0473" type="box" pos="-4.8 8.2 0.936" size="0.018 0.018 0.792" material="mat_fence_slat" euler="0 0 1.5708" />
-    <geom name="lane_fence_n_slat_0474" type="box" pos="-4.8 8.5 0.936" size="0.018 0.018 0.792" material="mat_fence_slat" euler="0 0 1.5708" />
-    <geom name="lane_fence_n_slat_0475" type="box" pos="-4.8 8.8 0.936" size="0.018 0.018 0.792" material="mat_fence_slat" euler="0 0 1.5708" />
-    <geom name="lane_fence_n_slat_0476" type="box" pos="-4.8 9.1 0.936" size="0.018 0.018 0.792" material="mat_fence_slat" euler="0 0 1.5708" />
-    <geom name="lane_fence_n_slat_0477" type="box" pos="-4.8 9.4 0.936" size="0.018 0.018 0.792" material="mat_fence_slat" euler="0 0 1.5708" />
-    <geom name="lane_fence_n_slat_0478" type="box" pos="-4.8 9.7 0.936" size="0.018 0.018 0.792" material="mat_fence_slat" euler="0 0 1.5708" />
-    <geom name="lane_fence_n_slat_0479" type="box" pos="-4.8 10 0.936" size="0.018 0.018 0.792" material="mat_fence_slat" euler="0 0 1.5708" />
-    <geom name="lane_fence_n_slat_0480" type="box" pos="-4.8 10.3 0.936" size="0.018 0.018 0.792" material="mat_fence_slat" euler="0 0 1.5708" />
-    <geom name="flank_wall_n_0481" type="box" pos="7.3317 5.3877 1.125" size="0.5639 0.1 1.125" material="mat_wall_ext" euler="0 0 0.3393" />
-    <geom name="flank_wall_n_sill_0482" type="box" pos="8.5 5.8 0.45" size="0.675 0.1 0.45" material="mat_wall_ext" euler="0 0 0.3393" />
-    <geom name="window_sill_trim_0483" type="box" pos="8.5 5.8 0.925" size="0.705 0.14 0.025" material="mat_window_frame" euler="0 0 0.3393" />
-    <geom name="flank_wall_n_lintel_0484" type="box" pos="8.5 5.8 2.035" size="0.675 0.1 0.215" material="mat_wall_ext" euler="0 0 0.3393" />
-    <geom name="window_jamb_0485" type="box" pos="7.8635 5.5753 1.36" size="0.03 0.125 0.46" material="mat_window_frame" euler="0 0 0.3393" />
-    <geom name="window_jamb_0486" type="box" pos="9.1365 6.0247 1.36" size="0.03 0.125 0.46" material="mat_window_frame" euler="0 0 0.3393" />
-    <geom name="flank_wall_n_0487" type="box" pos="9.6683 6.2123 1.125" size="0.5639 0.1 1.125" material="mat_wall_ext" euler="0 0 0.3393" />
-    <geom name="tactical_fence_s_post_0488" type="box" pos="6.2 -5.8 0.875" size="0.055 0.055 0.875" material="mat_fence_post" euler="0 0 0" />
-    <geom name="tactical_fence_s_post_0489" type="box" pos="8.1 -5.8 0.875" size="0.055 0.055 0.875" material="mat_fence_post" euler="0 0 0" />
-    <geom name="tactical_fence_s_post_0490" type="box" pos="10 -5.8 0.875" size="0.055 0.055 0.875" material="mat_fence_post" euler="0 0 0" />
-    <geom name="tactical_fence_s_rail_0491" type="box" pos="8.1 -5.8 0.21" size="1.9 0.03 0.035" material="mat_fence_post" euler="0 0 0" />
-    <geom name="tactical_fence_s_rail_0492" type="box" pos="8.1 -5.8 0.91" size="1.9 0.03 0.035" material="mat_fence_post" euler="0 0 0" />
-    <geom name="tactical_fence_s_rail_0493" type="box" pos="8.1 -5.8 1.645" size="1.9 0.03 0.035" material="mat_fence_post" euler="0 0 0" />
-    <geom name="tactical_fence_s_slat_0494" type="box" pos="6.4923 -5.8 0.91" size="0.018 0.018 0.77" material="mat_fence_slat" euler="0 0 0" />
-    <geom name="tactical_fence_s_slat_0495" type="box" pos="6.7846 -5.8 0.91" size="0.018 0.018 0.77" material="mat_fence_slat" euler="0 0 0" />
-    <geom name="tactical_fence_s_slat_0496" type="box" pos="7.0769 -5.8 0.91" size="0.018 0.018 0.77" material="mat_fence_slat" euler="0 0 0" />
-    <geom name="tactical_fence_s_slat_0497" type="box" pos="7.3692 -5.8 0.91" size="0.018 0.018 0.77" material="mat_fence_slat" euler="0 0 0" />
-    <geom name="tactical_fence_s_slat_0498" type="box" pos="7.6615 -5.8 0.91" size="0.018 0.018 0.77" material="mat_fence_slat" euler="0 0 0" />
-    <geom name="tactical_fence_s_slat_0499" type="box" pos="7.9538 -5.8 0.91" size="0.018 0.018 0.77" material="mat_fence_slat" euler="0 0 0" />
-    <geom name="tactical_fence_s_slat_0500" type="box" pos="8.2462 -5.8 0.91" size="0.018 0.018 0.77" material="mat_fence_slat" euler="0 0 0" />
-    <geom name="tactical_fence_s_slat_0501" type="box" pos="8.5385 -5.8 0.91" size="0.018 0.018 0.77" material="mat_fence_slat" euler="0 0 0" />
-    <geom name="tactical_fence_s_slat_0502" type="box" pos="8.8308 -5.8 0.91" size="0.018 0.018 0.77" material="mat_fence_slat" euler="0 0 0" />
-    <geom name="tactical_fence_s_slat_0503" type="box" pos="9.1231 -5.8 0.91" size="0.018 0.018 0.77" material="mat_fence_slat" euler="0 0 0" />
-    <geom name="tactical_fence_s_slat_0504" type="box" pos="9.4154 -5.8 0.91" size="0.018 0.018 0.77" material="mat_fence_slat" euler="0 0 0" />
-    <geom name="tactical_fence_s_slat_0505" type="box" pos="9.7077 -5.8 0.91" size="0.018 0.018 0.77" material="mat_fence_slat" euler="0 0 0" />
-    <geom name="lane_fence_n_post_0506" type="box" pos="4.8 7.6 0.9" size="0.055 0.055 0.9" material="mat_fence_post" euler="0 0 1.5708" />
-    <geom name="lane_fence_n_post_0507" type="box" pos="4.8 9.1 0.9" size="0.055 0.055 0.9" material="mat_fence_post" euler="0 0 1.5708" />
-    <geom name="lane_fence_n_post_0508" type="box" pos="4.8 10.6 0.9" size="0.055 0.055 0.9" material="mat_fence_post" euler="0 0 1.5708" />
-    <geom name="lane_fence_n_rail_0509" type="box" pos="4.8 9.1 0.216" size="1.5 0.03 0.035" material="mat_fence_post" euler="0 0 1.5708" />
-    <geom name="lane_fence_n_rail_0510" type="box" pos="4.8 9.1 0.936" size="1.5 0.03 0.035" material="mat_fence_post" euler="0 0 1.5708" />
-    <geom name="lane_fence_n_rail_0511" type="box" pos="4.8 9.1 1.692" size="1.5 0.03 0.035" material="mat_fence_post" euler="0 0 1.5708" />
-    <geom name="lane_fence_n_slat_0512" type="box" pos="4.8 7.9 0.936" size="0.018 0.018 0.792" material="mat_fence_slat" euler="0 0 1.5708" />
-    <geom name="lane_fence_n_slat_0513" type="box" pos="4.8 8.2 0.936" size="0.018 0.018 0.792" material="mat_fence_slat" euler="0 0 1.5708" />
-    <geom name="lane_fence_n_slat_0514" type="box" pos="4.8 8.5 0.936" size="0.018 0.018 0.792" material="mat_fence_slat" euler="0 0 1.5708" />
-    <geom name="lane_fence_n_slat_0515" type="box" pos="4.8 8.8 0.936" size="0.018 0.018 0.792" material="mat_fence_slat" euler="0 0 1.5708" />
-    <geom name="lane_fence_n_slat_0516" type="box" pos="4.8 9.1 0.936" size="0.018 0.018 0.792" material="mat_fence_slat" euler="0 0 1.5708" />
-    <geom name="lane_fence_n_slat_0517" type="box" pos="4.8 9.4 0.936" size="0.018 0.018 0.792" material="mat_fence_slat" euler="0 0 1.5708" />
-    <geom name="lane_fence_n_slat_0518" type="box" pos="4.8 9.7 0.936" size="0.018 0.018 0.792" material="mat_fence_slat" euler="0 0 1.5708" />
-    <geom name="lane_fence_n_slat_0519" type="box" pos="4.8 10 0.936" size="0.018 0.018 0.792" material="mat_fence_slat" euler="0 0 1.5708" />
-    <geom name="lane_fence_n_slat_0520" type="box" pos="4.8 10.3 0.936" size="0.018 0.018 0.792" material="mat_fence_slat" euler="0 0 1.5708" />
-    <geom name="cover_snake_0521" type="box" pos="-9.5 -8.5 0.4" size="1.65 0.42 0.4" material="mat_bunker_red" euler="0 0 0" />
-    <geom name="cover_snake_0522" type="box" pos="-5 -8.5 0.4" size="1.65 0.42 0.4" material="mat_bunker_red" euler="0 0 0" />
-    <geom name="cover_snake_0523" type="box" pos="0 -8.5 0.4" size="1.65 0.42 0.4" material="mat_bunker_dark" euler="0 0 0" />
-    <geom name="cover_snake_0524" type="box" pos="5 -8.5 0.4" size="1.65 0.42 0.4" material="mat_bunker_blue" euler="0 0 0" />
-    <geom name="cover_snake_0525" type="box" pos="9.5 -8.5 0.4" size="1.65 0.42 0.4" material="mat_bunker_blue" euler="0 0 0" />
-    <geom name="cover_sandbag_low_0526" type="box" pos="-3.2698 7.0978 0.3" size="1.35 0.35 0.3" material="mat_sandbag" euler="0 0 -0.9805" />
-    <geom name="cover_sandbag_mid_0527" type="box" pos="-3.2698 7.0978 0.75" size="1.15 0.25 0.2" material="mat_sandbag" euler="0 0 -0.9805" />
-    <geom name="cover_sandbag_low_0528" type="box" pos="3.2698 -7.0978 0.3" size="1.35 0.35 0.3" material="mat_sandbag" euler="0 0 2.1611" />
-    <geom name="cover_sandbag_mid_0529" type="box" pos="3.2698 -7.0978 0.75" size="1.15 0.25 0.2" material="mat_sandbag" euler="0 0 2.1611" />
-    <geom name="cover_temple_0530" type="box" pos="-3.0494 -7.2712 0.95" size="0.85 0.65 0.95" material="mat_bunker_red" euler="0 0 2.3648" />
-    <geom name="cover_temple_0531" type="box" pos="3.0494 7.2712 0.95" size="0.85 0.65 0.95" material="mat_bunker_blue" euler="0 0 5.5064" />
-    <geom name="cover_crate_0532" type="box" pos="-7.0789 1.2727 0.45" size="0.48 0.48 0.45" material="mat_crate" euler="0 0 -2.4387" />
-    <geom name="cover_crate_top_0533" type="box" pos="-7.2697 1.1111 1.22" size="0.34 0.34 0.32" material="mat_wood" euler="0 0 -2.2387" />
-    <geom name="cover_crate_0534" type="box" pos="7.0789 -1.2727 0.45" size="0.48 0.48 0.45" material="mat_crate" euler="0 0 0.7029" />
-    <geom name="cover_crate_top_0535" type="box" pos="7.2697 -1.1111 1.22" size="0.34 0.34 0.32" material="mat_wood" euler="0 0 0.9029" />
+    <body name="kh_west_door_0399" pos="-3.6 0.673 0" euler="0 0 1.5708">
+      <joint name="kh_west_door_0399_hinge" type="hinge" pos="0 0 0" axis="0 0 1" limited="true" range="-2.15 2.15" damping="0.45" frictionloss="0.08" armature="0.04" />
+      <geom name="kh_west_door_0399_panel" type="box" pos="0.735 0 1.075" size="0.725 0.026 1.035" mass="2.5" material="mat_wood" contype="1" conaffinity="1" />
+      <geom name="kh_west_door_0399_kickplate" type="box" pos="0.735 0 0.18" size="0.6762 0.03 0.1" mass="0.12" material="mat_steel" contype="1" conaffinity="1" />
+      <geom name="kh_west_door_0399_pushplate" type="box" pos="0.9996 0 1" size="0.3528 0.032 0.18" mass="0.12" material="mat_steel" contype="1" conaffinity="1" />
+      <geom name="kh_west_door_0399_handle_pos" type="box" pos="1.31 0.075 0.96" size="0.075 0.018 0.018" mass="0.06" material="mat_hazard" contype="1" conaffinity="1" />
+      <site name="door_handle_kh_west_door_0399_pos" pos="1.31 0.0862 0.96" size="0.03" rgba="0.95 0.78 0.15 0.55" />
+      <geom name="kh_west_door_0399_handle_neg" type="box" pos="1.31 -0.075 0.96" size="0.075 0.018 0.018" mass="0.06" material="mat_hazard" contype="1" conaffinity="1" />
+      <site name="door_handle_kh_west_door_0399_neg" pos="1.31 -0.0862 0.96" size="0.03" rgba="0.95 0.78 0.15 0.55" />
+    </body>
+    <geom name="kh_west_0400" type="box" pos="-3.6 2.6915 1.225" size="0.5085 0.11 1.225" material="mat_wall_ext" euler="0 0 1.5708" />
+    <geom name="kh_east_0401" type="box" pos="3.6 -2.6415 1.225" size="0.5585 0.11 1.225" material="mat_wall_ext" euler="0 0 1.5708" />
+    <geom name="kh_east_sill_0402" type="box" pos="3.6 -1.408 0.45" size="0.675 0.11 0.45" material="mat_wall_ext" euler="0 0 1.5708" />
+    <geom name="window_sill_trim_0403" type="box" pos="3.6 -1.408 0.925" size="0.705 0.15 0.025" material="mat_window_frame" euler="0 0 1.5708" />
+    <geom name="kh_east_lintel_0404" type="box" pos="3.6 -1.408 2.15" size="0.675 0.11 0.3" material="mat_wall_ext" euler="0 0 1.5708" />
+    <geom name="window_jamb_0405" type="box" pos="3.6 -2.083 1.375" size="0.03 0.135 0.475" material="mat_window_frame" euler="0 0 1.5708" />
+    <geom name="window_jamb_0406" type="box" pos="3.6 -0.733 1.375" size="0.03 0.135 0.475" material="mat_window_frame" euler="0 0 1.5708" />
+    <geom name="kh_east_0407" type="box" pos="3.6 -0.05 1.225" size="0.683 0.11 1.225" material="mat_wall_ext" euler="0 0 1.5708" />
+    <geom name="kh_east_lintel_0408" type="box" pos="3.6 1.408 2.3" size="0.775 0.11 0.15" material="mat_wall_ext" euler="0 0 1.5708" />
+    <body name="kh_east_door_0409" pos="3.6 0.673 0" euler="0 0 1.5708">
+      <joint name="kh_east_door_0409_hinge" type="hinge" pos="0 0 0" axis="0 0 1" limited="true" range="-2.15 2.15" damping="0.45" frictionloss="0.08" armature="0.04" />
+      <geom name="kh_east_door_0409_panel" type="box" pos="0.735 0 1.075" size="0.725 0.026 1.035" mass="2.5" material="mat_wood" contype="1" conaffinity="1" />
+      <geom name="kh_east_door_0409_kickplate" type="box" pos="0.735 0 0.18" size="0.6762 0.03 0.1" mass="0.12" material="mat_steel" contype="1" conaffinity="1" />
+      <geom name="kh_east_door_0409_pushplate" type="box" pos="0.9996 0 1" size="0.3528 0.032 0.18" mass="0.12" material="mat_steel" contype="1" conaffinity="1" />
+      <geom name="kh_east_door_0409_handle_pos" type="box" pos="1.31 0.075 0.96" size="0.075 0.018 0.018" mass="0.06" material="mat_hazard" contype="1" conaffinity="1" />
+      <site name="door_handle_kh_east_door_0409_pos" pos="1.31 0.0862 0.96" size="0.03" rgba="0.95 0.78 0.15 0.55" />
+      <geom name="kh_east_door_0409_handle_neg" type="box" pos="1.31 -0.075 0.96" size="0.075 0.018 0.018" mass="0.06" material="mat_hazard" contype="1" conaffinity="1" />
+      <site name="door_handle_kh_east_door_0409_neg" pos="1.31 -0.0862 0.96" size="0.03" rgba="0.95 0.78 0.15 0.55" />
+    </body>
+    <geom name="kh_east_0410" type="box" pos="3.6 2.6915 1.225" size="0.5085 0.11 1.225" material="mat_wall_ext" euler="0 0 1.5708" />
+    <geom name="kh_south_0411" type="box" pos="-3.1205 -3.2 1.225" size="0.4795 0.11 1.225" material="mat_wall_ext" euler="0 0 0" />
+    <geom name="kh_south_sill_0412" type="box" pos="-2.016 -3.2 0.46" size="0.625 0.11 0.46" material="mat_wall_ext" euler="0 0 0" />
+    <geom name="window_sill_trim_0413" type="box" pos="-2.016 -3.2 0.945" size="0.655 0.15 0.025" material="mat_window_frame" euler="0 0 0" />
+    <geom name="kh_south_lintel_0414" type="box" pos="-2.016 -3.2 2.15" size="0.625 0.11 0.3" material="mat_wall_ext" euler="0 0 0" />
+    <geom name="window_jamb_0415" type="box" pos="-2.641 -3.2 1.385" size="0.03 0.135 0.465" material="mat_window_frame" euler="0 0 0" />
+    <geom name="window_jamb_0416" type="box" pos="-1.391 -3.2 1.385" size="0.03 0.135 0.465" material="mat_window_frame" euler="0 0 0" />
+    <geom name="kh_south_0417" type="box" pos="-1.0705 -3.2 1.225" size="0.3205 0.11 1.225" material="mat_wall_ext" euler="0 0 0" />
+    <geom name="kh_south_lintel_0418" type="box" pos="0 -3.2 2.3" size="0.75 0.11 0.15" material="mat_wall_ext" euler="0 0 0" />
+    <geom name="kh_south_0419" type="box" pos="1.0705 -3.2 1.225" size="0.3205 0.11 1.225" material="mat_wall_ext" euler="0 0 0" />
+    <geom name="kh_south_sill_0420" type="box" pos="2.016 -3.2 0.46" size="0.625 0.11 0.46" material="mat_wall_ext" euler="0 0 0" />
+    <geom name="window_sill_trim_0421" type="box" pos="2.016 -3.2 0.945" size="0.655 0.15 0.025" material="mat_window_frame" euler="0 0 0" />
+    <geom name="kh_south_lintel_0422" type="box" pos="2.016 -3.2 2.15" size="0.625 0.11 0.3" material="mat_wall_ext" euler="0 0 0" />
+    <geom name="window_jamb_0423" type="box" pos="1.391 -3.2 1.385" size="0.03 0.135 0.465" material="mat_window_frame" euler="0 0 0" />
+    <geom name="window_jamb_0424" type="box" pos="2.641 -3.2 1.385" size="0.03 0.135 0.465" material="mat_window_frame" euler="0 0 0" />
+    <geom name="kh_south_0425" type="box" pos="3.1205 -3.2 1.225" size="0.4795 0.11 1.225" material="mat_wall_ext" euler="0 0 0" />
+    <geom name="kh_north_0426" type="box" pos="-3.1205 3.2 1.225" size="0.4795 0.11 1.225" material="mat_wall_ext" euler="0 0 0" />
+    <geom name="kh_north_sill_0427" type="box" pos="-2.016 3.2 0.46" size="0.625 0.11 0.46" material="mat_wall_ext" euler="0 0 0" />
+    <geom name="window_sill_trim_0428" type="box" pos="-2.016 3.2 0.945" size="0.655 0.15 0.025" material="mat_window_frame" euler="0 0 0" />
+    <geom name="kh_north_lintel_0429" type="box" pos="-2.016 3.2 2.15" size="0.625 0.11 0.3" material="mat_wall_ext" euler="0 0 0" />
+    <geom name="window_jamb_0430" type="box" pos="-2.641 3.2 1.385" size="0.03 0.135 0.465" material="mat_window_frame" euler="0 0 0" />
+    <geom name="window_jamb_0431" type="box" pos="-1.391 3.2 1.385" size="0.03 0.135 0.465" material="mat_window_frame" euler="0 0 0" />
+    <geom name="kh_north_0432" type="box" pos="-1.0705 3.2 1.225" size="0.3205 0.11 1.225" material="mat_wall_ext" euler="0 0 0" />
+    <geom name="kh_north_lintel_0433" type="box" pos="0 3.2 2.3" size="0.75 0.11 0.15" material="mat_wall_ext" euler="0 0 0" />
+    <geom name="kh_north_0434" type="box" pos="1.0705 3.2 1.225" size="0.3205 0.11 1.225" material="mat_wall_ext" euler="0 0 0" />
+    <geom name="kh_north_sill_0435" type="box" pos="2.016 3.2 0.46" size="0.625 0.11 0.46" material="mat_wall_ext" euler="0 0 0" />
+    <geom name="window_sill_trim_0436" type="box" pos="2.016 3.2 0.945" size="0.655 0.15 0.025" material="mat_window_frame" euler="0 0 0" />
+    <geom name="kh_north_lintel_0437" type="box" pos="2.016 3.2 2.15" size="0.625 0.11 0.3" material="mat_wall_ext" euler="0 0 0" />
+    <geom name="window_jamb_0438" type="box" pos="1.391 3.2 1.385" size="0.03 0.135 0.465" material="mat_window_frame" euler="0 0 0" />
+    <geom name="window_jamb_0439" type="box" pos="2.641 3.2 1.385" size="0.03 0.135 0.465" material="mat_window_frame" euler="0 0 0" />
+    <geom name="kh_north_0440" type="box" pos="3.1205 3.2 1.225" size="0.4795 0.11 1.225" material="mat_wall_ext" euler="0 0 0" />
+    <geom name="kh_int_wall_0441" type="box" pos="-1.4 -0.7 0.65" size="0.95 0.11 0.65" material="mat_wall_int" euler="0 0 0.45" />
+    <geom name="kh_int_wall_0442" type="box" pos="1.4 0.7 0.65" size="0.95 0.11 0.65" material="mat_wall_int" euler="0 0 0.45" />
+    <geom name="lane_hurdle_w_base_0443" type="box" pos="-9.2 -2.5 0.205" size="0.11 1.2 0.205" material="mat_barrier" euler="0 0 0" />
+    <geom name="lane_hurdle_w_top_0444" type="box" pos="-9.2 -2.5 0.435" size="0.11 1.2 0.025" material="mat_hazard" euler="0 0 0" />
+    <geom name="lane_hurdle_e_base_0445" type="box" pos="9.2 2.5 0.205" size="0.11 1.2 0.205" material="mat_barrier" euler="0 0 0" />
+    <geom name="lane_hurdle_e_top_0446" type="box" pos="9.2 2.5 0.435" size="0.11 1.2 0.025" material="mat_hazard" euler="0 0 0" />
+    <geom name="climb_crate_w_tier1_0447" type="box" pos="-9.5 3.2 0.2" size="0.7 1.2 0.2" material="mat_crate" euler="0 0 0" friction="1.05 0.005 0.0001" />
+    <geom name="climb_crate_w_tier2_0448" type="box" pos="-8.1 3.2 0.4" size="0.7 1.2 0.4" material="mat_barrel_olive" euler="0 0 0" friction="1.05 0.005 0.0001" />
+    <geom name="climb_crate_e_tier1_0449" type="box" pos="9.5 -3.2 0.2" size="0.7 1.2 0.2" material="mat_crate" euler="0 0 3.1416" friction="1.05 0.005 0.0001" />
+    <geom name="climb_crate_e_tier2_0450" type="box" pos="8.1 -3.2 0.4" size="0.7 1.2 0.4" material="mat_barrel_olive" euler="0 0 3.1416" friction="1.05 0.005 0.0001" />
+    <body name="movable_crate_w_0451" pos="-10 0 0.42">
+      <inertial pos="0 0 0" mass="6.50" diaginertia="0.9100 0.9100 0.9100" />
+      <joint name="movable_crate_w_0451_slide_x" type="slide" axis="1 0 0" limited="true" range="-3.5 3.5" damping="10.00" />
+      <joint name="movable_crate_w_0451_slide_y" type="slide" axis="0 1 0" limited="true" range="-3.5 3.5" damping="10.00" />
+      <geom name="movable_crate_w_0451_box" type="box" pos="0 0 0" size="0.38 0.52 0.42" material="mat_barrel_orange" friction="0.16 0.005 0.0001" />
+      <geom name="movable_crate_w_0451_trim" type="box" pos="0 0 0.06" size="0.388 0.528 0.05" material="mat_bunker_dark" contype="0" conaffinity="0" />
+    </body>
+    <body name="movable_crate_e_0452" pos="10 0 0.42">
+      <inertial pos="0 0 0" mass="6.50" diaginertia="0.9100 0.9100 0.9100" />
+      <joint name="movable_crate_e_0452_slide_x" type="slide" axis="1 0 0" limited="true" range="-3.5 3.5" damping="10.00" />
+      <joint name="movable_crate_e_0452_slide_y" type="slide" axis="0 1 0" limited="true" range="-3.5 3.5" damping="10.00" />
+      <geom name="movable_crate_e_0452_box" type="box" pos="0 0 0" size="0.38 0.52 0.42" material="mat_barrel_orange" friction="0.16 0.005 0.0001" />
+      <geom name="movable_crate_e_0452_trim" type="box" pos="0 0 0.06" size="0.388 0.528 0.05" material="mat_bunker_dark" contype="0" conaffinity="0" />
+    </body>
+    <geom name="flank_wall_n_0453" type="box" pos="-7.3317 5.3877 1.125" size="0.5639 0.1 1.125" material="mat_wall_ext" euler="0 0 2.8023" />
+    <geom name="flank_wall_n_sill_0454" type="box" pos="-8.5 5.8 0.45" size="0.675 0.1 0.45" material="mat_wall_ext" euler="0 0 2.8023" />
+    <geom name="window_sill_trim_0455" type="box" pos="-8.5 5.8 0.925" size="0.705 0.14 0.025" material="mat_window_frame" euler="0 0 2.8023" />
+    <geom name="flank_wall_n_lintel_0456" type="box" pos="-8.5 5.8 2.035" size="0.675 0.1 0.215" material="mat_wall_ext" euler="0 0 2.8023" />
+    <geom name="window_jamb_0457" type="box" pos="-7.8635 5.5753 1.36" size="0.03 0.125 0.46" material="mat_window_frame" euler="0 0 2.8023" />
+    <geom name="window_jamb_0458" type="box" pos="-9.1365 6.0247 1.36" size="0.03 0.125 0.46" material="mat_window_frame" euler="0 0 2.8023" />
+    <geom name="flank_wall_n_0459" type="box" pos="-9.6683 6.2123 1.125" size="0.5639 0.1 1.125" material="mat_wall_ext" euler="0 0 2.8023" />
+    <geom name="tactical_fence_s_post_0460" type="box" pos="-6.2 -5.8 0.875" size="0.055 0.055 0.875" material="mat_fence_post" euler="0 0 3.1416" />
+    <geom name="tactical_fence_s_post_0461" type="box" pos="-8.1 -5.8 0.875" size="0.055 0.055 0.875" material="mat_fence_post" euler="0 0 3.1416" />
+    <geom name="tactical_fence_s_post_0462" type="box" pos="-10 -5.8 0.875" size="0.055 0.055 0.875" material="mat_fence_post" euler="0 0 3.1416" />
+    <geom name="tactical_fence_s_rail_0463" type="box" pos="-8.1 -5.8 0.21" size="1.9 0.03 0.035" material="mat_fence_post" euler="0 0 3.1416" />
+    <geom name="tactical_fence_s_rail_0464" type="box" pos="-8.1 -5.8 0.91" size="1.9 0.03 0.035" material="mat_fence_post" euler="0 0 3.1416" />
+    <geom name="tactical_fence_s_rail_0465" type="box" pos="-8.1 -5.8 1.645" size="1.9 0.03 0.035" material="mat_fence_post" euler="0 0 3.1416" />
+    <geom name="tactical_fence_s_slat_0466" type="box" pos="-6.4923 -5.8 0.91" size="0.018 0.018 0.77" material="mat_fence_slat" euler="0 0 3.1416" />
+    <geom name="tactical_fence_s_slat_0467" type="box" pos="-6.7846 -5.8 0.91" size="0.018 0.018 0.77" material="mat_fence_slat" euler="0 0 3.1416" />
+    <geom name="tactical_fence_s_slat_0468" type="box" pos="-7.0769 -5.8 0.91" size="0.018 0.018 0.77" material="mat_fence_slat" euler="0 0 3.1416" />
+    <geom name="tactical_fence_s_slat_0469" type="box" pos="-7.3692 -5.8 0.91" size="0.018 0.018 0.77" material="mat_fence_slat" euler="0 0 3.1416" />
+    <geom name="tactical_fence_s_slat_0470" type="box" pos="-7.6615 -5.8 0.91" size="0.018 0.018 0.77" material="mat_fence_slat" euler="0 0 3.1416" />
+    <geom name="tactical_fence_s_slat_0471" type="box" pos="-7.9538 -5.8 0.91" size="0.018 0.018 0.77" material="mat_fence_slat" euler="0 0 3.1416" />
+    <geom name="tactical_fence_s_slat_0472" type="box" pos="-8.2462 -5.8 0.91" size="0.018 0.018 0.77" material="mat_fence_slat" euler="0 0 3.1416" />
+    <geom name="tactical_fence_s_slat_0473" type="box" pos="-8.5385 -5.8 0.91" size="0.018 0.018 0.77" material="mat_fence_slat" euler="0 0 3.1416" />
+    <geom name="tactical_fence_s_slat_0474" type="box" pos="-8.8308 -5.8 0.91" size="0.018 0.018 0.77" material="mat_fence_slat" euler="0 0 3.1416" />
+    <geom name="tactical_fence_s_slat_0475" type="box" pos="-9.1231 -5.8 0.91" size="0.018 0.018 0.77" material="mat_fence_slat" euler="0 0 3.1416" />
+    <geom name="tactical_fence_s_slat_0476" type="box" pos="-9.4154 -5.8 0.91" size="0.018 0.018 0.77" material="mat_fence_slat" euler="0 0 3.1416" />
+    <geom name="tactical_fence_s_slat_0477" type="box" pos="-9.7077 -5.8 0.91" size="0.018 0.018 0.77" material="mat_fence_slat" euler="0 0 3.1416" />
+    <geom name="lane_fence_n_post_0478" type="box" pos="-4.8 7.6 0.9" size="0.055 0.055 0.9" material="mat_fence_post" euler="0 0 1.5708" />
+    <geom name="lane_fence_n_post_0479" type="box" pos="-4.8 9.1 0.9" size="0.055 0.055 0.9" material="mat_fence_post" euler="0 0 1.5708" />
+    <geom name="lane_fence_n_post_0480" type="box" pos="-4.8 10.6 0.9" size="0.055 0.055 0.9" material="mat_fence_post" euler="0 0 1.5708" />
+    <geom name="lane_fence_n_rail_0481" type="box" pos="-4.8 9.1 0.216" size="1.5 0.03 0.035" material="mat_fence_post" euler="0 0 1.5708" />
+    <geom name="lane_fence_n_rail_0482" type="box" pos="-4.8 9.1 0.936" size="1.5 0.03 0.035" material="mat_fence_post" euler="0 0 1.5708" />
+    <geom name="lane_fence_n_rail_0483" type="box" pos="-4.8 9.1 1.692" size="1.5 0.03 0.035" material="mat_fence_post" euler="0 0 1.5708" />
+    <geom name="lane_fence_n_slat_0484" type="box" pos="-4.8 7.9 0.936" size="0.018 0.018 0.792" material="mat_fence_slat" euler="0 0 1.5708" />
+    <geom name="lane_fence_n_slat_0485" type="box" pos="-4.8 8.2 0.936" size="0.018 0.018 0.792" material="mat_fence_slat" euler="0 0 1.5708" />
+    <geom name="lane_fence_n_slat_0486" type="box" pos="-4.8 8.5 0.936" size="0.018 0.018 0.792" material="mat_fence_slat" euler="0 0 1.5708" />
+    <geom name="lane_fence_n_slat_0487" type="box" pos="-4.8 8.8 0.936" size="0.018 0.018 0.792" material="mat_fence_slat" euler="0 0 1.5708" />
+    <geom name="lane_fence_n_slat_0488" type="box" pos="-4.8 9.1 0.936" size="0.018 0.018 0.792" material="mat_fence_slat" euler="0 0 1.5708" />
+    <geom name="lane_fence_n_slat_0489" type="box" pos="-4.8 9.4 0.936" size="0.018 0.018 0.792" material="mat_fence_slat" euler="0 0 1.5708" />
+    <geom name="lane_fence_n_slat_0490" type="box" pos="-4.8 9.7 0.936" size="0.018 0.018 0.792" material="mat_fence_slat" euler="0 0 1.5708" />
+    <geom name="lane_fence_n_slat_0491" type="box" pos="-4.8 10 0.936" size="0.018 0.018 0.792" material="mat_fence_slat" euler="0 0 1.5708" />
+    <geom name="lane_fence_n_slat_0492" type="box" pos="-4.8 10.3 0.936" size="0.018 0.018 0.792" material="mat_fence_slat" euler="0 0 1.5708" />
+    <geom name="flank_wall_n_0493" type="box" pos="7.3317 5.3877 1.125" size="0.5639 0.1 1.125" material="mat_wall_ext" euler="0 0 0.3393" />
+    <geom name="flank_wall_n_sill_0494" type="box" pos="8.5 5.8 0.45" size="0.675 0.1 0.45" material="mat_wall_ext" euler="0 0 0.3393" />
+    <geom name="window_sill_trim_0495" type="box" pos="8.5 5.8 0.925" size="0.705 0.14 0.025" material="mat_window_frame" euler="0 0 0.3393" />
+    <geom name="flank_wall_n_lintel_0496" type="box" pos="8.5 5.8 2.035" size="0.675 0.1 0.215" material="mat_wall_ext" euler="0 0 0.3393" />
+    <geom name="window_jamb_0497" type="box" pos="7.8635 5.5753 1.36" size="0.03 0.125 0.46" material="mat_window_frame" euler="0 0 0.3393" />
+    <geom name="window_jamb_0498" type="box" pos="9.1365 6.0247 1.36" size="0.03 0.125 0.46" material="mat_window_frame" euler="0 0 0.3393" />
+    <geom name="flank_wall_n_0499" type="box" pos="9.6683 6.2123 1.125" size="0.5639 0.1 1.125" material="mat_wall_ext" euler="0 0 0.3393" />
+    <geom name="tactical_fence_s_post_0500" type="box" pos="6.2 -5.8 0.875" size="0.055 0.055 0.875" material="mat_fence_post" euler="0 0 0" />
+    <geom name="tactical_fence_s_post_0501" type="box" pos="8.1 -5.8 0.875" size="0.055 0.055 0.875" material="mat_fence_post" euler="0 0 0" />
+    <geom name="tactical_fence_s_post_0502" type="box" pos="10 -5.8 0.875" size="0.055 0.055 0.875" material="mat_fence_post" euler="0 0 0" />
+    <geom name="tactical_fence_s_rail_0503" type="box" pos="8.1 -5.8 0.21" size="1.9 0.03 0.035" material="mat_fence_post" euler="0 0 0" />
+    <geom name="tactical_fence_s_rail_0504" type="box" pos="8.1 -5.8 0.91" size="1.9 0.03 0.035" material="mat_fence_post" euler="0 0 0" />
+    <geom name="tactical_fence_s_rail_0505" type="box" pos="8.1 -5.8 1.645" size="1.9 0.03 0.035" material="mat_fence_post" euler="0 0 0" />
+    <geom name="tactical_fence_s_slat_0506" type="box" pos="6.4923 -5.8 0.91" size="0.018 0.018 0.77" material="mat_fence_slat" euler="0 0 0" />
+    <geom name="tactical_fence_s_slat_0507" type="box" pos="6.7846 -5.8 0.91" size="0.018 0.018 0.77" material="mat_fence_slat" euler="0 0 0" />
+    <geom name="tactical_fence_s_slat_0508" type="box" pos="7.0769 -5.8 0.91" size="0.018 0.018 0.77" material="mat_fence_slat" euler="0 0 0" />
+    <geom name="tactical_fence_s_slat_0509" type="box" pos="7.3692 -5.8 0.91" size="0.018 0.018 0.77" material="mat_fence_slat" euler="0 0 0" />
+    <geom name="tactical_fence_s_slat_0510" type="box" pos="7.6615 -5.8 0.91" size="0.018 0.018 0.77" material="mat_fence_slat" euler="0 0 0" />
+    <geom name="tactical_fence_s_slat_0511" type="box" pos="7.9538 -5.8 0.91" size="0.018 0.018 0.77" material="mat_fence_slat" euler="0 0 0" />
+    <geom name="tactical_fence_s_slat_0512" type="box" pos="8.2462 -5.8 0.91" size="0.018 0.018 0.77" material="mat_fence_slat" euler="0 0 0" />
+    <geom name="tactical_fence_s_slat_0513" type="box" pos="8.5385 -5.8 0.91" size="0.018 0.018 0.77" material="mat_fence_slat" euler="0 0 0" />
+    <geom name="tactical_fence_s_slat_0514" type="box" pos="8.8308 -5.8 0.91" size="0.018 0.018 0.77" material="mat_fence_slat" euler="0 0 0" />
+    <geom name="tactical_fence_s_slat_0515" type="box" pos="9.1231 -5.8 0.91" size="0.018 0.018 0.77" material="mat_fence_slat" euler="0 0 0" />
+    <geom name="tactical_fence_s_slat_0516" type="box" pos="9.4154 -5.8 0.91" size="0.018 0.018 0.77" material="mat_fence_slat" euler="0 0 0" />
+    <geom name="tactical_fence_s_slat_0517" type="box" pos="9.7077 -5.8 0.91" size="0.018 0.018 0.77" material="mat_fence_slat" euler="0 0 0" />
+    <geom name="lane_fence_n_post_0518" type="box" pos="4.8 7.6 0.9" size="0.055 0.055 0.9" material="mat_fence_post" euler="0 0 1.5708" />
+    <geom name="lane_fence_n_post_0519" type="box" pos="4.8 9.1 0.9" size="0.055 0.055 0.9" material="mat_fence_post" euler="0 0 1.5708" />
+    <geom name="lane_fence_n_post_0520" type="box" pos="4.8 10.6 0.9" size="0.055 0.055 0.9" material="mat_fence_post" euler="0 0 1.5708" />
+    <geom name="lane_fence_n_rail_0521" type="box" pos="4.8 9.1 0.216" size="1.5 0.03 0.035" material="mat_fence_post" euler="0 0 1.5708" />
+    <geom name="lane_fence_n_rail_0522" type="box" pos="4.8 9.1 0.936" size="1.5 0.03 0.035" material="mat_fence_post" euler="0 0 1.5708" />
+    <geom name="lane_fence_n_rail_0523" type="box" pos="4.8 9.1 1.692" size="1.5 0.03 0.035" material="mat_fence_post" euler="0 0 1.5708" />
+    <geom name="lane_fence_n_slat_0524" type="box" pos="4.8 7.9 0.936" size="0.018 0.018 0.792" material="mat_fence_slat" euler="0 0 1.5708" />
+    <geom name="lane_fence_n_slat_0525" type="box" pos="4.8 8.2 0.936" size="0.018 0.018 0.792" material="mat_fence_slat" euler="0 0 1.5708" />
+    <geom name="lane_fence_n_slat_0526" type="box" pos="4.8 8.5 0.936" size="0.018 0.018 0.792" material="mat_fence_slat" euler="0 0 1.5708" />
+    <geom name="lane_fence_n_slat_0527" type="box" pos="4.8 8.8 0.936" size="0.018 0.018 0.792" material="mat_fence_slat" euler="0 0 1.5708" />
+    <geom name="lane_fence_n_slat_0528" type="box" pos="4.8 9.1 0.936" size="0.018 0.018 0.792" material="mat_fence_slat" euler="0 0 1.5708" />
+    <geom name="lane_fence_n_slat_0529" type="box" pos="4.8 9.4 0.936" size="0.018 0.018 0.792" material="mat_fence_slat" euler="0 0 1.5708" />
+    <geom name="lane_fence_n_slat_0530" type="box" pos="4.8 9.7 0.936" size="0.018 0.018 0.792" material="mat_fence_slat" euler="0 0 1.5708" />
+    <geom name="lane_fence_n_slat_0531" type="box" pos="4.8 10 0.936" size="0.018 0.018 0.792" material="mat_fence_slat" euler="0 0 1.5708" />
+    <geom name="lane_fence_n_slat_0532" type="box" pos="4.8 10.3 0.936" size="0.018 0.018 0.792" material="mat_fence_slat" euler="0 0 1.5708" />
+    <geom name="cover_snake_0533" type="box" pos="-9.5 -8.5 0.4" size="1.65 0.42 0.4" material="mat_bunker_red" euler="0 0 0" />
+    <geom name="cover_snake_0534" type="box" pos="-5 -8.5 0.4" size="1.65 0.42 0.4" material="mat_bunker_red" euler="0 0 0" />
+    <geom name="cover_snake_0535" type="box" pos="0 -8.5 0.4" size="1.65 0.42 0.4" material="mat_bunker_dark" euler="0 0 0" />
+    <geom name="cover_snake_0536" type="box" pos="5 -8.5 0.4" size="1.65 0.42 0.4" material="mat_bunker_blue" euler="0 0 0" />
+    <geom name="cover_snake_0537" type="box" pos="9.5 -8.5 0.4" size="1.65 0.42 0.4" material="mat_bunker_blue" euler="0 0 0" />
+    <geom name="cover_sandbag_low_0538" type="box" pos="-3.2698 7.0978 0.3" size="1.35 0.35 0.3" material="mat_sandbag" euler="0 0 -0.9805" />
+    <geom name="cover_sandbag_mid_0539" type="box" pos="-3.2698 7.0978 0.75" size="1.15 0.25 0.2" material="mat_sandbag" euler="0 0 -0.9805" />
+    <geom name="cover_sandbag_low_0540" type="box" pos="3.2698 -7.0978 0.3" size="1.35 0.35 0.3" material="mat_sandbag" euler="0 0 2.1611" />
+    <geom name="cover_sandbag_mid_0541" type="box" pos="3.2698 -7.0978 0.75" size="1.15 0.25 0.2" material="mat_sandbag" euler="0 0 2.1611" />
+    <geom name="cover_temple_0542" type="box" pos="-3.0494 -7.2712 0.95" size="0.85 0.65 0.95" material="mat_bunker_red" euler="0 0 2.3648" />
+    <geom name="cover_temple_0543" type="box" pos="3.0494 7.2712 0.95" size="0.85 0.65 0.95" material="mat_bunker_blue" euler="0 0 5.5064" />
+    <geom name="cover_crate_0544" type="box" pos="-7.0789 1.2727 0.45" size="0.48 0.48 0.45" material="mat_crate" euler="0 0 -2.4387" />
+    <geom name="cover_crate_top_0545" type="box" pos="-7.2697 1.1111 1.22" size="0.34 0.34 0.32" material="mat_wood" euler="0 0 -2.2387" />
+    <geom name="cover_crate_0546" type="box" pos="7.0789 -1.2727 0.45" size="0.48 0.48 0.45" material="mat_crate" euler="0 0 0.7029" />
+    <geom name="cover_crate_top_0547" type="box" pos="7.2697 -1.1111 1.22" size="0.34 0.34 0.32" material="mat_wood" euler="0 0 0.9029" />
   </worldbody>
   <statistic center="0 0 1.2" extent="22.4" />
 </mujoco>

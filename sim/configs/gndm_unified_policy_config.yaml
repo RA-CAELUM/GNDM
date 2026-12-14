@@ -1,4 +1,7 @@
 checkpoint_path: policies/checkpoints/gndm_unified/policy.onnx
+athletic_checkpoint_path: policies/checkpoints/gndm_athletic/policy.onnx
+kick_checkpoint_path: policies/checkpoints/gndm_soldier_kick/policy.onnx  # General Soldier physical foot-kick breach skill (29-DOF, obs 104)
+kick_reach_x_range: [0.50, 0.75]  # trained strike-target band (pelvis yaw frame, m) of the kick skill
 router:
   auto_route: false
   default_route_mode: STAIR
@@ -7,6 +10,7 @@ router:
   exit_flat_hold_s: 9999.0
   blend_duration_s: 0.25
   preserve_upper_body_rifle: true
+  stabilize_rifle_gyro: true
   allow_policy_waist_yaw: false
   max_aim_pitch_rad: 0.62
   max_aim_yaw_rad: 0.52
@@ -51,6 +55,8 @@ policy:
   - stance_height_cmd
   - aim_pitch_yaw_cmd
   - upper_body_target
+  - lean_cmd
+  - jump_cmd
   obs_scales:
     base_lin_vel: 1.0
     ang_vel: 1.0

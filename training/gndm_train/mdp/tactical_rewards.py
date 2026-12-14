@@ -59,7 +59,12 @@ def track_stance_height(
 
     rel_h = pelvis_z - ground_z
     err_sq = torch.square(rel_h - target_h)
-    return torch.exp(-err_sq / (std * std))
+    r = torch.exp(-err_sq / (std * std))
+    # Mute stance-height tracking during barrier jump pulses so standing height never fights takeoff!
+    term = env.command_manager.get_term(command_name)
+    if isinstance(term, RifleAimStanceCommand):
+        r = r * (1.0 - term.jump_cmd[:, 0])
+    return r
 
 
 def track_kneel_pose(
@@ -242,3 +247,120 @@ def rifle_barrel_stability(
         ang_vel = robot.data.root_link_ang_vel_b
     # Penalize roll & pitch jitter (keep sight picture steady during stair climb!)
     return torch.sum(torch.square(ang_vel[:, :2]), dim=1)
+
+
+def track_cover_lean(
+    env: ManagerBasedRlEnv,
+    target_shift_m: float = 0.13,
+    std: float = 0.06,
+    command_name: str = "rifle_aim",
+    asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG,
+) -> torch.Tensor:
+    """Reward rock-solid lateral weight-shift & torso peek around cover (`+lean` = LEFT +Y, `-lean` = RIGHT -Y).
+
+    Strictly gated by pelvis uprightness (`up >= 0.92`) and directional sign so G1 learns to brace
+    its outside foot cleanly and peek ~13 cm laterally without ever tipping over!
+    """
+    robot: Entity = env.scene[asset_cfg.name]
+    term = env.command_manager.get_term(command_name)
+    assert isinstance(term, RifleAimStanceCommand)
+    lean = term.lean_cmd[:, 0]
+    active = ((torch.abs(lean) > 0.10) & (term.jump_cmd[:, 0] < 0.5)).float()
+
+    if not hasattr(robot, "_gndm_lean_body_ids"):
+        tids, _ = robot.find_bodies(["torso_link"])
+        fids, _ = robot.find_bodies(["left_ankle_roll_link", "right_ankle_roll_link"], preserve_order=True)
+        robot._gndm_lean_body_ids = (  # type: ignore[attr-defined]
+            tids[0] if tids else 0,
+            fids[0] if len(fids) > 0 else 0,
+            fids[1] if len(fids) > 1 else 0,
+        )
+    tid, lfid, rfid = robot._gndm_lean_body_ids  # type: ignore[attr-defined]
+
+    torso_xy = robot.data.body_link_pos_w[:, tid, :2]
+    feet_mid_xy = 0.5 * (robot.data.body_link_pos_w[:, lfid, :2] + robot.data.body_link_pos_w[:, rfid, :2])
+    rel_xy = torso_xy - feet_mid_xy
+
+    # Pelvis local +Y (LEFT) horizontal axis & uprightness from quaternion (w, x, y, z)
+    q = robot.data.root_link_quat_w
+    w, x, y, z = q[:, 0], q[:, 1], q[:, 2], q[:, 3]
+    left_x = 2.0 * (x * y - w * z)
+    left_y = 1.0 - 2.0 * (x * x + z * z)
+    inv_n = torch.rsqrt(torch.clamp(left_x * left_x + left_y * left_y, min=1e-6))
+    lat_shift = rel_xy[:, 0] * (left_x * inv_n) + rel_xy[:, 1] * (left_y * inv_n)
+
+    # Strict uprightness gate: 0.0 if pelvis tilts >23 deg (up < 0.92), 1.0 when rock-solid upright (up >= 0.98)
+    pelvis_up = 1.0 - 2.0 * (x * x + y * y)
+    upright_gate = torch.clamp((pelvis_up - 0.92) / 0.06, 0.0, 1.0)
+
+    target_lat = target_shift_m * lean
+    dir_gate = torch.clamp((lat_shift * torch.sign(lean)) / 0.05, 0.0, 1.0)
+    match = torch.exp(-torch.square(lat_shift - target_lat) / (std * std))
+    return (0.30 * dir_gate + 0.70 * dir_gate * match) * upright_gate * active
+
+
+def jump_barrier_clearance(
+    env: ManagerBasedRlEnv,
+    command_name: str = "rifle_aim",
+    terrain_sensor_name: str = "terrain_scan",
+    asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG,
+) -> torch.Tensor:
+    """Reward explosive two-foot vertical takeoff + high mid-air tuck over barriers when `jump_cmd == 1`.
+
+    Includes an explicit binary dual-foot airborne flight term (`both feet > 14 cm off floor`) so PPO
+    cannot cheat with a single-leg step and MUST launch BOTH feet cleanly over 0.34 m paintball hurdles!
+    """
+    robot: Entity = env.scene[asset_cfg.name]
+    term = env.command_manager.get_term(command_name)
+    assert isinstance(term, RifleAimStanceCommand)
+    is_jump = term.jump_cmd[:, 0]
+
+    if not hasattr(robot, "_gndm_foot_bids"):
+        fids, _ = robot.find_bodies(["left_ankle_roll_link", "right_ankle_roll_link"], preserve_order=True)
+        robot._gndm_foot_bids = (fids[0], fids[1])  # type: ignore[attr-defined]
+    lfid, rfid = robot._gndm_foot_bids  # type: ignore[attr-defined]
+
+    pelvis_z = robot.data.root_link_pos_w[:, 2]
+    pelvis_vz = robot.data.root_link_lin_vel_w[:, 2]
+    lf_z = robot.data.body_link_pos_w[:, lfid, 2]
+    rf_z = robot.data.body_link_pos_w[:, rfid, 2]
+
+    q = robot.data.root_link_quat_w
+    pelvis_up = 1.0 - 2.0 * (q[:, 1] * q[:, 1] + q[:, 2] * q[:, 2])
+    upright_ok = torch.clamp((pelvis_up - 0.78) / 0.14, 0.0, 1.0)
+
+    # 15th-percentile ray hit Z gives the exact flat floor height even directly over a 0.38 m hurdle!
+    if terrain_sensor_name in env.scene.sensors:
+        ts = env.scene[terrain_sensor_name]
+        assert isinstance(ts, RayCastSensor)
+        hits_z = ts.data.hit_pos_w[:, :, 2]
+        ground_z = torch.quantile(hits_z, 0.15, dim=1)
+    else:
+        ground_z = torch.zeros_like(pelvis_z)
+
+    # 1. Takeoff upward velocity impulse
+    r_vz = torch.clamp(pelvis_vz / 1.60, 0.0, 1.0)
+    # 2. Pelvis elevation above normal standing (0.78 m -> 1.04 m)
+    r_pel = torch.clamp((pelvis_z - ground_z - 0.78) / 0.26, 0.0, 1.0)
+    # 3. Dual-foot tuck clearance (BOTH feet lifted up to 0.43 m off floor!)
+    lf_h = lf_z - ground_z
+    rf_h = rf_z - ground_z
+    min_foot_h = torch.minimum(lf_h, rf_h) - 0.05
+    r_feet = torch.clamp(min_foot_h / 0.38, 0.0, 1.0)
+    # 4. Explicit binary true-airborne bonus (BOTH feet simultaneously > 14 cm off ground!)
+    r_air = ((lf_h > 0.14) & (rf_h > 0.14)).float()
+
+    return (0.15 * r_vz + 0.25 * r_pel + 0.35 * r_feet + 0.25 * r_air) * upright_ok * is_jump
+
+
+def action_rate_l2_jump_masked(
+    env: ManagerBasedRlEnv,
+    command_name: str = "rifle_aim",
+) -> torch.Tensor:
+    """Standard L2 action-rate smoothness penalty, muted 85% during jump pulses for explosive takeoff."""
+    diff = env.action_manager.action - env.action_manager.prev_action
+    pen = torch.sum(torch.square(diff), dim=1)
+    term = env.command_manager.get_term(command_name)
+    if isinstance(term, RifleAimStanceCommand):
+        pen = pen * (1.0 - 0.85 * term.jump_cmd[:, 0])
+    return pen

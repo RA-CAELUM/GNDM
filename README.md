@@ -21,12 +21,14 @@ GNDM/
 │   └── tmux.conf                   # Preconfigured tmux (mouse, 50k scrollback, intuitive splits)
 ├── docker-compose.yml              # NixOS CDI NVIDIA GPU passthrough + PRIME GLX + X11/Wayland GUI + host networking
 ├── docs/                           # Project banners & documentation assets
+│   └── assets/gifs/                # Process GIFs (training, course, hand door, foot kick, combat) + keyframes/ + capture_manifest.json
 ├── sim/                            # Pure MuJoCo / Python sim stack (no ROS 2 needed)
 │   ├── assets/                     # Converted M4A1 rifle OBJ meshes & manifest
 │   ├── configs/
 │   │   ├── rifle_config.yaml            # Tunable rifle properties (RPM, muzzle velocity, recoil, trails, splats, mount)
 │   │   ├── rifle_stance_pose.yaml       # Saved 53-DOF 5-finger Inspire bimanual C-clamp rifle stance
-│   │   └── stair_policy_config.yaml     # Drop-in pretrained G1 stair-climbing ONNX/TorchScript policy & router config
+│   │   ├── stair_policy_config.yaml     # Drop-in pretrained G1 stair-climbing ONNX/TorchScript policy & router config
+│   │   └── gndm_unified_policy_config.yaml  # COMBAT / GENERAL / KICK skill checkpoints for the General Soldier router
 │   ├── sensors/
 │   │   └── head_rgbd.py                 # Live MuJoCo head RGB-D camera, local height_scan, stair/ramp detector & PiP
 │   ├── mjcf/
@@ -37,16 +39,25 @@ GNDM/
 │   │       ├── assets/             # Generated heightfield terrain assets
 │   │       ├── g1_rifle_pose.xml        # 5-finger Inspire G1 + welded M4A1 posing studio
 │   │       ├── paintball_flat.xml       # Single-level flat CQB / speedball arena (no stairs/inclines)
-│   │       └── paintball_two_level.xml  # Two-level fort + stairs + incline ramps + heightfield terrain
+│   │       ├── paintball_two_level.xml  # Two-level fort + stairs + incline ramps + heightfield terrain
+│   │       └── combat_obstacle_course.xml  # General Soldier course: targets, hand door, hurdle, crate, climb, kick door, ramp
 │   ├── runners/
 │   │   ├── pose_rifle_stance.py         # Interactive MuJoCo rifle posing studio & YAML exporter
 │   │   ├── run_paintball_sim.py         # Spawns GR00T G1 (+ optional --rifle & 5-finger hands) in paintball arenas
 │   │   ├── run_gr00t_arrow_control.py   # Arrow-key PTY wrapper for GEAR-SONIC keyboard controller
-│   │   └── run_rifle_zmq_controller.py  # Arrow-key + crouch + kneel + rifle-stance ZMQ controller (port 5556)
+│   │   ├── run_rifle_zmq_controller.py  # Arrow-key + crouch + kneel + rifle-stance ZMQ controller (port 5556)
+│   │   ├── run_soldier_course.py        # Headless autonomous General Soldier course rollout (--no-band, --telemetry-out)
+│   │   └── capture_gifs.py              # Headless EGL GIF capture + keyframe PNGs from real rollouts (just capture-gifs)
+│   ├── telemetry.py                # Zero-cheat-force + hand/foot<->door/crate contact-force telemetry recorder
 │   └── envs/                       # (Planned) Multi-agent paintball RL environments (projectiles, hitboxes, rewards)
 ├── policies/
-│   ├── stair_policy_router.py           # Smoothly blends GEAR-SONIC <-> pretrained G1 stair ONNX/PT policy (+ rifle hold)
+│   ├── stair_policy_router.py           # Smoothly blends GEAR-SONIC <-> pretrained G1 stair ONNX/PT policy (+ rifle hold, KICK skill)
+│   ├── general_soldier.py               # General Soldier Policy: autonomous combat obstacle-course executive (stage FSM)
+│   ├── offhand_manipulator.py           # Pure-contact palm door pushing / two-hand crate shoving (zero cheat forces)
 │   └── checkpoints/                     # Drop pretrained G1 stair-climbing `.onnx` or `.pt` checkpoint here
+├── training/                       # mjlab RL tasks (COMBAT, GENERAL, KICK), train/export/warm-start scripts
+│   └── scripts/export_kick_progression_onnx.py  # Intermediate kick checkpoints -> ONNX (training-progression GIF)
+├── tests/                          # 4-tier E2E suite (run_e2e.py): course, zero cheat forces, doors, GIFs/README, R5
 ├── thirdparty.repos                # vcstool manifest (GR00T-WholeBodyControl, etc.)
 ├── thirdparty/                     # Gitignored external repos (contains COLCON_IGNORE)
 ├── src/                            # GNDM ROS 2 Jazzy packages (hardware bridges, teleop, visualization)
@@ -168,14 +179,19 @@ just paintball-rifle flat center # central CQB killhouse
    - **`W` / `A` / `S` / `D`**: 8-way walk / crouch-walk / strafe (diagonals supported)
    - **`Shift` + `WASD`**: **Sprint** (`RUN`) while held
    - **Mouse Move** *(or `Q` / `E` / `U` / `J`)*: aim center-screen **FPS Crosshair** — the M4A1 barrel actively converges onto the exact 3D world point under the crosshair (works in both GEAR-SONIC & Unified/Stair modes); **`Esc`** unlocks cursor
-   - **`C`** / **`Ctrl`** / **`Space`**: toggle **Crouch** (`IDEL_SQUAT` in place, `STEALTH_WALK` crouch-walk when moving)
-   - **`K`**: toggle **One-Knee Kneel** (`IDEL_KNEEL` behind cover; auto-transitions to crouch-walk when moving)
+   - **`T`**: **Toggle `COMBAT` (Shooting/Aiming, M4A1 in hands) ↔ `GENERAL` (M4A1 physically slung on back — 1.5 kg mass transfers to torso, both 5-finger Inspire hands free, 29-DOF Whole-Body RL!)** *(Left-Click/`F` while slung automatically quick-draws M4A1 back into `COMBAT` mode!)*
+   - **`Space`**: **Pure-RL 29-DOF Athletic Hurdling & Crate Climbing (100% real Unitree actuator torques — ZERO external forces!)** — in `COMBAT` mode, tapping `Space` auto-slings the M4A1 onto G1's back, executes the 29-DOF whole-body hurdle leap (`46–48 cm` barriers) or 2-tier crate climb (`40–44 cm` steps up to `80–88 cm` sniper perches!), and auto-draws the M4A1 back to `COMBAT` once safely landed! In `GENERAL` mode, G1 hurdles and climbs automatically as you walk/sprint straight at any hurdle or crate!
+   - **Two-Handed Tasks (`GENERAL` Mode) & Automatic Door Breaching (`COMBAT` + `GENERAL`)**:
+     - Walk/sprint toward any closed hinged door (`< 2.15 m`): auto-opens via 1-arm off-hand IK in `COMBAT` (`-86.7°` to `-97.9°`, `min_up = 0.971`) or **2-arm push** in `GENERAL` (`-97.2°`, `min_up = 0.944`)!
+     - Walk into any orange **movable tactical cover crate** in `GENERAL` mode: **both hands reach forward via dual-arm Jacobian IK to push the 6.5 kg crate up to `+3.5 m` across the arena** to reposition mobile cover!
+   - **`Z` / `X`**: **Cover Lean / Peek Left / Right** (`+16.3 cm / -11.9 cm` ergonomic lateral peek, crouch/sprint auto-attenuated, `min_up = 0.95–0.98`, with automatic camera corner peek)
+   - **`C`** / **`Ctrl`**: toggle **Crouch** (`IDEL_SQUAT` in place, `STEALTH_WALK` crouch-walk when moving)
+   - **`K`**: toggle **One-Knee Kneel** (`IDEL_KNEEL` right-knee-down firing stance behind cover; auto-transitions to crouch-walk when moving)
    - **`-` / `=`**: adjust crouch / kneel pelvis height (`0.25–0.80 m`)
    - **`1` / `2` / `3` / `4`**: standing gait (`Slow Walk` / `Walk` / `Run` / `Gun Walk`)
-   - **`T`**: toggle Rifle Upper-Body Hold ON / OFF
    - **`U` / `J` / `H`**: aim crosshair Up / Down / Reset level
    - **`R`**: instant brake | **`O` / `Ctrl-C`**: emergency stop & exit
-   - **`X`**: toggle **FPS Crosshair & Barrel Pip** | **`F2`**: toggle Head RGB-D PiP | **`F3`**: toggle **360° LiDAR Radar Minimap** | **`L`**: toggle 3D LiDAR Point Cloud | **`V`**: toggle Third-Person ↔ Free Orbit | **`F1`**: toggle HUD | **`G`**: cycle Policy Router (`AUTO` / `STAIR` / `SONIC`) | **`F11`**: toggle Fullscreen
+   - **`F4`**: toggle **FPS Crosshair & Barrel Pip** | **`F2`**: toggle Head RGB-D PiP | **`F3`**: toggle **360° LiDAR Radar Minimap** | **`L`**: toggle 3D LiDAR Point Cloud | **`V`**: toggle Third-Person ↔ Free Orbit | **`F1`**: toggle HUD | **`G`**: cycle Policy Router (`AUTO` / `STAIR` / `SONIC`) | **`F11`**: toggle Fullscreen
 
 ### Head RGB-D Stair Climbing & Pretrained Stair Policy Router
 G1's downward-pitched `head_camera` renders live RGB + metric Depth (`160×120` @ 15 Hz) into a rolling world-frame elevation map (`17×11` `height_scan`), classifies `FLAT` / `STAIRS_UP` / `STAIRS_DOWN` / `RAMP_UP` / `RAMP_DOWN`, and auto-routes lower-body locomotion onto a pretrained **Isaac Lab rough-terrain / stair-climbing ONNX policy** (`cagataydev/strands-isaaclab-g1-rough-policy`, trained on 5–23 cm pyramid stairs & slopes) while preserving G1's C-clamp M4A1 rifle hold:
@@ -190,21 +206,114 @@ just paintball-rifle two-level ramp   # two-level 15° incline ramp
 - Toggle the top-right **Head RGB + Depth PiP** with **`F2`** and cycle router mode (**`AUTO`** / **`STAIR`** / **`SONIC`**) with **`G`**.
 - Tune speed, routing hysteresis, `height_scan_source` (`rgbd_fused` | `raycast` | `rgbd_only`), or swap in another `.onnx`/`.pt` checkpoint in `sim/configs/stair_policy_config.yaml`.
 
-### Unified Perceptive Paintball Policy (`just paintball-unified`) & RL Training (`training/`)
-A **single trained MuJoCo-native ONNX policy** (`policies/checkpoints/gndm_unified/policy.onnx`, `290 → 12` leg policy co-trained with direct 17-DOF C-clamp rifle aiming via `mjlab` / MuJoCo-Warp + RSL-RL) handles **every terrain & combat stance with zero policy switching**:
-- **Launch right away (already trained & exported):**
+### Dual-Mode Tactical Humanoid Policies (`just paintball-unified`) & RL Training (`training/`)
+Combines TWO trained MuJoCo-native ONNX policies inside `StairPolicyRouter` (**100% real Unitree G1 actuator torques — zero external forces on the robot**):
+1. **`COMBAT` / Shooting-Aiming Policy** (`policies/checkpoints/gndm_unified/policy.onnx`, `292 → 12` leg RL + 17-DOF C-clamp aiming + 500 Hz IMU gyro stabilization): stairs (`16 × 15 cm`), 15° ramp, flat walk/sprint, crouch-walk, one-knee kneel, cover lean (`Z`/`X`), mouse aim & recoil shooting, and 1-arm auto-door breaching.
+2. **`GENERAL` / 29-DOF Athletic Parkour & Two-Handed Policy** (`policies/checkpoints/gndm_athletic/policy.onnx`, `286 → 29` full-body RL with M4A1 physically slung on back): pure-torque athletic hurdling (`30–48 cm`), 2-tier tactical crate climbing (`40–44 cm` steps up to `80–88 cm` sniper perches), natural arm-swing locomotion, 2-handed door breaching, and 2-handed movable cover crate pushing!
+- **Launch right away (both ONNX policies already trained & exported):**
   ```bash
-  just paintball-unified two-level stairs   # 16 × 15 cm stairs to 2nd floor + live aim & shoot
+  just paintball-unified flat red           # flat CQB: hurdles, 2-tier climb crates, pushable crates, doors, aim & shoot
+  just paintball-unified two-level stairs   # 16 × 15 cm stairs + 2-tier crates + hurdles + live aim & shoot
   just paintball-unified two-level ramp     # 15° incline ramp to 2nd floor + live aim & shoot
-  just paintball-unified flat red           # flat CQB walk, sprint, crouch-walk, aim & shoot
   ```
 - **Re-train or customize (`training/`):**
   ```bash
   just setup-train                # one-time isolated .venv_train setup (leaves .venv_sim untouched)
-  just train-paintball            # trains GNDM-Paintball-Decoupled-G1-v0 (1024 envs on RTX 5070)
+  just train-paintball            # trains COMBAT policy: GNDM-Paintball-Decoupled-G1-v0
+  just train-athletic             # trains GENERAL 29-DOF policy: GNDM-Athletic-G1-v0
   just export-paintball-policy training/logs/rsl_rl/gndm_g1_paintball_decoupled/<run>
+  just export-athletic-policy  training/logs/rsl_rl/gndm_g1_athletic/<run>
   ```
-See `training/README.md` for verified metrics, task architecture, 29-DOF vs 12-DOF decoupled variants, and GPU presets.
+See `training/README.md` for verified live MuJoCo metrics, task architectures, and GPU presets.
+
+## General Soldier Policy & Combat Obstacle Course
+
+The **General Soldier Policy** (`policies/general_soldier.py`) is an autonomous, hierarchical combat policy for the Unitree G1. It completes the `combat_obstacle_course` scene on its own, start to finish. **All manipulation is done physically by the robot's own actuators and limbs**: the left palm pushes a door open, both hands shove a crate, and the right foot kicks a latched door off its detent. No external "cheat" forces are applied at any point.
+
+| Layer | Rate | What it does |
+|---|---|---|
+| Stage FSM executive (`GeneralSoldierPolicy`) | 50 Hz | Perceives named course features (waypoints, hinges, kickplate, crate, target plates) from the MuJoCo model, follows lines, aims closed-loop on the true barrel frame, and fires `BulletSystem` projectiles. |
+| `COMBAT` skill (`gndm_unified` ONNX) | 500 Hz PD | 12-DOF RL legs + C-clamp M4A1 aiming. Pushes the hand door with the left palm through `OffhandManipulator`. |
+| `GENERAL` skill (`gndm_athletic` ONNX) | 500 Hz PD | 29-DOF athletic RL with the rifle slung: hurdle, two-hand crate shove, 2-tier crate climb, ramp. |
+| `KICK` skill (`gndm_soldier_kick` ONNX) | 500 Hz PD | 29-DOF RL right-foot breaching kick, trained with mjlab (`GNDM-Soldier-Kick-G1-v0`, then `GNDM-Soldier-Kick-Robust-G1-v0`). |
+
+**Course stages** (`sim/mjcf/scenes/combat_obstacle_course.xml`, waypoints `wp_start` → `wp_finish`):
+1. **Engage start targets**: two steel plates at 6 m, shot with the M4A1.
+2. **Hand-pushed door** `door_hand_01`: one-handed palm push on the push plate, then walk through.
+3. **Hurdle**: sling the rifle (COMBAT → GENERAL) and step over the barrier.
+4. **Movable crate**: a two-handed physical shove clears the lane (≈3 m displacement).
+5. **2-tier crate climb**: up 0.38 m and 0.76 m tiers, then step down.
+6. **Foot-kicked door** `door_kick_01`: the door is latched by a spring-loaded bolt (detent). The KICK skill strikes the steel kickplate, the impact drives the bolt past its catch, and the door swings open.
+7. **Ramp ascent** to the elevated finish deck, then **engage the three finish targets**.
+
+### Zero cheat forces: how physical contact is enforced
+- **No `qfrc_applied` / `xfrc_applied` anywhere.** Doors, crates, the robot and recoil are never pushed by an external wrench. `sim/telemetry.py` (`PhysicsTelemetryRecorder`) checks `max|qfrc_applied| == 0` and `max|xfrc_applied| == 0` on every physics step, and the runner exits with code 4 on any violation. The E2E suite also audits every `policies/` and `sim/` source file (AST check) for writes to these fields.
+- **`--no-band`**: the GR00T virtual elastic support band is disabled for every autonomous or evaluation run.
+- **Real colliders on the limbs**: primitive palm/knuckle collision geoms on `left/right_wrist_yaw_link` and toe/instep kick colliders on `left/right_ankle_roll_link` are injected at compose time (`thirdparty/` stays untouched). Door push plates, handles and kickplates are collidable (`contype=1 conaffinity=1`).
+- **Kick-door detent**: `door_kick_01` is held shut only by MuJoCo joint and contact physics (sliding latch bolt + catch, hinge limits). Light contact leaves it shut; only a genuine foot impact breaches it.
+- **Telemetry proof**: `mj_contactForce` is logged between hand/foot geoms and door/crate geoms, along with hinge angles, waypoints and fall state. The canonical run below (seed 0, 124 s simulated) gives:
+
+  | Metric | Value |
+  |---|---|
+  | `max_abs_qfrc_applied` / `max_abs_xfrc_applied` | **0.0 / 0.0** |
+  | Hand ↔ `door_hand_01` peak contact force | 89 N, door opened to 100° |
+  | Foot ↔ `door_kick_01` peak contact force | 293 N, door breached to 104° |
+  | Movable crate displacement | 2.95 m |
+  | Targets hit | 10 / 10 shots |
+  | Waypoints / falls | 7 / 7, no fall |
+
+### Process GIFs
+Every frame below is rendered offscreen (EGL, `mujoco.Renderer`) from the live physics state of a real rollout. Nothing is staged, teleported or re-posed. HUD numbers come from the same `MjData`. Contact arrows/dots are visual-only markers drawn at the real MuJoCo contact points, with length proportional to the `mj_contactForce` magnitude. Provenance for each GIF (rollout exit code, telemetry, per-frame force and door-angle series, keyframe list) is written to the [capture manifest](docs/assets/gifs/capture_manifest.json). Verification keyframes are saved in the [keyframes folder](docs/assets/gifs/keyframes/).
+
+**1. Development / training progression: physical KICK skill.** Intermediate RSL-RL checkpoints (iterations 0, 100, 200, 1700 = end of stage 1, and 2899 = final stage 2) are converted to ONNX by `training/scripts/export_kick_progression_onnx.py`. The converter reproduces the shipped `policy.onnx` bit-for-bit for iteration 2899. Each checkpoint is then rolled out in the *same* MuJoCo deployment stack, from the same stance in front of `door_kick_01`. The right-hand panel plots the real per-iteration training curves (`training/logs/soldier_kick_progression.csv`), with a red cursor at the checkpoint's iteration:
+- Iterations 0 and 100 never strike the kickplate: 0 N foot force, door stays shut.
+- Iteration 200 already breaches the door (240 N foot strike).
+- The final iteration 2899 breaches it with a 201 N strike, from the stance the executive uses on the course.
+
+<p align="center"><img src="docs/assets/gifs/training_progression.gif" alt="KICK skill training progression" width="100%"></p>
+
+**2. Full autonomous obstacle course.** One complete `run_soldier_course.py --no-band` rollout, played at 7× speed with a tracking camera. Stages, door angles, crate displacement, hits and the zero cheat-force counters update live.
+
+<p align="center"><img src="docs/assets/gifs/obstacle_course_full.gif" alt="General Soldier Policy completing the combat obstacle course" width="100%"></p>
+
+**3. Physical hand door push.** The left palm makes contact with the push plate of `door_hand_01`. Magenta markers show the real contact forces, up to ≈95 N summed over contacts. The light door swings ahead of the hand and is pushed again as the robot follows it through. Playback runs at real time, with 0.25× slow motion around each contact window.
+
+<p align="center"><img src="docs/assets/gifs/hand_door_push.gif" alt="Left palm physically pushing door_hand_01 open" width="80%"></p>
+
+**4. Physical foot door kick.** The KICK skill chambers and strikes the steel kickplate of `door_kick_01` with the right toe. Orange markers show 293 N at impact. The latch bolt is driven off its catch and the door breaches open (0.2° → 92°), then the robot walks through. 0.25× slow motion around the strike.
+
+<p align="center"><img src="docs/assets/gifs/foot_door_kick.gif" alt="Right foot physically kicking door_kick_01 open" width="80%"></p>
+
+**5. Combat operations.** Closed-loop rifle aiming and firing at the start plates and the elevated finish plates. Tracers, impacts and splats are `BulletSystem` ballistic projectiles. No recoil wrench is injected: `xfrc_applied` stays at 0 throughout.
+
+<p align="center"><img src="docs/assets/gifs/combat_operations.gif" alt="Aiming and shooting targets on the course" width="80%"></p>
+
+### Reproduce
+```bash
+# Autonomous course run (exit 0 = all stages + 7 waypoints, no fall, zero cheat forces)
+just soldier-course --telemetry-out /workspace/soldier_course_telemetry.json
+#   = python sim/runners/run_soldier_course.py --scene combat_obstacle_course --no-band --headless \
+#         --telemetry-out /workspace/soldier_course_telemetry.json   [--seed N --spawn-jitter 0.15]
+
+# Train / export the physical KICK skill (mjlab, .venv_train)
+just warmstart-soldier-kick training/logs/rsl_rl/gndm_g1_athletic/<run>/model_<N>.pt
+just train-soldier-kick                                   # stage 1: GNDM-Soldier-Kick-G1-v0
+just train-soldier-kick-robust <stage1_run> model_1700.pt # stage 2: GNDM-Soldier-Kick-Robust-G1-v0
+just export-soldier-kick training/logs/rsl_rl/gndm_g1_soldier_kick/<run>   # -> policies/checkpoints/gndm_soldier_kick/policy.onnx (+ CSV)
+
+# Re-capture all 5 GIFs + keyframes + manifest (sequential EGL rollouts, ~5 min)
+just export-kick-progression 0 100 200 1700 2899          # intermediate checkpoints -> ONNX (training progression)
+just capture-gifs                                         # = MUJOCO_GL=egl python sim/runners/capture_gifs.py
+just capture-gifs --only course                           # only the 4 course GIFs (one rollout)
+```
+`capture_gifs.py` will not publish course GIFs from a rollout that did not complete (`--allow-incomplete` is for debugging only).
+
+### Verify
+```bash
+just test-e2e                # = MUJOCO_GL=egl python tests/run_e2e.py --tier all -v   (inside gndm-dev, .venv_sim)
+just test-e2e 4              # real-world scenarios only: full course, physical doors, GIFs/README, R5 immutability
+```
+The 4-tier suite (`tests/`, see `TEST_INFRA.md`) runs the course end to end, probes the doors with independent physical strikers, audits the code for cheat-force writes, validates the GIFs and this README, and checks that `thirdparty/` and `.venv_sim` are unmodified.
 
 ### Inside the Container
 - ROS 2 Jazzy (`rmw_cyclonedds_cpp`) is sourced automatically; run `just colcon-build` to build packages in `src/`.

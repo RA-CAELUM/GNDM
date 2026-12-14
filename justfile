@@ -259,6 +259,86 @@ train-paintball task="GNDM-Paintball-Decoupled-G1-v0" *args:
         ./scripts/dev.sh exec just train-paintball {{task}} {{args}}; \
     fi
 
+# Train 29-DOF General Robotics & Athletic Parkour policy (back-slung rifle: hurdles, box climbing, 2-handed tasks)
+train-athletic *args:
+    @just train-paintball GNDM-Athletic-G1-v0 {{args}}
+
+# Export 29-DOF athletic/general ONNX checkpoint into policies/checkpoints/gndm_athletic/policy.onnx
+export-athletic-policy run_dir:
+    @if [ -f /.dockerenv ]; then \
+        /workspace/thirdparty/GR00T-WholeBodyControl/.venv_sim/bin/python -c "import shutil, pathlib; src = next(pathlib.Path('{{run_dir}}').rglob('*.onnx')); dst = pathlib.Path('/workspace/policies/checkpoints/gndm_athletic/policy.onnx'); dst.parent.mkdir(parents=True, exist_ok=True); shutil.copy2(src, dst); print('[export] Copied', src, '->', dst)"; \
+    else \
+        ./scripts/dev.sh exec just export-athletic-policy {{run_dir}}; \
+    fi
+
+# Autonomous General Soldier run of the Combat Obstacle Course (no elastic band, zero cheat forces; exit 0 = completed)
+#   e.g. `just soldier-course --telemetry-out /workspace/soldier_course_telemetry.json`
+soldier-course *args:
+    @if [ -f /.dockerenv ]; then \
+        cd /workspace && LD_LIBRARY_PATH="" MUJOCO_GL=egl \
+        /workspace/thirdparty/GR00T-WholeBodyControl/.venv_sim/bin/python /workspace/sim/runners/run_soldier_course.py \
+            --scene combat_obstacle_course --no-band --headless {{args}}; \
+    else \
+        ./scripts/dev.sh exec just soldier-course {{args}}; \
+    fi
+
+# Warm-start the 29-DOF kick skill from a GENERAL athletic checkpoint (height-scan folded into bias, kick obs appended)
+warmstart-soldier-kick athletic_ckpt:
+    @if [ -f /.dockerenv ]; then \
+        LD_LIBRARY_PATH="" /workspace/.venv_train/bin/python /workspace/training/scripts/warmstart_kick_from_athletic.py \
+            {{athletic_ckpt}} /workspace/training/logs/rsl_rl/gndm_g1_soldier_kick/warmstart_athletic/model_0.pt; \
+    else \
+        ./scripts/dev.sh exec just warmstart-soldier-kick {{athletic_ckpt}}; \
+    fi
+
+# Stage 1: train the physical right-foot breaching kick (GNDM-Soldier-Kick-G1-v0) from the warm start
+train-soldier-kick *args:
+    @just train-paintball GNDM-Soldier-Kick-G1-v0 --env.scene.num-envs 4096 --agent.max-iterations 2500 --agent.save-interval 100 \
+        --agent.resume True --agent.load-run warmstart_athletic --agent.load-checkpoint model_0.pt --agent.run-name kick_stage1 {{args}}
+
+# Stage 2: robust fine-tune (straight front kick, entered from locomotion) resuming a stage-1 run/checkpoint
+train-soldier-kick-robust load_run checkpoint="model_1700.pt" *args:
+    @just train-paintball GNDM-Soldier-Kick-Robust-G1-v0 --env.scene.num-envs 4096 --agent.max-iterations 1200 --agent.save-interval 100 \
+        --agent.resume True --agent.load-run {{load_run}} --agent.load-checkpoint {{checkpoint}} --agent.run-name kick_stage2_robust {{args}}
+
+# Export the newest kick ONNX of a run dir into policies/checkpoints/gndm_soldier_kick/policy.onnx (+ progression CSV)
+export-soldier-kick run_dir:
+    @if [ -f /.dockerenv ]; then \
+        /workspace/thirdparty/GR00T-WholeBodyControl/.venv_sim/bin/python -c "import shutil, pathlib; srcs = sorted(pathlib.Path('{{run_dir}}').rglob('*.onnx'), key=lambda p: p.stat().st_mtime); dst = pathlib.Path('/workspace/policies/checkpoints/gndm_soldier_kick/policy.onnx'); dst.parent.mkdir(parents=True, exist_ok=True); shutil.copy2(srcs[-1], dst); print('[export] Copied', srcs[-1], '->', dst)"; \
+        LD_LIBRARY_PATH="" /workspace/.venv_train/bin/python /workspace/training/scripts/export_training_metrics.py {{run_dir}} \
+            --out /workspace/training/logs/soldier_kick_progression_$(basename {{run_dir}}).csv; \
+    else \
+        ./scripts/dev.sh exec just export-soldier-kick {{run_dir}}; \
+    fi
+
+# Convert intermediate kick checkpoints (model_<iter>.pt) to deployable ONNX for the training-progression GIF
+export-kick-progression *iters:
+    @if [ -f /.dockerenv ]; then \
+        LD_LIBRARY_PATH="" /workspace/.venv_train/bin/python /workspace/training/scripts/export_kick_progression_onnx.py \
+            {{ if iters == "" { "" } else { "--iters " + iters } }}; \
+    else \
+        ./scripts/dev.sh exec just export-kick-progression {{iters}}; \
+    fi
+
+#   e.g. `just capture-gifs` | `just capture-gifs --only course` | `just capture-gifs --only training_progression`
+# Capture the 5 process GIFs (+ keyframe PNGs, capture_manifest.json) into docs/assets/gifs/ from real EGL rollouts
+capture-gifs *args:
+    @if [ -f /.dockerenv ]; then \
+        cd /workspace && LD_LIBRARY_PATH="" MUJOCO_GL=egl \
+        /workspace/thirdparty/GR00T-WholeBodyControl/.venv_sim/bin/python /workspace/sim/runners/capture_gifs.py {{args}}; \
+    else \
+        ./scripts/dev.sh exec just capture-gifs {{args}}; \
+    fi
+
+# Run the 4-tier E2E test suite (General Soldier, course, zero cheat forces, GIFs/README, R5)
+test-e2e tier="all":
+    @if [ -f /.dockerenv ]; then \
+        cd /workspace && LD_LIBRARY_PATH="" MUJOCO_GL=egl \
+        /workspace/thirdparty/GR00T-WholeBodyControl/.venv_sim/bin/python /workspace/tests/run_e2e.py --tier {{tier}} -v; \
+    else \
+        ./scripts/dev.sh exec just test-e2e {{tier}}; \
+    fi
+
 # Visualize a trained GNDM paintball checkpoint in mjlab's viewer (and export policy.onnx)
 play-paintball task="GNDM-Paintball-Decoupled-G1-v0" *args:
     @if [ -f /.dockerenv ]; then \

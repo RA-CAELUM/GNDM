@@ -1,0 +1,7 @@
+[Offhand:Auto-door] Left hand engaging physical push -> door_hand_01 (dist=1.45m, target=+95deg)
+[Offhand] Left hand re-locked onto M4A1 C-clamp handguard!
+[StairRouter] Switching mode -> GENERAL (Rifle Slung -> 29-DOF Parkour & 2-Handed)
+[StairRouter] Switching mode -> GENERAL (Rifle Slung -> 29-DOF Parkour & 2-Handed)
+[StairRouter] Switching mode -> COMBAT (Drawing M4A1 -> Shooting/Aiming)
+[StairRouter] Switching mode -> COMBAT (Drawing M4A1 -> Shooting/Aiming)
+[run_soldier_course] RESULT {"completed": false, "exit_reason": "stage CRATE_FACE stalled (> 45 s)", "fell": false, "min_pelvis_z_m": 0.6170538960335099, "max_abs_qfrc_applied": 0.0, "max_abs_xfrc_applied": 0.0, "hand_door_max_force_n": 89.12491113622993, "hand_door_max_angle_rad": 1.751354440582007, "foot_door_max_force_n": 0.0, "foot_door_max_angle_rad": 0.0, "hand_crate_max_force_n": 60.64987025087218, "crate_max_displacement_m": 0.21488775136274013, "shots_fired": 4, "targets_hit": 4, "waypoints_reached": ["wp_start", "wp_hand_door", "wp_after_hand_door", "wp_obstacles"], "duration_s": 85.93999999999433, "wall_time_s": 31.49}
