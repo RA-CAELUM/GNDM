@@ -316,14 +316,26 @@ just test-e2e 4              # real-world scenarios only: full course, physical 
 The 4-tier suite (`tests/`, see `TEST_INFRA.md`) runs the course end to end, probes the doors with independent physical strikers, audits the code for cheat-force writes, validates the GIFs and this README, and checks that `thirdparty/` and `.venv_sim` are unmodified.
 
 ### Siege of Santa Clara (NVIDIA HQ Campus Map + Levolution)
-A siege map of NVIDIA's Santa Clara HQ (Endeavor + Voyager). The exterior is built from the researched spec in `sim/mjcf/data/nvidia_hq_exterior_spec.{json,md}` (OSM extract `osm_nvidia_hq.json`, local ENU metres). The interiors are **INFERRED**, because no floor plans are public. Both buildings get a data center, which is a gameplay invention: no public source places a data center in either one. `sim/mjcf/generate_santa_clara.py` reads every polygon from the spec and writes `sim/mjcf/scenes/siege_of_santa_clara.xml`.
+A siege map of NVIDIA's Santa Clara HQ (Endeavor + Voyager). The exterior is built from the researched spec in `sim/mjcf/data/nvidia_hq_exterior_spec.{json,md}` (OSM extract `osm_nvidia_hq.json`, local ENU metres). The interiors are **INFERRED**, because no floor plans are public. Both buildings get a data center, which is a gameplay invention: no public source places a data center in either one. `sim/mjcf/generate_santa_clara.py` reads the campus footprints from the spec and writes `sim/mjcf/scenes/siege_of_santa_clara.xml`.
 Map data © OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright).
 
 | OSM overlay (accuracy check) | Aerial | Park + trellis |
 |---|---|---|
 | ![overlay](docs/assets/siege_of_santa_clara/00_osm_overlay.png) | ![aerial](docs/assets/siege_of_santa_clara/01_aerial.png) | ![park](docs/assets/siege_of_santa_clara/02_park_trellis.png) |
+| **Planted bank** | **Garden walk** | **Grove** |
+| ![Grassy slope beside the pavilion](docs/assets/siege_of_santa_clara/10_park_grade.png) | ![Paved loop and elevated deck](docs/assets/siege_of_santa_clara/11_park_walk.png) | ![Trees on the raised lawn](docs/assets/siege_of_santa_clara/12_park_grove.png) |
 | **Endeavor exterior** | **Voyager exterior** | **Voyager "mountain" (roof hidden)** |
 | ![endeavor](docs/assets/siege_of_santa_clara/03_endeavor_exterior.png) | ![voyager](docs/assets/siege_of_santa_clara/04_voyager_exterior.png) | ![mountain](docs/assets/siege_of_santa_clara/07_voyager_mountain.png) |
+| **Endeavor living wall** | **Dining hall** | **Meeting room** |
+| ![Endeavor living wall](docs/assets/siege_of_santa_clara/13_wall.png) | ![Dining hall](docs/assets/siege_of_santa_clara/14_dining.png) | ![Meeting room](docs/assets/siege_of_santa_clara/15_room.png) |
+| **Voyager split staircase** | **Summit café** | **Lounge** |
+| ![Voyager split staircase](docs/assets/siege_of_santa_clara/16_green.png) | ![Summit café](docs/assets/siege_of_santa_clara/17_coffee.png) | ![Lounge](docs/assets/siege_of_santa_clara/18_sofa.png) |
+| **Pavilion walkway** | **Triangular ceiling** | **Voyager planting** |
+| ![Timber handrails leading onto an open deck](docs/assets/siege_of_santa_clara/19_bridge.png) | ![Skylights, joists and deck ribs](docs/assets/siege_of_santa_clara/20_roofin.png) | ![Voyager living wall and terrace planting](docs/assets/siege_of_santa_clara/21_voywall.png) |
+| **Retaining walls** | **Garden terraces** | **Inside the pavilion** |
+| ![Split-level garden](docs/assets/siege_of_santa_clara/22_beds.png) | ![Stairs and elevated walks](docs/assets/siege_of_santa_clara/23_terraces.png) | ![Across the timber decks](docs/assets/siege_of_santa_clara/24_across.png) |
+| **Upper lounge** | **Recessed café** | **Cantilevered balcony** |
+| ![Timber alcoves and planters](docs/assets/siege_of_santa_clara/25_upper.png) | ![Upholstered café seating](docs/assets/siege_of_santa_clara/26_seating.png) | ![Balcony above the café](docs/assets/siege_of_santa_clara/27_balc.png) |
 | **Endeavor data center (cutaway)** | **Voyager data center (cutaway)** | **Levolution: canopy collapse / aftermath** |
 | ![edc](docs/assets/siege_of_santa_clara/05_endeavor_datacenter.png) | ![vdc](docs/assets/siege_of_santa_clara/06_voyager_datacenter.png) | ![fall](docs/assets/siege_of_santa_clara/08_levolution_collapse.png) ![after](docs/assets/siege_of_santa_clara/09_levolution_aftermath.png) |
 
@@ -357,14 +369,15 @@ Map data © OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/
   - Roof heights: eave 12.0 m (Endeavor) and 11.6 m (Voyager), and the shape of the undulation.
   - Curtainwall slope of 15°, floor heights (L2 at 6.1 m in Endeavor; 5.2 / 7.8 / 10.4 m in Voyager), and context building heights.
   - Positions of the trellis columns and tree houses.
+  - The park grade, planting beds, paved loop and elevated garden walkway are estimates inspired by [NVIDIA’s park photographs](https://nvidianews.nvidia.com/multimedia/santa-clara-headquarters). No elevation survey was available. A 1 m MuJoCo heightfield rises up to 3.23 m above the base plane. Trees follow the grade. The two open pavilions share a 4.4 m deck level. A central bridge and two raised walks connect them to planted retaining terraces. Each stair has a landing at 2.2 m. These dimensions describe the game scene.
 - **INFERRED (gameplay):**
-  - Interior layouts, doors and furniture.
+  - Interior layouts, doors and furniture. The visual finishes draw on [Habitat Horticulture’s Endeavor photos](https://www.habitathorticulture.com/project/nvidia-endeavor), [NVIDIA’s Voyager gallery](https://nvidianews.nvidia.com/multimedia/santa-clara-headquarters) and [One Workplace’s furniture photography](https://www.oneworkplace.com/nvidia-voyager). The living walls, café canopy, ceiling beams, meeting sets and upholstery are noncolliding visual meshes. Their placement and dimensions are inferred.
   - **Endeavor:**
     - Ground floor: an open-office atrium, the 56 m triangular opaque core, two partitioned lab suites around the core, glass meeting rooms, lounges and a dining hall.
     - L2: a 20 m platform ring at 6.1 m, reached by three 41-step grand stairs, with a bridge onto the walkable core roof.
   - **Voyager:**
     - Ground floor: open office around the mountain. The mountain podium holds the data center and a chip-test lab.
-    - Mountain: an amphitheatre stair on its back face. Glass mid-level labs sit on the 5.2 m terrace, the mezzanine is at 7.8 m, and the summit bar is at 10.4 m.
+    - Mountain: two timber stair flights flank a recessed café. An angular balcony projects over the seating area, with planted wings and timber alcoves above. Staggered seat walls and planted ledges break up the two upper tiers. Glass mid-level labs sit on the 5.2 m terrace, the mezzanine is at 7.8 m, and the summit bar is at 10.4 m.
     - L2: a 16 m ring at 5.2 m with two stairs and a bridge onto the mountain terrace.
   - **Data centers (one per building):** 17 × 22 m halls on a 0.15 m raised floor with perforated-tile texture, reached by a 7° ramp from a vestibule behind a **kick-door secured entrance**.
     - Racks: 4 rows × 8 destructible `lev_rack_*` racks, arranged in cold/hot/cold aisle containment with breakable aisle-end doors, a hot-aisle chimney and cable trays.
@@ -381,9 +394,14 @@ Map data © OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/
 
 Damage comes only from measured sources: `BulletSystem` impacts, and `mj_contactForce` impulses against *dynamic* bodies. `qfrc_applied` and `xfrc_applied` stay `0.0`.
 
-Size: 4,071 geoms, 201 welded bodies.
+The checked-in scene has 5,404 geoms and 201 welded bodies. The dark window grids, white trellis lattice and curved timber pavilion details are modeled after [NVIDIA’s campus photos](https://nvidianews.nvidia.com/multimedia/santa-clara-headquarters). The lattice and solar strips move with their panels. The gaps between strips are visual only. The trellis collision tiles, café stools and dining tables retain their original solid collision shapes.
+
+The interior and exterior gallery images above show the detailed model. The data center and collapse shots illustrate earlier simulations. Vegetation and shadows are stylized, and the photos do not establish the dimensions or exact positions of interior features.
+
+The generator currently produces 558 glass panes versus 564 in the checked-in scene and changes some slab geometry. Use `python3 sim/mjcf/generate_santa_clara.py --out /tmp/santa-clara.xml` to preview a rebuild without replacing the scene.
 
 Validation:
+- Run `python3 -m unittest tests.test_santa_clara_terrain` to compare the published and regenerated terrain, check tree heights and outdoor spawns, drop a contact probe on the highest bank, and sample support and headroom across the pavilion decks, balcony and all 130 new treads.
 - **Settle:** 10 s of raw physics; the worst welded body drifts 0.002 mm and the doors stay at 0 rad. Each weld is anchored at its own body, not at the world origin 100+ m away, which keeps it well conditioned.
 - **Levolution:** 2 columns shot → group `trellis` released, all 22 tiles destroyed, mean tile height 21.1 m → 2.0 m. One rack shot loose (weld off). One pane shattered, after which a ray passes through it.
 - **Robot smoke:** `run_paintball_sim.py --scene santa-clara --rifle --no-band --headless --max-steps 600` ran once for each of the 9 spawns. Every run exited 0 with `fell=false`, qfrc and xfrc at 0, and 0 cheat-force violations. The `flat` regression run (`--spawn open`, 300 steps) also passed.
