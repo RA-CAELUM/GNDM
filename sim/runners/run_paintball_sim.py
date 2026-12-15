@@ -72,6 +72,8 @@ SCENE_FILES = {
     "two_level": SCENES_DIR / "paintball_two_level.xml",
     "course": SCENES_DIR / "combat_obstacle_course.xml",
     "combat_obstacle_course": SCENES_DIR / "combat_obstacle_course.xml",
+    "santa-clara": SCENES_DIR / "siege_of_santa_clara.xml",
+    "siege_of_santa_clara": SCENES_DIR / "siege_of_santa_clara.xml",
 }
 
 # Spawn presets: (x, y, floor_z, yaw_rad) — pelvis starts at floor_z + 0.90 m
@@ -733,6 +735,12 @@ def _resolve_spawn(
                 vals = [float(v) for v in site.attrib.get("pos", "0 0 0").split()]
                 floor_z = max(0.0, vals[2] - 0.85) if len(vals) >= 3 and vals[2] > 0.5 else (vals[2] if len(vals) >= 3 else 0.0)
                 return (vals[0], vals[1], floor_z, 0.0)
+    # Generic map spawn sites: <site name="spawn_<name>" pos="x y floor_z" euler="0 0 yaw"/>
+    for site in ET.parse(arena_xml).getroot().iter("site"):
+        if site.attrib.get("name") == f"spawn_{spawn}":
+            sx_, sy_, sz_ = (float(v) for v in site.attrib.get("pos", "0 0 0").split()[:3])
+            syaw_ = float(site.attrib.get("euler", "0 0 0").split()[2])
+            return (sx_, sy_, sz_, syaw_)
     if presets:
         raise ValueError(f"Unknown spawn '{spawn}' for '{scene_key}'. Choose from: {', '.join(presets)}")
     return (0.0, 0.0, 0.0, 0.0)
@@ -763,6 +771,8 @@ def create_paintball_runtime(
         scene_key = "two-level"
     elif scene in ("course", "combat_obstacle_course"):
         scene_key = "course"
+    elif scene in ("santa-clara", "siege_of_santa_clara"):
+        scene_key = "santa-clara"
     else:
         scene_key = "flat"
 
@@ -993,7 +1003,29 @@ def create_paintball_runtime(
 
         sim_env.sim_step = _unified_sim_step
 
+    # Levolution destructibles (maps with `lev_*` bodies/geoms): structure release only, zero applied forces.
+    levolution = None
+    if sim_env is not None:
+        from sim.levolution import LevolutionSystem
+
+        levolution = LevolutionSystem.from_model(sim_env.mj_model)
+        if levolution is not None:
+            if bullets is not None:
+                bullets.hit_callbacks.append(levolution.register_bullet_hit)
+                bullets.ray_geomgroup = LevolutionSystem.ray_geomgroup()
+            levo_prev_step = sim_env.sim_step
+            levo_dt = float(sim_env.mj_model.opt.timestep)
+
+            def _levolution_sim_step() -> None:
+                levo_prev_step()
+                levolution.step(sim_env.mj_data, levo_dt)
+
+            sim_env.sim_step = _levolution_sim_step
+            print(f"[LEVOLUTION] {len(levolution.items)} destructibles armed "
+                  f"(groups: {', '.join(sorted(levolution.groups)) or 'none'})")
+
     return {
+        "levolution": levolution,
         "sim": sim,
         "sim_env": sim_env,
         "sim_cfg": sim_cfg,
@@ -1019,7 +1051,7 @@ def main() -> None:
     parser.add_argument(
         "--scene",
         default="flat",
-        choices=["flat", "two-level", "two_level", "course", "combat_obstacle_course"],
+        choices=["flat", "two-level", "two_level", "course", "combat_obstacle_course", "santa-clara", "siege_of_santa_clara"],
         help="Which paintball arena to load (default: flat)",
     )
     parser.add_argument(

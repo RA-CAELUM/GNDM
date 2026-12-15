@@ -120,6 +120,10 @@ class BulletSystem:
         self.target_hits: int = 0
         self.target_hit_names: list[str] = []
         self._last_ray_geom: int = -1
+        # Optional hooks (e.g. sim/levolution.py): callbacks(geom_id, hit_pos) on every world impact,
+        # and an mj_ray geom-group mask so destroyed geometry is skipped.
+        self.hit_callbacks: list = []
+        self.ray_geomgroup: np.ndarray | None = None
         self._target_geoms: dict[int, str] = {}
         for gid in range(mj_model.ngeom):
             gname = mujoco.mj_id2name(mj_model, mujoco.mjtObj.mjOBJ_GEOM, gid) or ""
@@ -181,7 +185,7 @@ class BulletSystem:
             data,
             p0.astype(np.float64),
             ray_dir.astype(np.float64),
-            None,
+            self.ray_geomgroup,
             1,
             -1,
             geomid,
@@ -232,6 +236,9 @@ class BulletSystem:
             if hit or hit_pos[2] <= 0.01:
                 self.hits += 1
                 tname = self._target_geoms.get(self._last_ray_geom) if hit else None
+                if hit and self._last_ray_geom >= 0:
+                    for cb in self.hit_callbacks:
+                        cb(self._last_ray_geom, hit_pos)
                 if tname is not None:
                     self.target_hits += 1
                     self.target_hit_names.append(tname)

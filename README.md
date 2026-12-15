@@ -315,6 +315,85 @@ just test-e2e 4              # real-world scenarios only: full course, physical 
 ```
 The 4-tier suite (`tests/`, see `TEST_INFRA.md`) runs the course end to end, probes the doors with independent physical strikers, audits the code for cheat-force writes, validates the GIFs and this README, and checks that `thirdparty/` and `.venv_sim` are unmodified.
 
+### Siege of Santa Clara (NVIDIA HQ Campus Map + Levolution)
+A siege map of NVIDIA's Santa Clara HQ (Endeavor + Voyager). The exterior is built from the researched spec in `sim/mjcf/data/nvidia_hq_exterior_spec.{json,md}` (OSM extract `osm_nvidia_hq.json`, local ENU metres). The interiors are **INFERRED**, because no floor plans are public. Both buildings get a data center, which is a gameplay invention: no public source places a data center in either one. `sim/mjcf/generate_santa_clara.py` reads every polygon from the spec and writes `sim/mjcf/scenes/siege_of_santa_clara.xml`.
+Map data © OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright).
+
+| OSM overlay (accuracy check) | Aerial | Park + trellis |
+|---|---|---|
+| ![overlay](docs/assets/siege_of_santa_clara/00_osm_overlay.png) | ![aerial](docs/assets/siege_of_santa_clara/01_aerial.png) | ![park](docs/assets/siege_of_santa_clara/02_park_trellis.png) |
+| **Endeavor exterior** | **Voyager exterior** | **Voyager "mountain" (roof hidden)** |
+| ![endeavor](docs/assets/siege_of_santa_clara/03_endeavor_exterior.png) | ![voyager](docs/assets/siege_of_santa_clara/04_voyager_exterior.png) | ![mountain](docs/assets/siege_of_santa_clara/07_voyager_mountain.png) |
+| **Endeavor data center (cutaway)** | **Voyager data center (cutaway)** | **Levolution: canopy collapse / aftermath** |
+| ![edc](docs/assets/siege_of_santa_clara/05_endeavor_datacenter.png) | ![vdc](docs/assets/siege_of_santa_clara/06_voyager_datacenter.png) | ![fall](docs/assets/siege_of_santa_clara/08_levolution_collapse.png) ![after](docs/assets/siege_of_santa_clara/09_levolution_aftermath.png) |
+
+**What is MEASURED vs SOURCED vs ESTIMATED / INFERRED** (the tags follow the spec):
+- **MEASURED (OSM geometry, exact vertex lists):**
+  - Footprints:
+    - Endeavor outline: way 543998399, 16 vertices.
+    - Voyager enclosure: way 1053138344, 10 vertices. The walls stand exactly on this outline.
+    - Voyager overhanging roof outline: way 788287633, 20 vertices.
+    - Trellis canopy: way 1041619428, 6 vertices.
+  - Site features: entrance points, the footbridge over San Tomas Expressway, the park footpath, grass islands, the site boundary, the west parking strip and Voyager's perimeter drive.
+  - Surroundings: road, creek and trail centrelines (San Tomas Expwy, Walsh Ave, Central Expwy, San Tomas Aquino Creek trail), and the footprints of NVIDIA buildings A–D / S–U, the garage and the neighbouring data centers. These are visual only.
+  - Accuracy, measured in the compiled model:
+
+    | Quantity | Model | OSM / spec |
+    |---|---|---|
+    | Endeavor roof area | 26,505 m² | 26,505 m² |
+    | Voyager roof area | 29,160 m² | 29,160 m² |
+    | OSM vertex error, all 36 roof vertices | 0.00 m | – |
+    | Voyager wall mullions to the OSM enclosure | 0.00 m | – |
+    | Trellis PV tile area | 4,175 m² (tiles inset 1.5 % for gaps) | 4,318 m² |
+    | Gap from Voyager's south corner to Endeavor's NE face | 38.4 m | 38.4 m |
+- **SOURCED (published figures):**
+  - Storeys and heights: Endeavor has 2 storeys and a 72 ft (21.95 m) peak. Voyager has 3 storeys plus mezzanines and a 68 ft (20.74 m) peak, with a 30 ft roof undulation.
+  - Roof: built on the 72 / 70 ft triangular module grid. Skylights: **245** (Endeavor) and **260** (Voyager), exact counts.
+  - Trellis: 70 ft (21.34 m) high, PV-clad, 3 columns. Two 40 ft round "tree houses" sit under it.
+  - Façade: sloped curtainwall with soffit, on a 12 ft cassette grid.
+  - Interior hints: Endeavor's labs "orbit the opaque core". Voyager's labs sit in a terraced central "mountain", with a bar at the summit.
+- **ESTIMATED:**
+  - The Endeavor OSM outline is the roof/soffit edge. Its walls are inset **5.34 m**, so the enclosed plate equals the published 250,000 ft² floor plate.
+  - Roof heights: eave 12.0 m (Endeavor) and 11.6 m (Voyager), and the shape of the undulation.
+  - Curtainwall slope of 15°, floor heights (L2 at 6.1 m in Endeavor; 5.2 / 7.8 / 10.4 m in Voyager), and context building heights.
+  - Positions of the trellis columns and tree houses.
+- **INFERRED (gameplay):**
+  - Interior layouts, doors and furniture.
+  - **Endeavor:**
+    - Ground floor: an open-office atrium, the 56 m triangular opaque core, two partitioned lab suites around the core, glass meeting rooms, lounges and a dining hall.
+    - L2: a 20 m platform ring at 6.1 m, reached by three 41-step grand stairs, with a bridge onto the walkable core roof.
+  - **Voyager:**
+    - Ground floor: open office around the mountain. The mountain podium holds the data center and a chip-test lab.
+    - Mountain: an amphitheatre stair on its back face. Glass mid-level labs sit on the 5.2 m terrace, the mezzanine is at 7.8 m, and the summit bar is at 10.4 m.
+    - L2: a 16 m ring at 5.2 m with two stairs and a bridge onto the mountain terrace.
+  - **Data centers (one per building):** 17 × 22 m halls on a 0.15 m raised floor with perforated-tile texture, reached by a 7° ramp from a vestibule behind a **kick-door secured entrance**.
+    - Racks: 4 rows × 8 destructible `lev_rack_*` racks, arranged in cold/hot/cold aisle containment with breakable aisle-end doors, a hot-aisle chimney and cable trays.
+    - Cooling: 6 CRAH units and 8 PDUs. The Voyager hall adds liquid-cooling loops and CDUs.
+    - NOC: a glass-walled observation room with a hand door, a video wall and desks.
+- **Omitted:** the two underground parking levels under each building (garage entrances are dark portals only). The footbridge is visual only.
+
+**Levolution (`sim/levolution.py`): destruction that never applies a force.** Destroying something only *removes structure*, either a weld constraint or a static pane's collision. Gravity and MuJoCo contacts do the rest:
+- **Glass (564 `lev_glass_*` panes):** the ground-storey curtain wall (every 12 ft bay), meeting, lab and NOC glass, and the containment doors. One bullet or a hard bump shatters a pane, and bullets then fly through.
+- **Drywall partitions (38):** the base blows out, then the upper slab drops and topples.
+- **Desks (74) and server racks (64):** the bolts shear and they become loose, pushable cover.
+- **Trellis canopy event:** shoot out 2 of the 3 canted columns (40 hits each) and all 22 PV tiles (70 ft modules) crash 21 m into the park.
+- **Doors:** 11 hand-pushed doors and 8 foot-kick breaching doors. They use the same mechanisms and doorway geometry as the Combat Obstacle Course.
+
+Damage comes only from measured sources: `BulletSystem` impacts, and `mj_contactForce` impulses against *dynamic* bodies. `qfrc_applied` and `xfrc_applied` stay `0.0`.
+
+Size: 4,071 geoms, 201 welded bodies.
+
+Validation:
+- **Settle:** 10 s of raw physics; the worst welded body drifts 0.002 mm and the doors stay at 0 rad. Each weld is anchored at its own body, not at the world origin 100+ m away, which keeps it well conditioned.
+- **Levolution:** 2 columns shot → group `trellis` released, all 22 tiles destroyed, mean tile height 21.1 m → 2.0 m. One rack shot loose (weld off). One pane shattered, after which a ray passes through it.
+- **Robot smoke:** `run_paintball_sim.py --scene santa-clara --rifle --no-band --headless --max-steps 600` ran once for each of the 9 spawns. Every run exited 0 with `fell=false`, qfrc and xfrc at 0, and 0 cheat-force violations. The `flat` regression run (`--spawn open`, 300 steps) also passed.
+
+```bash
+just generate-santa-clara                    # regenerate the map (--seed N)
+just view-scene santa-clara                  # inspect in the MuJoCo viewer
+just siege-santa-clara attackers             # play: attackers | plaza | endeavor | endeavor-upper | endeavor-datacenter | voyager | voyager-datacenter | summit | defenders
+```
+
 ### Inside the Container
 - ROS 2 Jazzy (`rmw_cyclonedds_cpp`) is sourced automatically; run `just colcon-build` to build packages in `src/`.
 - Activate the GR00T MuJoCo sim venv with `gr00t-sim`.

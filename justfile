@@ -389,3 +389,30 @@ check-env:
     else \
         ./scripts/dev.sh exec just check-env; \
     fi
+
+# Generate the "Siege of Santa Clara" map (NVIDIA Endeavor/Voyager from OSM + spec, inferred interiors, data centers, Levolution)
+generate-santa-clara *args:
+    @if [ -f /.dockerenv ]; then \
+        /workspace/thirdparty/GR00T-WholeBodyControl/.venv_sim/bin/python /workspace/sim/mjcf/generate_santa_clara.py {{args}}; \
+    else \
+        ./scripts/dev.sh exec just generate-santa-clara {{args}}; \
+    fi
+
+# Play "Siege of Santa Clara": 2-pane tmux (COMBAT/GENERAL policies + WASD/mouse controller)
+# spawn: attackers | plaza | endeavor | endeavor-upper | endeavor-datacenter | voyager | voyager-datacenter | summit | defenders
+siege-santa-clara spawn="attackers":
+    @if [ -f /.dockerenv ]; then \
+        touch "${HOME}/.sudo_as_admin_successful"; \
+        cp -f /workspace/docker/tmux.conf "${HOME}/.tmux.conf"; \
+        tmux kill-session -t gndm-siege 2>/dev/null || true; \
+        tmux new-session -d -s gndm-siege -n siege -c /workspace "bash --rcfile /workspace/docker/sim_bashrc -ic 'just paintball-unified santa-clara {{spawn}}; exec bash --rcfile /workspace/docker/sim_bashrc'"; \
+        tmux split-window -h -t gndm-siege:siege -c /workspace "bash --rcfile /workspace/docker/sim_bashrc -ic 'just paintball-rifle-control; exec bash --rcfile /workspace/docker/sim_bashrc'"; \
+        tmux select-pane -t gndm-siege:siege.2; \
+        if [ -n "${TMUX:-}" ]; then \
+            tmux switch-client -t gndm-siege; \
+        else \
+            tmux attach-session -t gndm-siege; \
+        fi; \
+    else \
+        ./scripts/dev.sh exec just siege-santa-clara {{spawn}}; \
+    fi

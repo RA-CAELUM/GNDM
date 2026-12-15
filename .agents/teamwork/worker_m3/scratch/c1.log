@@ -1,0 +1,53 @@
+[run_soldier_course] scene=combat_obstacle_course.xml dt=0.005 band=OFF kick_skill=True athletic=True max_steps=36000
+[GeneralSoldier t=  1.22s] -> ENGAGE_START_TARGETS (2 plates)
+[GeneralSoldier t=  3.06s] FIRE #1 at target_plate_start_01 (aim err yaw=-0.39 deg pitch=-0.05 deg)
+[GeneralSoldier t=  3.84s] FIRE #2 at target_plate_start_01 (aim err yaw=+0.56 deg pitch=-1.86 deg)
+[GeneralSoldier t=  7.92s] FIRE #1 at target_plate_start_02 (aim err yaw=-1.69 deg pitch=+1.98 deg)
+[GeneralSoldier t=  8.28s] FIRE #2 at target_plate_start_02 (aim err yaw=-0.13 deg pitch=-0.20 deg)
+[GeneralSoldier t=  9.08s] -> ADVANCE_TO_HAND_DOOR
+[GeneralSoldier t= 18.36s] -> BREACH_HAND_DOOR (COMBAT one-hand physical push)
+[Offhand:Auto-door] Left hand engaging physical push -> door_hand_01 (dist=1.45m, target=+95deg)
+[Offhand] Left hand returned to M4A1 C-clamp handguard (seating)
+[GeneralSoldier t= 24.20s] -> ADVANCE_TO_OBSTACLES (door_hand |q|=1.64 rad)
+[Offhand] Left palm seated on handguard after 3.62s -> C-clamp weld engaged
+[GeneralSoldier t= 28.74s] -> SLING_RIFLE (COMBAT -> GENERAL)
+[StairRouter] Switching mode -> GENERAL (Rifle Slung -> 29-DOF Parkour & 2-Handed)
+[StairRouter] Switching mode -> GENERAL (Rifle Slung -> 29-DOF Parkour & 2-Handed)
+[GeneralSoldier t= 29.56s] -> HURDLE
+[GeneralSoldier t= 40.62s] -> CRATE_APPROACH (flank movable crate)
+[StairRouter] Switching mode -> COMBAT (Drawing M4A1 -> Shooting/Aiming)
+[StairRouter] Switching mode -> COMBAT (Drawing M4A1 -> Shooting/Aiming)
+[Offhand] Left palm seated on handguard after 1.09s -> C-clamp weld engaged
+[GeneralSoldier t= 57.74s] -> CRATE_FACE
+[GeneralSoldier t= 61.58s] -> CRATE_PUSH (GENERAL two-hand physical shove out of the lane (+y))
+[StairRouter] Switching mode -> GENERAL (Rifle Slung -> 29-DOF Parkour & 2-Handed)
+[StairRouter] Switching mode -> GENERAL (Rifle Slung -> 29-DOF Parkour & 2-Handed)
+[Offhand:2-Hand] Engaging physical crate push -> movable_crate_course_01
+[Offhand:2-Hand] Engaging physical crate push -> movable_crate_course_01
+[GeneralSoldier t= 67.18s] -> CRATE_CLEAR (crate shoved 1.28 m (now at y=1.28))
+[StairRouter] Switching mode -> COMBAT (Drawing M4A1 -> Shooting/Aiming)
+[Offhand] Left palm seated on handguard after 1.16s -> C-clamp weld engaged
+[GeneralSoldier t= 81.60s] -> SLING_FOR_CLIMB (COMBAT -> GENERAL)
+[StairRouter] Switching mode -> GENERAL (Rifle Slung -> 29-DOF Parkour & 2-Handed)
+[StairRouter] Switching mode -> GENERAL (Rifle Slung -> 29-DOF Parkour & 2-Handed)
+[GeneralSoldier t= 82.42s] -> CLIMB_CRATES (2-tier climb + step-down (athletic RL))
+[GeneralSoldier t= 90.24s] -> KICK_ALIGN (attempt 1, off the climb at (27.47,-2.73) yaw=-2.01)
+[GeneralSoldier t=114.28s] -> KICK_SETTLE (ex=-0.071 ey=-0.236 yaw=-0.165)
+[StairRouter] KICK skill engaged (29-DOF physical foot breach)
+[GeneralSoldier t=114.42s] -> KICK (target=(28.09,-0.21,0.30) rel_x=0.64)
+[StairRouter] KICK skill complete -> GENERAL
+[GeneralSoldier t=116.98s] -> ENTER_KICK_DOOR (door breached |q|=1.72 rad)
+[GeneralSoldier t=121.80s] -> ASCEND_TO_FINISH (door_kick |q|=1.45 rad)
+[GeneralSoldier t=137.82s] -> DRAW_RIFLE (GENERAL -> COMBAT)
+[StairRouter] Switching mode -> COMBAT (Drawing M4A1 -> Shooting/Aiming)
+[StairRouter] Switching mode -> COMBAT (Drawing M4A1 -> Shooting/Aiming)
+[Offhand] Left palm seated on handguard after 1.17s -> C-clamp weld engaged
+[GeneralSoldier t=139.12s] -> ENGAGE_FINISH_TARGETS (3 plates)
+[GeneralSoldier t=141.42s] FIRE #1 at target_plate_finish_01 (aim err yaw=+0.02 deg pitch=-0.20 deg)
+[GeneralSoldier t=142.42s] FIRE #2 at target_plate_finish_01 (aim err yaw=+1.82 deg pitch=+1.14 deg)
+[GeneralSoldier t=143.26s] FIRE #1 at target_plate_finish_02 (aim err yaw=-0.47 deg pitch=+0.49 deg)
+[GeneralSoldier t=145.10s] FIRE #2 at target_plate_finish_02 (aim err yaw=+1.90 deg pitch=+1.82 deg)
+[GeneralSoldier t=145.64s] FIRE #1 at target_plate_finish_03 (aim err yaw=-1.61 deg pitch=+0.54 deg)
+[GeneralSoldier t=146.44s] FIRE #2 at target_plate_finish_03 (aim err yaw=+0.38 deg pitch=+1.51 deg)
+[GeneralSoldier t=147.26s] -> COURSE_COMPLETE
+[run_soldier_course] RESULT {"completed": true, "exit_reason": "course complete", "fell": false, "min_pelvis_z_m": 0.5239113690449416, "max_abs_qfrc_applied": 0.0, "max_abs_xfrc_applied": 0.0, "hand_door_max_force_n": 89.05518718343433, "hand_door_max_angle_rad": 1.7523881988286336, "foot_door_max_force_n": 298.2937817524535, "foot_door_max_angle_rad": 1.8191614874676343, "hand_crate_max_force_n": 104.2542590679373, "max_robot_object_penetration_m": 0.011397333773643506, "crate_max_displacement_m": 1.647449372186221, "shots_fired": 10, "targets_hit": 10, "waypoints_reached": ["wp_start", "wp_hand_door", "wp_after_hand_door", "wp_obstacles", "wp_kick_door", "wp_after_kick_door", "wp_finish"], "duration_s": 147.5599999999383, "wall_time_s": 51.12}

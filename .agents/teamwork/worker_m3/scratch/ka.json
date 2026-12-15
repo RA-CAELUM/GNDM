@@ -1,0 +1,125 @@
+{
+  "max_abs_qfrc_applied": 0.0,
+  "max_abs_xfrc_applied": 0.0,
+  "cheat_force_step_violations": 0,
+  "hand_door_max_force_n": 0.0,
+  "max_robot_object_penetration_m": 0.0036475135246989768,
+  "max_robot_object_penetration_pair": "right_foot_toe_col<->door_kick_01_kickplate@5.80s",
+  "hand_door_impulse_ns": 0.0,
+  "hand_door_max_angle_rad": 0.0,
+  "foot_door_max_force_n": 96.6182920673852,
+  "foot_door_impulse_ns": 1.8954736773183654,
+  "foot_door_max_angle_rad": 1.6653284405913387,
+  "foot_any_door_max_force_n": 96.6182920673852,
+  "hand_crate_max_force_n": 0.0,
+  "hand_crate_impulse_ns": 0.0,
+  "crate_max_displacement_m": 0.0,
+  "min_pelvis_z_m": 0.6786870286706113,
+  "fell": false,
+  "waypoints_reached": [
+    "wp_kick_door",
+    "wp_after_kick_door"
+  ],
+  "shots_fired": 0,
+  "targets_hit": 0,
+  "bullet_impacts": 0,
+  "target_hit_names": [],
+  "completed": false,
+  "duration_s": 24.99999999999931,
+  "steps": 5000,
+  "doors": {
+    "door_hand_01": {
+      "is_kick_door": false,
+      "max_abs_angle_rad": 0.0,
+      "last_angle_rad": 0.0,
+      "hand_max_force_n": 0.0,
+      "hand_impulse_ns": 0.0,
+      "foot_max_force_n": 0.0,
+      "foot_impulse_ns": 0.0
+    },
+    "door_kick_01": {
+      "is_kick_door": true,
+      "max_abs_angle_rad": 1.6653284405913387,
+      "last_angle_rad": 1.6653284405650401,
+      "hand_max_force_n": 0.0,
+      "hand_impulse_ns": 0.0,
+      "foot_max_force_n": 96.6182920673852,
+      "foot_impulse_ns": 1.8954736773183654
+    }
+  },
+  "crates": {
+    "movable_crate_course_01": {
+      "max_displacement_m": 0.0,
+      "last_displacement_m": 0.0,
+      "hand_max_force_n": 0.0,
+      "hand_impulse_ns": 0.0
+    }
+  },
+  "scene": "combat_obstacle_course.xml",
+  "exit_code": 6,
+  "exit_reason": "step budget exhausted",
+  "elastic_band": false,
+  "seed": 0,
+  "spawn_jitter": 0.0,
+  "wall_time_s": 7.49,
+  "realtime_factor": 3.34,
+  "general_soldier": {
+    "final_stage": "ASCEND_TO_FINISH",
+    "done": false,
+    "failed": false,
+    "fail_reason": "",
+    "kick_attempts": 1,
+    "kick_log": [
+      {
+        "attempt": 1.0,
+        "t": 7.61999999999986,
+        "door_abs_q": 0.6011652155516782
+      }
+    ],
+    "shots_by_stage": {},
+    "stages": [
+      {
+        "name": "SETTLE",
+        "t_start": 0.0,
+        "t_end": 0.0,
+        "note": ""
+      },
+      {
+        "name": "KICK_ALIGN",
+        "t_start": 0.0,
+        "t_end": 4.92,
+        "note": "dev start"
+      },
+      {
+        "name": "KICK_SETTLE",
+        "t_start": 4.92,
+        "t_end": 5.06,
+        "note": "ex=-0.051 ey=-0.078 yaw=-0.602"
+      },
+      {
+        "name": "KICK",
+        "t_start": 5.06,
+        "t_end": 7.62,
+        "note": "target=(28.09,-0.35,0.30) rel_x=0.66"
+      },
+      {
+        "name": "ENTER_KICK_DOOR",
+        "t_start": 7.62,
+        "t_end": 13.08,
+        "note": "door breached |q|=0.60 rad"
+      },
+      {
+        "name": "ASCEND_TO_FINISH",
+        "t_start": 13.08,
+        "t_end": null,
+        "note": "door_kick |q|=1.54 rad"
+      }
+    ]
+  },
+  "skills": {
+    "combat": "policies/checkpoints/gndm_unified/policy.onnx",
+    "general_athletic": true,
+    "kick": true,
+    "kicks_completed": 1
+  }
+}

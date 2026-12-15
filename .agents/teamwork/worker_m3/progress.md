@@ -22,3 +22,17 @@
 
 Lessons: never run two sims concurrently in the container (DDS cross-talk corrupts state). The athletic
 policy ignores small velocity commands and barely strafes/turns in place; COMBAT cannot walk backward.
+
+## Fix round 1 (auditor REJECT: robustness <90%, weld snap 7.5 kN)
+- [x] Weld gate: C-clamp weld engages only when left palm site is within 2.5 cm / 0.45 rad / 0.4 m/s of the handguard site
+      (offhand `_seat_on_handguard`; router draw re-lock timer no longer force-enables; RETURNING timeout no longer force-locks)
+- [x] Seating = actuator-only: left-arm feed-forward C-clamp pose + integrated prioritized IK; right arm integral IK brings
+      handguard toward palm; rifle weight stays on back sling until the weld engages (<=5 s) on a draw
+- [x] Soldier waits (stationary, <=4-5 s) for the two-hand seat after the door return and each draw
+- [x] CRATE_CLEAR backs off >= 1.0 m from the crate face (GENERAL backwards walk) before drawing
+- [x] Telemetry: max_robot_object_penetration_m (+ pair/time)
+- [x] Canonical: complete, hand_crate_max_force 104 N (was 7546 N), all weld engagements at gap <= 2.5 cm
+- [x] KICK_ALIGN: own 110 s budget, accept ey in [-0.30,+0.25], |yaw|<=0.45, 8 realigns, small lateral corr in last 0.45 m,
+      kick target y aimed at door point within trained band
+- [x] CLIMB_CRATES line-up gate 2.5 m before tier 1 (|y|<0.15, |yaw|<0.25), back-off & re-centre (<=3 tries); crate-clear goal capped at the gate
+- [ ] 22-seed batch (multi_f1)

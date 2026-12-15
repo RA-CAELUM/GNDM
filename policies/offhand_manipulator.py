@@ -101,6 +101,17 @@ class OffhandManipulator:
         self._rsh_body_id = mujoco.mj_name2id(mj_model, mujoco.mjtObj.mjOBJ_BODY, "right_shoulder_pitch_link")
         self._rifle_body_id = mujoco.mj_name2id(mj_model, mujoco.mjtObj.mjOBJ_BODY, "m4a1_rifle")
         self._pelvis_body_id = mujoco.mj_name2id(mj_model, mujoco.mjtObj.mjOBJ_BODY, "pelvis")
+        # Weld sites: the C-clamp weld may only engage once the palm is physically seated on the handguard
+        self._palm_site_id = mujoco.mj_name2id(mj_model, mujoco.mjtObj.mjOBJ_SITE, "left_palm_site")
+        self._hg_site_id = mujoco.mj_name2id(mj_model, mujoco.mjtObj.mjOBJ_SITE, "rifle_handguard_grasp_site")
+        self.weld_seat_pos_tol_m: float = 0.025
+        self.weld_seat_ang_tol_rad: float = 0.45
+        self.weld_seat_vel_tol_mps: float = 0.40
+        self._seating: bool = False
+        self._seat_timer: float = 0.0
+        self._hg_ref_pelvis: np.ndarray | None = None
+        self._seat_dq = np.zeros(7, dtype=np.float64)
+        self._seat_rdq = np.zeros(7, dtype=np.float64)
 
         self._qpos_adr = np.array(
             [mj_model.jnt_qposadr[mujoco.mj_name2id(mj_model, mujoco.mjtObj.mjOBJ_JOINT, n)] for n in LEFT_ARM_7_JOINTS],
@@ -308,6 +319,116 @@ class OffhandManipulator:
             return np.zeros(3, dtype=np.float64)
         R = mj_data.xmat[self._rhand_body_id].reshape(3, 3)
         return mj_data.xpos[self._rhand_body_id] + R @ self._right_palm_local
+
+    def weld_seat_error(self, mj_data: mujoco.MjData) -> tuple[float, float]:
+        """(position gap [m], orientation gap [rad]) between left palm site and the handguard grasp site."""
+        if self._palm_site_id < 0 or self._hg_site_id < 0:
+            return 0.0, 0.0
+        gap = float(np.linalg.norm(mj_data.site_xpos[self._palm_site_id] - mj_data.site_xpos[self._hg_site_id]))
+        R1 = mj_data.site_xmat[self._palm_site_id].reshape(3, 3)
+        R2 = mj_data.site_xmat[self._hg_site_id].reshape(3, 3)
+        c = float(np.clip((np.trace(R1.T @ R2) - 1.0) * 0.5, -1.0, 1.0))
+        return gap, float(math.acos(c))
+
+    def weld_seated(self, mj_data: mujoco.MjData) -> bool:
+        """True when engaging the C-clamp weld would not yank the hand (palm already on the handguard)."""
+        gap, ang = self.weld_seat_error(mj_data)
+        if gap > self.weld_seat_pos_tol_m or ang > self.weld_seat_ang_tol_rad:
+            return False
+        # ...and the palm is not sweeping past the handguard (relative speed small)
+        v1 = np.zeros(6, dtype=np.float64)
+        v2 = np.zeros(6, dtype=np.float64)
+        mujoco.mj_objectVelocity(self.mj_model, mj_data, mujoco.mjtObj.mjOBJ_SITE, self._palm_site_id, v1, 0)
+        mujoco.mj_objectVelocity(self.mj_model, mj_data, mujoco.mjtObj.mjOBJ_SITE, self._hg_site_id, v2, 0)
+        return float(np.linalg.norm(v1[3:] - v2[3:])) <= self.weld_seat_vel_tol_mps
+
+    def _seat_on_handguard(
+        self, mj_data: mujoco.MjData, upper_target_17: np.ndarray, sim_dt: float
+    ) -> tuple[np.ndarray, bool]:
+        """Weld inactive while holding the rifle: actuator-guide the left palm onto the handguard (IK on PD
+        targets only) and engage the weld only once the palm is seated. Never force-locks on a timeout."""
+        if self._weld_eq_id < 0:
+            return upper_target_17, False
+        if int(mj_data.eq_active[self._weld_eq_id]) == 1:
+            self._seating = False
+            # Remember where the (two-hand supported) handguard sits in the pelvis frame
+            if self._hg_site_id >= 0 and self._pelvis_body_id >= 0:
+                Rp = mj_data.xmat[self._pelvis_body_id].reshape(3, 3)
+                rel = Rp.T @ (mj_data.site_xpos[self._hg_site_id] - mj_data.xpos[self._pelvis_body_id])
+                if self._hg_ref_pelvis is None:
+                    self._hg_ref_pelvis = rel.copy()
+                else:
+                    self._hg_ref_pelvis += min(1.0, 2.0 * sim_dt) * (rel - self._hg_ref_pelvis)
+            return upper_target_17, False
+        if self.weld_seated(mj_data):
+            mj_data.eq_active[self._weld_eq_id] = 1
+            if self._seating:
+                print(f"[Offhand] Left palm seated on handguard after {self._seat_timer:.2f}s -> C-clamp weld engaged", flush=True)
+            self._seating = False
+            return upper_target_17, False
+        out = upper_target_17.copy()
+        if not self._seating:
+            self._seating = True
+            self._seat_timer = 0.0
+            self._seat_dq = np.zeros(7, dtype=np.float64)
+            self._seat_rdq = np.zeros(7, dtype=np.float64)
+        self._seat_timer += sim_dt
+        if self._palm_site_id >= 0 and self._hg_site_id >= 0:
+            # Feed-forward nominal C-clamp pose (tracks the aiming rifle) + integrated IK correction (sag)
+            self._seat_ik_step(mj_data, sim_dt)
+            self._left_q_target = np.clip(upper_target_17[3:10] + self._seat_dq, self._q_low + 0.02, self._q_high - 0.02)
+            out[3:10] = self._left_q_target
+            # The right arm (actuators only) also brings the handguard toward the left palm: unsupported, the
+            # one-handed rifle otherwise sits a few cm outside the left arm's reach. Nominal aim pose is the
+            # feed-forward; the correction is integrated (also cancels the 1.5 kg droop when weighted).
+            e = 0.5 * (mj_data.site_xpos[self._palm_site_id] - mj_data.site_xpos[self._hg_site_id])
+            if self._hg_ref_pelvis is not None and self._pelvis_body_id >= 0:
+                Rp = mj_data.xmat[self._pelvis_body_id].reshape(3, 3)
+                hg_goal = mj_data.xpos[self._pelvis_body_id] + Rp @ self._hg_ref_pelvis
+                e = e + 0.5 * (hg_goal - mj_data.site_xpos[self._hg_site_id])
+            n = float(np.linalg.norm(e))
+            if n > 0.10:
+                e = e * (0.10 / n)
+            mujoco.mj_jacSite(self.mj_model, mj_data, self._jacp, self._jacr, self._hg_site_id)
+            Jr_arm = self._jacp[:, self._rdof_adr]
+            q_dot = Jr_arm.T @ np.linalg.solve(Jr_arm @ Jr_arm.T + (0.03 ** 2) * np.eye(3), 3.0 * e)
+            self._seat_rdq = np.clip(self._seat_rdq + np.clip(q_dot, -1.0, 1.0) * sim_dt, -0.6, 0.6)
+            self._right_q_target = np.clip(upper_target_17[10:17] + self._seat_rdq, self._rq_low + 0.02, self._rq_high - 0.02)
+            out[10:17] = self._right_q_target
+        return out, True
+
+    def _seat_ik_step(self, mj_data: mujoco.MjData, dt: float) -> None:
+        """6-D damped least-squares IK on the left-arm PD target: palm site -> handguard grasp site frame."""
+        p1 = mj_data.site_xpos[self._palm_site_id]
+        p2 = mj_data.site_xpos[self._hg_site_id]
+        ep = p2 - p1
+        n = float(np.linalg.norm(ep))
+        if n > 0.10:
+            ep = ep * (0.10 / n)
+        R1 = mj_data.site_xmat[self._palm_site_id].reshape(3, 3)
+        R2 = mj_data.site_xmat[self._hg_site_id].reshape(3, 3)
+        Re = R2 @ R1.T
+        c = float(np.clip((np.trace(Re) - 1.0) * 0.5, -1.0, 1.0))
+        ang = math.acos(c)
+        if ang < 1e-6:
+            er = np.zeros(3, dtype=np.float64)
+        else:
+            axis = np.array([Re[2, 1] - Re[1, 2], Re[0, 2] - Re[2, 0], Re[1, 0] - Re[0, 1]], dtype=np.float64)
+            axis /= max(2.0 * math.sin(ang), 1e-6)
+            er = axis * min(ang, 0.5)
+        mujoco.mj_jacSite(self.mj_model, mj_data, self._jacp, self._jacr, self._palm_site_id)
+        # Position first (prioritised), orientation in the remaining null space
+        Jp = self._jacp[:, self._dof_adr]
+        Jr = self._jacr[:, self._dof_adr]
+        lam2 = 0.03 ** 2
+        Jp_pinv = Jp.T @ np.linalg.inv(Jp @ Jp.T + lam2 * np.eye(3, dtype=np.float64))
+        dq_p = Jp_pinv @ (4.0 * ep)
+        N = np.eye(7, dtype=np.float64) - Jp_pinv @ Jp
+        JrN = Jr @ N
+        dq_r = N @ (JrN.T @ np.linalg.solve(JrN @ JrN.T + 0.1 * np.eye(3, dtype=np.float64), 1.0 * er - Jr @ dq_p))
+        q_dot = np.clip(dq_p + dq_r, -1.0, 1.0)
+        self._dbg_seat = (ep.copy(), er.copy(), q_dot.copy())
+        self._seat_dq = np.clip(self._seat_dq + q_dot * dt, -0.6, 0.6)
 
     def _capture_handguard_ref(self, mj_data: mujoco.MjData) -> None:
         if self._handguard_rel_palm is not None or self._rifle_body_id < 0 or self._lhand_body_id < 0:
@@ -795,9 +916,12 @@ class OffhandManipulator:
             if self.mode == "GRIPPED":
                 self._high_port_blend *= math.exp(-8.0 * sim_dt)
                 self._dual_arm_active = False
-                if self._weld_eq_id >= 0:
-                    mj_data.eq_active[self._weld_eq_id] = 0 if rifle_slung else 1
-                return upper_target_17, bool(rifle_slung)
+                if rifle_slung:
+                    self._seating = False
+                    if self._weld_eq_id >= 0:
+                        mj_data.eq_active[self._weld_eq_id] = 0
+                    return upper_target_17, True
+                return self._seat_on_handguard(mj_data, upper_target_17, sim_dt)
 
             # Detach handguard weld whenever manipulating OR when rifle is slung on back
             if self._weld_eq_id >= 0:
@@ -949,13 +1073,13 @@ class OffhandManipulator:
                 hg_w = mj_data.xpos[self._rifle_body_id] + R_rif @ self._handguard_rel_palm
                 palm_close = float(np.linalg.norm(self._left_palm_pos(mj_data) - hg_w)) < 0.065
             if (q_err_norm < 0.14 and palm_close and self._mode_timer > 0.25) or self._mode_timer > 1.15:
+                # Hand back near the C-clamp: GRIPPED seats the palm and engages the weld only once seated
+                # (no timeout force-lock, which used to yank the hand/rifle up to 0.7 m in one step).
                 self.mode = "GRIPPED"
                 self._mode_timer = 0.0
                 self._active_door = None
-                if self._weld_eq_id >= 0:
-                    mj_data.eq_active[self._weld_eq_id] = 1
-                print("[Offhand] Left hand re-locked onto M4A1 C-clamp handguard!", flush=True)
-                return upper_target_17, False
+                print("[Offhand] Left hand returned to M4A1 C-clamp handguard (seating)", flush=True)
+                return self._seat_on_handguard(mj_data, upper_target_17, sim_dt)
             out[3:10] = self._left_q_target
             return out, True
 

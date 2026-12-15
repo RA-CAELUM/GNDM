@@ -1,0 +1,10 @@
+[StairRouter] Switching mode -> GENERAL (Rifle Slung -> 29-DOF Parkour & 2-Handed)
+[GeneralSoldier t=  0.00s] -> KICK_ALIGN (dev start)
+[run_soldier_course] scene=combat_obstacle_course.xml dt=0.005 band=OFF kick_skill=True athletic=True max_steps=5000
+[GeneralSoldier t=  4.92s] -> KICK_SETTLE (ex=-0.051 ey=-0.078 yaw=-0.602)
+[StairRouter] KICK skill engaged (29-DOF physical foot breach)
+[GeneralSoldier t=  5.06s] -> KICK (target=(28.09,-0.35,0.30) rel_x=0.66)
+[StairRouter] KICK skill complete -> GENERAL
+[GeneralSoldier t=  7.62s] -> ENTER_KICK_DOOR (door breached |q|=0.60 rad)
+[GeneralSoldier t= 13.08s] -> ASCEND_TO_FINISH (door_kick |q|=1.54 rad)
+[run_soldier_course] RESULT {"completed": false, "exit_reason": "step budget exhausted", "fell": false, "min_pelvis_z_m": 0.6786870286706113, "max_abs_qfrc_applied": 0.0, "max_abs_xfrc_applied": 0.0, "hand_door_max_force_n": 0.0, "hand_door_max_angle_rad": 0.0, "foot_door_max_force_n": 96.6182920673852, "foot_door_max_angle_rad": 1.6653284405913387, "hand_crate_max_force_n": 0.0, "max_robot_object_penetration_m": 0.0036475135246989768, "crate_max_displacement_m": 0.0, "shots_fired": 0, "targets_hit": 0, "waypoints_reached": ["wp_kick_door", "wp_after_kick_door"], "duration_s": 24.99999999999931, "wall_time_s": 7.49}

@@ -16,6 +16,8 @@ ALIASES = {
     "flat": SCENES_DIR / "paintball_flat.xml",
     "two-level": SCENES_DIR / "paintball_two_level.xml",
     "two_level": SCENES_DIR / "paintball_two_level.xml",
+    "course": SCENES_DIR / "combat_obstacle_course.xml",
+    "santa-clara": SCENES_DIR / "siege_of_santa_clara.xml",
 }
 
 

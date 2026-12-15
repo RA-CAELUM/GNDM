@@ -79,9 +79,17 @@ class SoldierConfig:
     kick_target_depth_m: float = 0.12 # aim this far *through* the kickplate face
     kick_door_point_y: float = -0.35  # strike point along the door leaf (latch side) in world y
     max_kick_attempts: int = 4
+    climb_lineup_gate_m: float = 2.50                 # line-up check this far before the first tier (sprint run-up)
+    climb_lineup_tol_y: float = 0.15                  # |y| [m] required before the sprint step-up
+    climb_lineup_tol_yaw: float = 0.25                # |yaw| [rad] (line-following steering itself needs ~0.2)
     climb_yaw_ff: float = -0.35                       # heading bias (rad) before the 0.76 m tier step-up
     climb_yaw_ff_window: tuple[float, float] = (-1.9, 0.2)  # x window of that bias relative to the top tier's -x edge
     stage_timeout_s: float = 45.0
+    # KICK_ALIGN may need several back-off/re-approach cycles (~15 s each) with the athletic policy
+    kick_align_timeout_s: float = 110.0
+    kick_accept_ey_m: tuple[float, float] = (-0.30, 0.25)  # goal_y - p_y window keeping the strike on the kickplate
+    kick_accept_yaw_rad: float = 0.65
+    max_kick_realigns: int = 8
 
 
 @dataclass
@@ -97,6 +105,7 @@ class _CourseMap:
     crate_half_y: float = 0.52
     climb_exit_x: float = 25.0   # +x end of the climb crate's step-down (discovered from course_climb_crate_* geoms)
     climb_tier2_x: tuple[float, float] = (22.5, 23.9)  # x extent of the highest climb tier
+    climb_start_x: float = 21.1  # -x edge of the first climb tier
 
 
 class GeneralSoldierPolicy:
@@ -176,6 +185,7 @@ class GeneralSoldierPolicy:
             cm.climb_exit_x = max(x + hx for x, hx, _top in climb)
             x2, hx2, _ = max(climb, key=lambda c: c[2])
             cm.climb_tier2_x = (x2 - hx2, x2 + hx2)
+            cm.climb_start_x = min(x - hx for x, hx, _top in climb)
         cm.start_targets.sort()
         cm.finish_targets.sort()
         for jid in range(m.njnt):
@@ -411,8 +421,9 @@ class GeneralSoldierPolicy:
             self._update(d)
         except Exception as exc:  # pragma: no cover - defensive: report instead of crashing the rollout
             self._fail(f"executive exception in {self.stage}: {exc!r}")
-        if (not self.done) and (not self.failed) and self._stage_time() > self.cfg.stage_timeout_s:
-            self._fail(f"stage {self.stage} stalled (> {self.cfg.stage_timeout_s:.0f} s)")
+        limit = self.cfg.kick_align_timeout_s if self.stage == "KICK_ALIGN" else self.cfg.stage_timeout_s
+        if (not self.done) and (not self.failed) and self._stage_time() > limit:
+            self._fail(f"stage {self.stage} stalled (> {limit:.0f} s)")
         self._push_commands()
 
     def _push_commands(self) -> None:
@@ -500,7 +511,7 @@ class GeneralSoldierPolicy:
                 r.set_rifle_slung(False)
             c = d.xpos[self.map.crate_bid]
             lane_y = c[1] - self.map.crate_half_y - 1.20  # berth so the drawn rifle clears the crate while turning
-            if self._stage_time() < 0.6:
+            if self._stage_time() < 0.6 or ((not r.rifle_two_hand_ready) and self._stage_time() < 5.0):
                 self._stop()
                 return
             leg = self._sv.get("leg", 0)
@@ -553,19 +564,32 @@ class GeneralSoldierPolicy:
             if self._stage_time() < 0.8:
                 self._stop()
                 return
+            # Back straight off the crate in GENERAL (athletic walks backward) so the rifle draw and the
+            # off-hand re-grip happen >= 0.6 m clear of the crate (no hand/rifle-crate contact on the draw)
+            if "backed" not in self._sv:
+                c = d.xpos[self.map.crate_bid]
+                clearance = float(c[1] - self.map.crate_half_y - p[1])
+                if clearance < 1.0 and self._stage_time() < 7.0:
+                    self._mx = -0.45
+                    self._face(yaw, math.pi / 2)
+                    return
+                self._sv["backed"] = self.t
+            if self.t - self._sv["backed"] < 0.8:
+                self._stop()
+                return
             if "drawn" not in self._sv:
                 self._sv["drawn"] = self.t
                 r.set_rifle_slung(False)
             if self.t - self._sv["drawn"] < 1.0:
                 self._stop()
                 return
-            if self.t - self._sv["drawn"] < 2.2:
+            if self.t - self._sv["drawn"] < 2.2 or ((not r.rifle_two_hand_ready) and self.t - self._sv["drawn"] < 5.0):
                 self._stop()
-                self._mx = -0.30
                 return
             if "goal" not in self._sv:
                 c = d.xpos[self.map.crate_bid]
-                self._sv["goal"] = np.array([min(max(c[0] + 1.6, p[0] + 0.8), 19.6), 0.0])
+                x_cap = self.map.climb_start_x - self.cfg.climb_lineup_gate_m  # climb run-up starts here
+                self._sv["goal"] = np.array([min(max(c[0] + 1.6, p[0] + 0.8), x_cap), 0.0])
             goal = self._sv["goal"]
             if "reached" not in self._sv:
                 dist = self._goto(d, goal, speed=0.55, tol=0.15)
@@ -587,6 +611,66 @@ class GeneralSoldierPolicy:
             return
 
         if st == "CLIMB_CRATES":
+            # (R) recovery: slid off the side of the crate stack -> walk (car-like) back behind the line-up gate
+            #     and redo the line-up + sprint (max 2 retries)
+            if self._sv.get("retry", False):
+                gate_x = self.map.climb_start_x - cfg.climb_lineup_gate_m
+                tgt = np.array([gate_x - 1.0, 0.0])
+                vec = tgt - p[:2]
+                dist = float(np.linalg.norm(vec))
+                yerr = self._face(yaw, math.atan2(vec[1], vec[0]))
+                self._mx = 0.22 + 0.25 * max(0.0, math.cos(yerr))
+                self._my, self._sprint = 0.0, False
+                if dist < 0.45:
+                    keep = {"climb_retries": self._sv.get("climb_retries", 0)}
+                    self._sv.clear()
+                    self._sv.update(keep)
+                    self._progress_ref = (self.t, None)
+                    self.stage_t0 = self.t  # fresh climb attempt (own stage budget)
+                elif self._stage_time() > 40.0:
+                    self._fail("climb recovery stalled")
+                return
+            if (self._sv.get("lined_up", False) and p[2] < 0.80 and abs(p[1]) > 1.30
+                    and self.map.climb_start_x - 0.3 < p[0] < self.map.climb_exit_x):
+                n_retry = self._sv.get("climb_retries", 0)
+                if n_retry < 2:
+                    self._sv["climb_retries"] = n_retry + 1
+                    self._sv["retry"] = True
+                    self.stage_t0 = self.t
+                    self.log(f"[GeneralSoldier t={self.t:6.2f}s]    slid off the climb stack at ({p[0]:.2f},{p[1]:+.2f}) -> retry #{n_retry + 1}")
+                    return
+            # (0) line-up gate: slow walk onto the course axis and arrive centred & square (|y|, |yaw| < 0.15)
+            # before the sprint step-up; otherwise back off and re-centre (max 3 tries).
+            if not self._sv.get("lined_up", False) and p[2] < 0.85:
+                gate_x = self.map.climb_start_x - cfg.climb_lineup_gate_m
+                cl = self._sv.get("cl", 0)
+                if cl == 1:  # backing off to re-centre
+                    self._stop()
+                    self._face(yaw, 0.0)
+                    self._mx = -0.40
+                    if p[0] < gate_x - 1.8 or self._stage_time() - self._sv.get("cl_t", 0.0) > 9.0:
+                        self._sv["cl"] = 0
+                        self._progress_ref = (self.t, None)
+                    return
+                if p[0] < gate_x:
+                    a0 = np.array([min(p[0], gate_x - 1.5) - 0.5, 0.0])
+                    rem0 = self._follow_line(d, a0, np.array([gate_x + 0.3, 0.0]), speed=0.4, sprint=False, stop_dist=0.0)
+                    self._mx = max(self._mx, 0.25)
+                    if not self._check_progress(d, rem0, window_s=12.0, min_gain=0.10):
+                        self._fail("climb line-up stalled")
+                    return
+                centred = abs(p[1]) < cfg.climb_lineup_tol_y and abs(_wrap(-yaw)) < cfg.climb_lineup_tol_yaw
+                tries = self._sv.get("cl_tries", 0)
+                if centred or tries >= 3:
+                    self._sv["lined_up"] = True
+                    self._progress_ref = (self.t, None)
+                    self.log(f"[GeneralSoldier t={self.t:6.2f}s]    climb line-up y={p[1]:+.2f} yaw={yaw:+.2f} (tries={tries}) -> sprint")
+                else:
+                    self._sv["cl_tries"] = tries + 1
+                    self._sv["cl"] = 1
+                    self._sv["cl_t"] = self._stage_time()
+                    self.log(f"[GeneralSoldier t={self.t:6.2f}s]    climb line-up off (y={p[1]:+.2f} yaw={yaw:+.2f}) -> back off & re-centre")
+                    return
             a = self._sv.setdefault("a", np.array([p[0], 0.0]))
             b = np.array([self._wp("wp_kick_door")[0], 0.0])
             b = np.array([self._wp("wp_kick_door")[0] - 0.6, 0.0])  # stop short of the kick door (momentum)
@@ -663,7 +747,8 @@ class GeneralSoldierPolicy:
                 rem = self._follow_line(d, a, goal, speed=0.30, stop_dist=0.05)
                 if rem > 0.05:
                     if rem < 0.45:
-                        self._face(yaw, 0.0)  # last ~0.45 m: square up to the door, stop correcting laterally
+                        # last ~0.45 m: square up to the door, keeping only a small lateral correction
+                        self._face(yaw, float(np.clip(0.8 * (goal[1] - p[1]), -0.15, 0.15)))
                     self._mx = max(self._mx, 0.20)  # deadband compensation; keep walking while squaring up
                     return
                 self._sv["ph"] = 2
@@ -674,11 +759,13 @@ class GeneralSoldierPolicy:
             if self.t - self._sv["t_stop"] < 0.5:
                 return
             ex_w, ey_w = float(goal[0] - p[0]), float(goal[1] - p[1])
-            if (abs(ey_w) > 0.25 or abs(_wrap(-yaw)) > 0.50) and self.kick_realigns < 6:
+            lat_ok = cfg.kick_accept_ey_m[0] <= ey_w <= cfg.kick_accept_ey_m[1]
+            if ((not lat_ok) or abs(_wrap(-yaw)) > cfg.kick_accept_yaw_rad) and self.kick_realigns < cfg.max_kick_realigns:
                 self.kick_realigns += 1
+                self.log(f"[GeneralSoldier t={self.t:6.2f}s]    kick stance off (ex={ex_w:+.2f} ey={ey_w:+.2f} yaw={yaw:+.2f}) -> back off & re-approach #{self.kick_realigns}")
                 self._sv["ph"] = 3  # off the strike line / not square to the door: back up and re-approach
                 return
-            if ex_w > 0.12 and self.kick_realigns < 6:
+            if ex_w > 0.12 and self.kick_realigns < cfg.max_kick_realigns:
                 self.kick_realigns += 1
                 self._sv["ph"] = 1  # stopped short: creep in again
                 return
@@ -690,7 +777,9 @@ class GeneralSoldierPolicy:
             # brief: the athletic policy creeps forward at zero command; the KICK skill holds its own stance
             if self._stage_time() > 0.12:
                 face_x = self._kickplate_face_x(d)
-                tgt = np.array([face_x + cfg.kick_target_depth_m, p[1] + cfg.kick_target_lat_m, cfg.kick_target_z_m])
+                # aim at the latch-side door point, within the skill's trained lateral band
+                tgt_y = float(np.clip(cfg.kick_door_point_y, p[1] - 0.26, p[1] - 0.06))
+                tgt = np.array([face_x + cfg.kick_target_depth_m, tgt_y, cfg.kick_target_z_m])
                 # stay inside the skill's trained reach band (0.50-0.75 m ahead of the pelvis)
                 tgt[0] = float(np.clip(tgt[0], p[0] + 0.50, p[0] + 0.75))
                 floor_z = float(d.xpos[self.map.kick_door_bid][2])
@@ -745,7 +834,7 @@ class GeneralSoldierPolicy:
             self._face(yaw, 0.0)
             if self._stage_time() < 0.05:
                 r.set_rifle_slung(False)
-            if r.combat_mode_ready and self._stage_time() > 1.2:
+            if r.combat_mode_ready and self._stage_time() > 1.2 and (r.rifle_two_hand_ready or self._stage_time() > 5.0):
                 self._set_stage("ENGAGE_FINISH_TARGETS", f"{len(self.map.finish_targets)} plates")
             return
 

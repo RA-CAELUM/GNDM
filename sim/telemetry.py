@@ -94,6 +94,14 @@ class PhysicsTelemetryRecorder:
             elif any(k in bname for k in ("hip_", "knee_", "ankle_pitch_")):
                 lower_limb_body_ids.add(bid)
 
+        # Every geom of the robot kinematic tree (pelvis root), for robot<->object penetration depth
+        self.robot_geom_ids: set[int] = set()
+        if self._pelvis_id >= 0:
+            root = int(mj_model.body_rootid[self._pelvis_id])
+            for gid in range(mj_model.ngeom):
+                if int(mj_model.body_rootid[int(mj_model.geom_bodyid[gid])]) == root:
+                    self.robot_geom_ids.add(gid)
+
         for gid in range(mj_model.ngeom):
             bid = int(mj_model.geom_bodyid[gid])
             if bid in hand_body_ids:
@@ -177,6 +185,8 @@ class PhysicsTelemetryRecorder:
 
         self.foot_any_door_max_force_n: float = 0.0
         self.hand_crate_max_force_n: float = 0.0
+        self.max_robot_object_penetration_m: float = 0.0
+        self.max_robot_object_penetration_pair: str = ""
         self.hand_crate_impulse_ns: float = 0.0
         self.crate_max_displacement_m: float = 0.0
 
@@ -216,6 +226,20 @@ class PhysicsTelemetryRecorder:
             c = mj_data.contact[i]
             g1 = int(c.geom1)
             g2 = int(c.geom2)
+
+            # Robot <-> door / movable crate interpenetration depth (contact distance < 0)
+            if (g1 in self.robot_geom_ids) != (g2 in self.robot_geom_ids):
+                obj = g2 if g1 in self.robot_geom_ids else g1
+                if obj in self._geom_to_door or obj in self._geom_to_crate:
+                    pen = -float(c.dist)
+                    if pen > self.max_robot_object_penetration_m:
+                        self.max_robot_object_penetration_m = pen
+                        rg = g1 if obj == g2 else g2
+                        self.max_robot_object_penetration_pair = (
+                            f"{mujoco.mj_id2name(self.mj_model, mujoco.mjtObj.mjOBJ_GEOM, rg) or rg}"
+                            f"<->{mujoco.mj_id2name(self.mj_model, mujoco.mjtObj.mjOBJ_GEOM, obj) or obj}"
+                            f"@{self.duration_s:.2f}s"
+                        )
 
             # Check hand <-> door or foot <-> door
             door = self._geom_to_door.get(g1)
@@ -324,6 +348,8 @@ class PhysicsTelemetryRecorder:
             "max_abs_xfrc_applied": self.max_abs_xfrc_applied,
             "cheat_force_step_violations": self.cheat_force_step_violations,
             "hand_door_max_force_n": self.hand_door_max_force_n,
+            "max_robot_object_penetration_m": self.max_robot_object_penetration_m,
+            "max_robot_object_penetration_pair": self.max_robot_object_penetration_pair,
             "hand_door_impulse_ns": self.hand_door_impulse_ns,
             "hand_door_max_angle_rad": self.hand_door_max_angle_rad,
             "foot_door_max_force_n": self.foot_door_max_force_n,

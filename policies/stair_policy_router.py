@@ -412,6 +412,9 @@ class StairPolicyRouter:
         self._sling_anim_swapped: bool = True
         self._auto_sling_parkour_rem: float = 0.0
         self._draw_relock_rem: float = 0.0
+        self._pending_hand_mass: bool = False
+        self._mj_data_ref: mujoco.MjData | None = None
+        self._pending_hand_mass_t: float = 0.0
         self._raw_move_x: float = 0.0
         self._jump_runup_rem: float = 0.0
         self._jump_vault_rem: float = 0.0
@@ -604,6 +607,15 @@ class StairPolicyRouter:
         """True once the rifle is physically back in hands and the draw animation has finished (COMBAT active)."""
         return bool((not self.rifle_slung) and (not self._desired_rifle_slung) and self._sling_anim_rem <= 0.0)
 
+    @property
+    def rifle_two_hand_ready(self) -> bool:
+        """COMBAT ready AND the off-hand C-clamp weld engaged (palm seated on the handguard)."""
+        if not self.combat_mode_ready:
+            return False
+        if self._weld_eq_id < 0 or self._mj_data_ref is None:
+            return True
+        return bool(int(self._mj_data_ref.eq_active[self._weld_eq_id]) == 1)
+
     def set_rifle_slung(self, slung: bool, *, manual: bool = True) -> bool:
         """Command smooth switch between COMBAT (M4A1 in hands) and GENERAL (M4A1 slung on back)."""
         with self._lock:
@@ -636,21 +648,15 @@ class StairPolicyRouter:
             self.mj_model.geom_rgba[gid, 3] = 1.0 if slung else 0.0
 
         # Physically move the real 1.5 kg M4A1 mass between right_wrist_yaw_link and torso_link!
-        if self._rifle_hand_bid >= 0 and self._rifle_slung_bid >= 0:
-            tiny_m = 0.005
-            tiny_i = np.array([2.0e-5, 1.75e-4, 1.75e-4], dtype=np.float64)
-            if slung:
-                self.mj_model.body_mass[self._rifle_hand_bid] = tiny_m
-                self.mj_model.body_inertia[self._rifle_hand_bid] = tiny_i
-                self.mj_model.body_mass[self._rifle_slung_bid] = self._rifle_real_mass
-                self.mj_model.body_inertia[self._rifle_slung_bid] = self._rifle_real_inertia
-            else:
-                self.mj_model.body_mass[self._rifle_hand_bid] = self._rifle_real_mass
-                self.mj_model.body_inertia[self._rifle_hand_bid] = self._rifle_real_inertia
-                self.mj_model.body_mass[self._rifle_slung_bid] = tiny_m
-                self.mj_model.body_inertia[self._rifle_slung_bid] = tiny_i
-            # Use scratch MjData so mj_setConst NEVER overwrites live mj_data.qpos/qvel!
-            mujoco.mj_setConst(self.mj_model, self._const_tmp_data)
+        # On a draw the weight stays on the back sling until the off-hand palm is seated on the handguard
+        # and the C-clamp weld engages (see `_finish_pending_hand_mass`), so the one-handed rifle cannot
+        # droop out of left-hand reach and get yanked back by the weld.
+        self._pending_hand_mass = False
+        self._pending_hand_mass_t = 0.0
+        if (not slung) and self._weld_eq_id >= 0 and self._offhand is not None:
+            self._pending_hand_mass = True
+        elif self._rifle_hand_bid >= 0 and self._rifle_slung_bid >= 0:
+            self._set_rifle_mass_on_hand(not slung)
 
         if self._weld_eq_id >= 0:
             if slung:
@@ -664,6 +670,44 @@ class StairPolicyRouter:
         # Reset action history cleanly across policy switch so there is zero torque discontinuity
         self._athletic_last_action[:] = 0.0
         self._last_action[:] = 0.0
+
+    def _set_rifle_mass_on_hand(self, on_hand: bool) -> None:
+        tiny_m = 0.005
+        tiny_i = np.array([2.0e-5, 1.75e-4, 1.75e-4], dtype=np.float64)
+        if self._rifle_hand_bid < 0 or self._rifle_slung_bid < 0:
+            return
+        if not on_hand:
+            self.mj_model.body_mass[self._rifle_hand_bid] = tiny_m
+            self.mj_model.body_inertia[self._rifle_hand_bid] = tiny_i
+            self.mj_model.body_mass[self._rifle_slung_bid] = self._rifle_real_mass
+            self.mj_model.body_inertia[self._rifle_slung_bid] = self._rifle_real_inertia
+        else:
+            self.mj_model.body_mass[self._rifle_hand_bid] = self._rifle_real_mass
+            self.mj_model.body_inertia[self._rifle_hand_bid] = self._rifle_real_inertia
+            self.mj_model.body_mass[self._rifle_slung_bid] = tiny_m
+            self.mj_model.body_inertia[self._rifle_slung_bid] = tiny_i
+        # Use scratch MjData so mj_setConst NEVER overwrites live mj_data.qpos/qvel!
+        mujoco.mj_setConst(self.mj_model, self._const_tmp_data)
+
+    def _finish_pending_hand_mass(self, mj_data: mujoco.MjData, sim_dt: float) -> None:
+        """Move the rifle weight into the hands once both hands hold it (weld engaged), or after 2.5 s."""
+        if not self._pending_hand_mass:
+            return
+        if self.rifle_slung or self._desired_rifle_slung:
+            self._pending_hand_mass = False
+            return
+        self._pending_hand_mass_t += sim_dt
+        if int(mj_data.eq_active[self._weld_eq_id]) == 1 or self._pending_hand_mass_t > 5.0:
+            self._pending_hand_mass = False
+            self._set_rifle_mass_on_hand(True)
+
+    def _weld_seated_fallback(self, mj_data: mujoco.MjData) -> bool:
+        """Palm-site/handguard-site proximity gate for the C-clamp weld (used when no offhand manipulator)."""
+        s1 = mujoco.mj_name2id(self.mj_model, mujoco.mjtObj.mjOBJ_SITE, "left_palm_site")
+        s2 = mujoco.mj_name2id(self.mj_model, mujoco.mjtObj.mjOBJ_SITE, "rifle_handguard_grasp_site")
+        if s1 < 0 or s2 < 0:
+            return True
+        return float(np.linalg.norm(mj_data.site_xpos[s1] - mj_data.site_xpos[s2])) <= 0.025
 
     @property
     def has_checkpoint(self) -> bool:
@@ -1158,10 +1202,16 @@ class StairPolicyRouter:
             if self._draw_relock_rem > 0.0:
                 self._draw_relock_rem = max(0.0, self._draw_relock_rem - sim_dt)
                 if self._weld_eq_id >= 0 and not self.rifle_slung:
+                    # Weld stays off during the re-grip delay; afterwards it is engaged only once the left
+                    # palm is physically seated on the handguard (offhand seating), never by timer.
                     if self._draw_relock_rem <= 0.0:
-                        mj_data.eq_active[self._weld_eq_id] = 1
+                        if self._offhand is None and self._weld_seated_fallback(mj_data):
+                            mj_data.eq_active[self._weld_eq_id] = 1
                     else:
                         mj_data.eq_active[self._weld_eq_id] = 0
+
+            self._mj_data_ref = mj_data
+            self._finish_pending_hand_mass(mj_data, sim_dt)
 
             # 1a. Physical KICK skill owns all 29 actuators (pure actuator PD torques, zero external forces)
             if self._kick_mode and self.kick_policy is not None:

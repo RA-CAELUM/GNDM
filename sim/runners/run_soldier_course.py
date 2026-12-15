@@ -56,8 +56,8 @@ def build_parser() -> argparse.ArgumentParser:
                     help="DEBUG ONLY: keep the elastic band enabled (injects xfrc_applied -> run is reported as cheat)")
     ap.add_argument("--headless", action="store_true",
                     help="Run without any GUI (offscreen/EGL safe). The runner is always headless.")
-    ap.add_argument("--max-steps", type=int, default=36000,
-                    help="Physics step budget (dt = 5 ms; default 36000 = 180 s simulated)")
+    ap.add_argument("--max-steps", type=int, default=60000,
+                    help="Physics step budget (dt = 5 ms; default 60000 = 300 s simulated)")
     ap.add_argument("--telemetry-out", type=Path, default=None,
                     help="Write the PhysicsTelemetryRecorder + executive summary JSON here")
     ap.add_argument("--policy-config", type=Path, default=DEFAULT_POLICY_CONFIG,
@@ -78,7 +78,7 @@ def run_course(
     *,
     scene: str = "combat_obstacle_course",
     with_band: bool = False,
-    max_steps: int = 36000,
+    max_steps: int = 60000,
     policy_config: Path = DEFAULT_POLICY_CONFIG,
     seed: int = 0,
     quiet: bool = False,
@@ -242,7 +242,8 @@ def main() -> int:
     keys = (
         "completed", "exit_reason", "fell", "min_pelvis_z_m", "max_abs_qfrc_applied", "max_abs_xfrc_applied",
         "hand_door_max_force_n", "hand_door_max_angle_rad", "foot_door_max_force_n", "foot_door_max_angle_rad",
-        "hand_crate_max_force_n", "crate_max_displacement_m", "shots_fired", "targets_hit", "waypoints_reached",
+        "hand_crate_max_force_n", "max_robot_object_penetration_m", "crate_max_displacement_m", "shots_fired",
+        "targets_hit", "waypoints_reached",
         "duration_s", "wall_time_s",
     )
     print("[run_soldier_course] RESULT " + json.dumps({k: summary.get(k) for k in keys}), flush=True)

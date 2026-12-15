@@ -1,0 +1,8 @@
+seed 1 rc=0 "exit_reason": "robot fell during HURDLE"
+seed 2 rc=0 "exit_reason": "step budget exhausted"
+seed 3 rc=0 "exit_reason": "course complete"
+seed 4 rc=0 "exit_reason": "course complete"
+seed 5 rc=0 "exit_reason": "course complete"
+seed 6 rc=0 "exit_reason": "step budget exhausted"
+seed 7 rc=0 "exit_reason": "course complete"
+seed 8 rc=0 "exit_reason": "robot fell during HURDLE"
