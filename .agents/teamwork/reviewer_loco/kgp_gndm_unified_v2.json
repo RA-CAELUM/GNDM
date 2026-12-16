@@ -1,0 +1,50 @@
+[
+ {
+  "seed": 20,
+  "fell": false,
+  "reason": "",
+  "drift": 0.245,
+  "dyaw": -39.0,
+  "knee": 0.99
+ },
+ {
+  "seed": 21,
+  "fell": false,
+  "reason": "",
+  "drift": 0.32,
+  "dyaw": -44.1,
+  "knee": 0.95
+ },
+ {
+  "seed": 22,
+  "fell": false,
+  "reason": "",
+  "drift": 0.276,
+  "dyaw": -36.0,
+  "knee": 0.98
+ },
+ {
+  "seed": 23,
+  "fell": false,
+  "reason": "",
+  "drift": 0.39,
+  "dyaw": -38.3,
+  "knee": 0.96
+ },
+ {
+  "seed": 24,
+  "fell": false,
+  "reason": "",
+  "drift": 0.143,
+  "dyaw": -22.3,
+  "knee": 1.0
+ },
+ {
+  "seed": 25,
+  "fell": false,
+  "reason": "",
+  "drift": 0.249,
+  "dyaw": -38.6,
+  "knee": 0.99
+ }
+]

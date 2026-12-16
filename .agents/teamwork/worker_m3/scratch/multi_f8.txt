@@ -1,0 +1,3 @@
+seed 1 rc=0 "exit_reason": "course complete"
+seed 2 rc=0 "exit_reason": "stage CRATE_CLEAR stalled (> 45 s)"
+seed 3 rc=0 "exit_reason": "course complete"

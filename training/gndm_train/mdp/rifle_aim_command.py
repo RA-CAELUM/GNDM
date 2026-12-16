@@ -104,6 +104,59 @@ class RifleAimStanceCommandCfg(CommandTermCfg):
     # Off-hand (left arm) door-opening / object-manipulation balance DR
     offhand_reach_prob: float = 0.22
 
+    # ---- v2 (GNDM-Paintball-Decoupled-G1-v2) extensions. All default OFF so v0 behaviour is unchanged. ----
+    # Distinct CROUCH (feet planted, ~0.57 m pelvis, torso pitched forward, can crouch-RUN) vs one-knee
+    # KNEEL (right shank on the ground, ~0.43 m pelvis), plus a high-speed SPRINT mode up to ~4 m/s.
+    v2_modes: bool = False
+    crouch_height_range: tuple[float, float] = (0.54, 0.66)
+    stand_min_height: float = 0.70  # cmd >= this -> "standing" posture class
+    # Sprint mode (standing envs on sprint-safe terrain types): forward command up to an adaptive max
+    sprint_prob: float = 0.40
+    sprint_min_speed: float = 1.8
+    sprint_max_init: float = 2.2
+    sprint_max_cap: float = 4.3
+    sprint_curriculum_up: float = 0.10
+    sprint_curriculum_down: float = 0.05
+    sprint_curriculum_rel_err_up: float = 0.14
+    sprint_curriculum_rel_err_down: float = 0.30
+    sprint_curriculum_fall_max: float = 0.08
+    sprint_curriculum_interval_steps: int = 2400
+    # Optional JSON file re-read at every curriculum check for live tuning without restarting training:
+    #   {"rel_err_up": .., "rel_err_down": .., "fall_max": .., "up": .., "sprint_max": .., "cap": ..}
+    sprint_curriculum_override_path: str | None = None
+    sprint_terrain_types: tuple[str, ...] = ("flat", "hf_pyramid_slope", "hf_pyramid_slope_inv")
+    sprint_heading_gain: float = 1.2
+    sprint_max_yaw_rate: float = 1.0
+    sprint_tuck_shoulder: float = 0.14
+    sprint_tuck_elbow: float = 0.10
+    # Crouch-run mode (crouch envs on sprint-safe terrain): fast tactical crouch-run
+    crouch_run_prob: float = 0.45
+    crouch_run_speed_range: tuple[float, float] = (0.8, 2.1)
+    # Remaining crouch envs: share holding a STATIC crouch (aim, feet planted) / pure crouch STRAFE
+    crouch_static_prob: float = 0.35
+    crouch_strafe_prob: float = 0.20
+    crouch_strafe_speed_range: tuple[float, float] = (0.25, 0.5)
+    # Torso pitched forward while crouched: extra waist_pitch scaled by crouch depth, shoulders compensate
+    crouch_waist_pitch_rad: float = 0.12
+    # Deployment-matched command slew (router `cmd_slew_rate`) applied to commanded vx/vy (m/s^2)
+    cmd_slew_rate: float = 3.5
+    # Reference State Initialization
+    kneel_rsi_pose: tuple[float, ...] | None = None
+    kneel_rsi_root_drop: float = 0.275
+    kneel_rsi_prob: float = 0.60
+    crouch_rsi_pose: tuple[float, ...] | None = None
+    crouch_rsi_prob: float = 0.35
+    crouch_rsi_root_drop: float = 0.18
+    # v2 fix round: aim extremes, turn-in-place under aim, zig-zag heading in crouch-run / sprint
+    aim_extreme_prob: float = 0.0           # share of samples snapped near the aim limits
+    aim_extreme_pitch: tuple[float, float] = (-0.64, 0.50)
+    aim_extreme_yaw: float = 0.53
+    turn_in_place_prob: float = 0.0         # standing / static-crouch envs: vx=vy=0, |wz| in turn_in_place_wz
+    turn_in_place_wz: tuple[float, float] = (0.25, 0.95)
+    mode_heading_jitter_crouch_run: float = 0.0  # max |heading offset| (rad) re-drawn every mode_heading_period_s
+    mode_heading_jitter_sprint: float = 0.0
+    mode_heading_period_s: tuple[float, float] = (1.2, 3.0)
+
     def build(self, env: ManagerBasedRlEnv) -> RifleAimStanceCommand:
         return RifleAimStanceCommand(self, env)
 
@@ -156,12 +209,46 @@ class RifleAimStanceCommand(CommandTerm):
             [iy * 17 + ix for iy in range(4, 7) for ix in (7, 8, 9)], dtype=torch.long, device=self.device
         )
 
+        # v2 mode state
+        self.is_sprint = torch.zeros(self.num_envs, dtype=torch.bool, device=self.device)
+        self.is_crouch_run = torch.zeros(self.num_envs, dtype=torch.bool, device=self.device)
+        self._mode_speed = torch.zeros(self.num_envs, dtype=torch.float32, device=self.device)
+        self._fixed_vel = torch.zeros(self.num_envs, 2, dtype=torch.float32, device=self.device)
+        self.is_fixed_vel = torch.zeros(self.num_envs, dtype=torch.bool, device=self.device)
+        self._mode_heading = torch.zeros(self.num_envs, dtype=torch.float32, device=self.device)
+        self._mode_base_heading = torch.zeros(self.num_envs, dtype=torch.float32, device=self.device)
+        self._mode_head_timer = torch.zeros(self.num_envs, dtype=torch.float32, device=self.device)
+        self.is_turn_place = torch.zeros(self.num_envs, dtype=torch.bool, device=self.device)
+        self._turn_wz = torch.zeros(self.num_envs, dtype=torch.float32, device=self.device)
+        self._vel_cur = torch.zeros(self.num_envs, 2, dtype=torch.float32, device=self.device)
+        self._vel_raw = torch.zeros(self.num_envs, 2, dtype=torch.float32, device=self.device)
+        self._vel_written = torch.full((self.num_envs, 2), float("nan"), dtype=torch.float32, device=self.device)
+        self.sprint_max = float(cfg.sprint_max_init)
+        self._sp_err_sum = 0.0
+        self._sp_err_n = 0.0
+        self._sp_falls = 0.0
+        self._sp_resets = 0.0
+        self._sp_steps = 0
+        self._sprint_type_ids: torch.Tensor | None = None
+        if cfg.v2_modes:
+            terrain = getattr(env.scene, "terrain", None)
+            tgen = getattr(getattr(terrain, "cfg", None), "terrain_generator", None)
+            if terrain is not None and tgen is not None and getattr(terrain, "terrain_types", None) is not None:
+                names = list(tgen.sub_terrains.keys())
+                ids = [i for i, n in enumerate(names) if n in cfg.sprint_terrain_types]
+                self._sprint_type_ids = torch.tensor(ids, dtype=torch.long, device=self.device)
+
         self.metrics["mean_target_height"] = torch.zeros(self.num_envs, device=self.device)
         self.metrics["mean_abs_aim_pitch"] = torch.zeros(self.num_envs, device=self.device)
         self.metrics["mean_abs_aim_yaw"] = torch.zeros(self.num_envs, device=self.device)
         self.metrics["kneel_fraction"] = torch.zeros(self.num_envs, device=self.device)
         self.metrics["lean_fraction"] = torch.zeros(self.num_envs, device=self.device)
         self.metrics["jump_fraction"] = torch.zeros(self.num_envs, device=self.device)
+        if cfg.v2_modes:
+            self.metrics["sprint_fraction"] = torch.zeros(self.num_envs, device=self.device)
+            self.metrics["crouch_run_fraction"] = torch.zeros(self.num_envs, device=self.device)
+            self.metrics["sprint_max"] = torch.zeros(self.num_envs, device=self.device)
+            self.metrics["sprint_cmd_speed"] = torch.zeros(self.num_envs, device=self.device)
 
     @property
     def command(self) -> torch.Tensor:
@@ -179,7 +266,7 @@ class RifleAimStanceCommand(CommandTerm):
         is_kneel = (u >= self.cfg.rel_standing_height_envs) & (
             u < (self.cfg.rel_standing_height_envs + self.cfg.rel_kneel_envs)
         )
-        h_lo, h_hi = self.cfg.height_range
+        h_lo, h_hi = self.cfg.crouch_height_range if self.cfg.v2_modes else self.cfg.height_range
         h_rand = h_lo + (h_hi - h_lo) * torch.rand(n, device=self.device)
         target_h = torch.where(
             is_stand,
@@ -197,9 +284,78 @@ class RifleAimStanceCommand(CommandTerm):
         y_lo, y_hi = self.cfg.aim_yaw_range
         aim_p = p_lo + (p_hi - p_lo) * torch.rand(n, device=self.device)
         aim_y = y_lo + (y_hi - y_lo) * torch.rand(n, device=self.device)
+        if self.cfg.aim_extreme_prob > 0.0:
+            ext = torch.rand(n, device=self.device) < self.cfg.aim_extreme_prob
+            ep_lo, ep_hi = self.cfg.aim_extreme_pitch
+            # pitch: 40% near the UP limit, 30% near the DOWN limit, 30% anywhere in the extended range
+            up = ep_lo + 0.14 * torch.rand(n, device=self.device)
+            dn = ep_hi - 0.12 * torch.rand(n, device=self.device)
+            anyp = ep_lo + (ep_hi - ep_lo) * torch.rand(n, device=self.device)
+            r = torch.rand(n, device=self.device)
+            ext_p = torch.where(r < 0.4, up, torch.where(r < 0.7, dn, anyp))
+            sgn = torch.where(torch.rand(n, device=self.device) < 0.5, 1.0, -1.0)
+            ext_y = sgn * (self.cfg.aim_extreme_yaw - 0.10 * torch.rand(n, device=self.device))
+            ext_y = torch.where(torch.rand(n, device=self.device) < 0.2, aim_y, ext_y)
+            aim_p = torch.where(ext, ext_p, aim_p)
+            aim_y = torch.where(ext, ext_y, aim_y)
+
+        # 2b. v2: sprint (standing) / crouch-run (crouch) modes on sprint-safe terrain types
+        sprint_m = torch.zeros(n, dtype=torch.bool, device=self.device)
+        crun_m = torch.zeros(n, dtype=torch.bool, device=self.device)
+        if self.cfg.v2_modes:
+            safe = torch.ones(n, dtype=torch.bool, device=self.device)
+            if self._sprint_type_ids is not None:
+                tt = self._env.scene.terrain.terrain_types[env_ids]
+                safe = torch.isin(tt, self._sprint_type_ids)
+            is_crouch = (~is_stand) & (~is_kneel)
+            sprint_m = is_stand & safe & (torch.rand(n, device=self.device) < self.cfg.sprint_prob)
+            crun_m = is_crouch & safe & (torch.rand(n, device=self.device) < self.cfg.crouch_run_prob)
+            # Sprint speed: 50% from the curriculum frontier band, 50% uniform over [min, max]
+            smax = max(self.sprint_max, self.cfg.sprint_min_speed + 0.1)
+            frontier = torch.rand(n, device=self.device) < 0.5
+            lo = torch.where(frontier, torch.full((n,), max(self.cfg.sprint_min_speed, smax - 0.6), device=self.device),
+                             torch.full((n,), self.cfg.sprint_min_speed, device=self.device))
+            sp = lo + (smax - lo) * torch.rand(n, device=self.device)
+            c_lo, c_hi = self.cfg.crouch_run_speed_range
+            cs = c_lo + (c_hi - c_lo) * torch.rand(n, device=self.device)
+            self._mode_speed[env_ids] = torch.where(sprint_m, sp, torch.where(crun_m, cs, torch.zeros_like(sp)))
+            # Align the dash with the terrain column (world +-x) so sprints stay on sprint-safe tiles
+            hd = self.robot.data.heading_w[env_ids]
+            base = torch.where(torch.cos(hd) >= 0.0, torch.zeros_like(hd), torch.full_like(hd, torch.pi))
+            self._mode_heading[env_ids] = base + (torch.rand(n, device=self.device) - 0.5) * 0.6
+            self._mode_base_heading[env_ids] = base
+            p_lo, p_hi = self.cfg.mode_heading_period_s
+            self._mode_head_timer[env_ids] = p_lo + (p_hi - p_lo) * torch.rand(n, device=self.device)
+        self.is_sprint[env_ids] = sprint_m
+        self.is_crouch_run[env_ids] = crun_m
+        if self.cfg.v2_modes:
+            # Static crouch (aim with planted feet) / pure lateral crouch strafe for the remaining crouch envs
+            u2 = torch.rand(n, device=self.device)
+            rest = (~is_stand) & (~is_kneel) & (~crun_m)
+            c_static = rest & (u2 < self.cfg.crouch_static_prob)
+            c_strafe = rest & (u2 >= self.cfg.crouch_static_prob) & (u2 < self.cfg.crouch_static_prob + self.cfg.crouch_strafe_prob)
+            s_lo, s_hi = self.cfg.crouch_strafe_speed_range
+            vy = (s_lo + (s_hi - s_lo) * torch.rand(n, device=self.device)) * torch.where(
+                torch.rand(n, device=self.device) < 0.5, 1.0, -1.0
+            )
+            fv = torch.zeros(n, 2, device=self.device)
+            fv[:, 1] = torch.where(c_strafe, vy, torch.zeros_like(vy))
+            # Turn-in-place (aiming while pivoting): standing non-sprint envs + static crouch envs
+            tp = ((is_stand & (~sprint_m)) | c_static) & (torch.rand(n, device=self.device) < self.cfg.turn_in_place_prob)
+            w_lo, w_hi = self.cfg.turn_in_place_wz
+            wz = (w_lo + (w_hi - w_lo) * torch.rand(n, device=self.device)) * torch.where(
+                torch.rand(n, device=self.device) < 0.5, 1.0, -1.0
+            )
+            fv[tp] = 0.0
+            self._fixed_vel[env_ids] = fv
+            self.is_fixed_vel[env_ids] = c_static | c_strafe | tp
+            self.is_turn_place[env_ids] = tp
+            self._turn_wz[env_ids] = torch.where(tp, wz, torch.zeros_like(wz))
 
         # 3. Sample rifle hold flag (always hold rifle while kneeling!)
         hold = ((torch.rand(n, device=self.device) < self.cfg.rifle_hold_prob) | is_kneel).float()
+        if self.cfg.v2_modes:
+            hold = torch.where(sprint_m | crun_m, torch.ones_like(hold), hold)
 
         self._base_height[env_ids] = target_h
         self._cmd_4[env_ids, 0] = target_h
@@ -235,11 +391,24 @@ class RifleAimStanceCommand(CommandTerm):
         )
         sh = self.cfg.aim_shoulder_ratio * aim_p * hold
         base[:, 2] = base[:, 2] + wp
+        if self.cfg.v2_modes:
+            # Crouch: torso pitched forward via waist_pitch (scaled by crouch depth), shoulders keep barrel level
+            depth = torch.clamp(
+                (self.cfg.nominal_stand_height - target_h) / max(self.cfg.nominal_stand_height - 0.57, 1e-3), 0.0, 1.0
+            ) * (~is_kneel).float() * hold
+            cw = self.cfg.crouch_waist_pitch_rad * depth
+            base[:, 2] = base[:, 2] + cw
+            sh = sh - cw
+            # Sprint low-ready tuck (matches StairPolicyRouter sprint tuck)
+            tuck = sprint_m.float() * hold
+            sh = sh + self.cfg.sprint_tuck_shoulder * tuck
+            base[:, 6] = base[:, 6] + self.cfg.sprint_tuck_elbow * tuck
+            base[:, 13] = base[:, 13] + self.cfg.sprint_tuck_elbow * tuck
         base[:, 3] = torch.clamp(base[:, 3] + sh, -2.2, 0.7)   # left_shoulder_pitch
         base[:, 10] = torch.clamp(base[:, 10] + sh, -2.2, 0.7)  # right_shoulder_pitch
 
         # 5. Off-hand left-arm reach DR (~14% of envs extend left arm as if opening doors/pushing objects!)
-        want_offhand = (torch.rand(n, device=self.device) < self.cfg.offhand_reach_prob) & (hold > 0.5)
+        want_offhand = (torch.rand(n, device=self.device) < self.cfg.offhand_reach_prob) & (hold > 0.5) & (~sprint_m)
         if torch.any(want_offhand):
             m_off = int(want_offhand.sum().item())
             l_reach = torch.zeros(m_off, 7, device=self.device)
@@ -266,6 +435,9 @@ class RifleAimStanceCommand(CommandTerm):
             eligible = not_jumping & (~self.is_kneel)
             self._jump_cooldown = torch.where(eligible, self._jump_cooldown - dt, self._jump_cooldown)
             timer_trigger = eligible & (self._jump_cooldown <= 0.0)
+            if self.cfg.v2_modes:
+                # No random flat-ground jump pulses mid-sprint / crouch-run (Space is never auto-pressed in game)
+                timer_trigger = timer_trigger & (~(self.is_sprint | self.is_crouch_run))
 
             # Auto-detect approaching hurdles in terrain_scan (ridge > +11 cm at x=+0.3..0.6 m, flat floor past x=+0.8 m)
             hurdle_trigger = torch.zeros(self.num_envs, dtype=torch.bool, device=self.device)
@@ -313,12 +485,122 @@ class RifleAimStanceCommand(CommandTerm):
                 self.lean_cmd[:, 0] = eff_lean
                 self.upper_target_17[:, 1] = -self.cfg.max_lean_waist_roll_rad * eff_lean
 
+        if self.cfg.v2_modes and self.cfg.twist_command_name in self._env.command_manager.active_terms:
+            self._update_v2_velocity(dt)
+
         # Keep twist velocity zeroed on kneeling envs so gait/foot-swing terms auto-mute
         # and G1 focuses cleanly on planting the right knee while aiming & firing!
         if torch.any(self.is_kneel) and self.cfg.twist_command_name in self._env.command_manager.active_terms:
             twist = self._env.command_manager.get_term(self.cfg.twist_command_name)
             if hasattr(twist, "vel_command_b"):
                 twist.vel_command_b.masked_fill_(self.is_kneel.unsqueeze(-1), 0.0)
+
+    def _update_v2_velocity(self, dt: float) -> None:
+        """Override twist vx/vy for sprint & crouch-run modes; slew-limit all commanded vx/vy like deployment."""
+        twist = self._env.command_manager.get_term(self.cfg.twist_command_name)
+        if not hasattr(twist, "vel_command_b"):
+            return
+        cmd = twist.vel_command_b
+        cur_xy = cmd[:, :2]
+        # Detect fresh samples written by the twist term since our last write -> remember as raw targets
+        fresh = torch.isnan(self._vel_written) | (cur_xy != self._vel_written)
+        self._vel_raw = torch.where(fresh, cur_xy, self._vel_raw)
+        mode = self.is_sprint | self.is_crouch_run
+        desired = self._vel_raw.clone()
+        desired[:, 0] = torch.where(mode, self._mode_speed, desired[:, 0])
+        desired[:, 1] = torch.where(mode, torch.zeros_like(desired[:, 1]), desired[:, 1])
+        desired = torch.where(self.is_fixed_vel.unsqueeze(-1), self._fixed_vel, desired)
+        desired = torch.where(self.is_kneel.unsqueeze(-1), torch.zeros_like(desired), desired)
+        step = self.cfg.cmd_slew_rate * dt
+        self._vel_cur = self._vel_cur + torch.clamp(desired - self._vel_cur, -step, step)
+        cmd[:, :2] = self._vel_cur
+        self._vel_written = self._vel_cur.clone()
+        if torch.any(self.is_turn_place):
+            cmd[:, 2] = torch.where(self.is_turn_place, self._turn_wz, cmd[:, 2])
+        jit_c, jit_s = self.cfg.mode_heading_jitter_crouch_run, self.cfg.mode_heading_jitter_sprint
+        if (jit_c > 0.0 or jit_s > 0.0) and torch.any(mode):
+            # zig-zag: re-draw the dash heading around the terrain-aligned axis every 1.2-3 s
+            self._mode_head_timer = self._mode_head_timer - dt
+            due = mode & (self._mode_head_timer <= 0.0)
+            if torch.any(due):
+                lim = torch.where(self.is_crouch_run, torch.full_like(self._mode_heading, jit_c),
+                                  torch.full_like(self._mode_heading, jit_s))
+                off = (2.0 * torch.rand_like(self._mode_heading) - 1.0) * lim
+                self._mode_heading = torch.where(due, self._mode_base_heading + off, self._mode_heading)
+                p_lo, p_hi = self.cfg.mode_heading_period_s
+                self._mode_head_timer = torch.where(
+                    due, p_lo + (p_hi - p_lo) * torch.rand_like(self._mode_head_timer), self._mode_head_timer
+                )
+        if torch.any(mode):
+            hd = self.robot.data.heading_w
+            err = torch.atan2(torch.sin(self._mode_heading - hd), torch.cos(self._mode_heading - hd))
+            wz = torch.clamp(self.cfg.sprint_heading_gain * err, -self.cfg.sprint_max_yaw_rate, self.cfg.sprint_max_yaw_rate)
+            cmd[:, 2] = torch.where(mode, wz, cmd[:, 2])
+
+        # Adaptive sprint-speed curriculum (tracking error of settled sprint envs + sprint fall rate)
+        settled = self.is_sprint & (torch.abs(self._vel_cur[:, 0] - self._mode_speed) < 0.05) & (self._mode_speed > 0.5)
+        if torch.any(settled):
+            hd_now = self.robot.data.heading_w
+            h_err = torch.atan2(torch.sin(self._mode_heading - hd_now), torch.cos(self._mode_heading - hd_now))
+            settled = settled & (torch.abs(h_err) < 0.3)  # judge straight-line running only (not mid-turn)
+        if torch.any(settled):
+            vx = self.robot.data.root_link_lin_vel_b[:, 0]
+            # Speed SHORTFALL only (overshoot does not block the curriculum)
+            rel = torch.clamp(self._mode_speed - vx, min=0.0) / torch.clamp(self._mode_speed, min=0.5)
+            self._sp_err_sum += float(rel[settled].sum().item())
+            self._sp_err_n += float(settled.sum().item())
+        self._sp_steps += 1
+        if self._sp_steps >= self.cfg.sprint_curriculum_interval_steps and self._sp_err_n > 100:
+            mean_err = self._sp_err_sum / self._sp_err_n
+            fall_rate = self._sp_falls / max(self._sp_resets, 1.0)
+            ov: dict = {}
+            if self.cfg.sprint_curriculum_override_path:
+                try:
+                    import json
+                    from pathlib import Path as _P
+
+                    _p = _P(self.cfg.sprint_curriculum_override_path)
+                    if _p.exists():
+                        ov = json.loads(_p.read_text())
+                except Exception as exc:  # noqa: BLE001
+                    print(f"[GNDM-v2] curriculum override read failed: {exc}", flush=True)
+            err_up = float(ov.get("rel_err_up", self.cfg.sprint_curriculum_rel_err_up))
+            err_dn = float(ov.get("rel_err_down", self.cfg.sprint_curriculum_rel_err_down))
+            fall_max = float(ov.get("fall_max", self.cfg.sprint_curriculum_fall_max))
+            up = float(ov.get("up", self.cfg.sprint_curriculum_up))
+            cap = float(ov.get("cap", self.cfg.sprint_max_cap))
+            if "sprint_max" in ov and abs(float(ov["sprint_max"]) - getattr(self, "_ov_forced", -1.0)) > 1e-6:
+                self._ov_forced = float(ov["sprint_max"])
+                self.sprint_max = self._ov_forced
+            if mean_err < err_up and fall_rate < fall_max:
+                self.sprint_max = min(cap, self.sprint_max + up)
+            elif mean_err > err_dn or fall_rate > min(0.9, 1.7 * fall_max):
+                self.sprint_max = max(self.cfg.sprint_max_init, self.sprint_max - self.cfg.sprint_curriculum_down)
+            print(
+                f"[GNDM-v2] sprint curriculum: rel_err={mean_err:.3f} sprint_fall_rate={fall_rate:.3f} "
+                f"-> sprint_max={self.sprint_max:.2f} m/s",
+                flush=True,
+            )
+            self._sp_err_sum = self._sp_err_n = self._sp_falls = self._sp_resets = 0.0
+            self._sp_steps = 0
+
+    def _write_rsi_pose(self, ids: torch.Tensor, pose12: tuple[float, ...], root_drop: float, attr: str) -> None:
+        m = len(ids)
+        if m == 0:
+            return
+        free_adr = self.robot.indexing.free_joint_q_adr
+        root_pose = self._env.sim.data.qpos[ids][:, free_adr].clone()
+        root_pose[:, 2] -= root_drop
+        self.robot.write_root_link_pose_to_sim(root_pose, env_ids=ids)
+        self.robot.write_root_link_velocity_to_sim(torch.zeros(m, 6, device=self.device), env_ids=ids)
+        j_adr = self.robot.indexing.joint_q_adr
+        q_full = self._env.sim.data.qpos[ids][:, j_adr].clone()
+        if not hasattr(self.robot, attr):
+            setattr(self.robot, attr, torch.tensor(pose12, dtype=torch.float32, device=self.device).unsqueeze(0))
+        noise = (torch.rand(m, 12, device=self.device) - 0.5) * 0.06
+        q_full[:, :12] = getattr(self.robot, attr) + noise
+        q_full[:, self.upper_joint_ids] = self.upper_target_17[ids]
+        self.robot.write_joint_state_to_sim(q_full, torch.zeros_like(q_full), env_ids=ids)
 
     def reset(self, env_ids: torch.Tensor | slice | None) -> dict[str, float]:
         """Resample commands & apply Reference State Initialization (RSI) on ~60% of kneeling resets."""
@@ -331,6 +613,22 @@ class RifleAimStanceCommand(CommandTerm):
             ids = env_ids
         if len(ids) == 0:
             return extras
+
+        if self.cfg.v2_modes:
+            # Sprint fall bookkeeping for the adaptive curriculum (terminated = fell, not time-out)
+            tm = getattr(self._env, "termination_manager", None)
+            if tm is not None and self._env.common_step_counter > 0:
+                sp_ids = ids[self.is_sprint[ids]]
+                if len(sp_ids) > 0:
+                    self._sp_resets += float(len(sp_ids))
+                    self._sp_falls += float(tm.terminated[sp_ids].float().sum().item())
+            self._vel_cur[ids] = 0.0
+            self._vel_written[ids] = float("nan")
+            # Crouch RSI: some crouch resets spawn directly in the planted-feet crouch
+            if self.cfg.crouch_rsi_pose is not None:
+                is_cr = (~self.is_kneel[ids]) & (self._base_height[ids] < self.cfg.stand_min_height)
+                cr_ids = ids[is_cr & (torch.rand(len(ids), device=self.device) < self.cfg.crouch_rsi_prob)]
+                self._write_rsi_pose(cr_ids, self.cfg.crouch_rsi_pose, self.cfg.crouch_rsi_root_drop, "_gndm_crouch_rsi_12")
 
         # Reset jump timers on newly-reset envs so episodes never start mid-jump
         self._jump_active_rem[ids] = 0.0
@@ -350,10 +648,13 @@ class RifleAimStanceCommand(CommandTerm):
 
         # 60% of kneeling resets spawn directly in the exact 3-point ground-flush kneel (RSI),
         # while 40% start standing so PPO practices BOTH Drop-to-Kneel AND Hold/Stand-Up!
-        rsi_mask = torch.rand(len(kneel_reset_ids), device=self.device) < 0.60
+        rsi_mask = torch.rand(len(kneel_reset_ids), device=self.device) < self.cfg.kneel_rsi_prob
         k_ids = kneel_reset_ids[rsi_mask]
         m = len(k_ids)
         if m == 0:
+            return extras
+        if self.cfg.kneel_rsi_pose is not None:
+            self._write_rsi_pose(k_ids, self.cfg.kneel_rsi_pose, self.cfg.kneel_rsi_root_drop, "_gndm_kneel_rsi_v2_12")
             return extras
 
         from .tactical_rewards import KNEEL_LEG_12_POSE
@@ -383,3 +684,8 @@ class RifleAimStanceCommand(CommandTerm):
         self.metrics["kneel_fraction"][:] = self.is_kneel.float()
         self.metrics["lean_fraction"][:] = (torch.abs(self.lean_cmd[:, 0]) > 0.1).float()
         self.metrics["jump_fraction"][:] = self.jump_cmd[:, 0]
+        if self.cfg.v2_modes:
+            self.metrics["sprint_fraction"][:] = self.is_sprint.float()
+            self.metrics["crouch_run_fraction"][:] = self.is_crouch_run.float()
+            self.metrics["sprint_max"][:] = self.sprint_max
+            self.metrics["sprint_cmd_speed"][:] = self._mode_speed * self.is_sprint.float()

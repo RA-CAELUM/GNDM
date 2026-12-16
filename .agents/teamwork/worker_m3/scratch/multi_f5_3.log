@@ -1,0 +1,26 @@
+[Offhand:Auto-door] Left hand engaging physical push -> door_hand_01 (dist=1.45m, target=+95deg)
+[Offhand] Left hand returned to M4A1 C-clamp handguard (seating)
+[Offhand] Left palm seated on handguard after 1.30s -> C-clamp weld engaged
+[StairRouter] Switching mode -> GENERAL (Rifle Slung -> 29-DOF Parkour & 2-Handed)
+[StairRouter] Switching mode -> GENERAL (Rifle Slung -> 29-DOF Parkour & 2-Handed)
+[StairRouter] Switching mode -> COMBAT (Drawing M4A1 -> Shooting/Aiming)
+[StairRouter] Switching mode -> COMBAT (Drawing M4A1 -> Shooting/Aiming)
+[Offhand] Left palm seated on handguard after 1.11s -> C-clamp weld engaged
+[StairRouter] Switching mode -> GENERAL (Rifle Slung -> 29-DOF Parkour & 2-Handed)
+[StairRouter] Switching mode -> GENERAL (Rifle Slung -> 29-DOF Parkour & 2-Handed)
+[Offhand:2-Hand] Engaging physical crate push -> movable_crate_course_01
+[Offhand:2-Hand] Engaging physical crate push -> movable_crate_course_01
+[StairRouter] Switching mode -> COMBAT (Drawing M4A1 -> Shooting/Aiming)
+[Offhand] Left palm seated on handguard after 2.52s -> C-clamp weld engaged
+[StairRouter] Switching mode -> GENERAL (Rifle Slung -> 29-DOF Parkour & 2-Handed)
+[StairRouter] Switching mode -> GENERAL (Rifle Slung -> 29-DOF Parkour & 2-Handed)
+[Offhand:2-Hand] Engaging physical crate push -> movable_crate_course_01
+[Offhand:2-Hand] Engaging physical crate push -> movable_crate_course_01
+[StairRouter] KICK skill engaged (29-DOF physical foot breach)
+[StairRouter] KICK skill complete -> GENERAL
+[StairRouter] KICK skill engaged (29-DOF physical foot breach)
+[StairRouter] KICK skill complete -> GENERAL
+[StairRouter] Switching mode -> COMBAT (Drawing M4A1 -> Shooting/Aiming)
+[StairRouter] Switching mode -> COMBAT (Drawing M4A1 -> Shooting/Aiming)
+[Offhand] Left palm seated on handguard after 1.45s -> C-clamp weld engaged
+[run_soldier_course] RESULT {"completed": true, "exit_reason": "course complete", "fell": false, "min_pelvis_z_m": 0.6043155882603845, "max_abs_qfrc_applied": 0.0, "max_abs_xfrc_applied": 0.0, "hand_door_max_force_n": 90.78927935330883, "hand_door_max_angle_rad": 1.7502883013485142, "foot_door_max_force_n": 58.110407450706454, "foot_door_max_angle_rad": 1.8178065162754036, "hand_crate_max_force_n": 150.39856722770222, "max_robot_object_penetration_m": 0.006104685298273346, "max_arm_object_penetration_m": 0.006104685298273346, "crate_max_displacement_m": 1.7425051987808602, "shots_fired": 10, "targets_hit": 10, "waypoints_reached": ["wp_start", "wp_hand_door", "wp_after_hand_door", "wp_obstacles", "wp_kick_door", "wp_after_kick_door", "wp_finish"], "duration_s": 274.87999999982253, "wall_time_s": 97.27}

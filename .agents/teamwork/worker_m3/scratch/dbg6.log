@@ -1,0 +1,90 @@
+[run_soldier_course] spawn jitter: dx=+0.011 m dy=-0.047 m dyaw=-0.039 rad (seed 6)
+[run_soldier_course] scene=combat_obstacle_course.xml dt=0.005 band=OFF kick_skill=True athletic=True max_steps=16000
+  [dbg t=  1.00] SETTLE                 pel=(0.20,-0.08,0.74) yaw=+0.03 up=0.98 cmd=(+0.00,+0.00,+0.00) aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED crate=(17.20,0.00) qhand=+0.00 qkick=+0.00
+[GeneralSoldier t=  1.22s] -> ENGAGE_START_TARGETS (2 plates)
+  [dbg t=  2.00] ENGAGE_START_TARGETS   pel=(0.22,-0.05,0.74) yaw=+0.09 up=1.00 cmd=(+0.00,+0.00,+0.18) aim=(-0.47,-0.13) COMBAT_ONNX (STAIR 100%) off=GRIPPED crate=(17.20,0.00) qhand=+0.00 qkick=+0.00
+  [dbg t=  3.00] ENGAGE_START_TARGETS   pel=(0.31,-0.06,0.74) yaw=+0.12 up=1.00 cmd=(+0.00,+0.00,+0.17) aim=(-0.62,-0.15) COMBAT_ONNX (STAIR 100%) off=GRIPPED crate=(17.20,0.00) qhand=+0.00 qkick=+0.00
+[GeneralSoldier t=  3.38s] FIRE #1 at target_plate_start_01 (aim err yaw=+0.82 deg pitch=-0.10 deg)
+[GeneralSoldier t=  3.74s] FIRE #2 at target_plate_start_01 (aim err yaw=+1.26 deg pitch=+0.96 deg)
+  [dbg t=  4.00] ENGAGE_START_TARGETS   pel=(0.35,-0.09,0.75) yaw=+0.28 up=0.99 cmd=(+0.00,+0.00,-0.60) aim=(-0.58,-0.52) COMBAT_ONNX (STAIR 100%) off=GRIPPED crate=(17.20,0.00) qhand=+0.00 qkick=+0.00
+  [dbg t=  5.00] ENGAGE_START_TARGETS   pel=(0.36,-0.11,0.75) yaw=+0.20 up=0.99 cmd=(+0.00,+0.00,-0.60) aim=(-0.60,-0.52) COMBAT_ONNX (STAIR 100%) off=GRIPPED crate=(17.20,0.00) qhand=+0.00 qkick=+0.00
+  [dbg t=  6.00] ENGAGE_START_TARGETS   pel=(0.39,-0.09,0.75) yaw=+0.01 up=0.99 cmd=(+0.00,+0.00,-0.60) aim=(-0.62,-0.52) COMBAT_ONNX (STAIR 100%) off=GRIPPED crate=(17.20,0.00) qhand=+0.00 qkick=+0.00
+  [dbg t=  7.00] ENGAGE_START_TARGETS   pel=(0.46,-0.10,0.75) yaw=-0.04 up=0.99 cmd=(+0.00,+0.00,-0.22) aim=(-0.62,-0.52) COMBAT_ONNX (STAIR 100%) off=GRIPPED crate=(17.20,0.00) qhand=+0.00 qkick=+0.00
+  [dbg t=  8.00] ENGAGE_START_TARGETS   pel=(0.51,-0.14,0.76) yaw=-0.04 up=0.99 cmd=(+0.00,+0.00,-0.22) aim=(-0.62,-0.52) COMBAT_ONNX (STAIR 100%) off=GRIPPED crate=(17.20,0.00) qhand=+0.00 qkick=+0.00
+[GeneralSoldier t=  8.20s] FIRE #1 at target_plate_start_02 (aim err yaw=-1.86 deg pitch=+0.05 deg)
+[GeneralSoldier t=  8.56s] FIRE #2 at target_plate_start_02 (aim err yaw=-1.59 deg pitch=+0.46 deg)
+  [dbg t=  9.00] ENGAGE_START_TARGETS   pel=(0.59,-0.18,0.75) yaw=-0.18 up=0.99 cmd=(+0.00,+0.00,+0.00) aim=(-0.06,-0.05) COMBAT_ONNX (STAIR 100%) off=GRIPPED crate=(17.20,0.00) qhand=+0.00 qkick=+0.00
+[GeneralSoldier t=  9.36s] -> ADVANCE_TO_HAND_DOOR
+  [dbg t= 10.00] ADVANCE_TO_HAND_DOOR   pel=(0.82,-0.14,0.74) yaw=-0.03 up=0.99 cmd=(+0.80,+0.00,+0.05) aim=(-0.00,-0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED crate=(17.20,0.00) qhand=+0.00 qkick=+0.00
+  [dbg t= 11.00] ADVANCE_TO_HAND_DOOR   pel=(1.46,-0.16,0.75) yaw=+0.06 up=0.99 cmd=(+0.80,+0.00,-0.02) aim=(-0.00,-0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED crate=(17.20,0.00) qhand=+0.00 qkick=+0.00
+  [dbg t= 12.00] ADVANCE_TO_HAND_DOOR   pel=(2.19,-0.13,0.75) yaw=+0.06 up=0.99 cmd=(+0.80,+0.00,-0.04) aim=(-0.00,-0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED crate=(17.20,0.00) qhand=+0.00 qkick=+0.00
+  [dbg t= 13.00] ADVANCE_TO_HAND_DOOR   pel=(2.93,-0.10,0.75) yaw=+0.07 up=0.99 cmd=(+0.80,+0.00,-0.45) aim=(-0.00,-0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED crate=(17.20,0.00) qhand=+0.00 qkick=+0.00
+  [dbg t= 14.00] ADVANCE_TO_HAND_DOOR   pel=(3.68,-0.08,0.75) yaw=+0.05 up=0.99 cmd=(+0.80,+0.00,-0.07) aim=(-0.00,-0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED crate=(17.20,0.00) qhand=+0.00 qkick=+0.00
+  [dbg t= 15.00] ADVANCE_TO_HAND_DOOR   pel=(4.42,-0.06,0.75) yaw=+0.03 up=0.99 cmd=(+0.80,+0.00,-0.03) aim=(-0.00,-0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED crate=(17.20,0.00) qhand=+0.00 qkick=+0.00
+  [dbg t= 16.00] ADVANCE_TO_HAND_DOOR   pel=(5.16,-0.05,0.75) yaw=+0.04 up=0.99 cmd=(+0.80,+0.00,-0.05) aim=(-0.00,-0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED crate=(17.20,0.00) qhand=+0.00 qkick=+0.00
+  [dbg t= 17.00] ADVANCE_TO_HAND_DOOR   pel=(5.90,-0.04,0.75) yaw=+0.05 up=0.99 cmd=(+0.80,+0.00,-0.06) aim=(-0.00,-0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED crate=(17.20,0.00) qhand=+0.00 qkick=+0.00
+  [dbg t= 18.00] ADVANCE_TO_HAND_DOOR   pel=(6.64,-0.01,0.75) yaw=+0.04 up=0.99 cmd=(+0.80,+0.00,-0.06) aim=(-0.00,-0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED crate=(17.20,0.00) qhand=+0.00 qkick=+0.00
+  [dbg t= 19.00] ADVANCE_TO_HAND_DOOR   pel=(7.37,0.00,0.75) yaw=+0.03 up=0.99 cmd=(+0.67,+0.00,-0.03) aim=(-0.00,-0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED crate=(17.20,0.00) qhand=+0.00 qkick=+0.00
+[GeneralSoldier t= 19.06s] -> BREACH_HAND_DOOR (COMBAT one-hand physical push)
+[Offhand:Auto-door] Left hand engaging physical push -> door_hand_01 (dist=1.45m, target=+95deg)
+  [dbg t= 20.00] BREACH_HAND_DOOR       pel=(8.00,-0.02,0.73) yaw=-0.17 up=1.00 cmd=(+0.77,+0.00,+0.45) aim=(-0.00,-0.00) COMBAT_ONNX (STAIR 100%) off=REACHING crate=(17.20,0.00) qhand=+0.00 qkick=+0.00
+  [dbg t= 21.00] BREACH_HAND_DOOR       pel=(8.40,-0.11,0.73) yaw=-0.02 up=1.00 cmd=(+0.78,+0.00,+0.45) aim=(-0.00,-0.00) COMBAT_ONNX (STAIR 100%) off=ACTUATING crate=(17.20,0.00) qhand=+0.11 qkick=+0.00
+  [dbg t= 22.00] BREACH_HAND_DOOR       pel=(8.84,-0.16,0.74) yaw=+0.09 up=0.99 cmd=(+0.79,+0.00,+0.45) aim=(-0.00,-0.00) COMBAT_ONNX (STAIR 100%) off=ACTUATING crate=(17.20,0.00) qhand=+0.75 qkick=+0.00
+  [dbg t= 23.00] BREACH_HAND_DOOR       pel=(9.24,-0.08,0.75) yaw=+0.15 up=0.99 cmd=(+0.80,+0.00,-0.06) aim=(-0.00,-0.00) COMBAT_ONNX (STAIR 100%) off=RETURNING crate=(17.20,0.00) qhand=+1.45 qkick=+0.00
+[Offhand] Left hand returned to M4A1 C-clamp handguard (seating)
+  [dbg t= 24.00] BREACH_HAND_DOOR       pel=(9.76,-0.05,0.75) yaw=+0.01 up=0.99 cmd=(+0.80,+0.00,+0.45) aim=(-0.00,-0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED crate=(17.20,0.00) qhand=+1.72 qkick=+0.00
+[GeneralSoldier t= 25.00s] -> ADVANCE_TO_OBSTACLES (door_hand |q|=1.68 rad)
+  [dbg t= 25.00] ADVANCE_TO_OBSTACLES   pel=(10.61,-0.05,0.77) yaw=+0.08 up=0.99 cmd=(+0.58,+0.00,+0.00) aim=(-0.00,-0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED crate=(17.20,0.00) qhand=+1.68 qkick=+0.00
+  [dbg t= 26.00] ADVANCE_TO_OBSTACLES   pel=(11.63,-0.06,0.75) yaw=+0.16 up=0.99 cmd=(+0.79,+0.00,-0.45) aim=(-0.00,-0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED crate=(17.20,0.00) qhand=+1.67 qkick=+0.00
+[GeneralSoldier t= 26.44s] -> SLING_RIFLE (COMBAT -> GENERAL)
+[StairRouter] Switching mode -> GENERAL (Rifle Slung -> 29-DOF Parkour & 2-Handed)
+[StairRouter] Switching mode -> GENERAL (Rifle Slung -> 29-DOF Parkour & 2-Handed)
+  [dbg t= 27.00] SLING_RIFLE            pel=(12.61,0.13,0.68) yaw=+0.01 up=0.95 cmd=(+0.00,+0.00,+0.00) aim=(-0.00,-0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED crate=(17.20,0.00) qhand=+1.67 qkick=+0.00
+[GeneralSoldier t= 27.26s] -> HURDLE
+  [dbg t= 28.00] HURDLE                 pel=(13.03,0.19,0.72) yaw=-0.10 up=1.00 cmd=(+0.78,+0.00,-0.45) aim=(-0.00,-0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED crate=(17.20,0.00) qhand=+1.67 qkick=+0.00
+  [dbg t= 29.00] HURDLE                 pel=(13.64,0.03,0.76) yaw=-0.49 up=0.99 cmd=(+0.65,+0.00,+0.73) aim=(-0.00,-0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED crate=(17.20,0.00) qhand=+1.67 qkick=+0.00
+  [dbg t= 30.00] HURDLE                 pel=(13.93,-0.51,0.79) yaw=-1.22 up=0.98 cmd=(+0.00,+0.00,+1.00) aim=(-0.00,-0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED crate=(17.20,0.00) qhand=+1.67 qkick=+0.00
+  [dbg t= 31.00] HURDLE                 pel=(13.79,-0.70,0.74) yaw=-1.00 up=1.00 cmd=(+0.01,+0.00,+1.00) aim=(-0.00,-0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED crate=(17.20,0.00) qhand=+1.67 qkick=+0.00
+  [dbg t= 32.00] HURDLE                 pel=(13.72,-0.91,0.74) yaw=-0.52 up=1.00 cmd=(+0.25,+0.00,+1.00) aim=(-0.00,-0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED crate=(17.20,0.00) qhand=+1.67 qkick=+0.00
+  [dbg t= 33.00] HURDLE                 pel=(13.87,-1.16,0.80) yaw=-0.39 up=1.00 cmd=(+0.35,+0.00,+1.00) aim=(-0.00,-0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED crate=(17.20,0.00) qhand=+1.67 qkick=+0.00
+  [dbg t= 34.00] HURDLE                 pel=(13.88,-1.39,0.73) yaw=+0.12 up=0.99 cmd=(+0.71,+0.00,+0.54) aim=(-0.00,-0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED crate=(17.20,0.00) qhand=+1.67 qkick=+0.00
+  [dbg t= 35.00] HURDLE                 pel=(13.98,-1.43,0.74) yaw=+0.53 up=0.99 cmd=(+0.79,+0.00,-0.45) aim=(-0.00,-0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED crate=(17.20,0.00) qhand=+1.67 qkick=+0.00
+  [dbg t= 36.00] HURDLE                 pel=(14.00,-1.44,0.74) yaw=+0.44 up=0.99 cmd=(+0.80,+0.00,+0.01) aim=(-0.00,-0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED crate=(17.20,0.00) qhand=+1.67 qkick=+0.00
+  [dbg t= 37.00] HURDLE                 pel=(14.00,-1.44,0.74) yaw=+0.48 up=1.00 cmd=(+0.80,+0.00,-0.03) aim=(-0.00,-0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED crate=(17.20,0.00) qhand=+1.67 qkick=+0.00
+  [dbg t= 38.00] HURDLE                 pel=(13.99,-1.43,0.74) yaw=+0.49 up=1.00 cmd=(+0.80,+0.00,-0.07) aim=(-0.00,-0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED crate=(17.20,0.00) qhand=+1.67 qkick=+0.00
+  [dbg t= 39.00] HURDLE                 pel=(14.00,-1.43,0.74) yaw=+0.44 up=0.99 cmd=(+0.80,+0.00,+0.01) aim=(-0.00,-0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED crate=(17.20,0.00) qhand=+1.67 qkick=+0.00
+  [dbg t= 40.00] HURDLE                 pel=(14.00,-1.43,0.74) yaw=+0.50 up=0.98 cmd=(+0.80,+0.00,-0.45) aim=(-0.00,-0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED crate=(17.20,0.00) qhand=+1.67 qkick=+0.00
+  [dbg t= 41.00] HURDLE                 pel=(13.98,-1.43,0.74) yaw=+0.46 up=0.99 cmd=(+0.80,+0.00,-0.03) aim=(-0.00,-0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED crate=(17.20,0.00) qhand=+1.67 qkick=+0.00
+  [dbg t= 42.00] HURDLE                 pel=(14.00,-1.44,0.73) yaw=+0.45 up=0.99 cmd=(+0.80,+0.00,-0.01) aim=(-0.00,-0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED crate=(17.20,0.00) qhand=+1.67 qkick=+0.00
+  [dbg t= 43.00] HURDLE                 pel=(14.00,-1.43,0.74) yaw=+0.50 up=0.99 cmd=(+0.80,+0.00,-0.45) aim=(-0.00,-0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED crate=(17.20,0.00) qhand=+1.67 qkick=+0.00
+  [dbg t= 44.00] HURDLE                 pel=(14.00,-1.42,0.74) yaw=+0.42 up=0.99 cmd=(+0.80,+0.00,+0.05) aim=(-0.00,-0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED crate=(17.20,0.00) qhand=+1.67 qkick=+0.00
+  [dbg t= 45.00] HURDLE                 pel=(14.00,-1.43,0.73) yaw=+0.54 up=0.98 cmd=(+0.79,+0.00,-0.45) aim=(-0.00,-0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED crate=(17.20,0.00) qhand=+1.67 qkick=+0.00
+  [dbg t= 46.00] HURDLE                 pel=(13.99,-1.45,0.74) yaw=+0.46 up=0.99 cmd=(+0.80,+0.00,-0.03) aim=(-0.00,-0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED crate=(17.20,0.00) qhand=+1.67 qkick=+0.00
+  [dbg t= 47.00] HURDLE                 pel=(14.01,-1.45,0.74) yaw=+0.48 up=1.00 cmd=(+0.80,+0.00,-0.04) aim=(-0.00,-0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED crate=(17.20,0.00) qhand=+1.67 qkick=+0.00
+  [dbg t= 48.00] HURDLE                 pel=(14.00,-1.43,0.74) yaw=+0.51 up=0.99 cmd=(+0.80,+0.00,-0.45) aim=(-0.00,-0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED crate=(17.20,0.00) qhand=+1.67 qkick=+0.00
+  [dbg t= 49.00] HURDLE                 pel=(14.00,-1.44,0.74) yaw=+0.45 up=1.00 cmd=(+0.80,+0.00,-0.00) aim=(-0.00,-0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED crate=(17.20,0.00) qhand=+1.67 qkick=+0.00
+  [dbg t= 50.00] HURDLE                 pel=(14.00,-1.45,0.74) yaw=+0.54 up=1.00 cmd=(+0.79,+0.00,-0.45) aim=(-0.00,-0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED crate=(17.20,0.00) qhand=+1.67 qkick=+0.00
+  [dbg t= 51.00] HURDLE                 pel=(14.00,-1.45,0.74) yaw=+0.46 up=0.99 cmd=(+0.80,+0.00,-0.02) aim=(-0.00,-0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED crate=(17.20,0.00) qhand=+1.67 qkick=+0.00
+  [dbg t= 52.00] HURDLE                 pel=(14.01,-1.44,0.74) yaw=+0.52 up=0.98 cmd=(+0.80,+0.00,-0.45) aim=(-0.00,-0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED crate=(17.20,0.00) qhand=+1.67 qkick=+0.00
+  [dbg t= 53.00] HURDLE                 pel=(14.00,-1.43,0.74) yaw=+0.46 up=0.99 cmd=(+0.80,+0.00,-0.03) aim=(-0.00,-0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED crate=(17.20,0.00) qhand=+1.67 qkick=+0.00
+  [dbg t= 54.00] HURDLE                 pel=(14.01,-1.45,0.73) yaw=+0.48 up=0.99 cmd=(+0.80,+0.00,-0.05) aim=(-0.00,-0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED crate=(17.20,0.00) qhand=+1.67 qkick=+0.00
+  [dbg t= 55.00] HURDLE                 pel=(14.00,-1.42,0.75) yaw=+0.50 up=1.00 cmd=(+0.80,+0.00,-0.45) aim=(-0.00,-0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED crate=(17.20,0.00) qhand=+1.67 qkick=+0.00
+  [dbg t= 56.00] HURDLE                 pel=(14.00,-1.43,0.74) yaw=+0.42 up=0.99 cmd=(+0.80,+0.00,+0.04) aim=(-0.00,-0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED crate=(17.20,0.00) qhand=+1.67 qkick=+0.00
+  [dbg t= 57.00] HURDLE                 pel=(14.00,-1.44,0.73) yaw=+0.49 up=0.98 cmd=(+0.80,+0.00,-0.06) aim=(-0.00,-0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED crate=(17.20,0.00) qhand=+1.67 qkick=+0.00
+  [dbg t= 58.00] HURDLE                 pel=(13.99,-1.42,0.74) yaw=+0.50 up=1.00 cmd=(+0.80,+0.00,-0.07) aim=(-0.00,-0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED crate=(17.20,0.00) qhand=+1.67 qkick=+0.00
+  [dbg t= 59.00] HURDLE                 pel=(14.00,-1.42,0.74) yaw=+0.41 up=0.99 cmd=(+0.80,+0.00,+0.06) aim=(-0.00,-0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED crate=(17.20,0.00) qhand=+1.67 qkick=+0.00
+  [dbg t= 60.00] HURDLE                 pel=(14.00,-1.44,0.74) yaw=+0.47 up=0.99 cmd=(+0.80,+0.00,-0.04) aim=(-0.00,-0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED crate=(17.20,0.00) qhand=+1.67 qkick=+0.00
+  [dbg t= 61.00] HURDLE                 pel=(14.00,-1.44,0.74) yaw=+0.47 up=0.99 cmd=(+0.80,+0.00,-0.05) aim=(-0.00,-0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED crate=(17.20,0.00) qhand=+1.67 qkick=+0.00
+  [dbg t= 62.00] HURDLE                 pel=(14.00,-1.43,0.74) yaw=+0.46 up=1.00 cmd=(+0.80,+0.00,-0.01) aim=(-0.00,-0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED crate=(17.20,0.00) qhand=+1.67 qkick=+0.00
+  [dbg t= 63.00] HURDLE                 pel=(13.99,-1.43,0.74) yaw=+0.48 up=1.00 cmd=(+0.80,+0.00,-0.07) aim=(-0.00,-0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED crate=(17.20,0.00) qhand=+1.67 qkick=+0.00
+  [dbg t= 64.00] HURDLE                 pel=(13.99,-1.43,0.74) yaw=+0.43 up=0.99 cmd=(+0.80,+0.00,+0.03) aim=(-0.00,-0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED crate=(17.20,0.00) qhand=+1.67 qkick=+0.00
+  [dbg t= 65.00] HURDLE                 pel=(13.99,-1.43,0.74) yaw=+0.49 up=0.99 cmd=(+0.80,+0.00,-0.07) aim=(-0.00,-0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED crate=(17.20,0.00) qhand=+1.67 qkick=+0.00
+  [dbg t= 66.00] HURDLE                 pel=(13.99,-1.43,0.74) yaw=+0.44 up=0.99 cmd=(+0.80,+0.00,+0.02) aim=(-0.00,-0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED crate=(17.20,0.00) qhand=+1.67 qkick=+0.00
+  [dbg t= 67.00] HURDLE                 pel=(14.00,-1.43,0.73) yaw=+0.49 up=0.98 cmd=(+0.80,+0.00,-0.05) aim=(-0.00,-0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED crate=(17.20,0.00) qhand=+1.67 qkick=+0.00
+  [dbg t= 68.00] HURDLE                 pel=(13.99,-1.43,0.74) yaw=+0.53 up=1.00 cmd=(+0.79,+0.00,-0.45) aim=(-0.00,-0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED crate=(17.20,0.00) qhand=+1.67 qkick=+0.00
+  [dbg t= 69.00] HURDLE                 pel=(14.00,-1.44,0.74) yaw=+0.42 up=0.99 cmd=(+0.80,+0.00,+0.04) aim=(-0.00,-0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED crate=(17.20,0.00) qhand=+1.67 qkick=+0.00
+  [dbg t= 70.00] HURDLE                 pel=(14.01,-1.43,0.74) yaw=+0.51 up=0.97 cmd=(+0.80,+0.00,-0.45) aim=(-0.00,-0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED crate=(17.20,0.00) qhand=+1.67 qkick=+0.00
+  [dbg t= 71.00] HURDLE                 pel=(13.99,-1.43,0.75) yaw=+0.43 up=0.99 cmd=(+0.80,+0.00,+0.01) aim=(-0.00,-0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED crate=(17.20,0.00) qhand=+1.67 qkick=+0.00
+  [dbg t= 72.00] HURDLE                 pel=(14.00,-1.44,0.74) yaw=+0.44 up=1.00 cmd=(+0.80,+0.00,+0.03) aim=(-0.00,-0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED crate=(17.20,0.00) qhand=+1.67 qkick=+0.00
+[GeneralSoldier t= 72.26s] FAILED: stage HURDLE stalled (> 45 s)
+[run_soldier_course] RESULT {"completed": false, "exit_reason": "stage HURDLE stalled (> 45 s)", "fell": false, "min_pelvis_z_m": 0.6603862078036805, "max_abs_qfrc_applied": 0.0, "max_abs_xfrc_applied": 0.0, "hand_door_max_force_n": 89.40489904564569, "hand_door_max_angle_rad": 1.7509082728119238, "foot_door_max_force_n": 0.0, "foot_door_max_angle_rad": 0.0, "hand_crate_max_force_n": 0.0, "max_robot_object_penetration_m": 0.0021555688906252264, "max_arm_object_penetration_m": 0.0021555688906252264, "crate_max_displacement_m": 0.0, "shots_fired": 4, "targets_hit": 4, "waypoints_reached": ["wp_start", "wp_hand_door", "wp_after_hand_door", "wp_obstacles"], "duration_s": 72.26000000000677, "wall_time_s": 27.12}

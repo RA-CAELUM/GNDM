@@ -1,0 +1,68 @@
+{
+  "config": ".agents/teamwork/worker_loco/ckpt_eval/r5_16100_s4/config.yaml",
+  "backend": "mujoco",
+  "sprint": {
+    "suite": "sprint",
+    "trials": [
+      {
+        "trial": 0,
+        "start_yaw": 0.861,
+        "transition": "stop",
+        "fell": true,
+        "reason": "tilt (pelvis_zz=0.64, torso_zz=0.35)",
+        "sprint_mean_mps": 0.0,
+        "sprint_peak_1s_mps": 0.0,
+        "duration_s": 3.38,
+        "turn_err_deg": 0.0
+      },
+      {
+        "trial": 1,
+        "start_yaw": 0.074,
+        "transition": "turn90",
+        "fell": true,
+        "reason": "tilt (pelvis_zz=0.80, torso_zz=0.35)",
+        "sprint_mean_mps": 0.0,
+        "sprint_peak_1s_mps": 0.0,
+        "duration_s": 2.99,
+        "turn_err_deg": 106.2
+      },
+      {
+        "trial": 2,
+        "start_yaw": -1.498,
+        "transition": "crouch",
+        "fell": true,
+        "reason": "tilt (pelvis_zz=0.46, torso_zz=0.34)",
+        "sprint_mean_mps": 0.0,
+        "sprint_peak_1s_mps": 0.0,
+        "duration_s": 3.74,
+        "turn_err_deg": 0.0
+      },
+      {
+        "trial": 3,
+        "start_yaw": -2.603,
+        "transition": "decel_walk",
+        "fell": true,
+        "reason": "tilt (pelvis_zz=0.62, torso_zz=0.35)",
+        "sprint_mean_mps": 0.0,
+        "sprint_peak_1s_mps": 0.0,
+        "duration_s": 3.32,
+        "turn_err_deg": 0.0
+      },
+      {
+        "trial": 4,
+        "start_yaw": 2.784,
+        "transition": "turn90_left",
+        "fell": true,
+        "reason": "tilt (pelvis_zz=0.42, torso_zz=0.37)",
+        "sprint_mean_mps": 3.46,
+        "sprint_peak_1s_mps": 4.503,
+        "duration_s": 4.11,
+        "turn_err_deg": 65.1
+      }
+    ],
+    "falls": 5,
+    "sprint_mean_mps": 0.0,
+    "sprint_peak_mps": 4.503
+  },
+  "wall_s": 4.9
+}

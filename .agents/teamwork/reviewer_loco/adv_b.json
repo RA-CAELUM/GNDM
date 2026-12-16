@@ -1,0 +1,146 @@
+[
+ {
+  "ok": true,
+  "fell": false,
+  "reason": "",
+  "scen": "strafe",
+  "seed": 601
+ },
+ {
+  "ok": true,
+  "fell": false,
+  "reason": "",
+  "scen": "strafe",
+  "seed": 602
+ },
+ {
+  "ok": true,
+  "fell": false,
+  "reason": "",
+  "scen": "strafe",
+  "seed": 603
+ },
+ {
+  "ok": true,
+  "fell": false,
+  "reason": "",
+  "dv": 0.6,
+  "scen": "push",
+  "seed": 601
+ },
+ {
+  "ok": true,
+  "fell": false,
+  "reason": "",
+  "dv": 0.6,
+  "scen": "push",
+  "seed": 602
+ },
+ {
+  "ok": true,
+  "fell": false,
+  "reason": "",
+  "dv": 0.6,
+  "scen": "push",
+  "seed": 603
+ },
+ {
+  "ok": false,
+  "fell": true,
+  "reason": "tilt (pelvis_zz=0.43, torso_zz=0.45)",
+  "v": 1.97,
+  "pelvis": 0.588,
+  "pelvis_max": 0.609,
+  "knee_after": false,
+  "scen": "crouch_run_turns",
+  "seed": 601
+ },
+ {
+  "ok": true,
+  "fell": false,
+  "reason": "",
+  "v": 1.98,
+  "pelvis": 0.588,
+  "pelvis_max": 0.617,
+  "knee_after": true,
+  "scen": "crouch_run_turns",
+  "seed": 602
+ },
+ {
+  "ok": true,
+  "fell": false,
+  "reason": "",
+  "v": 1.96,
+  "pelvis": 0.588,
+  "pelvis_max": 0.617,
+  "knee_after": true,
+  "scen": "crouch_run_turns",
+  "seed": 603
+ },
+ {
+  "ok": false,
+  "fell": true,
+  "reason": "tilt (pelvis_zz=0.43, torso_zz=0.37)",
+  "drift_m": 0.757,
+  "dyaw_deg": -48.6,
+  "knee_frac": 0.852,
+  "lfoot_frac": 0.873,
+  "pelvis": 0.425,
+  "pelvis_std": 0.041,
+  "scen": "kneel_aim",
+  "seed": 601
+ },
+ {
+  "ok": true,
+  "fell": false,
+  "reason": "",
+  "drift_m": 0.763,
+  "dyaw_deg": 176.4,
+  "knee_frac": 0.912,
+  "lfoot_frac": 0.939,
+  "pelvis": 0.429,
+  "pelvis_std": 0.016,
+  "scen": "kneel_aim",
+  "seed": 602
+ },
+ {
+  "ok": false,
+  "fell": true,
+  "reason": "tilt (pelvis_zz=0.44, torso_zz=0.53)",
+  "drift_m": 0.99,
+  "dyaw_deg": 148.3,
+  "knee_frac": 0.905,
+  "lfoot_frac": 0.909,
+  "pelvis": 0.431,
+  "pelvis_std": 0.021,
+  "scen": "kneel_aim",
+  "seed": 603
+ },
+ {
+  "ok": true,
+  "pelvis": 0.589,
+  "rknee": 0.0,
+  "lknee": 0.0,
+  "both_feet": 1.0,
+  "scen": "crouch_static",
+  "seed": 601
+ },
+ {
+  "ok": true,
+  "pelvis": 0.587,
+  "rknee": 0.0,
+  "lknee": 0.0,
+  "both_feet": 1.0,
+  "scen": "crouch_static",
+  "seed": 602
+ },
+ {
+  "ok": true,
+  "pelvis": 0.589,
+  "rknee": 0.0,
+  "lknee": 0.0,
+  "both_feet": 1.0,
+  "scen": "crouch_static",
+  "seed": 603
+ }
+]

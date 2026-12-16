@@ -397,9 +397,9 @@
     <geom name="stage2_wall_0329" type="box" pos="9 -3.0375 1.225" size="0.3625 0.11 1.225" material="mat_wall_ext" euler="0 0 -1.5708" />
     <body name="door_hand_01" pos="9 0.75 0" euler="0 0 -1.5708">
       <joint name="door_hand_01_hinge" type="hinge" pos="0 0 0" axis="0 0 1" limited="true" range="-2.15 2.15" damping="0.45" frictionloss="0.08" armature="0.04" />
-      <geom name="door_hand_01_panel" type="box" pos="0.75 0 1.06" size="0.74 0.026 1.02" mass="2.5" material="mat_wood" contype="1" conaffinity="1" solimp="0.97 0.995 0.001" priority="1" friction="0.9 0.005 0.0001" />
-      <geom name="door_hand_01_kickplate" type="box" pos="0.75 0 0.18" size="0.69 0.03 0.1" mass="0.12" material="mat_steel" contype="1" conaffinity="1" solimp="0.97 0.995 0.001" priority="1" friction="0.9 0.005 0.0001" />
-      <geom name="door_hand_01_pushplate" type="box" pos="1.02 0 1" size="0.36 0.032 0.18" mass="0.12" material="mat_steel" contype="1" conaffinity="1" solimp="0.97 0.995 0.001" priority="1" friction="0.9 0.005 0.0001" />
+      <geom name="door_hand_01_panel" type="box" pos="0.75 0 1.06" size="0.74 0.026 1.02" mass="2.5" material="mat_wood" contype="1" conaffinity="1" />
+      <geom name="door_hand_01_kickplate" type="box" pos="0.75 0 0.18" size="0.69 0.03 0.1" mass="0.12" material="mat_steel" contype="1" conaffinity="1" />
+      <geom name="door_hand_01_pushplate" type="box" pos="1.02 0 1" size="0.36 0.032 0.18" mass="0.12" material="mat_steel" contype="1" conaffinity="1" />
       <geom name="door_hand_01_handle_pos" type="box" pos="1.34 0.075 0.96" size="0.075 0.018 0.018" mass="0.06" material="mat_hazard" contype="1" conaffinity="1" />
       <site name="door_handle_door_hand_01_pos" pos="1.34 0.0862 0.96" size="0.03" rgba="0.95 0.78 0.15 0.55" />
       <geom name="door_hand_01_handle_neg" type="box" pos="1.34 -0.075 0.96" size="0.075 0.018 0.018" mass="0.06" material="mat_hazard" contype="1" conaffinity="1" />
@@ -413,7 +413,7 @@
       <inertial pos="0 0 0" mass="6.00" diaginertia="0.8400 0.8400 0.8400" />
       <joint name="movable_crate_course_01_slide_x" type="slide" axis="1 0 0" limited="true" range="-3.5 3.5" damping="8.50" />
       <joint name="movable_crate_course_01_slide_y" type="slide" axis="0 1 0" limited="true" range="-3.5 3.5" damping="8.50" />
-      <geom name="movable_crate_course_01_box" type="box" pos="0 0 0" size="0.38 0.52 0.42" material="mat_barrel_orange" friction="0.9 0.005 0.0001" solimp="0.97 0.995 0.001" priority="1" />
+      <geom name="movable_crate_course_01_box" type="box" pos="0 0 0" size="0.38 0.52 0.42" material="mat_barrel_orange" friction="0.14 0.005 0.0001" />
       <geom name="movable_crate_course_01_trim" type="box" pos="0 0 0.06" size="0.388 0.528 0.05" material="mat_bunker_dark" contype="0" conaffinity="0" />
     </body>
     <geom name="course_climb_crate_tier1" type="box" pos="21.8 0 0.19" size="0.7 1.2 0.19" material="mat_crate" friction="1.05 0.005 0.0001" />
@@ -439,8 +439,8 @@
     <geom name="door_kick_01_latch_catch" type="capsule" fromto="28.038 -0.722 0.94 28.038 -0.722 1.06" size="0.018" material="mat_bunker_red" friction="0.30 0.005 0.0001" contype="1" conaffinity="1" />
     <body name="door_kick_01" pos="28 0.74 0" euler="0 0 -1.5708">
       <joint name="door_kick_01_hinge" type="hinge" pos="0 0 0" axis="0 0 1" limited="true" range="-0.04 2.15" damping="0.16" frictionloss="0.04" armature="0.03" />
-      <geom name="door_kick_01_panel" type="box" pos="0.74 0 1.05" size="0.69 0.026 1.01" mass="2.2" material="mat_bunker_dark" contype="1" conaffinity="1" solimp="0.97 0.995 0.001" priority="1" friction="0.9 0.005 0.0001" />
-      <geom name="door_kick_01_kickplate" type="box" pos="0.74 0 0.28" size="0.65 0.032 0.17" mass="0.25" material="mat_hazard" contype="1" conaffinity="1" solimp="0.97 0.995 0.001" priority="1" friction="0.9 0.005 0.0001" />
+      <geom name="door_kick_01_panel" type="box" pos="0.74 0 1.05" size="0.69 0.026 1.01" mass="2.2" material="mat_bunker_dark" contype="1" conaffinity="1" />
+      <geom name="door_kick_01_kickplate" type="box" pos="0.74 0 0.28" size="0.65 0.032 0.17" mass="0.25" material="mat_hazard" contype="1" conaffinity="1" />
       <geom name="door_kick_01_breach_stripe" type="box" pos="0.74 0 1.32" size="0.5525 0.029 0.08" mass="0.02" material="mat_bunker_red" contype="0" conaffinity="0" />
       <body name="door_kick_01_latch" pos="1.44 0 1">
         <joint name="door_kick_01_latch_slide" type="slide" axis="-1 0 0" limited="true" range="0 0.035" stiffness="2600" damping="12" springref="0" />

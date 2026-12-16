@@ -1,0 +1,34 @@
+[
+ {
+  "ok": true,
+  "fell": false,
+  "stance": "STAND",
+  "idle_hold": true,
+  "drift_10s_m": 0.049,
+  "dyaw_deg": 3.0
+ },
+ {
+  "ok": true,
+  "fell": false,
+  "stance": "STAND",
+  "idle_hold": false,
+  "drift_10s_m": 0.617,
+  "dyaw_deg": 54.4
+ },
+ {
+  "ok": true,
+  "fell": false,
+  "stance": "CROUCH",
+  "idle_hold": true,
+  "drift_10s_m": 0.018,
+  "dyaw_deg": -4.7
+ },
+ {
+  "ok": true,
+  "fell": false,
+  "stance": "CROUCH",
+  "idle_hold": false,
+  "drift_10s_m": 0.794,
+  "dyaw_deg": 89.9
+ }
+]

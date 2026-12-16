@@ -1,0 +1,165 @@
+{
+  "config": ".agents/teamwork/worker_loco/ckpt_eval/r2_14700/config.yaml",
+  "backend": "mujoco",
+  "sprint": {
+    "suite": "sprint",
+    "trials": [
+      {
+        "trial": 0,
+        "start_yaw": 0.861,
+        "transition": "stop",
+        "fell": false,
+        "reason": "",
+        "sprint_mean_mps": 2.54,
+        "sprint_peak_1s_mps": 2.579,
+        "duration_s": 14.5,
+        "turn_err_deg": 0.0
+      },
+      {
+        "trial": 1,
+        "start_yaw": 0.074,
+        "transition": "turn90",
+        "fell": false,
+        "reason": "",
+        "sprint_mean_mps": 2.438,
+        "sprint_peak_1s_mps": 2.487,
+        "duration_s": 13.5,
+        "turn_err_deg": 22.6
+      },
+      {
+        "trial": 2,
+        "start_yaw": -1.498,
+        "transition": "crouch",
+        "fell": false,
+        "reason": "",
+        "sprint_mean_mps": 2.508,
+        "sprint_peak_1s_mps": 2.567,
+        "duration_s": 14.5,
+        "turn_err_deg": 0.0
+      },
+      {
+        "trial": 3,
+        "start_yaw": -2.603,
+        "transition": "decel_walk",
+        "fell": false,
+        "reason": "",
+        "sprint_mean_mps": 2.517,
+        "sprint_peak_1s_mps": 2.574,
+        "duration_s": 14.0,
+        "turn_err_deg": 0.0
+      },
+      {
+        "trial": 4,
+        "start_yaw": 2.784,
+        "transition": "turn90_left",
+        "fell": false,
+        "reason": "",
+        "sprint_mean_mps": 2.503,
+        "sprint_peak_1s_mps": 2.596,
+        "duration_s": 13.5,
+        "turn_err_deg": 4.2
+      }
+    ],
+    "falls": 0,
+    "sprint_mean_mps": 2.501,
+    "sprint_peak_mps": 2.596
+  },
+  "stance": {
+    "suite": "stance",
+    "stand_pelvis_m": 0.741,
+    "crouch_static": {
+      "ok": true,
+      "fell": false,
+      "pelvis_m": 0.626,
+      "right_knee_contact_frac": 0.0,
+      "left_foot_contact_frac": 0.797,
+      "right_foot_contact_frac": 0.863,
+      "torso_pitch_deg": 24.8,
+      "leg_q": [
+        -0.786,
+        0.1,
+        -0.161,
+        1.693,
+        -0.471,
+        0.1,
+        -0.542,
+        0.215,
+        -0.185,
+        1.304,
+        -0.719,
+        -0.166
+      ],
+      "right_knee_z_m": 0.274,
+      "left_knee_z_m": 0.297
+    },
+    "crouch_walk": {
+      "ok": true,
+      "fell": false,
+      "fwd_mps": 1.175,
+      "lat_mps": -0.166,
+      "pelvis_m": 0.632,
+      "pelvis_min_m": 0.624
+    },
+    "crouch_run": {
+      "ok": true,
+      "fell": false,
+      "fwd_mps": 2.189,
+      "lat_mps": -0.416,
+      "pelvis_m": 0.639,
+      "pelvis_min_m": 0.63
+    },
+    "crouch_strafe_left": {
+      "ok": true,
+      "fell": false,
+      "fwd_mps": 0.403,
+      "lat_mps": 0.176,
+      "pelvis_m": 0.621,
+      "pelvis_min_m": 0.615
+    },
+    "crouch_strafe_right": {
+      "ok": true,
+      "fell": false,
+      "fwd_mps": 0.191,
+      "lat_mps": -0.5,
+      "pelvis_m": 0.629,
+      "pelvis_min_m": 0.623
+    },
+    "kneel_static": {
+      "ok": true,
+      "fell": false,
+      "pelvis_m": 0.435,
+      "right_knee_contact_frac": 1.0,
+      "left_foot_contact_frac": 1.0,
+      "right_foot_contact_frac": 0.66,
+      "torso_pitch_deg": 10.0,
+      "leg_q": [
+        -1.386,
+        0.139,
+        -0.388,
+        1.543,
+        0.027,
+        -0.276,
+        0.691,
+        -0.352,
+        -0.462,
+        1.382,
+        0.543,
+        -0.047
+      ],
+      "right_knee_z_m": 0.063,
+      "left_knee_z_m": 0.338
+    },
+    "kneel_aim_recoil": {
+      "ok": true,
+      "rknee_contact_after": true
+    },
+    "kneel_exit": {
+      "ok": true,
+      "pelvis_while_moving_out_m": 0.625,
+      "final_stand_pelvis_m": 0.747,
+      "reason": ""
+    },
+    "fell": false
+  },
+  "wall_s": 22.3
+}

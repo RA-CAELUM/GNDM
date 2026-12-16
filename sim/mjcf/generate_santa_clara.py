@@ -2250,6 +2250,10 @@ def generate_siege_of_santa_clara(out_path: Path, seed: int = 42) -> dict:
         if lt.get("name") == "sun_key":
             lt.set("diffuse", "0.62 0.60 0.56")
     b.root.find("visual").find("headlight").attrib.update(diffuse="0.32 0.32 0.32", ambient="0.26 0.26 0.26")
+    for lt in b.worldbody.iter("light"):      # tone down for the large bright (white roof) campus
+        if lt.get("name") == "sun_key":
+            lt.set("diffuse", "0.62 0.60 0.56")
+    b.root.find("visual").find("headlight").attrib.update(diffuse="0.32 0.32 0.32", ambient="0.26 0.26 0.26")
     b.root.find("statistic").set("center", "0 -10 6")
     ET.SubElement(b.worldbody, "geom", name="floor", type="plane", size="700 700 0.1", material="mat_nv_paving",
                   friction="1.0 0.005 0.0001")

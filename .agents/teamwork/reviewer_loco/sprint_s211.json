@@ -1,0 +1,123 @@
+{
+  "config": "sim/configs/gndm_unified_v2_policy_config.yaml",
+  "backend": "mujoco",
+  "sprint": {
+    "suite": "sprint",
+    "trials": [
+      {
+        "trial": 0,
+        "start_yaw": -0.335,
+        "transition": "stop",
+        "fell": false,
+        "reason": "",
+        "sprint_mean_mps": 3.831,
+        "sprint_peak_1s_mps": 3.86,
+        "duration_s": 17.5,
+        "turn_err_deg": 0.0
+      },
+      {
+        "trial": 1,
+        "start_yaw": 0.456,
+        "transition": "turn90",
+        "fell": false,
+        "reason": "",
+        "sprint_mean_mps": 3.795,
+        "sprint_peak_1s_mps": 3.824,
+        "duration_s": 17.5,
+        "turn_err_deg": 28.0
+      },
+      {
+        "trial": 2,
+        "start_yaw": 0.948,
+        "transition": "crouch",
+        "fell": false,
+        "reason": "",
+        "sprint_mean_mps": 3.805,
+        "sprint_peak_1s_mps": 3.857,
+        "duration_s": 17.5,
+        "turn_err_deg": 0.0
+      },
+      {
+        "trial": 3,
+        "start_yaw": -2.548,
+        "transition": "decel_walk",
+        "fell": false,
+        "reason": "",
+        "sprint_mean_mps": 3.738,
+        "sprint_peak_1s_mps": 3.772,
+        "duration_s": 17.5,
+        "turn_err_deg": 0.0
+      },
+      {
+        "trial": 4,
+        "start_yaw": 2.582,
+        "transition": "turn90_left",
+        "fell": false,
+        "reason": "",
+        "sprint_mean_mps": 3.866,
+        "sprint_peak_1s_mps": 3.941,
+        "duration_s": 17.5,
+        "turn_err_deg": 14.0
+      },
+      {
+        "trial": 5,
+        "start_yaw": 2.637,
+        "transition": "stop",
+        "fell": false,
+        "reason": "",
+        "sprint_mean_mps": 3.812,
+        "sprint_peak_1s_mps": 3.871,
+        "duration_s": 17.5,
+        "turn_err_deg": 0.0
+      },
+      {
+        "trial": 6,
+        "start_yaw": 2.253,
+        "transition": "turn90",
+        "fell": false,
+        "reason": "",
+        "sprint_mean_mps": 3.815,
+        "sprint_peak_1s_mps": 3.899,
+        "duration_s": 17.5,
+        "turn_err_deg": 29.3
+      },
+      {
+        "trial": 7,
+        "start_yaw": 3.019,
+        "transition": "crouch",
+        "fell": false,
+        "reason": "",
+        "sprint_mean_mps": 3.855,
+        "sprint_peak_1s_mps": 3.912,
+        "duration_s": 17.5,
+        "turn_err_deg": 0.0
+      },
+      {
+        "trial": 8,
+        "start_yaw": 1.182,
+        "transition": "decel_walk",
+        "fell": false,
+        "reason": "",
+        "sprint_mean_mps": 3.886,
+        "sprint_peak_1s_mps": 3.956,
+        "duration_s": 17.5,
+        "turn_err_deg": 0.0
+      },
+      {
+        "trial": 9,
+        "start_yaw": 2.454,
+        "transition": "turn90_left",
+        "fell": false,
+        "reason": "",
+        "sprint_mean_mps": 3.891,
+        "sprint_peak_1s_mps": 3.952,
+        "duration_s": 17.5,
+        "turn_err_deg": 11.1
+      }
+    ],
+    "falls": 0,
+    "sprint_mean_mps": 3.829,
+    "sprint_peak_mps": 3.956
+  },
+  "wall_s": 50.9
+}

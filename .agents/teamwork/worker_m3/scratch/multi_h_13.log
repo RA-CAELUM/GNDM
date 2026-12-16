@@ -1,0 +1,21 @@
+[Offhand:Auto-door] Left hand engaging physical push -> door_hand_01 (dist=1.45m, target=+95deg)
+[Offhand] Left hand returned to M4A1 C-clamp handguard (seating)
+[Offhand] Left palm seated on handguard after 1.23s -> C-clamp weld engaged
+[StairRouter] Switching mode -> GENERAL (Rifle Slung -> 29-DOF Parkour & 2-Handed)
+[StairRouter] Switching mode -> GENERAL (Rifle Slung -> 29-DOF Parkour & 2-Handed)
+[StairRouter] Switching mode -> COMBAT (Drawing M4A1 -> Shooting/Aiming)
+[StairRouter] Switching mode -> COMBAT (Drawing M4A1 -> Shooting/Aiming)
+[Offhand] Left palm seated on handguard after 1.11s -> C-clamp weld engaged
+[StairRouter] Switching mode -> GENERAL (Rifle Slung -> 29-DOF Parkour & 2-Handed)
+[StairRouter] Switching mode -> GENERAL (Rifle Slung -> 29-DOF Parkour & 2-Handed)
+[Offhand:2-Hand] Engaging physical crate push -> movable_crate_course_01
+[Offhand:2-Hand] Engaging physical crate push -> movable_crate_course_01
+[StairRouter] Switching mode -> COMBAT (Drawing M4A1 -> Shooting/Aiming)
+[Offhand] Left palm seated on handguard after 1.21s -> C-clamp weld engaged
+[StairRouter] Switching mode -> GENERAL (Rifle Slung -> 29-DOF Parkour & 2-Handed)
+[StairRouter] Switching mode -> GENERAL (Rifle Slung -> 29-DOF Parkour & 2-Handed)
+[StairRouter] KICK skill engaged (29-DOF physical foot breach)
+[StairRouter] KICK skill complete -> GENERAL
+[StairRouter] Switching mode -> COMBAT (Drawing M4A1 -> Shooting/Aiming)
+[Offhand] Left palm seated on handguard after 1.74s -> C-clamp weld engaged
+[run_soldier_course] RESULT {"completed": true, "exit_reason": "course complete", "fell": false, "min_pelvis_z_m": 0.6587994143719073, "max_abs_qfrc_applied": 0.0, "max_abs_xfrc_applied": 0.0, "hand_door_max_force_n": 80.19232795664539, "hand_door_max_angle_rad": 1.7518780706396806, "foot_door_max_force_n": 190.64638834636756, "foot_door_max_angle_rad": 1.822181881601832, "hand_crate_max_force_n": 150.84820341660057, "max_robot_object_penetration_m": 0.004854340868660955, "max_arm_object_penetration_m": 0.004446887021123797, "crate_max_displacement_m": 1.7031526756336846, "shots_fired": 10, "targets_hit": 10, "waypoints_reached": ["wp_start", "wp_hand_door", "wp_after_hand_door", "wp_obstacles", "wp_kick_door", "wp_after_kick_door", "wp_finish"], "duration_s": 158.89999999992799, "wall_time_s": 58.48}

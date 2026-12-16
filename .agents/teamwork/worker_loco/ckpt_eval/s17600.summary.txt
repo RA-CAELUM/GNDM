@@ -1,0 +1,41 @@
+[sprint] trial 0 yaw0=+0.86 stop        fell=False  mean=3.45 peak1s=3.83 m/s t=17.5s
+[sprint] trial 1 yaw0=+0.07 turn90      fell=False  mean=3.67 peak1s=3.81 m/s t=17.5s
+[sprint] trial 2 yaw0=-1.50 crouch      fell=False  mean=3.76 peak1s=3.81 m/s t=17.5s
+[sprint] trial 3 yaw0=-2.60 decel_walk  fell=False  mean=3.60 peak1s=3.83 m/s t=17.5s
+[sprint] trial 4 yaw0=+2.78 turn90_left fell=False  mean=3.80 peak1s=3.87 m/s t=17.5s
+[sprint] trial 5 yaw0=+1.92 stop        fell=False  mean=3.59 peak1s=3.70 m/s t=17.5s
+[sprint] trial 6 yaw0=+0.24 turn90      fell=False  mean=3.46 peak1s=3.76 m/s t=17.5s
+[sprint] trial 7 yaw0=+0.79 crouch      fell=False  mean=3.72 peak1s=3.77 m/s t=17.5s
+[sprint] trial 8 yaw0=-1.09 decel_walk  fell=False  mean=3.72 peak1s=3.79 m/s t=17.5s
+[sprint] trial 9 yaw0=+2.33 turn90_left fell=False  mean=3.79 peak1s=3.86 m/s t=17.5s
+[stance] crouch: {'ok': True, 'fell': False, 'pelvis_m': 0.6, 'right_knee_contact_frac': 0.0, 'left_foot_contact_frac': 0.7, 'right_foot_contact_frac': 0.86, 'torso_pitch_deg': 20.2, 'leg_q': [-0.858, 0.23, -0.251, 1.732, -0.515, -0.025, -0.716, 0.261, -0.139, 1.478, -0.644, -0.231], 'right_knee_z_m': 0.294, 'left_knee_z_m': 0.298}
+[stance] crouch-walk: {'ok': True, 'fell': False, 'fwd_mps': 1.374, 'lat_mps': -0.054, 'pelvis_m': 0.591, 'pelvis_min_m': 0.582}
+[stance] crouch-run: {'ok': True, 'fell': False, 'fwd_mps': 2.261, 'lat_mps': -0.07, 'pelvis_m': 0.593, 'pelvis_min_m': 0.574}
+[stance] crouch-strafe-L: {'ok': True, 'fell': False, 'fwd_mps': 0.174, 'lat_mps': 0.264, 'pelvis_m': 0.594, 'pelvis_min_m': 0.572}
+[stance] crouch-strafe-R: {'ok': True, 'fell': False, 'fwd_mps': 0.305, 'lat_mps': -0.416, 'pelvis_m': 0.606, 'pelvis_min_m': 0.594}
+[stance] kneel: {'ok': False, 'fell': True, 'pelvis_m': 0.348, 'right_knee_contact_frac': 0.643, 'left_foot_contact_frac': 0.929, 'right_foot_contact_frac': 0.0, 'torso_pitch_deg': 15.9, 'leg_q': [-2.296, 0.027, 0.479, 2.904, -0.192, 0.353, 1.39, -0.311, 0.075, 2.111, 0.588, 0.324], 'right_knee_z_m': 0.149, 'left_knee_z_m': 0.262}
+[stance] kneel exit: {'ok': False, 'pelvis_while_moving_out_m': 0.23, 'final_stand_pelvis_m': 0.23, 'reason': 'pelvis too low (0.23 m)'}
+[stairs] {'trial': 0, 'ok': False, 'fell': True, 'reason': 'tilt (pelvis_zz=0.44, torso_zz=0.63)', 'max_floor_z_m': 1.83, 'reached_top': False}
+[stairs] {'trial': 1, 'ok': False, 'fell': True, 'reason': 'tilt (pelvis_zz=0.43, torso_zz=0.85)', 'max_floor_z_m': 2.4, 'reached_top': True}
+[stairs] {'trial': 2, 'ok': True, 'fell': False, 'reason': '', 'max_floor_z_m': 2.44, 'reached_top': True}
+[ramp] {'trial': 0, 'ok': True, 'fell': False, 'reason': '', 'max_floor_z_m': 2.38, 'reached_top': True}
+[ramp] {'trial': 1, 'ok': False, 'fell': True, 'reason': 'tilt (pelvis_zz=0.45, torso_zz=0.43)', 'max_floor_z_m': 0.32, 'reached_top': False}
+[ramp] {'trial': 2, 'ok': True, 'fell': False, 'reason': '', 'max_floor_z_m': 2.41, 'reached_top': True}
+[flat] {'suite': 'flat_aim_lean', 'ok': True, 'fell': False, 'reason': ''}
+  "wall_s": 56.9
+pre=none       ok=False fell=True tilt (pelvis_zz=0.52, torso_zz=0.35) pelvis=0.295 knee_frac=0.04
+pre=crouch     ok=False fell=True pelvis too low (0.24 m) pelvis=0.238 knee_frac=0.72
+pre=walk       ok=True fell=False  pelvis=0.432 knee_frac=0.69
+pre=strafeR    ok=False fell=True tilt (pelvis_zz=0.56, torso_zz=0.34) pelvis=0.347 knee_frac=0.58
+pre=strafeL    ok=True fell=False  pelvis=0.442 knee_frac=0.71
+pre=crouchrun  ok=True fell=False  pelvis=0.429 knee_frac=0.87
+pre=none       ok=False fell=True pelvis too low (0.24 m) pelvis=0.237 knee_frac=0.63
+pre=walk       ok=True fell=False  pelvis=0.445 knee_frac=0.69
+yaw=+0.0 hd0=+0.16 ok=False tilt (pelvis_zz=0.52, torso_zz=0.35) pelvis=0.295
+yaw=+1.0 hd0=+1.14 ok=True  pelvis=0.426
+yaw=+2.0 hd0=+2.15 ok=False tilt (pelvis_zz=0.66, torso_zz=0.34) pelvis=0.391
+yaw=+2.5 hd0=+2.65 ok=True  pelvis=0.442
+yaw=+3.0 hd0=-3.13 ok=False pelvis too low (0.24 m) pelvis=0.237
+yaw=-3.0 hd0=-2.84 ok=True  pelvis=0.415
+yaw=-2.0 hd0=-1.86 ok=False pelvis too low (0.24 m) pelvis=0.240
+yaw=-1.0 hd0=-0.85 ok=False tilt (pelvis_zz=0.42, torso_zz=0.47) pelvis=0.263

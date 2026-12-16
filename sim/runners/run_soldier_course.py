@@ -242,7 +242,7 @@ def main() -> int:
     keys = (
         "completed", "exit_reason", "fell", "min_pelvis_z_m", "max_abs_qfrc_applied", "max_abs_xfrc_applied",
         "hand_door_max_force_n", "hand_door_max_angle_rad", "foot_door_max_force_n", "foot_door_max_angle_rad",
-        "hand_crate_max_force_n", "max_robot_object_penetration_m", "crate_max_displacement_m", "shots_fired",
+        "hand_crate_max_force_n", "max_robot_object_penetration_m", "max_arm_object_penetration_m", "crate_max_displacement_m", "shots_fired",
         "targets_hit", "waypoints_reached",
         "duration_s", "wall_time_s",
     )

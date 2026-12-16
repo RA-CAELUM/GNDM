@@ -1,0 +1,112 @@
+[
+ {
+  "ok": false,
+  "fell": true,
+  "reason": "tilt (pelvis_zz=0.43, torso_zz=0.45)",
+  "v": 1.97,
+  "pelvis": 0.588,
+  "pelvis_max": 0.609,
+  "knee_after": false,
+  "scen": "crouch_run_turns",
+  "seed": 601
+ },
+ {
+  "ok": true,
+  "fell": false,
+  "reason": "",
+  "v": 1.98,
+  "pelvis": 0.588,
+  "pelvis_max": 0.617,
+  "knee_after": true,
+  "scen": "crouch_run_turns",
+  "seed": 602
+ },
+ {
+  "ok": true,
+  "fell": false,
+  "reason": "",
+  "v": 1.96,
+  "pelvis": 0.588,
+  "pelvis_max": 0.617,
+  "knee_after": true,
+  "scen": "crouch_run_turns",
+  "seed": 603
+ },
+ {
+  "ok": true,
+  "fell": false,
+  "reason": "",
+  "v": 1.98,
+  "pelvis": 0.588,
+  "pelvis_max": 0.618,
+  "knee_after": true,
+  "scen": "crouch_run_turns",
+  "seed": 604
+ },
+ {
+  "ok": true,
+  "fell": false,
+  "reason": "",
+  "v": 1.96,
+  "pelvis": 0.587,
+  "pelvis_max": 0.61,
+  "knee_after": true,
+  "scen": "crouch_run_turns",
+  "seed": 605
+ },
+ {
+  "ok": true,
+  "fell": false,
+  "reason": "",
+  "v": 1.97,
+  "pelvis": 0.588,
+  "pelvis_max": 0.616,
+  "knee_after": true,
+  "scen": "crouch_run_turns",
+  "seed": 606
+ },
+ {
+  "ok": true,
+  "fell": false,
+  "reason": "",
+  "v": 1.96,
+  "pelvis": 0.587,
+  "pelvis_max": 0.616,
+  "knee_after": false,
+  "scen": "crouch_run_turns",
+  "seed": 607
+ },
+ {
+  "ok": true,
+  "fell": false,
+  "reason": "",
+  "v": 1.97,
+  "pelvis": 0.588,
+  "pelvis_max": 0.618,
+  "knee_after": true,
+  "scen": "crouch_run_turns",
+  "seed": 608
+ },
+ {
+  "ok": true,
+  "fell": false,
+  "reason": "",
+  "v": 1.96,
+  "pelvis": 0.588,
+  "pelvis_max": 0.61,
+  "knee_after": true,
+  "scen": "crouch_run_turns",
+  "seed": 609
+ },
+ {
+  "ok": true,
+  "fell": false,
+  "reason": "",
+  "v": 1.96,
+  "pelvis": 0.588,
+  "pelvis_max": 0.615,
+  "knee_after": true,
+  "scen": "crouch_run_turns",
+  "seed": 610
+ }
+]

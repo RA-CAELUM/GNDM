@@ -359,9 +359,9 @@ Map data © OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/
     | Trellis PV tile area | 4,175 m² (tiles inset 1.5 % for gaps) | 4,318 m² |
     | Gap from Voyager's south corner to Endeavor's NE face | 38.4 m | 38.4 m |
 - **SOURCED (published figures):**
-  - Storeys and heights: Endeavor has 2 storeys and a 72 ft (21.95 m) peak. Voyager has 3 storeys plus mezzanines and a 68 ft (20.74 m) peak, with a 30 ft roof undulation.
+  - Storeys and heights: Endeavor has 2 storeys and a 72 ft (21.95 m) peak. Voyager has 3 storeys plus mezzanines and a 68 ft (20.74 m) peak, with a 30 ft roof undulation. The model has only one full upper floor in Voyager, the L2 ring at 5.2 m. The third level exists only as the mountain mezzanine (7.8 m) and summit (10.4 m), not as a full L3 slab.
   - Roof: built on the 72 / 70 ft triangular module grid. Skylights: **245** (Endeavor) and **260** (Voyager), exact counts.
-  - Trellis: 70 ft (21.34 m) high, PV-clad, 3 columns. Two 40 ft round "tree houses" sit under it.
+  - Trellis: 70 ft (21.34 m) high and PV-clad. The 3 columns come from a weak source (a designer portfolio), as the spec notes. Two 40 ft round "tree houses" sit under it.
   - Façade: sloped curtainwall with soffit, on a 12 ft cassette grid.
   - Interior hints: Endeavor's labs "orbit the opaque core". Voyager's labs sit in a terraced central "mountain", with a bar at the summit.
 - **ESTIMATED:**
@@ -380,13 +380,13 @@ Map data © OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/
     - Mountain: two timber stair flights flank a recessed café. An angular balcony projects over the seating area, with planted wings and timber alcoves above. Staggered seat walls and planted ledges break up the two upper tiers. Glass mid-level labs sit on the 5.2 m terrace, the mezzanine is at 7.8 m, and the summit bar is at 10.4 m.
     - L2: a 16 m ring at 5.2 m with two stairs and a bridge onto the mountain terrace.
   - **Data centers (one per building):** 17 × 22 m halls on a 0.15 m raised floor with perforated-tile texture, reached by a 7° ramp from a vestibule behind a **kick-door secured entrance**.
-    - Racks: 4 rows × 8 destructible `lev_rack_*` racks, arranged in cold/hot/cold aisle containment with breakable aisle-end doors, a hot-aisle chimney and cable trays.
+    - Racks: 4 rows × 8 destructible `lev_rack_*` racks, arranged in cold/hot/cold aisle containment, with a hot-aisle chimney and cable trays. Each 1.2 m aisle is open at one end, so a robot can walk in, and closed at the other end by a breakable glass door.
     - Cooling: 6 CRAH units and 8 PDUs. The Voyager hall adds liquid-cooling loops and CDUs.
     - NOC: a glass-walled observation room with a hand door, a video wall and desks.
 - **Omitted:** the two underground parking levels under each building (garage entrances are dark portals only). The footbridge is visual only.
 
 **Levolution (`sim/levolution.py`): destruction that never applies a force.** Destroying something only *removes structure*, either a weld constraint or a static pane's collision. Gravity and MuJoCo contacts do the rest:
-- **Glass (564 `lev_glass_*` panes):** the ground-storey curtain wall (every 12 ft bay), meeting, lab and NOC glass, and the containment doors. One bullet or a hard bump shatters a pane, and bullets then fly through.
+- **Glass (558 `lev_glass_*` panes):** the ground-storey curtain wall (every 12 ft bay), meeting, lab and NOC glass, and the containment end doors. One bullet or a hard bump shatters a pane, and bullets then fly through.
 - **Drywall partitions (38):** the base blows out, then the upper slab drops and topples.
 - **Desks (74) and server racks (64):** the bolts shear and they become loose, pushable cover.
 - **Trellis canopy event:** shoot out 2 of the 3 canted columns (40 hits each) and all 22 PV tiles (70 ft modules) crash 21 m into the park.
@@ -394,16 +394,16 @@ Map data © OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/
 
 Damage comes only from measured sources: `BulletSystem` impacts, and `mj_contactForce` impulses against *dynamic* bodies. `qfrc_applied` and `xfrc_applied` stay `0.0`.
 
-The checked-in scene has 5,404 geoms and 201 welded bodies. The dark window grids, white trellis lattice and curved timber pavilion details are modeled after [NVIDIA’s campus photos](https://nvidianews.nvidia.com/multimedia/santa-clara-headquarters). The lattice and solar strips move with their panels. The gaps between strips are visual only. The trellis collision tiles, café stools and dining tables retain their original solid collision shapes.
+The checked-in scene has 5,398 geoms and 201 welded bodies. The dark window grids, white trellis lattice and curved timber pavilion details are modeled after [NVIDIA’s campus photos](https://nvidianews.nvidia.com/multimedia/santa-clara-headquarters). The lattice and solar strips move with their panels. The gaps between strips are visual only. The trellis collision tiles, café stools and dining tables retain their original solid collision shapes.
 
 The interior and exterior gallery images above show the detailed model. The data center and collapse shots illustrate earlier simulations. Vegetation and shadows are stylized, and the photos do not establish the dimensions or exact positions of interior features.
 
-The generator currently produces 558 glass panes versus 564 in the checked-in scene and changes some slab geometry. Use `python3 sim/mjcf/generate_santa_clara.py --out /tmp/santa-clara.xml` to preview a rebuild without replacing the scene.
+The upper-floor ring slabs stop just inside the sloped curtainwall, so their edges no longer show through the glass. Use `python3 sim/mjcf/generate_santa_clara.py --out /tmp/santa-clara.xml` to preview a rebuild without replacing the scene.
 
 Validation:
 - Run `python3 -m unittest tests.test_santa_clara_terrain` to compare the published and regenerated terrain, check tree heights and outdoor spawns, drop a contact probe on the highest bank, and sample support and headroom across the pavilion decks, balcony and all 130 new treads.
 - **Settle:** 10 s of raw physics; the worst welded body drifts 0.002 mm and the doors stay at 0 rad. Each weld is anchored at its own body, not at the world origin 100+ m away, which keeps it well conditioned.
-- **Levolution:** 2 columns shot → group `trellis` released, all 22 tiles destroyed, mean tile height 21.1 m → 2.0 m. One rack shot loose (weld off). One pane shattered, after which a ray passes through it.
+- **Levolution:** 2 columns shot → group `trellis` released, all 22 tiles destroyed, mean tile height 21.1 m → 2.9 m. One rack shot loose (weld off). One aisle-end glass door shattered, after which a ray passes through it to the wall behind.
 - **Robot smoke:** `run_paintball_sim.py --scene santa-clara --rifle --no-band --headless --max-steps 600` ran once for each of the 9 spawns. Every run exited 0 with `fell=false`, qfrc and xfrc at 0, and 0 cheat-force violations. The `flat` regression run (`--spawn open`, 300 steps) also passed.
 
 ```bash

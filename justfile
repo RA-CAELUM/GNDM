@@ -356,6 +356,52 @@ export-paintball-policy run_dir *args:
         ./scripts/dev.sh exec just export-paintball-policy {{run_dir}} {{args}}; \
     fi
 
+# ---- COMBAT v2 (distinct crouch vs kneel, crouch-run, ~4 m/s sprint) -- v0 recipes/checkpoints untouched ----
+# Fine-tune GNDM-Paintball-Decoupled-G1-v2 warm-started from the deployed v0 checkpoint (model_14000.pt)
+train-paintball-v2 *args:
+    @if [ -f /.dockerenv ]; then \
+        mkdir -p /workspace/training/logs/rsl_rl/gndm_g1_paintball_decoupled_v2/warmstart_v0_14000 && \
+        cp -n /workspace/training/logs/rsl_rl/gndm_g1_paintball_decoupled/2026-12-14_03-48-54/model_14000.pt \
+            /workspace/training/logs/rsl_rl/gndm_g1_paintball_decoupled_v2/warmstart_v0_14000/ ; \
+        LD_LIBRARY_PATH="" WANDB_MODE=disabled \
+        /workspace/.venv_train/bin/python /workspace/training/scripts/train_gndm.py train GNDM-Paintball-Decoupled-G1-v2 \
+            --env.scene.num-envs 1024 --agent.max-iterations 4000 --agent.save-interval 100 --agent.logger tensorboard \
+            --agent.resume True --agent.load-run warmstart_v0_14000 --agent.load-checkpoint model_14000.pt --agent.run-name v2 {{args}}; \
+    else \
+        ./scripts/dev.sh exec just train-paintball-v2 {{args}}; \
+    fi
+
+# Export a v2 checkpoint (`.../model_<iter>.pt` or a run dir / .onnx) to policies/checkpoints/gndm_unified_v2/ + v2 YAML
+export-paintball-v2-policy ckpt sprint="3.5":
+    @if [ -f /.dockerenv ]; then \
+        set -e; src="{{ckpt}}"; \
+        if [ "${src##*.}" = "pt" ]; then \
+            LD_LIBRARY_PATH="" /workspace/.venv_train/bin/python /workspace/training/scripts/export_ckpt_onnx.py "$src" --out /tmp/gndm_v2_export/policy.onnx; \
+            src=/tmp/gndm_v2_export/policy.onnx; \
+        fi; \
+        /workspace/thirdparty/GR00T-WholeBodyControl/.venv_sim/bin/python /workspace/training/scripts/export_to_gndm.py "$src" --v2 \
+            --sprint-lin-vel-x {{sprint}} \
+            --out-dir /workspace/policies/checkpoints/gndm_unified_v2 \
+            --config-out /workspace/sim/configs/gndm_unified_v2_policy_config.yaml; \
+    else \
+        ./scripts/dev.sh exec just export-paintball-v2-policy {{ckpt}} {{sprint}}; \
+    fi
+
+# Launch G1 + M4A1 with the COMBAT v2 policy (Shift sprint ~4 m/s, C crouch / Shift+C crouch-run, K one-knee kneel)
+paintball-unified-v2 scene="flat" spawn="open":
+    @just paintball-rifle-sim {{scene}} {{spawn}} --stair-config /workspace/sim/configs/gndm_unified_v2_policy_config.yaml
+
+#   e.g. `just eval-combat-v2` | `just eval-combat-v2 --suite stance --render-dir /workspace/docs/combat_v2`
+# Headless COMBAT locomotion gate: sprint trials, crouch vs kneel metrics (+ PNGs), stairs, ramp, aim/lean
+eval-combat-v2 *args:
+    @if [ -f /.dockerenv ]; then \
+        cd /workspace && LD_LIBRARY_PATH="" MUJOCO_GL=egl \
+        /workspace/thirdparty/GR00T-WholeBodyControl/.venv_sim/bin/python /workspace/sim/runners/eval_combat_locomotion.py \
+            --config /workspace/sim/configs/gndm_unified_v2_policy_config.yaml {{args}}; \
+    else \
+        ./scripts/dev.sh exec just eval-combat-v2 {{args}}; \
+    fi
+
 # Build ROS 2 packages in src/ using colcon
 colcon-build *args:
     @if [ -f /.dockerenv ]; then \

@@ -1,0 +1,126 @@
+[StairRouter] Loaded onnxruntime policy: gndm_unified/policy.onnx (obs_dim=292, act_dim=12)
+[StairRouter] Loaded 29-DOF General/Athletic policy: gndm_athletic/policy.onnx (obs_dim=286, act_dim=29)
+[StairRouter] Loaded 29-DOF General Soldier KICK skill: gndm_soldier_kick/policy.onnx (obs_dim=104, act_dim=29)
+libEGL warning: pci id for fd 7: 10de:2d58, driver (null)
+
+pci id for fd 8: 10de:2d58, driver (null)
+pci id for fd 9: 10de:2d58, driver (null)
+libEGL warning: egl: failed to create dri2 screen
+libEGL warning: pci id for fd 7: 10de:2d58, driver (null)
+
+pci id for fd 8: 10de:2d58, driver (null)
+pci id for fd 9: 10de:2d58, driver (null)
+libEGL warning: egl: failed to create dri2 screen
+libEGL warning: pci id for fd 7: 10de:2d58, driver (null)
+
+amdgpu: os_same_file_description couldn't determine if two DRM fds reference the same file description.
+If they do, bad things may happen!
+[stance] crouch: {'ok': True, 'fell': False, 'pelvis_m': 0.497, 'right_knee_contact_frac': 0.72, 'left_foot_contact_frac': 0.883, 'right_foot_contact_frac': 0.593, 'torso_pitch_deg': 23.1, 'leg_q': [-1.364, -0.057, -0.076, 1.668, -0.21, -0.051, 0.01, -0.014, -0.045, 1.769, 0.366, -0.276], 'right_knee_z_m': 0.065, 'left_knee_z_m': 0.346}
+[stance] crouch-walk: {'ok': True, 'fell': False, 'fwd_mps': 0.839, 'lat_mps': -0.139, 'pelvis_m': 0.532, 'pelvis_min_m': 0.481}
+[stance] crouch-run: {'ok': True, 'fell': False, 'fwd_mps': 1.675, 'lat_mps': 0.075, 'pelvis_m': 0.745, 'pelvis_min_m': 0.735}
+[stance] crouch-strafe-L: {'ok': True, 'fell': False, 'fwd_mps': 0.111, 'lat_mps': -0.003, 'pelvis_m': 0.518, 'pelvis_min_m': 0.499}
+[stance] crouch-strafe-R: {'ok': True, 'fell': False, 'fwd_mps': 0.05, 'lat_mps': -0.438, 'pelvis_m': 0.492, 'pelvis_min_m': 0.482}
+[stance] kneel: {'ok': True, 'fell': False, 'pelvis_m': 0.486, 'right_knee_contact_frac': 1.0, 'left_foot_contact_frac': 1.0, 'right_foot_contact_frac': 0.988, 'torso_pitch_deg': 28.5, 'leg_q': [-1.426, -0.102, -0.198, 1.55, -0.1, -0.21, 0.278, -0.274, -0.143, 1.58, -0.003, -0.026], 'right_knee_z_m': 0.065, 'left_knee_z_m': 0.344}
+[stance] kneel exit: {'ok': True, 'pelvis_while_moving_out_m': 0.503, 'final_stand_pelvis_m': 0.748, 'reason': ''}
+{
+  "config": "sim/configs/gndm_unified_policy_config.yaml",
+  "backend": "mujoco",
+  "stance": {
+    "suite": "stance",
+    "stand_pelvis_m": 0.739,
+    "crouch_static": {
+      "ok": true,
+      "fell": false,
+      "pelvis_m": 0.497,
+      "right_knee_contact_frac": 0.72,
+      "left_foot_contact_frac": 0.883,
+      "right_foot_contact_frac": 0.593,
+      "torso_pitch_deg": 23.1,
+      "leg_q": [
+        -1.364,
+        -0.057,
+        -0.076,
+        1.668,
+        -0.21,
+        -0.051,
+        0.01,
+        -0.014,
+        -0.045,
+        1.769,
+        0.366,
+        -0.276
+      ],
+      "right_knee_z_m": 0.065,
+      "left_knee_z_m": 0.346
+    },
+    "crouch_walk": {
+      "ok": true,
+      "fell": false,
+      "fwd_mps": 0.839,
+      "lat_mps": -0.139,
+      "pelvis_m": 0.532,
+      "pelvis_min_m": 0.481
+    },
+    "crouch_run": {
+      "ok": true,
+      "fell": false,
+      "fwd_mps": 1.675,
+      "lat_mps": 0.075,
+      "pelvis_m": 0.745,
+      "pelvis_min_m": 0.735
+    },
+    "crouch_strafe_left": {
+      "ok": true,
+      "fell": false,
+      "fwd_mps": 0.111,
+      "lat_mps": -0.003,
+      "pelvis_m": 0.518,
+      "pelvis_min_m": 0.499
+    },
+    "crouch_strafe_right": {
+      "ok": true,
+      "fell": false,
+      "fwd_mps": 0.05,
+      "lat_mps": -0.438,
+      "pelvis_m": 0.492,
+      "pelvis_min_m": 0.482
+    },
+    "kneel_static": {
+      "ok": true,
+      "fell": false,
+      "pelvis_m": 0.486,
+      "right_knee_contact_frac": 1.0,
+      "left_foot_contact_frac": 1.0,
+      "right_foot_contact_frac": 0.988,
+      "torso_pitch_deg": 28.5,
+      "leg_q": [
+        -1.426,
+        -0.102,
+        -0.198,
+        1.55,
+        -0.1,
+        -0.21,
+        0.278,
+        -0.274,
+        -0.143,
+        1.58,
+        -0.003,
+        -0.026
+      ],
+      "right_knee_z_m": 0.065,
+      "left_knee_z_m": 0.344
+    },
+    "kneel_aim_recoil": {
+      "ok": true,
+      "rknee_contact_after": true
+    },
+    "kneel_exit": {
+      "ok": true,
+      "pelvis_while_moving_out_m": 0.503,
+      "final_stand_pelvis_m": 0.748,
+      "reason": ""
+    },
+    "fell": false
+  },
+  "wall_s": 13.5
+}

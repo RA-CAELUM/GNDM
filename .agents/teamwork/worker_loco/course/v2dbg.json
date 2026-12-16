@@ -1,0 +1,171 @@
+{
+  "max_abs_qfrc_applied": 0.0,
+  "max_abs_xfrc_applied": 0.0,
+  "cheat_force_step_violations": 0,
+  "hand_door_max_force_n": 127.6017864745263,
+  "max_robot_object_penetration_m": 0.008422984756439931,
+  "max_robot_object_penetration_pair": "left_hand_fingers_col<->movable_crate_course_01_box@42.67s",
+  "max_arm_object_penetration_m": 0.008422984756439931,
+  "hand_door_impulse_ns": 5.420023815355888,
+  "hand_door_max_angle_rad": 1.7530730512730148,
+  "foot_door_max_force_n": 0.0,
+  "foot_door_impulse_ns": 0.0,
+  "foot_door_max_angle_rad": 0.0,
+  "foot_any_door_max_force_n": 0.0,
+  "hand_crate_max_force_n": 137.53399074876518,
+  "hand_crate_impulse_ns": 25.31559466591223,
+  "crate_max_displacement_m": 2.136879192652142,
+  "min_pelvis_z_m": 0.4735278639319815,
+  "fell": true,
+  "waypoints_reached": [
+    "wp_start",
+    "wp_hand_door",
+    "wp_after_hand_door",
+    "wp_obstacles"
+  ],
+  "shots_fired": 4,
+  "targets_hit": 4,
+  "bullet_impacts": 4,
+  "target_hit_names": [
+    "target_plate_start_01",
+    "target_plate_start_01",
+    "target_plate_start_02",
+    "target_plate_start_02"
+  ],
+  "completed": false,
+  "duration_s": 64.65000000001369,
+  "steps": 12930,
+  "doors": {
+    "door_hand_01": {
+      "is_kick_door": false,
+      "max_abs_angle_rad": 1.7530730512730148,
+      "last_angle_rad": 1.5845420172059077,
+      "hand_max_force_n": 127.6017864745263,
+      "hand_impulse_ns": 5.420023815355888,
+      "foot_max_force_n": 0.0,
+      "foot_impulse_ns": 0.0
+    },
+    "door_kick_01": {
+      "is_kick_door": true,
+      "max_abs_angle_rad": 0.0,
+      "last_angle_rad": 0.0,
+      "hand_max_force_n": 0.0,
+      "hand_impulse_ns": 0.0,
+      "foot_max_force_n": 0.0,
+      "foot_impulse_ns": 0.0
+    }
+  },
+  "crates": {
+    "movable_crate_course_01": {
+      "max_displacement_m": 2.136879192652142,
+      "last_displacement_m": 2.136879192652142,
+      "hand_max_force_n": 137.53399074876518,
+      "hand_impulse_ns": 25.31559466591223
+    }
+  },
+  "scene": "combat_obstacle_course.xml",
+  "exit_code": 3,
+  "exit_reason": "robot fell during CLIMB_CRATES",
+  "elastic_band": false,
+  "seed": 0,
+  "spawn_jitter": 0.0,
+  "wall_time_s": 23.98,
+  "realtime_factor": 2.7,
+  "general_soldier": {
+    "final_stage": "CLIMB_CRATES",
+    "done": false,
+    "failed": false,
+    "fail_reason": "",
+    "kick_attempts": 0,
+    "kick_log": [],
+    "shots_by_stage": {
+      "start": 4
+    },
+    "stages": [
+      {
+        "name": "SETTLE",
+        "t_start": 0.0,
+        "t_end": 1.22,
+        "note": ""
+      },
+      {
+        "name": "ENGAGE_START_TARGETS",
+        "t_start": 1.22,
+        "t_end": 10.28,
+        "note": "2 plates"
+      },
+      {
+        "name": "ADVANCE_TO_HAND_DOOR",
+        "t_start": 10.28,
+        "t_end": 14.64,
+        "note": ""
+      },
+      {
+        "name": "BREACH_HAND_DOOR",
+        "t_start": 14.64,
+        "t_end": 19.34,
+        "note": "COMBAT one-hand physical push"
+      },
+      {
+        "name": "ADVANCE_TO_OBSTACLES",
+        "t_start": 19.34,
+        "t_end": 20.64,
+        "note": "door_hand |q|=1.62 rad"
+      },
+      {
+        "name": "SLING_RIFLE",
+        "t_start": 20.64,
+        "t_end": 21.46,
+        "note": "COMBAT -> GENERAL"
+      },
+      {
+        "name": "HURDLE",
+        "t_start": 21.46,
+        "t_end": 28.66,
+        "note": ""
+      },
+      {
+        "name": "CRATE_APPROACH",
+        "t_start": 28.66,
+        "t_end": 39.72,
+        "note": "flank movable crate"
+      },
+      {
+        "name": "CRATE_FACE",
+        "t_start": 39.72,
+        "t_end": 40.68,
+        "note": ""
+      },
+      {
+        "name": "CRATE_PUSH",
+        "t_start": 40.68,
+        "t_end": 44.9,
+        "note": "GENERAL two-hand physical shove out of the lane (+y)"
+      },
+      {
+        "name": "CRATE_CLEAR",
+        "t_start": 44.9,
+        "t_end": 59.72,
+        "note": "crate shoved 1.34 m (now at y=1.27)"
+      },
+      {
+        "name": "SLING_FOR_CLIMB",
+        "t_start": 59.72,
+        "t_end": 60.52,
+        "note": "COMBAT -> GENERAL"
+      },
+      {
+        "name": "CLIMB_CRATES",
+        "t_start": 60.52,
+        "t_end": null,
+        "note": "2-tier climb + step-down (athletic RL)"
+      }
+    ]
+  },
+  "skills": {
+    "combat": ".agents/teamwork/worker_loco/ckpt_eval/s17400/policy.onnx",
+    "general_athletic": true,
+    "kick": true,
+    "kicks_completed": 0
+  }
+}

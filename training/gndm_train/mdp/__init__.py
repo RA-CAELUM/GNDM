@@ -18,6 +18,15 @@ from .tactical_observations import (
     upper_body_target_rel,
 )
 from .tactical_rewards import (
+    CROUCH_V2_LEG_12_POSE,
+    KNEEL_V2_LEG_12_POSE,
+    crouch_knee_contact,
+    crouch_posture,
+    kneel_torso_upright,
+    sprint_progress,
+    stance_posture_masked_factory,
+    track_lin_vel_adaptive,
+    still_when_commanded,
     action_rate_l2_jump_masked,
     jump_barrier_clearance,
     kneel_ground_contact,
@@ -31,6 +40,15 @@ from .tactical_rewards import (
 )
 
 __all__ = [
+    "CROUCH_V2_LEG_12_POSE",
+    "KNEEL_V2_LEG_12_POSE",
+    "crouch_knee_contact",
+    "crouch_posture",
+    "kneel_torso_upright",
+    "sprint_progress",
+    "stance_posture_masked_factory",
+    "track_lin_vel_adaptive",
+    "still_when_commanded",
     "RifleAimStanceCommand",
     "RifleAimStanceCommandCfg",
     "apply_rifle_recoil_impulse",

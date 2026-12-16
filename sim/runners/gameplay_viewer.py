@@ -641,6 +641,14 @@ def run_gameplay_viewer(
         "policy_started": False,
         "stance": "STAND",
     }
+    # Config-driven crouch height / adjust range (v1 configs: 0.52 m start, 0.45..0.76 m range -> unchanged)
+    _rcfg = getattr(stair_router, "router_cfg", None) or {}
+    _crouch_rng = _rcfg.get("crouch_height_range_m", (0.45, 0.76))
+    crouch_h_lo, crouch_h_hi = float(_crouch_rng[0]), float(_crouch_rng[1])
+    if "crouch_height_m" in _rcfg:
+        state["crouch_height"] = float(_rcfg["crouch_height_m"])
+    # v2: Shift while crouched = crouch-RUN (stay low) instead of standing up to sprint
+    crouch_sprint_keeps_crouch = bool(_rcfg.get("crouch_sprint_keeps_crouch", False))
 
     cam.type = mujoco.mjtCamera.mjCAMERA_FREE
     cam.elevation = math.degrees(state["cam_el"])
@@ -792,10 +800,10 @@ def run_gameplay_viewer(
             state["stance"] = "STAND"
         elif key == glfw.KEY_MINUS:
             state["events"].append("-")
-            state["crouch_height"] = round(max(0.45, state["crouch_height"] - 0.04), 2)
+            state["crouch_height"] = round(max(crouch_h_lo, state["crouch_height"] - 0.04), 2)
         elif key == glfw.KEY_EQUAL:
             state["events"].append("=")
-            state["crouch_height"] = round(min(0.76, state["crouch_height"] + 0.04), 2)
+            state["crouch_height"] = round(min(crouch_h_hi, state["crouch_height"] + 0.04), 2)
         elif key == glfw.KEY_T:
             state["events"].append("t")
             if stair_router is not None:
@@ -1119,9 +1127,13 @@ def run_gameplay_viewer(
 
                 is_moving = (abs(move_x) > 0.05) or (abs(move_y) > 0.05)
                 if state["stance"] == "CROUCH":
-                    target_h = float(stair_router.router_cfg.get("stand_height_m", 0.74)) if (sprint and is_moving) else state["crouch_height"]
+                    target_h = (
+                        float(stair_router.router_cfg.get("stand_height_m", 0.74))
+                        if (sprint and is_moving and not crouch_sprint_keeps_crouch)
+                        else state["crouch_height"]
+                    )
                 elif state["stance"] == "KNEEL":
-                    if sprint and is_moving:
+                    if sprint and is_moving and not crouch_sprint_keeps_crouch:
                         target_h = float(stair_router.router_cfg.get("stand_height_m", 0.74))
                     elif is_moving:
                         # Smoothly lift out of one-knee kneel into tactical crouch-walk while moving!

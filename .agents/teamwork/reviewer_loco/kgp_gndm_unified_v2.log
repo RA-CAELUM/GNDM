@@ -1,0 +1,24 @@
+[StairRouter] Loaded onnxruntime policy: gndm_unified_v2/policy.onnx (obs_dim=292, act_dim=12)
+[StairRouter] Loaded 29-DOF General/Athletic policy: gndm_athletic/policy.onnx (obs_dim=286, act_dim=29)
+[StairRouter] Loaded 29-DOF General Soldier KICK skill: gndm_soldier_kick/policy.onnx (obs_dim=104, act_dim=29)
+{"seed": 20, "fell": false, "reason": "", "drift": 0.245, "dyaw": -39.0, "knee": 0.99}
+[StairRouter] Loaded onnxruntime policy: gndm_unified_v2/policy.onnx (obs_dim=292, act_dim=12)
+[StairRouter] Loaded 29-DOF General/Athletic policy: gndm_athletic/policy.onnx (obs_dim=286, act_dim=29)
+[StairRouter] Loaded 29-DOF General Soldier KICK skill: gndm_soldier_kick/policy.onnx (obs_dim=104, act_dim=29)
+{"seed": 21, "fell": false, "reason": "", "drift": 0.32, "dyaw": -44.1, "knee": 0.95}
+[StairRouter] Loaded onnxruntime policy: gndm_unified_v2/policy.onnx (obs_dim=292, act_dim=12)
+[StairRouter] Loaded 29-DOF General/Athletic policy: gndm_athletic/policy.onnx (obs_dim=286, act_dim=29)
+[StairRouter] Loaded 29-DOF General Soldier KICK skill: gndm_soldier_kick/policy.onnx (obs_dim=104, act_dim=29)
+{"seed": 22, "fell": false, "reason": "", "drift": 0.276, "dyaw": -36.0, "knee": 0.98}
+[StairRouter] Loaded onnxruntime policy: gndm_unified_v2/policy.onnx (obs_dim=292, act_dim=12)
+[StairRouter] Loaded 29-DOF General/Athletic policy: gndm_athletic/policy.onnx (obs_dim=286, act_dim=29)
+[StairRouter] Loaded 29-DOF General Soldier KICK skill: gndm_soldier_kick/policy.onnx (obs_dim=104, act_dim=29)
+{"seed": 23, "fell": false, "reason": "", "drift": 0.39, "dyaw": -38.3, "knee": 0.96}
+[StairRouter] Loaded onnxruntime policy: gndm_unified_v2/policy.onnx (obs_dim=292, act_dim=12)
+[StairRouter] Loaded 29-DOF General/Athletic policy: gndm_athletic/policy.onnx (obs_dim=286, act_dim=29)
+[StairRouter] Loaded 29-DOF General Soldier KICK skill: gndm_soldier_kick/policy.onnx (obs_dim=104, act_dim=29)
+{"seed": 24, "fell": false, "reason": "", "drift": 0.143, "dyaw": -22.3, "knee": 1.0}
+[StairRouter] Loaded onnxruntime policy: gndm_unified_v2/policy.onnx (obs_dim=292, act_dim=12)
+[StairRouter] Loaded 29-DOF General/Athletic policy: gndm_athletic/policy.onnx (obs_dim=286, act_dim=29)
+[StairRouter] Loaded 29-DOF General Soldier KICK skill: gndm_soldier_kick/policy.onnx (obs_dim=104, act_dim=29)
+{"seed": 25, "fell": false, "reason": "", "drift": 0.249, "dyaw": -38.6, "knee": 0.99}

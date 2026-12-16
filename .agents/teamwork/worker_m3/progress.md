@@ -36,3 +36,8 @@ policy ignores small velocity commands and barely strafes/turns in place; COMBAT
       kick target y aimed at door point within trained band
 - [x] CLIMB_CRATES line-up gate 2.5 m before tier 1 (|y|<0.15, |yaw|<0.25), back-off & re-centre (<=3 tries); crate-clear goal capped at the gate
 - [ ] 22-seed batch (multi_f1)
+
+## Fix round 1 - done
+- Final batch h (seeds 1-22, jitter 0.15) 20/22 strict, canonical h c0 PASS; table in scratch/final_table_h.md and handoff.md.
+- Late fixes: HURDLE stuck recovery, KICK_ALIGN learned creep-line offset + straight back-up first + honest fail on pre-kick door unlatch, DRAW_RIFLE stop-before-draw.
+- Tests 141/141 OK; legacy flat/two-level exit 0, zero cheat forces, robot limp/falls without external controller (A/B identical with 6e6f56c policies).

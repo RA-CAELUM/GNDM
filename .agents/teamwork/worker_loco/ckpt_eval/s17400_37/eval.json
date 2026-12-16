@@ -1,0 +1,123 @@
+{
+  "config": ".agents/teamwork/worker_loco/ckpt_eval/s17400_37/config.yaml",
+  "backend": "mujoco",
+  "sprint": {
+    "suite": "sprint",
+    "trials": [
+      {
+        "trial": 0,
+        "start_yaw": 0.861,
+        "transition": "stop",
+        "fell": false,
+        "reason": "",
+        "sprint_mean_mps": 4.032,
+        "sprint_peak_1s_mps": 4.091,
+        "duration_s": 17.5,
+        "turn_err_deg": 0.0
+      },
+      {
+        "trial": 1,
+        "start_yaw": 0.074,
+        "transition": "turn90",
+        "fell": false,
+        "reason": "",
+        "sprint_mean_mps": 4.068,
+        "sprint_peak_1s_mps": 4.12,
+        "duration_s": 17.5,
+        "turn_err_deg": 76.8
+      },
+      {
+        "trial": 2,
+        "start_yaw": -1.498,
+        "transition": "crouch",
+        "fell": false,
+        "reason": "",
+        "sprint_mean_mps": 4.036,
+        "sprint_peak_1s_mps": 4.1,
+        "duration_s": 17.5,
+        "turn_err_deg": 0.0
+      },
+      {
+        "trial": 3,
+        "start_yaw": -2.603,
+        "transition": "decel_walk",
+        "fell": true,
+        "reason": "tilt (pelvis_zz=0.72, torso_zz=0.33)",
+        "sprint_mean_mps": 3.77,
+        "sprint_peak_1s_mps": 3.872,
+        "duration_s": 5.19,
+        "turn_err_deg": 0.0
+      },
+      {
+        "trial": 4,
+        "start_yaw": 2.784,
+        "transition": "turn90_left",
+        "fell": true,
+        "reason": "tilt (pelvis_zz=0.40, torso_zz=0.39)",
+        "sprint_mean_mps": 3.925,
+        "sprint_peak_1s_mps": 4.042,
+        "duration_s": 10.32,
+        "turn_err_deg": 6.7
+      },
+      {
+        "trial": 5,
+        "start_yaw": 1.916,
+        "transition": "stop",
+        "fell": false,
+        "reason": "",
+        "sprint_mean_mps": 3.932,
+        "sprint_peak_1s_mps": 4.026,
+        "duration_s": 17.5,
+        "turn_err_deg": 0.0
+      },
+      {
+        "trial": 6,
+        "start_yaw": 0.24,
+        "transition": "turn90",
+        "fell": false,
+        "reason": "",
+        "sprint_mean_mps": 4.026,
+        "sprint_peak_1s_mps": 4.116,
+        "duration_s": 17.5,
+        "turn_err_deg": 79.9
+      },
+      {
+        "trial": 7,
+        "start_yaw": 0.786,
+        "transition": "crouch",
+        "fell": false,
+        "reason": "",
+        "sprint_mean_mps": 3.916,
+        "sprint_peak_1s_mps": 3.962,
+        "duration_s": 17.5,
+        "turn_err_deg": 0.0
+      },
+      {
+        "trial": 8,
+        "start_yaw": -1.087,
+        "transition": "decel_walk",
+        "fell": false,
+        "reason": "",
+        "sprint_mean_mps": 3.909,
+        "sprint_peak_1s_mps": 3.993,
+        "duration_s": 17.5,
+        "turn_err_deg": 0.0
+      },
+      {
+        "trial": 9,
+        "start_yaw": 2.326,
+        "transition": "turn90_left",
+        "fell": false,
+        "reason": "",
+        "sprint_mean_mps": 4.021,
+        "sprint_peak_1s_mps": 4.071,
+        "duration_s": 17.5,
+        "turn_err_deg": 5.4
+      }
+    ],
+    "falls": 2,
+    "sprint_mean_mps": 3.992,
+    "sprint_peak_mps": 4.12
+  },
+  "wall_s": 28.5
+}

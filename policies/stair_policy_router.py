@@ -806,6 +806,13 @@ class StairPolicyRouter:
         target[1] = float(np.clip(-0.24 * eff_lean + gyro_w_roll * (1.0 - 0.6 * abs(eff_lean)), -0.28, 0.28))
         target[2] = float(np.clip(wp_ratio * total_pitch, -wp_max, wp_max))
         sh_delta = sh_ratio * total_pitch + pitch_bias + gyro_sh_pitch + tuck_sh
+        # v2 tactical crouch: torso pitched forward via waist_pitch, shoulders keep the barrel level
+        # (config `crouch_waist_pitch_rad`; absent/0.0 in v1 configs -> unchanged behaviour)
+        cw_max = float(self.router_cfg.get("crouch_waist_pitch_rad", 0.0))
+        if cw_max > 0.0 and self._stance_height > float(self.router_cfg.get("kneel_max_height_m", 0.45)):
+            depth = float(np.clip((self._stand_h - self._stance_height) / max(self._stand_h - 0.57, 1e-3), 0.0, 1.0))
+            target[2] += cw_max * depth
+            sh_delta -= cw_max * depth
         target[3] = float(np.clip(self.upper_target_17[3] + sh_delta, -2.2, 0.7))   # left_shoulder_pitch
         target[10] = float(np.clip(self.upper_target_17[10] + sh_delta, -2.2, 0.7)) # right_shoulder_pitch
         if tuck_el > 1e-4:
@@ -848,11 +855,29 @@ class StairPolicyRouter:
                 if (sprint and move_x > 0.0)
                 else self.pol_cfg.get("max_lin_vel_x", 0.50)
             )
+            # v2 crouch-run: Shift while crouched keeps the crouch and caps speed at `crouch_run_lin_vel_x`
+            # (key absent in v1 configs -> unchanged behaviour)
+            crouch_run_vx = self.pol_cfg.get("crouch_run_lin_vel_x", None)
+            crouch_running = bool(
+                crouch_run_vx is not None and sprint and move_x > 0.0 and stance_height is not None
+                and float(stance_height) < float(self.router_cfg.get("crouch_max_height_m", 0.70))
+            )
+            if crouch_running:
+                max_vx = float(crouch_run_vx)
+            # v2: the 29-DOF GENERAL/athletic policy keeps its own (v1) command limits while the rifle is slung
+            # (`general_cmd_limits` absent in v1 configs -> unchanged behaviour)
+            gen_lim = self.pol_cfg.get("general_cmd_limits", None)
+            max_vy = float(self.pol_cfg.get("max_lin_vel_y", 0.25))
+            if gen_lim and (self.rifle_slung or self._desired_rifle_slung):
+                crouch_running = False
+                max_vx = float(gen_lim.get("sprint_lin_vel_x", 1.45)) if (sprint and move_x > 0.0) \
+                    else float(self.pol_cfg.get("max_lin_vel_x", 0.50))
+                max_vy = float(gen_lim.get("max_lin_vel_y", max_vy))
             self._raw_move_x = float(np.clip(move_x, -1.0, 1.0))
             self._cmd_target[0] = self._raw_move_x * max_vx
-            self._cmd_target[1] = float(np.clip(move_y, -1.0, 1.0)) * float(self.pol_cfg.get("max_lin_vel_y", 0.25))
+            self._cmd_target[1] = float(np.clip(move_y, -1.0, 1.0)) * max_vy
             self._cmd_target[2] = float(np.clip(turn, -1.0, 1.0)) * float(self.pol_cfg.get("max_ang_vel_z", 0.65))
-            self._sprinting = bool(sprint and move_x > 0.2)
+            self._sprinting = bool(sprint and move_x > 0.2) and not crouch_running
 
             if stance_height is not None:
                 self._stance_height_target = float(np.clip(stance_height, 0.36, 0.78))
@@ -1336,13 +1361,96 @@ class StairPolicyRouter:
                     cmd_tgt[0] = door_cap
                     if self._cmd_vel[0] > door_cap:
                         self._cmd_vel[0] = max(door_cap, self._cmd_vel[0] - 4.5 * sim_dt)
+            idle_hold = self.router_cfg.get("idle_hold", None)
+            if idle_hold:
+                # v2: with no move/turn input, hold the pose where the player let go (closed-loop velocity
+                # commands only -- no external forces). Not while kneeling (trained with zero velocity) or slung.
+                k_max = float(self.router_cfg.get("kneel_max_height_m", 0.45))
+                turning = abs(float(cmd_tgt[2])) >= 1e-3
+                idle = (float(np.max(np.abs(cmd_tgt[:2]))) < 1e-3 and not self.rifle_slung
+                        and self._stance_height_target > k_max and not in_jump_seq
+                        and (self._offhand is None or not self._offhand.is_active))
+                p_xy = mj_data.xpos[self._pelvis_id][:2]
+                R_p = mj_data.xmat[self._pelvis_id].reshape(3, 3)
+                yaw_now = math.atan2(R_p[1, 0], R_p[0, 0])
+                anchor = getattr(self, "_idle_anchor", None)
+                last_xy = getattr(self, "_idle_last_xy", None)
+                speed = 0.0 if last_xy is None else float(np.linalg.norm(p_xy - last_xy)) / max(sim_dt, 1e-6)
+                self._idle_last_xy = np.array(p_xy, dtype=np.float64)
+                if anchor is not None and speed > 0.45 and self._idle_anchor_t < 1.5:
+                    # still coasting out of a run: let the anchor follow instead of walking back
+                    anchor = self._idle_anchor = (float(p_xy[0]), float(p_xy[1]), anchor[2])
+                self._idle_anchor_t = getattr(self, "_idle_anchor_t", 0.0) + sim_dt
+                if not idle:
+                    self._idle_anchor = None
+                else:
+                    if anchor is None and float(np.linalg.norm(self._cmd_vel[:2])) < 0.15:
+                        anchor = self._idle_anchor = (float(p_xy[0]), float(p_xy[1]), yaw_now)
+                        self._idle_anchor_t = 0.0
+                    if anchor is not None and turning:
+                        # turning in place: hold position only; re-anchor the heading to where the turn ends
+                        anchor = self._idle_anchor = (anchor[0], anchor[1], yaw_now)
+                    if anchor is not None:
+                        ex, ey = anchor[0] - float(p_xy[0]), anchor[1] - float(p_xy[1])
+                        c, s = math.cos(yaw_now), math.sin(yaw_now)
+                        bx, by = c * ex + s * ey, -s * ex + c * ey
+                        e_yaw = math.atan2(math.sin(anchor[2] - yaw_now), math.cos(anchor[2] - yaw_now))
+                        v_max = float(idle_hold.get("max_v", 0.35))
+                        kp = float(idle_hold.get("kp_pos", 1.0))
+                        cmd_tgt[0] = float(np.clip(kp * bx, -v_max, v_max))
+                        cmd_tgt[1] = float(np.clip(kp * by, -v_max, v_max))
+                        w_max = float(idle_hold.get("max_wz", 0.5))
+                        if not turning:
+                            cmd_tgt[2] = float(np.clip(float(idle_hold.get("kp_yaw", 1.5)) * e_yaw, -w_max, w_max))
+            turn_k = self.router_cfg.get("sprint_turn_slowdown", None)
+            if turn_k is not None and cmd_tgt[0] > 2.0 and not self.rifle_slung:
+                # v2: hard crosshair turns at full sprint -> shed speed like a human (config-driven, default off);
+                # evaluated on the player's (untrimmed) turn command so left/right are symmetric
+                cmd_tgt[0] = max(2.0, min(cmd_tgt[0], cmd_tgt[0] - float(turn_k) * max(0.0, abs(cmd_tgt[2]) - 0.3)))
+            yaw_trim = self.router_cfg.get("sprint_yaw_trim", None)
+            if yaw_trim is not None and cmd_tgt[0] > 1.5 and not self.rifle_slung:
+                # v2: cancel the checkpoint's small yaw-rate bias at full sprint (config-driven, default off)
+                cmd_tgt[2] += float(yaw_trim) * min(1.0, (cmd_tgt[0] - 1.5) / 2.0)
             diff = cmd_tgt - self._cmd_vel
             self._cmd_vel += np.clip(diff, -slew, slew)
 
             h_alpha = 1.0 - math.exp(-6.0 * sim_dt)
             self._stance_height += h_alpha * (self._stance_height_target - self._stance_height)
+            # v2: the one-knee KNEEL code is a discrete mode (trained as a step), never smoothed through the
+            # untrained gap between the kneel code and the crouch band (config `stance_snap_kneel`, default off)
+            if self.router_cfg.get("stance_snap_kneel", False):
+                k_max = float(self.router_cfg.get("kneel_max_height_m", 0.45))
+                c_min = float(self.router_cfg.get("crouch_min_height_m", 0.54))
+                via_s = float(self.router_cfg.get("kneel_entry_via_crouch_s", 0.0))
+                if self._stance_height_target <= k_max:
+                    # Enter the kneel THROUGH the crouch: from standing, hold the crouch for `via_s` first
+                    t_k = getattr(self, "_kneel_entry_t", None)
+                    if t_k is None:
+                        crouched = self._stance_height < float(self.router_cfg.get("crouch_max_height_m", 0.70))
+                        t_k = via_s if crouched else 0.0
+                    t_k += sim_dt
+                    self._kneel_entry_t = t_k
+                    v_gate = self.router_cfg.get("kneel_entry_max_cmd_speed", None)
+                    if v_gate is not None and float(np.linalg.norm(self._cmd_vel[:2])) > float(v_gate):
+                        # still decelerating: keep holding the crouch until the command has slewed down
+                        t_k = min(t_k, via_s - sim_dt) if via_s > 0.0 else t_k
+                        self._kneel_entry_t = t_k
+                    if t_k < via_s or (v_gate is not None and float(np.linalg.norm(self._cmd_vel[:2])) > float(v_gate)):
+                        c_h = float(self.router_cfg.get("crouch_height_m", 0.57))
+                        self._stance_height = max(c_min, self._stance_height + 2.0 * h_alpha * (c_h - self._stance_height))
+                    else:
+                        self._stance_height = self._stance_height_target
+                else:
+                    self._kneel_entry_t = None
+                    if self._stance_height < c_min:
+                        # Leave the kneel through the crouch band (then smooth toward the new stance)
+                        self._stance_height = c_min
             aim_alpha = 1.0 - math.exp(-16.0 * sim_dt)
-            self._aim_pitch += aim_alpha * (self._aim_pitch_target - self._aim_pitch)
+            aim_p_tgt = self._aim_pitch_target
+            if self._stance_height <= float(self.router_cfg.get("kneel_max_height_m", 0.45)):
+                # v2: trim for the upright one-knee kneel posture (config `kneel_aim_pitch_bias_rad`, default 0)
+                aim_p_tgt += float(self.router_cfg.get("kneel_aim_pitch_bias_rad", 0.0))
+            self._aim_pitch += aim_alpha * (aim_p_tgt - self._aim_pitch)
             self._aim_yaw += aim_alpha * (self._aim_yaw_target - self._aim_yaw)
             lean_alpha = 1.0 - math.exp(-5.5 * sim_dt)
             self._lean += lean_alpha * (self._lean_target - self._lean)

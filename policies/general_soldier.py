@@ -87,9 +87,11 @@ class SoldierConfig:
     stage_timeout_s: float = 45.0
     # KICK_ALIGN may need several back-off/re-approach cycles (~15 s each) with the athletic policy
     kick_align_timeout_s: float = 110.0
-    kick_accept_ey_m: tuple[float, float] = (-0.30, 0.25)  # goal_y - p_y window keeping the strike on the kickplate
-    kick_accept_yaw_rad: float = 0.65
-    max_kick_realigns: int = 8
+    kick_accept_ey_m: tuple[float, float] = (-0.26, 0.25)  # goal_y - p_y window keeping the strike on the kickplate
+    kick_accept_yaw_rad: float = 0.35
+    kick_entry_lane_y: float = -0.05                  # doorway centre line for walking through after the breach
+    kick_creep_yaw_bias: float = 0.15                 # left bias while squaring up (cancels creep drift + stop transient)
+    max_kick_realigns: int = 10
 
 
 @dataclass
@@ -106,6 +108,8 @@ class _CourseMap:
     climb_exit_x: float = 25.0   # +x end of the climb crate's step-down (discovered from course_climb_crate_* geoms)
     climb_tier2_x: tuple[float, float] = (22.5, 23.9)  # x extent of the highest climb tier
     climb_start_x: float = 21.1  # -x edge of the first climb tier
+    hurdle_x: tuple[float, float] = (14.09, 14.31)  # x extent of the hurdle (course_hurdle_* geoms)
+    hurdle_half_y: float = 1.3
 
 
 class GeneralSoldierPolicy:
@@ -143,6 +147,8 @@ class GeneralSoldierPolicy:
         self.fail_reason = ""
         self.kick_attempts = 0
         self.kick_realigns = 0
+        self.crate_reapproaches = 0
+        self.kick_line_off = 0.0  # learned lateral offset of the creep line (compensates per-run creep drift)
         self.kick_log: list[dict[str, float]] = []
         self.shots_by_stage: dict[str, int] = {}
 
@@ -172,8 +178,11 @@ class GeneralSoldierPolicy:
             if n.startswith("wp_"):
                 cm.waypoints[n] = d.site_xpos[sid].copy()
         climb: list[tuple[float, float, float]] = []
+        hurdle: list[tuple[float, float, float]] = []
         for gid in range(m.ngeom):
             n = mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_GEOM, gid) or ""
+            if n.startswith("course_hurdle") and int(m.geom_type[gid]) == int(mujoco.mjtGeom.mjGEOM_BOX):
+                hurdle.append((float(m.geom_pos[gid][0]), float(m.geom_size[gid][0]), float(m.geom_size[gid][1])))
             if n.startswith(("target_plate_", "combat_target_")):
                 (cm.finish_targets if "finish" in n else cm.start_targets).append((n, gid))
             if n.startswith("door_kick") and n.endswith("_kickplate"):
@@ -186,6 +195,9 @@ class GeneralSoldierPolicy:
             x2, hx2, _ = max(climb, key=lambda c: c[2])
             cm.climb_tier2_x = (x2 - hx2, x2 + hx2)
             cm.climb_start_x = min(x - hx for x, hx, _top in climb)
+        if hurdle:
+            cm.hurdle_x = (min(x - hx for x, hx, _ in hurdle), max(x + hx for x, hx, _ in hurdle))
+            cm.hurdle_half_y = max(hy for _x, _hx, hy in hurdle)
         cm.start_targets.sort()
         cm.finish_targets.sort()
         for jid in range(m.njnt):
@@ -367,6 +379,9 @@ class GeneralSoldierPolicy:
         yaw_to_tgt = math.atan2(tgt[1] - p[1], tgt[0] - p[0])
         body_err = _wrap(yaw_to_tgt - yaw)
         self._turn = float(np.clip(1.0 * body_err, -0.5, 0.5)) if abs(body_err) > 0.08 else 0.0
+        if abs(body_err) > 0.25:
+            # legs ignore small yaw-rate commands (deadband): with the waist/arm aim saturated the body must turn
+            self._turn = math.copysign(max(abs(self._turn), 0.6), body_err)
         # Feed-forward aim (measured C-clamp stance barrel bias) + closed-loop barrel-frame trim.
         # Router convention: aim_pitch > 0 points the barrel DOWN, aim_yaw > 0 turns LEFT.
         mz = self.bullets.get_muzzle_frame(d)[0]
@@ -395,7 +410,13 @@ class GeneralSoldierPolicy:
                     f"[GeneralSoldier t={self.t:6.2f}s] FIRE #{sv['shots']} at {name} "
                     f"(aim err yaw={math.degrees(yaw_err):+.2f} deg pitch={math.degrees(pit_err):+.2f} deg)"
                 )
-            if sv["shots"] >= self.cfg.shots_per_target or self.t - sv["t_phase"] > 5.0:
+            if sv["shots"] == 0 and self.t - sv["t_phase"] > 5.0 and sv.get("reaims", 0) < 3:
+                # never got a clean firing solution on this plate: re-aim (keep the integrators) instead of skipping
+                sv["reaims"] = sv.get("reaims", 0) + 1
+                sv["phase"] = "AIM"
+                sv["t_phase"] = self.t
+            elif sv["shots"] >= self.cfg.shots_per_target or self.t - sv["t_phase"] > 5.0:
+                sv["reaims"] = 0
                 sv["idx"] += 1
                 sv["phase"] = "AIM"
                 sv["t_phase"] = self.t
@@ -499,6 +520,36 @@ class GeneralSoldierPolicy:
             a = self._wp("wp_obstacles")
             crate_x = float(d.xpos[self.map.crate_bid][0]) if self.map.crate_bid >= 0 else a[0] + 5.0
             b = np.array([crate_x - 1.6, 0.0])
+            hx0, hx1 = self.map.hurdle_x
+            # (R) recovery: stumbled into the hurdle at an angle / pinned against its end -> walk backward
+            #     (steering back toward the axis), then re-approach centred and square (max 2 retries).
+            ph = self._sv.get("hph", 0)
+            if ph == 1:
+                self._stop()
+                self._face(yaw, float(np.clip(0.5 * p[1], -0.5, 0.5)))  # backing up with yaw<0 moves toward +y
+                self._mx = -0.45
+                if p[0] < hx0 - 1.6 or self.t - self._sv.get("ht", 0.0) > 8.0:
+                    self._sv["hph"] = 2
+                    self._sv["ht"] = self.t
+                return
+            if ph == 2:
+                dist = self._goto(d, np.array([hx0 - 1.0, 0.0]), speed=0.45, tol=0.20)
+                if dist <= 0.25 or self.t - self._sv.get("ht", 0.0) > 10.0:
+                    self._sv["hph"] = 3
+                    self._progress_ref = (self.t, None)
+                return
+            if p[0] < hx1 + 0.3 and not self._check_progress(d, -float(p[0]), window_s=4.0, min_gain=0.10):
+                n_h = self._sv.get("h_retries", 0)
+                if n_h < 2:
+                    self._sv["h_retries"] = n_h + 1
+                    self._sv["hph"] = 1
+                    self._sv["ht"] = self.t
+                    self.stage_t0 = self.t
+                    self.log(f"[GeneralSoldier t={self.t:6.2f}s]    blocked at the hurdle ({p[0]:.2f},{p[1]:+.2f}) "
+                             f"yaw={yaw:+.2f} -> back off & re-approach #{n_h + 1}")
+                    return
+            if ph == 3:
+                a = np.array([hx0 - 1.0, 0.0])
             rem = self._follow_line(d, a, b, speed=cfg.walk_speed, stop_dist=0.10)
             if rem < 0.25:
                 self._set_stage("CRATE_APPROACH", "flank movable crate")
@@ -530,9 +581,21 @@ class GeneralSoldierPolicy:
             ex, ey, yerr = self._hold_pose(d, goal, math.pi / 2.0, max_v=0.25, min_v=0.25)
             if ex < 0.0:
                 self._mx = 0.0  # COMBAT cannot walk backward; being closer to the crate is fine (we push next)
+            if abs(yerr) > 0.30:
+                # big re-orientation: turn a little more gently (full-rate spins next to the crate tripped it once)
+                self._turn = float(np.clip(self._turn, -0.8, 0.8))
             # facing the crate (+y), centred on it along x, and still on the -y side of it
             ok = abs(yerr) < 0.10 and abs(ey) < 0.32 and p[1] < c[1] - self.map.crate_half_y - 0.25
             self._sv["ok_t"] = (self._sv.get("ok_t", 0.0) + 0.02) if ok else 0.0
+            too_close = p[1] > c[1] - self.map.crate_half_y - 0.45
+            if self._sv["ok_t"] <= 0.3 and (self._stage_time() > 10.0 or (too_close and abs(ey) >= 0.32)) \
+                    and self.crate_reapproaches < 3:
+                # COMBAT strafes poorly: if the lateral offset will not close (or we crept up to the crate
+                # off-centre), go around again via the flanking approach instead of stalling here
+                self.crate_reapproaches += 1
+                self._set_stage("CRATE_APPROACH", f"re-approach #{self.crate_reapproaches} (ey={ey:+.2f})")
+                self._sv["redo"] = True
+                return
             if self._sv["ok_t"] > 0.3:
                 self._sv_crate_y0 = float(c[1])
                 self._set_stage("CRATE_PUSH", "GENERAL two-hand physical shove out of the lane (+y)")
@@ -597,7 +660,10 @@ class GeneralSoldierPolicy:
                     self._sv["reached"] = self.t
                 return
             ex, ey, yerr = self._hold_pose(d, self._sv["goal"], 0.0, max_v=0.3)
-            if abs(yerr) < 0.08 and abs(ey) < 0.20:
+            if ex < 0.0:
+                self._mx = 0.0  # COMBAT cannot walk backward
+            # loose hand-off: CLIMB_CRATES runs its own centring line-up gate (GENERAL) before the sprint
+            if (abs(yerr) < 0.08 and abs(ey) < 0.20) or (abs(yerr) < 0.15 and self.t - self._sv["reached"] > 6.0):
                 self._set_stage("SLING_FOR_CLIMB", "COMBAT -> GENERAL")
             return
 
@@ -682,8 +748,9 @@ class GeneralSoldierPolicy:
                 x_t2 = self.map.climb_tier2_x[0]
                 if x_t2 + cfg.climb_yaw_ff_window[0] <= p[0] <= x_t2 + cfg.climb_yaw_ff_window[1]:
                     # feed-forward: the athletic step-up onto the 0.76 m tier kicks the pelvis ~+0.5-1.1 rad
-                    # to the left, so line up pointing slightly right on tier 1
-                    hdg += cfg.climb_yaw_ff
+                    # to the left, so line up pointing slightly right on tier 1 -- faded out once the robot has
+                    # already drifted right of the axis (otherwise it walks off the right edge of the 2.4 m stack)
+                    hdg += cfg.climb_yaw_ff * float(np.clip(1.0 + p[1] / 0.35, 0.0, 1.0))
                 err = _wrap(hdg - yaw)
                 self._my = 0.0
                 if abs(err) < 0.6:
@@ -717,13 +784,34 @@ class GeneralSoldierPolicy:
             goal = np.array([face_x + cfg.kick_target_depth_m - cfg.kick_standoff_m, cfg.kick_door_point_y - cfg.kick_target_lat_m])
             entry = np.array([max(goal[0] - 1.4, self.map.climb_exit_x + 0.6), goal[1]])
             ph = self._sv.get("ph", 0)
+            if self.kick_attempts == 0 and abs(float(d.qpos[self.map.kick_door_qadr])) > 0.35:
+                # never fake a breach: an incidental (non-kick) contact unlatched the door -> honest failure
+                self._fail("kick door unlatched by incidental contact before any kick")
+                return
             if ph == 3:
                 # retreat: walk backward (the athletic policy backs up fine) holding heading 0, then retry
                 self._stop()
                 self._face(yaw, 0.0)
                 self._mx = -0.40
-                if p[0] < entry[0] - 0.3 or p[0] < self.map.climb_exit_x + 0.3:
+                # back off further the larger the lateral offset, so the car-like re-approach (which needs room
+                # to turn while walking) does not overshoot the entry point again and loop
+                lat = abs(p[1] - goal[1])
+                back_x = entry[0] - 0.3 - 0.8 * max(0.0, lat - 0.30)
+                floor_x = self.map.climb_exit_x + 0.45 if abs(p[1]) < 1.4 else self.map.climb_exit_x - 1.5
+                t3 = self._sv.setdefault("t3", self.t)
+                if p[0] < max(back_x, floor_x) or self.t - t3 > 8.0:  # (heels may touch the step-down crate)
                     self._sv["ph"] = 0
+                    self._sv.pop("t3", None)
+                return
+            if ph == 5:
+                # short backward walk while turning back square to the door (yaw-only correction), then creep in
+                self._stop()
+                if self.t - self._sv.get("t5", self.t) > 1.0:  # straight back first: turning next to the door
+                    self._turn = float(np.clip(3.0 * _wrap(cfg.kick_creep_yaw_bias - yaw), -1.0, 1.0))  # swings an arm into it
+                self._mx = -0.40
+                back = self._sv.get("back5", 0.9)
+                if self.t - self._sv.get("t5", self.t) > 1.5 + 3.0 * back or p[0] < goal[0] - back:
+                    self._sv["ph"] = 1
                 return
             if ph == 0:
                 if abs(p[1] - goal[1]) < 0.30 and p[0] < goal[0] - 0.30 and abs(_wrap(-yaw)) < 0.8:
@@ -743,12 +831,18 @@ class GeneralSoldierPolicy:
                     self._sv["ph"] = 1
                 return
             if ph == 1:
-                a = np.array([entry[0] - 0.6, goal[1]])
-                rem = self._follow_line(d, a, goal, speed=0.30, stop_dist=0.05)
+                # creep line = strike line shifted by the lateral offset learned from previous stops (the slow
+                # athletic creep has a run-dependent sideways drift that heading control alone does not remove)
+                line_y = goal[1] + self.kick_line_off
+                a = np.array([entry[0] - 0.6, line_y])
+                rem = self._follow_line(d, a, np.array([goal[0], line_y]), speed=0.30, stop_dist=0.05)
                 if rem > 0.05:
                     if rem < 0.45:
-                        # last ~0.45 m: square up to the door, keeping only a small lateral correction
-                        self._face(yaw, float(np.clip(0.8 * (goal[1] - p[1]), -0.15, 0.15)))
+                        # last ~0.45 m: square up to the door, keeping only a small lateral correction. The slow
+                        # athletic creep drifts right and the stop transient adds ~-0.2 rad, so steer hard with a
+                        # small left bias (kicks at |yaw| > ~0.35 rad only graze the kickplate).
+                        des = float(np.clip(0.8 * (line_y - p[1]), -0.15, 0.15)) + cfg.kick_creep_yaw_bias
+                        self._turn = float(np.clip(3.0 * _wrap(des - yaw), -1.0, 1.0))
                     self._mx = max(self._mx, 0.20)  # deadband compensation; keep walking while squaring up
                     return
                 self._sv["ph"] = 2
@@ -760,6 +854,20 @@ class GeneralSoldierPolicy:
                 return
             ex_w, ey_w = float(goal[0] - p[0]), float(goal[1] - p[1])
             lat_ok = cfg.kick_accept_ey_m[0] <= ey_w <= cfg.kick_accept_ey_m[1]
+            if not lat_ok:
+                # learn from the miss: shift the next creep line by most of the observed lateral error
+                self.kick_line_off = float(np.clip(self.kick_line_off + 0.7 * ey_w, -0.35, 0.35))
+            lat_near = cfg.kick_accept_ey_m[0] - 0.15 <= ey_w <= cfg.kick_accept_ey_m[1] + 0.15
+            if lat_near and (not lat_ok or abs(_wrap(-yaw)) > cfg.kick_accept_yaw_rad) \
+                    and self.kick_realigns < cfg.max_kick_realigns and self._sv.get("n5", 0) < 3:
+                self._sv["n5"] = self._sv.get("n5", 0) + 1
+                # lateral near-miss: back up further so the line-following creep has room to fix it
+                self._sv["back5"] = 0.9 if lat_ok else 1.5
+                self.kick_realigns += 1
+                self.log(f"[GeneralSoldier t={self.t:6.2f}s]    kick stance slightly off (ey={ey_w:+.2f} yaw={yaw:+.2f}) -> short back-up & re-square #{self.kick_realigns}")
+                self._sv["ph"] = 5
+                self._sv["t5"] = self.t
+                return
             if ((not lat_ok) or abs(_wrap(-yaw)) > cfg.kick_accept_yaw_rad) and self.kick_realigns < cfg.max_kick_realigns:
                 self.kick_realigns += 1
                 self.log(f"[GeneralSoldier t={self.t:6.2f}s]    kick stance off (ex={ex_w:+.2f} ey={ey_w:+.2f} yaw={yaw:+.2f}) -> back off & re-approach #{self.kick_realigns}")
@@ -807,10 +915,32 @@ class GeneralSoldierPolicy:
             return
 
         if st == "ENTER_KICK_DOOR":
-            a = self._sv.setdefault("a", np.array([p[0], -0.25]))
-            b = np.array([self._wp("wp_after_kick_door")[0], -0.25])
+            # walk through the middle of the doorway (jamb/stop at y~-0.66, hinge at y~+0.74)
+            lane_y = cfg.kick_entry_lane_y
+            if self._sv.get("unjam_t") is not None:
+                # jammed on the jamb: walk straight back a little, then re-enter on the lane
+                self._stop()
+                self._face(yaw, 0.0)
+                self._mx = -0.40
+                if self.t - self._sv["unjam_t"] > 2.0:
+                    self._sv.pop("unjam_t")
+                    self._sv["a"] = np.array([p[0] - 1.0, lane_y])
+                    self._progress_ref = (self.t, None)
+                return
+            a = self._sv.setdefault("a", np.array([p[0] - 1.0, lane_y]))
+            b = np.array([self._wp("wp_after_kick_door")[0], lane_y])
             rem = self._follow_line(d, a, b, speed=0.55, stop_dist=0.10)
             if not self._check_progress(d, rem, window_s=10.0, min_gain=0.10):
+                q_now = abs(float(d.qpos[self.map.kick_door_qadr]))
+                if q_now > 0.9 and self._sv.get("unjams", 0) < 2:
+                    self._sv["unjams"] = self._sv.get("unjams", 0) + 1
+                    self._sv["unjam_t"] = self.t
+                    return
+                if self.kick_attempts < cfg.max_kick_attempts:
+                    # door only partly breached and blocking the way: back off and kick it again
+                    self._set_stage("KICK_ALIGN", f"entry blocked, re-kick (|q|={abs(float(d.qpos[self.map.kick_door_qadr])):.2f} rad)")
+                    self._sv["ph"] = 3
+                    return
                 self._fail("kick door entry stalled")
                 return
             if rem < 0.30:
@@ -832,9 +962,13 @@ class GeneralSoldierPolicy:
         if st == "DRAW_RIFLE":
             self._stop()
             self._face(yaw, 0.0)
-            if self._stage_time() < 0.05:
+            # come to a stop on the platform first (GENERAL -> COMBAT hand-over while still walking at ~0.6 m/s
+            # with a heading correction toppled the robot once), then draw
+            if 0.8 <= self._stage_time() and not self._sv.get("drawn", False):
+                self._sv["drawn"] = True
                 r.set_rifle_slung(False)
-            if r.combat_mode_ready and self._stage_time() > 1.2 and (r.rifle_two_hand_ready or self._stage_time() > 5.0):
+            if self._sv.get("drawn", False) and r.combat_mode_ready and self._stage_time() > 2.0 \
+                    and (r.rifle_two_hand_ready or self._stage_time() > 5.8):
                 self._set_stage("ENGAGE_FINISH_TARGETS", f"{len(self.map.finish_targets)} plates")
             return
 

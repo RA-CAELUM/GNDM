@@ -72,6 +72,7 @@ def track_kneel_pose(
     std_fine: float = 0.35,
     std_coarse: float = 0.90,
     command_name: str = "rifle_aim",
+    ref_pose: tuple[float, ...] | None = None,
     asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG,
 ) -> torch.Tensor:
     """Reward the asymmetric 3-point right-knee-down tactical kneeling pose when kneeling is commanded.
@@ -86,7 +87,7 @@ def track_kneel_pose(
     is_kneel = term.is_kneel.float()
     if not hasattr(robot, "_gndm_kneel_pose_12"):
         robot._gndm_kneel_pose_12 = torch.tensor(  # type: ignore[attr-defined]
-            KNEEL_LEG_12_POSE, dtype=torch.float32, device=env.device
+            ref_pose if ref_pose is not None else KNEEL_LEG_12_POSE, dtype=torch.float32, device=env.device
         ).unsqueeze(0)
     q_legs = robot.data.joint_pos[:, :12]
     # Strict asymmetry factor: 0.0 for symmetric squat (Rhp == Lhp), 1.0 for true one-knee kneel (Rhp - Lhp >= 1.4 rad)
@@ -364,3 +365,206 @@ def action_rate_l2_jump_masked(
     if isinstance(term, RifleAimStanceCommand):
         pen = pen * (1.0 - 0.85 * term.jump_cmd[:, 0])
     return pen
+
+
+# ==================================================================================================
+# v2 (GNDM-Paintball-Decoupled-G1-v2): distinct CROUCH vs KNEEL, high-speed SPRINT
+# ==================================================================================================
+# Low one-knee firing kneel solved by FK on the deployment G1+M4A1 model (pelvis 0.43 m upright):
+#   left shin vertical with flat sole forward, right thigh ~39 deg back, right shank on the ground.
+KNEEL_V2_LEG_12_POSE: tuple[float, ...] = (
+    -1.646, 0.00, 0.00, 1.659, -0.014, 0.00,
+    +0.678, 0.00, 0.00, 0.995, +0.40, 0.00,
+)
+# Symmetric planted-feet tactical crouch (pelvis 0.57 m, pelvis pitched ~13 deg forward, knees clear).
+CROUCH_V2_LEG_12_POSE: tuple[float, ...] = (
+    -1.29, 0.00, 0.00, 1.68, -0.59, 0.00,
+    -1.29, 0.00, 0.00, 1.68, -0.59, 0.00,
+)
+
+
+def _body_pitch(robot: Entity, body_name: str) -> torch.Tensor:
+    """Forward pitch (+ = nose down) of a body from its world quaternion (w, x, y, z)."""
+    key = f"_gndm_bid_{body_name}"
+    if not hasattr(robot, key):
+        ids, _ = robot.find_bodies([body_name])
+        setattr(robot, key, ids[0] if ids else 0)
+    q = robot.data.body_link_quat_w[:, getattr(robot, key), :]
+    w, x, y, z = q[:, 0], q[:, 1], q[:, 2], q[:, 3]
+    # R[2,0] = 2(xz - wy), R[2,2] = 1 - 2(x^2 + y^2); pitch = atan2(-R20, R22)
+    r20 = 2.0 * (x * z - w * y)
+    r22 = 1.0 - 2.0 * (x * x + y * y)
+    return torch.atan2(-r20, r22)
+
+
+def _crouch_mask(env: ManagerBasedRlEnv, command_name: str, stand_min_height: float) -> tuple[torch.Tensor, torch.Tensor]:
+    term = env.command_manager.get_term(command_name)
+    assert isinstance(term, RifleAimStanceCommand)
+    h = term.command[:, 0]
+    crouch = (h < stand_min_height) & (~term.is_kneel) & (term.jump_cmd[:, 0] < 0.5)
+    depth = torch.clamp((term.cfg.nominal_stand_height - h) / max(term.cfg.nominal_stand_height - 0.57, 1e-3), 0.0, 1.0)
+    return crouch.float(), depth
+
+
+def _contact_found(env: ManagerBasedRlEnv, sensor_name: str) -> torch.Tensor:
+    if sensor_name in env.scene.sensors:
+        s = env.scene[sensor_name]
+        assert isinstance(s, ContactSensor)
+        if s.data.found is not None:
+            return (s.data.found.reshape(env.num_envs, -1).sum(dim=-1) > 0).float()
+    return torch.zeros(env.num_envs, device=env.device)
+
+
+def crouch_posture(
+    env: ManagerBasedRlEnv,
+    command_name: str = "rifle_aim",
+    twist_command_name: str = "twist",
+    ref_pose: tuple[float, ...] = CROUCH_V2_LEG_12_POSE,
+    pose_std: float = 0.45,
+    torso_pitch_base: float = 0.06,
+    torso_pitch_per_depth: float = 0.26,
+    torso_pitch_std: float = 0.14,
+    stand_min_height: float = 0.70,
+    feet_sensor_name: str = "feet_ground_contact",
+    asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG,
+) -> torch.Tensor:
+    """Tactical CROUCH shaping: symmetric bent-knee pose + planted feet when static, torso pitched forward."""
+    robot: Entity = env.scene[asset_cfg.name]
+    crouch, depth = _crouch_mask(env, command_name, stand_min_height)
+    cmd = env.command_manager.get_command(twist_command_name)
+    assert cmd is not None
+    speed = torch.norm(cmd[:, :2], dim=1)
+    static = (speed < 0.25).float()
+    if not hasattr(robot, "_gndm_crouch_pose_12"):
+        robot._gndm_crouch_pose_12 = torch.tensor(ref_pose, dtype=torch.float32, device=env.device).unsqueeze(0)  # type: ignore[attr-defined]
+    q = robot.data.joint_pos[:, :12]
+    mse = torch.mean(torch.square(q - robot._gndm_crouch_pose_12), dim=1)  # type: ignore[attr-defined]
+    r_pose = torch.exp(-mse / (pose_std * pose_std))
+    # Symmetry of hip pitch / knee when static (a crouch is NOT a one-knee kneel)
+    sym = torch.exp(-(torch.square(q[:, 0] - q[:, 6]) + torch.square(q[:, 3] - q[:, 9])) / (0.25 * 0.25))
+    tp = _body_pitch(robot, "torso_link")
+    tgt = torso_pitch_base + torso_pitch_per_depth * depth
+    r_torso = torch.exp(-torch.square(tp - tgt) / (torso_pitch_std * torso_pitch_std))
+    feet = torch.zeros(env.num_envs, device=env.device)
+    if feet_sensor_name in env.scene.sensors:
+        fs = env.scene[feet_sensor_name]
+        assert isinstance(fs, ContactSensor)
+        if fs.data.found is not None:
+            feet = (fs.data.found > 0).float().mean(dim=-1)
+    r = static * (0.35 * r_pose + 0.20 * sym + 0.20 * feet) + 0.25 * r_torso
+    return r * crouch
+
+
+def crouch_knee_contact(
+    env: ManagerBasedRlEnv,
+    command_name: str = "rifle_aim",
+    knee_sensor_names: tuple[str, ...] = ("right_knee_ground_contact", "left_knee_ground_contact"),
+    stand_min_height: float = 0.70,
+) -> torch.Tensor:
+    """1.0 when a shank/knee touches the ground while CROUCH (or STAND) is commanded (use a negative weight)."""
+    term = env.command_manager.get_term(command_name)
+    assert isinstance(term, RifleAimStanceCommand)
+    not_kneel = (~term.is_kneel).float()
+    hit = torch.zeros(env.num_envs, device=env.device)
+    for n in knee_sensor_names:
+        hit = torch.maximum(hit, _contact_found(env, n))
+    return hit * not_kneel
+
+
+def kneel_torso_upright(
+    env: ManagerBasedRlEnv,
+    command_name: str = "rifle_aim",
+    target_pitch: float = 0.08,
+    std: float = 0.15,
+    asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG,
+) -> torch.Tensor:
+    """Upright firing torso while kneeling (stable aiming / recoil absorption)."""
+    robot: Entity = env.scene[asset_cfg.name]
+    term = env.command_manager.get_term(command_name)
+    assert isinstance(term, RifleAimStanceCommand)
+    tp = _body_pitch(robot, "torso_link")
+    return torch.exp(-torch.square(tp - target_pitch) / (std * std)) * term.is_kneel.float()
+
+
+def track_lin_vel_adaptive(
+    env: ManagerBasedRlEnv,
+    std: float = 0.45,
+    std_per_mps: float = 0.10,
+    command_name: str = "twist",
+    asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG,
+) -> torch.Tensor:
+    """Linear-velocity tracking whose tolerance widens with commanded speed (sprints up to ~4 m/s)."""
+    asset: Entity = env.scene[asset_cfg.name]
+    command = env.command_manager.get_command(command_name)
+    assert command is not None
+    actual = asset.data.root_link_lin_vel_b
+    xy_error = torch.sum(torch.square(command[:, :2] - actual[:, :2]), dim=1)
+    z_error = torch.square(actual[:, 2])
+    s = std + std_per_mps * torch.norm(command[:, :2], dim=1)
+    return torch.exp(-(xy_error + z_error) / (s * s))
+
+
+def sprint_progress(
+    env: ManagerBasedRlEnv,
+    command_name: str = "rifle_aim",
+    twist_command_name: str = "twist",
+    asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG,
+) -> torch.Tensor:
+    """Dense forward-speed ratio clamp(v_x / cmd_x, 0, 1) for sprint / crouch-run envs (non-saturating gradient)."""
+    asset: Entity = env.scene[asset_cfg.name]
+    term = env.command_manager.get_term(command_name)
+    assert isinstance(term, RifleAimStanceCommand)
+    cmd = env.command_manager.get_command(twist_command_name)
+    assert cmd is not None
+    vx = asset.data.root_link_lin_vel_b[:, 0]
+    cx = torch.clamp(cmd[:, 0], min=0.5)
+    ratio = torch.clamp(vx / cx, 0.0, 1.1)
+    ratio = torch.where(ratio > 1.0, 2.0 - ratio, ratio)  # gentle cap: overshoot is not rewarded
+    mode = (term.is_sprint | term.is_crouch_run).float()
+    return ratio * mode
+
+
+def stance_posture_masked_factory():
+    """Return a `variable_posture` subclass that only applies to standing (non-crouch, non-kneel) envs."""
+    from mjlab.tasks.velocity.mdp.rewards import variable_posture
+
+    class StandingPostureMasked(variable_posture):  # type: ignore[misc, valid-type]
+        def __call__(self, env, *args, stance_command_name: str = "rifle_aim", stand_min_height: float = 0.70, **kwargs):
+            r = super().__call__(env, *args, **kwargs)
+            term = env.command_manager.get_term(stance_command_name)
+            if isinstance(term, RifleAimStanceCommand):
+                stand = ((term.command[:, 0] >= stand_min_height) & (~term.is_kneel)) | (term.jump_cmd[:, 0] > 0.5)
+                r = r * stand.float()
+            return r
+
+    return StandingPostureMasked
+
+
+def still_when_commanded(
+    env: ManagerBasedRlEnv,
+    command_name: str = "rifle_aim",
+    twist_command_name: str = "twist",
+    lin_deadband: float = 0.05,
+    yaw_deadband: float = 0.05,
+    kneel_scale: float = 2.0,
+    yaw_weight: float = 0.6,
+    asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG,
+) -> torch.Tensor:
+    """Penalty (positive value, use a negative weight) on base creep / spin when the command asks to stay put.
+
+    * linear part: |v_xy|^2 on envs whose commanded vx/vy is ~0 (idle, static crouch, turn-in-place, kneel)
+    * yaw part: wz^2 on envs whose commanded yaw rate is also ~0
+    Kneeling envs are scaled by `kneel_scale` (the knee must not slide / pivot while aiming + absorbing recoil).
+    """
+    asset: Entity = env.scene[asset_cfg.name]
+    cmd = env.command_manager.get_command(twist_command_name)
+    assert cmd is not None
+    v = asset.data.root_link_lin_vel_b
+    w = asset.data.root_link_ang_vel_b
+    lin_idle = torch.norm(cmd[:, :2], dim=1) < lin_deadband
+    yaw_idle = lin_idle & (torch.abs(cmd[:, 2]) < yaw_deadband)
+    pen = lin_idle.float() * torch.sum(torch.square(v[:, :2]), dim=1) + yaw_weight * yaw_idle.float() * torch.square(w[:, 2])
+    term = env.command_manager.get_term(command_name)
+    if isinstance(term, RifleAimStanceCommand):
+        pen = pen * torch.where(term.is_kneel, kneel_scale, 1.0)
+    return torch.clamp(pen, max=4.0)

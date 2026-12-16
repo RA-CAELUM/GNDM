@@ -1,0 +1,50 @@
+[
+ {
+  "seed": 20,
+  "fell": false,
+  "reason": "",
+  "drift": 0.06,
+  "dyaw": -11.2,
+  "knee": 0.89
+ },
+ {
+  "seed": 21,
+  "fell": false,
+  "reason": "",
+  "drift": 0.071,
+  "dyaw": -21.5,
+  "knee": 0.76
+ },
+ {
+  "seed": 22,
+  "fell": false,
+  "reason": "",
+  "drift": 0.033,
+  "dyaw": -19.9,
+  "knee": 0.78
+ },
+ {
+  "seed": 23,
+  "fell": true,
+  "reason": "tilt (pelvis_zz=0.48, torso_zz=0.26)",
+  "drift": 0.38,
+  "dyaw": -22.4,
+  "knee": 0.61
+ },
+ {
+  "seed": 24,
+  "fell": true,
+  "reason": "pelvis too low (0.24 m)",
+  "drift": 0.396,
+  "dyaw": -15.2,
+  "knee": 0.74
+ },
+ {
+  "seed": 25,
+  "fell": true,
+  "reason": "tilt (pelvis_zz=0.63, torso_zz=0.33)",
+  "drift": 0.512,
+  "dyaw": -25.7,
+  "knee": 0.73
+ }
+]

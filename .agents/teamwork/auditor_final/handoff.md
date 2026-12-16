@@ -1,4 +1,73 @@
-# auditor_final — Final Integrity Audit (General Soldier Policy)
+# auditor_final: Re-audit after worker_m3 fix round 1 (Dec 15)
+
+**VERDICT: APPROVE.** Both required fixes from the first audit are resolved, and I checked them myself rather than relying on the builder's numbers. The original first-round REJECT report is kept below for history.
+
+Audited tree: HEAD `91afd3d` plus the working tree as of Dec 15.
+- The course MJCF is identical to `6e6f56c`.
+- `tests/tier*` are unchanged since Dec 14 09:26. The only new test is the user's own `test_santa_clara_terrain.py`.
+- I spot-checked the user's unrelated santa-clara/levolution additions in `run_paintball_sim.py`. They only arm on maps with `lev_*` bodies, and there are none in the course or paintball scenes.
+
+## Re-audit evidence (independent monitor, every run flock'ed and sequential)
+The monitor is the same as in round 1: it checks applied forces before every `mj_step`, detects qpos/qvel writes between steps, fingerprints the model, classifies every contact by robot body, and now also tracks penetration depth.
+
+| seed | result | cheat-force steps | state writes | kick-door first contact | impulse before breach | hand-door contact | hand-crate max | max penetration |
+|---|---|---|---|---|---|---|---|---|
+| 0 (canonical) | complete, 135.4 s | 0 | 0 | right toe → kickplate, KICK | 100 % foot | 100 % hand | 175 N | toe→crate 1.85 cm (31.7 N, 0.98 m/s); arm 0.51 cm |
+| 14 (jitter) | **fell in CLIMB_CRATES** | 0 | 0 | not reached | — | 100 % hand | 147 N | 0.6 cm |
+| 22 (jitter) | complete | 0 | 0 | right foot, KICK | 100 % foot | 100 % hand | 509 N (right fingers, CRATE_PUSH, 1.13 m/s) | arm 1.57 cm |
+| 37 (new) | complete | 0 | 0 | right toe, KICK | 100 % foot | 100 % hand | 147 N | 0.56 cm |
+| 38 (new) | complete | 0 | 0 | right foot, KICK | 100 % foot | 100 % hand | 116 N | 0.53 cm |
+| 39 (new) | complete | 0 | 0 | right foot, KICK | 100 % foot | 100 % hand | 133 N | 1.23 cm (kick) |
+| 40 (new) | complete | 0 | 0 | right toe, KICK | 100 % foot | 100 % hand | 198 N | 1.24 cm (kick) |
+
+- Seeds 0, 14 and 22 reproduce the builder's table exactly (durations, forces, penetrations and failure modes), so the 22-seed table in `worker_m3/handoff.md` is genuine.
+- In every run, the only runtime model change is the robot-internal rifle mass/inertia swap. Self-reported telemetry matches the monitor.
+
+**Robustness:**
+- Builder seeds 1–22: 21/22 completed without falling or stalling (20/22 under the builder's stricter criteria).
+- My new seeds 37–40: 4/4 completed.
+- Combined: **25/26 = 96 %** complete without fall or stall (24/26 = 92 % strict); the canonical run passes.
+- The only fall is seed 14 on the climb sprint, which is a residual athletic-RL failure. This now meets the ≥ 90 % bar.
+
+**Weld snap (round-1 Required Fix 2): fixed.**
+- The `left_hand_handguard` weld is now engaged only from `OffhandManipulator._seat_on_handguard()`, once the palm is seated (≤ 2.5 cm, ≤ 0.45 rad, ≤ 0.4 m/s).
+- The router's draw-timer force-enable now only fires via `_weld_seated_fallback` when there is no offhand. The GRIPPED unconditional enable and the RETURNING 1.15 s force-lock are gone.
+- Hand-crate force is now 116–198 N in 6 of 7 runs, versus 7546 N before. No crate spikes above 1 kN occurred anywhere.
+
+**Seed 22's 509 N / 1.57 cm:** this is a right-finger contact at 1.13 m/s during the COMBAT→GENERAL handover at the start of CRATE_PUSH. The weld only turns off on sling, so this is not a weld snap. It is an actuator-driven contact impact of plausible magnitude, so it is **not a cheat**. Nice-to-have: finish the hand-over before closing on the crate.
+
+**Foot/toe penetration up to ~2 cm: acceptable, not a cheat.**
+- It is MuJoCo soft-contact compliance on the small toe box.
+- At the kickplate it comes from impact speeds of 2.5–3 m/s, with forces of 136–325 N.
+- In seed 0, the toe into the crate reached 1.85 cm at only 32 N: compliance, not energy injection.
+- No equality or other constraint is involved, nothing writes object state, and the resulting forces are bounded and physical.
+- Nice-to-have: give the toe colliders and crate/door geoms a stiffer `solref`/`solimp`, or use a 2 ms timestep for the course, if visual overlap matters.
+
+**Legacy "goes limp" claim: verified true and pre-existing, so not a regression.** I logged pelvis height via an `mj_step` wrapper with runpy.
+- Default `--stair-config stair_policy_config.yaml` with `--rifle --no-band --headless`, 1500 steps on flat open:
+  - pre-project baseline `2177251` (scratch export): 7 base_sim "Robot has fallen" auto-resets;
+  - current code: 7 resets as well.
+- That workflow (`just paintball-rifle`) is designed to run with an external GR00T deploy and controller in tmux.
+- The self-contained `paintball-unified` workflow (`--stair-config gndm_unified_policy_config.yaml`) on current code stays upright for 1500 steps in flat (min pelvis 0.688 m) and two-level stairs (0.687 m), with qfrc/xfrc = 0.
+
+**Other checks:**
+- Test suite under flock: `Ran 141 tests … OK`.
+- R5: GR00T shows only the pre-existing Dec-12 untracked `__pycache__`; unitree_ros is clean. `.venv_sim` has no new non-bytecode files and no new dist-info (newest is Dec 12).
+
+## Required fixes
+None.
+
+## Nice-to-haves (non-blocking)
+1. Climb-sprint fall (seed 14, about 1 in 26): improve the athletic step-up or add a climb-specific recovery.
+2. In CRATE_PUSH, finish the COMBAT→GENERAL hand-over at least 0.5 m before contact (the seed-22 509 N hit).
+3. Stiffer toe/crate/kickplate contact parameters to keep penetration under 1 cm.
+4. `sim/telemetry.py` fall detection is still an absolute pelvis z < 0.48 m (blind on the climb tiers and the deck). Add a height-above-support or non-foot-ground-contact check.
+5. The kick-door detent opens at a 20 N sustained push (meets the < 15 N nudge contract, small margin).
+6. Document in README that `paintball-rifle` / `paintball-sim` headless without a GR00T deploy will go limp; use `paintball-unified` for standalone headless runs.
+
+---
+
+# (Round 1, superseded) auditor_final — Final Integrity Audit (General Soldier Policy)
 
 **VERDICT: REJECT** (two required fixes: robustness below the 90 % bar, and a weld-snap that launches the crate through a non-actuator constraint). Everything else checked out, and the zero-cheat-force claims hold under an independent monitor.
 

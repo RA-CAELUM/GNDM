@@ -32,6 +32,15 @@ from mjlab.tasks.velocity.mdp import UniformVelocityCommandCfg
 from mjlab.tasks.velocity.rl import VelocityOnPolicyRunner
 
 from gndm_train.mdp import (
+    CROUCH_V2_LEG_12_POSE,
+    KNEEL_V2_LEG_12_POSE,
+    crouch_knee_contact,
+    crouch_posture,
+    kneel_torso_upright,
+    sprint_progress,
+    stance_posture_masked_factory,
+    track_lin_vel_adaptive,
+    still_when_commanded,
     RifleAimStanceCommandCfg,
     action_rate_l2_jump_masked,
     aim_pitch_yaw_command,
@@ -398,6 +407,118 @@ def gndm_paintball_decoupled_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg
     return cfg
 
 
+def gndm_paintball_decoupled_v2_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
+    """v2 COMBAT policy: distinct planted-feet CROUCH (+ crouch-run) vs one-knee KNEEL, and a ~4 m/s SPRINT.
+
+    Same 292-D observation / 12-D action layout as v0 (warm-starts from the deployed v0 checkpoint), but:
+      * stance_height_cmd semantics: 0.74 stand | 0.54..0.66 crouch (feet planted, torso pitched forward)
+        | 0.38 kneel code (right shank on the ground, pelvis 0.43 m, upright torso)
+      * sprint mode on flat/slope terrain with an adaptive speed curriculum (2.2 -> 4.3 m/s cap)
+      * crouch-run mode (0.8..2.1 m/s), deployment-matched 3.5 m/s^2 command slew
+    """
+    cfg = gndm_paintball_decoupled_env_cfg(play=play)
+
+    # Terrain mix: more flat ground for high-speed running, fewer barrier hurdles.
+    # NOTE: mjlab's `replace(ROUGH_TERRAINS_CFG)` shares ONE `sub_terrains` dict between every task built in
+    # this process (later hurdle/athletic registrations rewrite it in place). Deep-copy so v2 keeps its own mix.
+    if cfg.scene.terrain is not None and cfg.scene.terrain.terrain_generator is not None:
+        import copy
+
+        cfg.scene.terrain.terrain_generator = copy.deepcopy(cfg.scene.terrain.terrain_generator)
+        sub = cfg.scene.terrain.terrain_generator.sub_terrains
+        if "flat" in sub:
+            sub["flat"].proportion = 0.22
+        if "barrier_hurdles" in sub:
+            sub["barrier_hurdles"].proportion = 0.08
+
+    # Base walking ranges stay at the v0 final stage; high speeds come from rifle_aim sprint mode
+    twist_cmd = cfg.commands["twist"]
+    assert isinstance(twist_cmd, UniformVelocityCommandCfg)
+    twist_cmd.ranges.lin_vel_x = (-0.9, 1.6)
+    twist_cmd.ranges.lin_vel_y = (-0.5, 0.5)
+    twist_cmd.ranges.ang_vel_z = (-0.95, 0.95)
+    cfg.curriculum.pop("command_vel", None)
+
+    aim = cfg.commands["rifle_aim"]
+    assert isinstance(aim, RifleAimStanceCommandCfg)
+    aim.v2_modes = True
+    aim.rel_standing_height_envs = 0.46
+    aim.rel_kneel_envs = 0.20
+    aim.crouch_height_range = (0.54, 0.66)
+    aim.kneel_cmd_height = 0.38
+    aim.kneel_target_pelvis_height = 0.43
+    aim.kneel_rsi_pose = KNEEL_V2_LEG_12_POSE
+    aim.kneel_rsi_root_drop = 0.345
+    aim.kneel_rsi_prob = 0.30  # most kneels must be entered dynamically (from walk / crouch / strafe)
+    aim.crouch_rsi_pose = CROUCH_V2_LEG_12_POSE
+    aim.crouch_rsi_root_drop = 0.205
+    aim.sprint_prob = 0.75
+    aim.crouch_run_prob = 0.60
+    aim.sprint_curriculum_up = 0.15
+    aim.sprint_curriculum_rel_err_up = 0.15
+    aim.sprint_curriculum_fall_max = 0.30  # (env-wide fall share is ~0.5 incl. stairs/hurdles; sprint envs judged relative)
+    aim.sprint_curriculum_rel_err_down = 0.35
+    aim.sprint_curriculum_fall_max = 0.42  # sprint envs must not fall more than the env-wide baseline (~0.36)
+    aim.sprint_curriculum_override_path = "/workspace/training/logs/rsl_rl/gndm_g1_paintball_decoupled_v2/curriculum_override.json"
+    # Fix round 1 (reviewer): aim-induced body spin / creep at saturated aim, in kneel and while turning in place,
+    # crouch-run zig-zags. Deployment aim limits are pitch +-0.62 / yaw +-0.52 -> train slightly beyond them.
+    aim.aim_pitch_range = (-0.64, 0.50)
+    aim.aim_yaw_range = (-0.55, 0.55)
+    aim.aim_extreme_prob = 0.35
+    aim.turn_in_place_prob = 0.25
+    aim.mode_heading_jitter_crouch_run = 0.75
+    aim.mode_heading_jitter_sprint = 0.35
+    twist_cmd.rel_standing_envs = 0.15
+
+    # Left shank/knee ground contact (crouch must keep BOTH knees off the ground)
+    lk_cfg = ContactSensorCfg(
+        name="left_knee_ground_contact",
+        primary=ContactMatch(mode="body", pattern="left_knee_link", entity="robot"),
+        secondary=ContactMatch(mode="body", pattern="terrain"),
+        fields=("found", "force"),
+        reduce="netforce",
+        num_slots=1,
+    )
+    cfg.scene.sensors = tuple(list(cfg.scene.sensors) + [lk_cfg])
+
+    # Rewards
+    cfg.rewards["track_linear_velocity"] = RewardTermCfg(
+        func=track_lin_vel_adaptive,
+        weight=4.5,
+        params={"std": 0.45, "std_per_mps": 0.10, "command_name": "twist"},
+    )
+    cfg.rewards["sprint_progress"] = RewardTermCfg(
+        func=sprint_progress, weight=1.5, params={"command_name": "rifle_aim", "twist_command_name": "twist"}
+    )
+    cfg.rewards["still_when_commanded"] = RewardTermCfg(
+        func=still_when_commanded,
+        weight=-2.0,
+        params={"command_name": "rifle_aim", "twist_command_name": "twist", "kneel_scale": 2.5},
+    )
+    cfg.rewards["track_stance_height"].params.update({"kneel_threshold": 0.45, "kneel_pelvis_height": 0.43, "std": 0.06})
+    cfg.rewards["track_stance_height"].weight = 3.0
+    cfg.rewards["track_kneel_pose"].params["ref_pose"] = KNEEL_V2_LEG_12_POSE
+    cfg.rewards["kneel_torso_upright"] = RewardTermCfg(
+        func=kneel_torso_upright, weight=4.0, params={"command_name": "rifle_aim", "target_pitch": 0.08, "std": 0.15}
+    )
+    cfg.rewards["crouch_posture"] = RewardTermCfg(
+        func=crouch_posture,
+        weight=3.0,
+        params={"command_name": "rifle_aim", "twist_command_name": "twist", "ref_pose": CROUCH_V2_LEG_12_POSE},
+    )
+    cfg.rewards["crouch_knee_contact"] = RewardTermCfg(
+        func=crouch_knee_contact, weight=-3.0, params={"command_name": "rifle_aim"}
+    )
+    # Default-pose regularizer only for standing envs (it fought the deep crouch / kneel in v0)
+    pose_cfg = cfg.rewards["pose"]
+    cfg.rewards["pose"] = RewardTermCfg(
+        func=stance_posture_masked_factory(),
+        weight=pose_cfg.weight,
+        params={**pose_cfg.params, "stance_command_name": "rifle_aim", "stand_min_height": 0.70},
+    )
+    return cfg
+
+
 def gndm_paintball_rough_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
     """Full 29-DOF whole-body RL trained on rough terrain + stairs + crouch + rifle aiming + recoil."""
     cfg = unitree_g1_rough_env_cfg(play=play)
@@ -463,6 +584,19 @@ def register_gndm_tasks() -> None:
         env_cfg=gndm_paintball_decoupled_env_cfg(play=False),
         play_env_cfg=gndm_paintball_decoupled_env_cfg(play=True),
         rl_cfg=gndm_paintball_ppo_runner_cfg("gndm_g1_paintball_decoupled"),
+        runner_cls=VelocityOnPolicyRunner,
+    )
+    # v2 COMBAT: distinct crouch vs kneel + ~4 m/s sprint (fine-tuned from the deployed v0 checkpoint)
+    v2_rl_cfg = gndm_paintball_ppo_runner_cfg("gndm_g1_paintball_decoupled_v2")
+    v2_rl_cfg.algorithm.learning_rate = 5.0e-4
+    v2_rl_cfg.algorithm.entropy_coef = 0.003
+    v2_rl_cfg.save_interval = 100
+    v2_rl_cfg.max_iterations = 3_000
+    register_mjlab_task(
+        task_id="GNDM-Paintball-Decoupled-G1-v2",
+        env_cfg=gndm_paintball_decoupled_v2_env_cfg(play=False),
+        play_env_cfg=gndm_paintball_decoupled_v2_env_cfg(play=True),
+        rl_cfg=v2_rl_cfg,
         runner_cls=VelocityOnPolicyRunner,
     )
     register_mjlab_task(

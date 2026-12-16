@@ -1,0 +1,62 @@
+[
+ {
+  "ok": true,
+  "fell": false,
+  "reason": "",
+  "dv": 0.6,
+  "scen": "push",
+  "seed": 601
+ },
+ {
+  "ok": true,
+  "fell": false,
+  "reason": "",
+  "dv": 0.6,
+  "scen": "push",
+  "seed": 602
+ },
+ {
+  "ok": true,
+  "fell": false,
+  "reason": "",
+  "drift_m": 0.039,
+  "dyaw_deg": -0.6,
+  "knee_frac": 0.984,
+  "lfoot_frac": 1.0,
+  "pelvis": 0.482,
+  "pelvis_std": 0.005,
+  "scen": "kneel_aim",
+  "seed": 601
+ },
+ {
+  "ok": true,
+  "fell": false,
+  "reason": "",
+  "drift_m": 0.073,
+  "dyaw_deg": -5.3,
+  "knee_frac": 0.98,
+  "lfoot_frac": 1.0,
+  "pelvis": 0.483,
+  "pelvis_std": 0.005,
+  "scen": "kneel_aim",
+  "seed": 602
+ },
+ {
+  "ok": true,
+  "pelvis": 0.502,
+  "rknee": 1.0,
+  "lknee": 0.0,
+  "both_feet": 0.9916666666666667,
+  "scen": "crouch_static",
+  "seed": 601
+ },
+ {
+  "ok": true,
+  "pelvis": 0.501,
+  "rknee": 0.8933333333333333,
+  "lknee": 0.0,
+  "both_feet": 0.91,
+  "scen": "crouch_static",
+  "seed": 602
+ }
+]

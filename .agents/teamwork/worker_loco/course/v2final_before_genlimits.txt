@@ -1,0 +1,6 @@
+seed 0 rc=3 "exit_reason": "robot fell during CLIMB_CRATES"
+seed 1 rc=3 "exit_reason": "robot fell during ENGAGE_FINISH_TARGETS"
+seed 2 rc=3 "exit_reason": "robot fell during CLIMB_CRATES"
+seed 3 rc=3 "exit_reason": "robot fell during CLIMB_CRATES"
+seed 4 rc=3 "exit_reason": "robot fell during CLIMB_CRATES"
+seed 5 rc=3 "exit_reason": "robot fell during CLIMB_CRATES"

@@ -2126,20 +2126,6 @@ def generate_combat_obstacle_course(out_path: Path, seed: int = 42) -> None:
             "mat_steel",
         )
 
-    # Stiff contact impedance on the course's interactive objects (door leaves, push/kick plates, movable crate)
-    # so 300-400 N foot strikes / two-hand shoves do not sink > 1 cm into them (MuJoCo soft-contact default
-    # solimp 0.9/0.95 lets a kick toe penetrate ~2 cm). priority=1 makes these geoms' contact parameters govern
-    # their contacts (no mixing), so friction is set to the 0.9 that max-mixing with the floor / robot
-    # hand & toe colliders produced before. Latch bolt/catch detent geoms are deliberately untouched.
-    for g in b.worldbody.iter("geom"):
-        gname = g.get("name", "")
-        is_door_leaf = gname.startswith(("door_kick_", "door_hand_")) and gname.endswith(("_panel", "_kickplate", "_pushplate"))
-        is_crate = gname.startswith("movable_crate") and gname.endswith("_box")
-        if is_door_leaf or is_crate:
-            g.set("solimp", "0.97 0.995 0.001")
-            g.set("priority", "1")
-            g.set("friction", "0.9 0.005 0.0001")
-
     b.write(out_path)
 
 

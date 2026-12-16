@@ -53,6 +53,13 @@ def main() -> None:
     )
     parser.add_argument("--out-dir", type=Path, default=DEFAULT_OUT_DIR)
     parser.add_argument("--config-out", type=Path, default=DEFAULT_CFG_OUT)
+    parser.add_argument(
+        "--v2",
+        action="store_true",
+        help="COMBAT v2 (GNDM-Paintball-Decoupled-G1-v2) semantics: distinct crouch/kneel, crouch-run, fast sprint",
+    )
+    parser.add_argument("--sprint-lin-vel-x", type=float, default=None, help="Shift-sprint top speed (m/s)")
+    parser.add_argument("--crouch-run-lin-vel-x", type=float, default=1.5, help="v2 Shift+crouch speed (m/s)")
     args = parser.parse_args()
 
     run_dir = args.run_dir.resolve()
@@ -202,6 +209,40 @@ def main() -> None:
             "upper_kds": upper_kds,
         },
     }
+    if args.v2:
+        cfg["router"].update(
+            {
+                "crouch_height_m": 0.57,           # planted-feet tactical crouch (pelvis above ground)
+                "crouch_height_range_m": [0.54, 0.66],
+                "crouch_max_height_m": 0.70,       # stance cmd below this = crouch posture class
+                "kneel_height_m": 0.38,            # one-knee kneel CODE (policy plants right shank, pelvis ~0.43 m)
+                "kneel_max_height_m": 0.45,
+                "crouch_waist_pitch_rad": 0.12,    # torso pitched forward in crouch (shoulders keep barrel level)
+                "crouch_sprint_keeps_crouch": True,  # Shift while crouched = crouch-RUN
+                "stance_snap_kneel": True,         # kneel code is a discrete step (as trained), no smoothing via gap
+                "crouch_min_height_m": 0.54,
+                "kneel_entry_via_crouch_s": 0.8,   # K from standing: drop into the crouch first, then kneel
+                "kneel_entry_max_cmd_speed": 0.15,  # ...and only once the velocity command has slewed ~to rest
+                "sprint_turn_slowdown": 3.0,       # shed sprint speed during hard turns (m/s per rad/s of yaw rate above 0.3)
+                "sprint_yaw_trim": -0.3,           # cancel the gndm_unified_v2 (model_17400) yaw-rate bias at full sprint
+                "kneel_aim_pitch_bias_rad": -0.12,  # level the barrel in the upright one-knee kneel (matches standing)
+                # no move input -> closed-loop hold of position/heading via velocity commands (policy creeps otherwise)
+                "idle_hold": {"kp_pos": 2.0, "kp_yaw": 1.5, "max_v": 0.35, "max_wz": 0.5},
+            }
+        )
+        cfg["policy"]["sprint_lin_vel_x"] = 4.0
+        cfg["policy"]["crouch_run_lin_vel_x"] = float(args.crouch_run_lin_vel_x)
+        cfg["policy"]["max_lin_vel_y"] = 0.50
+        # the 29-DOF GENERAL/athletic policy (rifle slung) keeps the v1 command limits
+        cfg["policy"]["general_cmd_limits"] = {"sprint_lin_vel_x": 1.45, "max_lin_vel_y": 0.45}
+        # Carry over sibling-skill keys (kick breach etc.) from the v1 config so the v2 config is a drop-in.
+        if DEFAULT_CFG_OUT.exists():
+            base = yaml.safe_load(DEFAULT_CFG_OUT.read_text(encoding="utf-8")) or {}
+            for key, val in base.items():
+                if key not in cfg:
+                    cfg[key] = val
+    if args.sprint_lin_vel_x is not None:
+        cfg["policy"]["sprint_lin_vel_x"] = float(args.sprint_lin_vel_x)
     args.config_out.resolve().write_text(yaml.safe_dump(cfg, sort_keys=False), encoding="utf-8")
     print(f"[export] Wrote GNDM unified config: {args.config_out} (obs_dim={obs_dim}, act_dim={act_dim})")
 

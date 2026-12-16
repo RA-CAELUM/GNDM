@@ -1,0 +1,234 @@
+{
+  "max_abs_qfrc_applied": 0.0,
+  "max_abs_xfrc_applied": 0.0,
+  "cheat_force_step_violations": 0,
+  "hand_door_max_force_n": 90.92302557312732,
+  "max_robot_object_penetration_m": 0.018897972323242165,
+  "max_robot_object_penetration_pair": "right_foot_toe_col<->door_kick_01_kickplate@91.59s",
+  "hand_door_impulse_ns": 4.636514549158258,
+  "hand_door_max_angle_rad": 1.753018181305143,
+  "foot_door_max_force_n": 312.6178038910198,
+  "foot_door_impulse_ns": 4.272946213120825,
+  "foot_door_max_angle_rad": 1.8175642571644912,
+  "foot_any_door_max_force_n": 312.6178038910198,
+  "hand_crate_max_force_n": 133.5460082098909,
+  "hand_crate_impulse_ns": 16.721289708193847,
+  "crate_max_displacement_m": 1.7458413068760084,
+  "min_pelvis_z_m": 0.666243561875818,
+  "fell": false,
+  "waypoints_reached": [
+    "wp_start",
+    "wp_hand_door",
+    "wp_after_hand_door",
+    "wp_obstacles",
+    "wp_kick_door",
+    "wp_after_kick_door",
+    "wp_finish"
+  ],
+  "shots_fired": 10,
+  "targets_hit": 10,
+  "bullet_impacts": 10,
+  "target_hit_names": [
+    "target_plate_start_01",
+    "target_plate_start_01",
+    "target_plate_start_02",
+    "target_plate_start_02",
+    "target_plate_finish_01",
+    "target_plate_finish_01",
+    "target_plate_finish_02",
+    "target_plate_finish_02",
+    "target_plate_finish_03",
+    "target_plate_finish_03"
+  ],
+  "completed": true,
+  "duration_s": 124.3399999999594,
+  "steps": 24868,
+  "doors": {
+    "door_hand_01": {
+      "is_kick_door": false,
+      "max_abs_angle_rad": 1.753018181305143,
+      "last_angle_rad": 1.547523938828507,
+      "hand_max_force_n": 90.92302557312732,
+      "hand_impulse_ns": 4.636514549158258,
+      "foot_max_force_n": 0.0,
+      "foot_impulse_ns": 0.0
+    },
+    "door_kick_01": {
+      "is_kick_door": true,
+      "max_abs_angle_rad": 1.8175642571644912,
+      "last_angle_rad": 1.5364454261071818,
+      "hand_max_force_n": 0.0,
+      "hand_impulse_ns": 0.0,
+      "foot_max_force_n": 312.6178038910198,
+      "foot_impulse_ns": 4.272946213120825
+    }
+  },
+  "crates": {
+    "movable_crate_course_01": {
+      "max_displacement_m": 1.7458413068760084,
+      "last_displacement_m": 1.7458413068760084,
+      "hand_max_force_n": 133.5460082098909,
+      "hand_impulse_ns": 16.721289708193847
+    }
+  },
+  "scene": "combat_obstacle_course.xml",
+  "exit_code": 0,
+  "exit_reason": "course complete",
+  "elastic_band": false,
+  "seed": 0,
+  "spawn_jitter": 0.0,
+  "wall_time_s": 44.18,
+  "realtime_factor": 2.81,
+  "general_soldier": {
+    "final_stage": "COURSE_COMPLETE",
+    "done": true,
+    "failed": false,
+    "fail_reason": "",
+    "kick_attempts": 1,
+    "kick_log": [
+      {
+        "attempt": 1.0,
+        "t": 93.93999999998705,
+        "door_abs_q": 1.745443079611543
+      }
+    ],
+    "shots_by_stage": {
+      "start": 4,
+      "finish": 6
+    },
+    "stages": [
+      {
+        "name": "SETTLE",
+        "t_start": 0.0,
+        "t_end": 1.22,
+        "note": ""
+      },
+      {
+        "name": "ENGAGE_START_TARGETS",
+        "t_start": 1.22,
+        "t_end": 9.08,
+        "note": "2 plates"
+      },
+      {
+        "name": "ADVANCE_TO_HAND_DOOR",
+        "t_start": 9.08,
+        "t_end": 18.36,
+        "note": ""
+      },
+      {
+        "name": "BREACH_HAND_DOOR",
+        "t_start": 18.36,
+        "t_end": 24.14,
+        "note": "COMBAT one-hand physical push"
+      },
+      {
+        "name": "ADVANCE_TO_OBSTACLES",
+        "t_start": 24.14,
+        "t_end": 25.66,
+        "note": "door_hand |q|=1.59 rad"
+      },
+      {
+        "name": "SLING_RIFLE",
+        "t_start": 25.66,
+        "t_end": 26.48,
+        "note": "COMBAT -> GENERAL"
+      },
+      {
+        "name": "HURDLE",
+        "t_start": 26.48,
+        "t_end": 30.6,
+        "note": ""
+      },
+      {
+        "name": "CRATE_APPROACH",
+        "t_start": 30.6,
+        "t_end": 45.9,
+        "note": "flank movable crate"
+      },
+      {
+        "name": "CRATE_FACE",
+        "t_start": 45.9,
+        "t_end": 48.38,
+        "note": ""
+      },
+      {
+        "name": "CRATE_PUSH",
+        "t_start": 48.38,
+        "t_end": 53.86,
+        "note": "GENERAL two-hand physical shove out of the lane (+y)"
+      },
+      {
+        "name": "CRATE_CLEAR",
+        "t_start": 53.86,
+        "t_end": 71.28,
+        "note": "crate shoved 1.28 m (now at y=1.28)"
+      },
+      {
+        "name": "SLING_FOR_CLIMB",
+        "t_start": 71.28,
+        "t_end": 72.1,
+        "note": "COMBAT -> GENERAL"
+      },
+      {
+        "name": "CLIMB_CRATES",
+        "t_start": 72.1,
+        "t_end": 78.9,
+        "note": "2-tier climb + step-down (athletic RL)"
+      },
+      {
+        "name": "KICK_ALIGN",
+        "t_start": 78.9,
+        "t_end": 91.24,
+        "note": "attempt 1, off the climb at (26.18,+0.40) yaw=+0.19"
+      },
+      {
+        "name": "KICK_SETTLE",
+        "t_start": 91.24,
+        "t_end": 91.38,
+        "note": "ex=-0.105 ey=-0.174 yaw=+0.168"
+      },
+      {
+        "name": "KICK",
+        "t_start": 91.38,
+        "t_end": 93.94,
+        "note": "target=(28.09,-0.26,0.30) rel_x=0.58"
+      },
+      {
+        "name": "ENTER_KICK_DOOR",
+        "t_start": 93.94,
+        "t_end": 98.54,
+        "note": "door breached |q|=1.75 rad"
+      },
+      {
+        "name": "ASCEND_TO_FINISH",
+        "t_start": 98.54,
+        "t_end": 114.64,
+        "note": "door_kick |q|=1.54 rad"
+      },
+      {
+        "name": "DRAW_RIFLE",
+        "t_start": 114.64,
+        "t_end": 116.18,
+        "note": "GENERAL -> COMBAT"
+      },
+      {
+        "name": "ENGAGE_FINISH_TARGETS",
+        "t_start": 116.18,
+        "t_end": 124.04,
+        "note": "3 plates"
+      },
+      {
+        "name": "COURSE_COMPLETE",
+        "t_start": 124.04,
+        "t_end": 124.04,
+        "note": ""
+      }
+    ]
+  },
+  "skills": {
+    "combat": "policies/checkpoints/gndm_unified/policy.onnx",
+    "general_athletic": true,
+    "kick": true,
+    "kicks_completed": 1
+  }
+}

@@ -1,0 +1,288 @@
+{
+  "config": ".agents/teamwork/worker_loco/ckpt_eval/s17400/config.yaml",
+  "backend": "mujoco",
+  "sprint": {
+    "suite": "sprint",
+    "trials": [
+      {
+        "trial": 0,
+        "start_yaw": 0.861,
+        "transition": "stop",
+        "fell": false,
+        "reason": "",
+        "sprint_mean_mps": 3.883,
+        "sprint_peak_1s_mps": 3.933,
+        "duration_s": 17.5,
+        "turn_err_deg": 0.0
+      },
+      {
+        "trial": 1,
+        "start_yaw": 0.074,
+        "transition": "turn90",
+        "fell": false,
+        "reason": "",
+        "sprint_mean_mps": 3.822,
+        "sprint_peak_1s_mps": 3.887,
+        "duration_s": 17.5,
+        "turn_err_deg": 77.2
+      },
+      {
+        "trial": 2,
+        "start_yaw": -1.498,
+        "transition": "crouch",
+        "fell": false,
+        "reason": "",
+        "sprint_mean_mps": 3.882,
+        "sprint_peak_1s_mps": 3.945,
+        "duration_s": 17.5,
+        "turn_err_deg": 0.0
+      },
+      {
+        "trial": 3,
+        "start_yaw": -2.603,
+        "transition": "decel_walk",
+        "fell": false,
+        "reason": "",
+        "sprint_mean_mps": 3.885,
+        "sprint_peak_1s_mps": 3.959,
+        "duration_s": 17.5,
+        "turn_err_deg": 0.0
+      },
+      {
+        "trial": 4,
+        "start_yaw": 2.784,
+        "transition": "turn90_left",
+        "fell": false,
+        "reason": "",
+        "sprint_mean_mps": 3.861,
+        "sprint_peak_1s_mps": 3.903,
+        "duration_s": 17.5,
+        "turn_err_deg": 9.8
+      },
+      {
+        "trial": 5,
+        "start_yaw": 1.916,
+        "transition": "stop",
+        "fell": false,
+        "reason": "",
+        "sprint_mean_mps": 3.885,
+        "sprint_peak_1s_mps": 3.939,
+        "duration_s": 17.5,
+        "turn_err_deg": 0.0
+      },
+      {
+        "trial": 6,
+        "start_yaw": 0.24,
+        "transition": "turn90",
+        "fell": false,
+        "reason": "",
+        "sprint_mean_mps": 3.938,
+        "sprint_peak_1s_mps": 3.996,
+        "duration_s": 17.5,
+        "turn_err_deg": 77.0
+      },
+      {
+        "trial": 7,
+        "start_yaw": 0.786,
+        "transition": "crouch",
+        "fell": false,
+        "reason": "",
+        "sprint_mean_mps": 3.84,
+        "sprint_peak_1s_mps": 3.925,
+        "duration_s": 17.5,
+        "turn_err_deg": 0.0
+      },
+      {
+        "trial": 8,
+        "start_yaw": -1.087,
+        "transition": "decel_walk",
+        "fell": false,
+        "reason": "",
+        "sprint_mean_mps": 3.795,
+        "sprint_peak_1s_mps": 3.849,
+        "duration_s": 17.5,
+        "turn_err_deg": 0.0
+      },
+      {
+        "trial": 9,
+        "start_yaw": 2.326,
+        "transition": "turn90_left",
+        "fell": false,
+        "reason": "",
+        "sprint_mean_mps": 3.909,
+        "sprint_peak_1s_mps": 3.957,
+        "duration_s": 17.5,
+        "turn_err_deg": 1.9
+      }
+    ],
+    "falls": 0,
+    "sprint_mean_mps": 3.87,
+    "sprint_peak_mps": 3.996
+  },
+  "stance": {
+    "suite": "stance",
+    "stand_pelvis_m": 0.75,
+    "crouch_static": {
+      "ok": true,
+      "fell": false,
+      "pelvis_m": 0.583,
+      "right_knee_contact_frac": 0.0,
+      "left_foot_contact_frac": 0.667,
+      "right_foot_contact_frac": 0.823,
+      "torso_pitch_deg": 19.6,
+      "leg_q": [
+        -0.946,
+        0.103,
+        -0.195,
+        1.84,
+        -0.395,
+        -0.095,
+        -0.6,
+        0.23,
+        -0.1,
+        1.618,
+        -0.884,
+        -0.27
+      ],
+      "right_knee_z_m": 0.248,
+      "left_knee_z_m": 0.312
+    },
+    "crouch_walk": {
+      "ok": true,
+      "fell": false,
+      "fwd_mps": 1.37,
+      "lat_mps": -0.037,
+      "pelvis_m": 0.582,
+      "pelvis_min_m": 0.576
+    },
+    "crouch_run": {
+      "ok": true,
+      "fell": false,
+      "fwd_mps": 2.319,
+      "lat_mps": -0.109,
+      "pelvis_m": 0.585,
+      "pelvis_min_m": 0.571
+    },
+    "crouch_strafe_left": {
+      "ok": true,
+      "fell": false,
+      "fwd_mps": 0.04,
+      "lat_mps": 0.073,
+      "pelvis_m": 0.59,
+      "pelvis_min_m": 0.581
+    },
+    "crouch_strafe_right": {
+      "ok": true,
+      "fell": false,
+      "fwd_mps": 0.505,
+      "lat_mps": -0.48,
+      "pelvis_m": 0.595,
+      "pelvis_min_m": 0.583
+    },
+    "kneel_static": {
+      "ok": true,
+      "fell": false,
+      "pelvis_m": 0.429,
+      "right_knee_contact_frac": 1.0,
+      "left_foot_contact_frac": 1.0,
+      "right_foot_contact_frac": 0.944,
+      "torso_pitch_deg": 9.9,
+      "leg_q": [
+        -1.445,
+        0.099,
+        -0.32,
+        2.041,
+        -0.289,
+        -0.245,
+        0.838,
+        -0.176,
+        -0.307,
+        1.046,
+        0.611,
+        -0.236
+      ],
+      "right_knee_z_m": 0.064,
+      "left_knee_z_m": 0.331
+    },
+    "kneel_aim_recoil": {
+      "ok": true,
+      "rknee_contact_after": true
+    },
+    "kneel_exit": {
+      "ok": true,
+      "pelvis_while_moving_out_m": 0.58,
+      "final_stand_pelvis_m": 0.739,
+      "reason": ""
+    },
+    "fell": false
+  },
+  "stairs": {
+    "suite": "stairs",
+    "trials": [
+      {
+        "trial": 0,
+        "ok": false,
+        "fell": true,
+        "reason": "tilt (pelvis_zz=0.45, torso_zz=0.53)",
+        "max_floor_z_m": 1.08,
+        "reached_top": false
+      },
+      {
+        "trial": 1,
+        "ok": true,
+        "fell": false,
+        "reason": "",
+        "max_floor_z_m": 2.12,
+        "reached_top": false
+      },
+      {
+        "trial": 2,
+        "ok": false,
+        "fell": true,
+        "reason": "tilt (pelvis_zz=0.46, torso_zz=0.35)",
+        "max_floor_z_m": 1.16,
+        "reached_top": false
+      }
+    ],
+    "falls": 2,
+    "reached_top": 0
+  },
+  "ramp": {
+    "suite": "ramp",
+    "trials": [
+      {
+        "trial": 0,
+        "ok": true,
+        "fell": false,
+        "reason": "",
+        "max_floor_z_m": 2.36,
+        "reached_top": true
+      },
+      {
+        "trial": 1,
+        "ok": true,
+        "fell": false,
+        "reason": "",
+        "max_floor_z_m": 2.41,
+        "reached_top": true
+      },
+      {
+        "trial": 2,
+        "ok": true,
+        "fell": false,
+        "reason": "",
+        "max_floor_z_m": 2.45,
+        "reached_top": true
+      }
+    ],
+    "falls": 0,
+    "reached_top": 3
+  },
+  "flat": {
+    "suite": "flat_aim_lean",
+    "ok": true,
+    "fell": false,
+    "reason": ""
+  },
+  "wall_s": 61.2
+}

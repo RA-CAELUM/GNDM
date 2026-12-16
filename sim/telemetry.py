@@ -187,6 +187,7 @@ class PhysicsTelemetryRecorder:
         self.hand_crate_max_force_n: float = 0.0
         self.max_robot_object_penetration_m: float = 0.0
         self.max_robot_object_penetration_pair: str = ""
+        self.max_arm_object_penetration_m: float = 0.0
         self.hand_crate_impulse_ns: float = 0.0
         self.crate_max_displacement_m: float = 0.0
 
@@ -232,6 +233,9 @@ class PhysicsTelemetryRecorder:
                 obj = g2 if g1 in self.robot_geom_ids else g1
                 if obj in self._geom_to_door or obj in self._geom_to_crate:
                     pen = -float(c.dist)
+                    rgeom = g1 if obj == g2 else g2
+                    if rgeom in self.upper_limb_geom_ids and pen > self.max_arm_object_penetration_m:
+                        self.max_arm_object_penetration_m = pen  # hands/arms (weld-snap signature)
                     if pen > self.max_robot_object_penetration_m:
                         self.max_robot_object_penetration_m = pen
                         rg = g1 if obj == g2 else g2
@@ -350,6 +354,7 @@ class PhysicsTelemetryRecorder:
             "hand_door_max_force_n": self.hand_door_max_force_n,
             "max_robot_object_penetration_m": self.max_robot_object_penetration_m,
             "max_robot_object_penetration_pair": self.max_robot_object_penetration_pair,
+            "max_arm_object_penetration_m": self.max_arm_object_penetration_m,
             "hand_door_impulse_ns": self.hand_door_impulse_ns,
             "hand_door_max_angle_rad": self.hand_door_max_angle_rad,
             "foot_door_max_force_n": self.foot_door_max_force_n,
