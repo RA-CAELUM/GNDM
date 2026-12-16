@@ -1,0 +1,13 @@
+1797451613.556435 [0]     python: selected interface "lo" is not multicast-capable: disabling multicast
+[ChannelFactory] create domain error. msg: Occurred upon initialisation of a cyclonedds.domain.Domain
+Note: Channel factory initialization attempt: channel factory init error.
+[StairRouter] Loaded onnxruntime policy: gndm_unified/policy.onnx (obs_dim=292, act_dim=12)
+[StairRouter] Loaded 29-DOF General/Athletic policy: gndm_athletic/policy.onnx (obs_dim=286, act_dim=29)
+[StairRouter] Loaded 29-DOF General Soldier KICK skill: gndm_soldier_kick/policy.onnx (obs_dim=104, act_dim=29)
+====================================================================
+ GNDM Paintball Arena + GR00T GEAR-SONIC MuJoCo Simulator
+   Scene : training_complex.xml
+   Spawn : mezz -> pos=(20.50, 23.00, z=1.50) yaw=0 deg
+   Loadout: m4a1_paintball (C-clamp) + 5-finger Inspire hands (cfg=rifle_config.yaml, pose=rifle_stance_pose.yaml, mass=1.50 kg)
+   Mode   : Headless Unified Policy + Physical Manipulation + Telemetry
+====================================================================

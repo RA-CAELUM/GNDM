@@ -1,0 +1,7 @@
+landing exit=0
+l2 exit=0
+l2_room exit=0
+l3 exit=0
+north_landing exit=0
+mezz exit=0
+start_moverseed exit=0

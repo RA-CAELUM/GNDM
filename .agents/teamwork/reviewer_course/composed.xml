@@ -1,0 +1,1251 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mujoco model="g1_training_complex_rifle"><compiler angle="radian" coordinate="local" meshdir="/workspace/thirdparty/GR00T-WholeBodyControl/gear_sonic/data/robot_model/model_data/g1/meshes" /><option timestep="0.002" gravity="0 0 -9.81" />
+  <statistic center="22 0 3" extent="45.0" />
+<visual>
+    <headlight diffuse="0.55 0.55 0.55" ambient="0.32 0.32 0.32" specular="0.1 0.1 0.1" />
+    <rgba haze="0.18 0.24 0.30 1" />
+    <global azimuth="-135" elevation="-28" offwidth="1920" offheight="1080" />
+    <quality shadowsize="4096" />
+    <map zfar="60" />
+  </visual>
+  <default><geom friction="0.8 0.005 0.0001" condim="3" />
+  <default class="torso_motor">
+      <joint damping="0.05" armature="0.01" frictionloss="0.2" />
+    </default>
+    <default class="leg_motor">
+      <joint damping="0.05" armature="0.01" frictionloss="0.2" />
+    </default>
+    <default class="ankle_motor">
+      <joint damping="0.05" armature="0.01" frictionloss="0.2" />
+    </default>
+    <default class="arm_motor">
+      <joint damping="0.05" armature="0.01" frictionloss="0.2" />
+    </default>
+    <default class="wrist_motor">
+      <joint damping="0.05" armature="0.01" frictionloss="0.1" />
+    </default>
+    <default class="finger_motor">
+      <joint damping="0.05" armature="0.01" frictionloss="0.1" />
+    </default>
+  </default><asset><texture type="skybox" builtin="gradient" rgb1="0.45 0.65 0.85" rgb2="0.12 0.18 0.25" width="512" height="3072" />
+    <texture type="2d" name="tex_turf" builtin="checker" mark="edge" rgb1="0.24 0.36 0.22" rgb2="0.20 0.31 0.18" markrgb="0.30 0.42 0.27" width="256" height="256" />
+    <texture type="2d" name="tex_concrete" builtin="checker" rgb1="0.56 0.57 0.58" rgb2="0.52 0.53 0.54" width="256" height="256" />
+    <texture type="2d" name="tex_wood" builtin="flat" rgb1="0.58 0.43 0.27" width="64" height="64" />
+    <texture type="2d" name="tex_terrain" builtin="checker" rgb1="0.38 0.34 0.24" rgb2="0.30 0.35 0.21" width="256" height="256" />
+    <material name="mat_turf" texture="tex_turf" texuniform="true" texrepeat="0.5 0.5" reflectance="0.05" />
+    <material name="mat_concrete" texture="tex_concrete" texuniform="true" texrepeat="0.5 0.5" reflectance="0.05" />
+    <material name="mat_terrain" texture="tex_terrain" texuniform="true" texrepeat="0.35 0.35" reflectance="0.03" />
+    <material name="mat_wall_ext" rgba="0.62 0.60 0.56 1" roughness="0.85" />
+    <material name="mat_wall_int" rgba="0.72 0.69 0.63 1" roughness="0.85" />
+    <material name="mat_deck" rgba="0.42 0.44 0.47 1" roughness="0.7" />
+    <material name="mat_stair" rgba="0.48 0.50 0.53 1" roughness="0.75" />
+    <material name="mat_ramp" rgba="0.45 0.47 0.42 1" roughness="0.8" />
+    <material name="mat_wood" rgba="0.60 0.44 0.26 1" roughness="0.85" />
+    <material name="mat_crate" rgba="0.55 0.39 0.22 1" roughness="0.85" />
+    <material name="mat_steel" rgba="0.24 0.27 0.30 1" metallic="0.4" roughness="0.5" />
+    <material name="mat_fence_post" rgba="0.22 0.24 0.26 1" metallic="0.3" roughness="0.5" />
+    <material name="mat_fence_slat" rgba="0.34 0.37 0.40 1" roughness="0.6" />
+    <material name="mat_window_frame" rgba="0.20 0.22 0.25 1" roughness="0.5" />
+    <material name="mat_barrier" rgba="0.66 0.66 0.64 1" roughness="0.9" />
+    <material name="mat_hazard" rgba="0.88 0.70 0.12 1" roughness="0.6" />
+    <material name="mat_bunker_red" rgba="0.78 0.20 0.18 1" roughness="0.45" />
+    <material name="mat_bunker_blue" rgba="0.18 0.38 0.78 1" roughness="0.45" />
+    <material name="mat_bunker_dark" rgba="0.22 0.24 0.28 1" roughness="0.5" />
+    <material name="mat_barrel_orange" rgba="0.85 0.42 0.10 1" roughness="0.55" />
+    <material name="mat_barrel_olive" rgba="0.30 0.38 0.24 1" roughness="0.65" />
+    <material name="mat_sandbag" rgba="0.65 0.58 0.43 1" roughness="0.95" />
+    <material name="mat_l2" rgba="0.40 0.46 0.52 1" roughness="0.8" />
+    <material name="mat_l3" rgba="0.47 0.42 0.52 1" roughness="0.8" />
+    <material name="mat_mezz" rgba="0.52 0.47 0.38 1" roughness="0.8" />
+    <material name="mat_lane" rgba="0.30 0.32 0.34 1" roughness="0.8" />
+    <material name="mat_beam" rgba="0.15 0.55 0.75 1" roughness="0.8" />
+    <material name="mat_stone" rgba="0.50 0.48 0.44 1" roughness="0.8" />
+    <material name="mat_rubble" rgba="0.42 0.38 0.32 1" roughness="0.8" />
+    <material name="mat_target" rgba="0.88 0.16 0.12 1" roughness="0.8" />
+    <material name="mat_target_mv" rgba="0.95 0.45 0.05 1" roughness="0.8" />
+    <material name="mat_gate" rgba="0.10 0.80 0.30 0.55" roughness="0.8" />
+    <material name="mat_marker" rgba="0.95 0.95 0.95 1" roughness="0.8" />
+  <mesh name="pelvis" file="pelvis.STL" />
+    <mesh name="pelvis_contour_link" file="pelvis_contour_link.STL" />
+    <mesh name="left_hip_pitch_link" file="left_hip_pitch_link.STL" />
+    <mesh name="left_hip_roll_link" file="left_hip_roll_link.STL" />
+    <mesh name="left_hip_yaw_link" file="left_hip_yaw_link.STL" />
+    <mesh name="left_knee_link" file="left_knee_link.STL" />
+    <mesh name="left_ankle_pitch_link" file="left_ankle_pitch_link.STL" />
+    <mesh name="left_ankle_roll_link" file="left_ankle_roll_link.STL" />
+    <mesh name="right_hip_pitch_link" file="right_hip_pitch_link.STL" />
+    <mesh name="right_hip_roll_link" file="right_hip_roll_link.STL" />
+    <mesh name="right_hip_yaw_link" file="right_hip_yaw_link.STL" />
+    <mesh name="right_knee_link" file="right_knee_link.STL" />
+    <mesh name="right_ankle_pitch_link" file="right_ankle_pitch_link.STL" />
+    <mesh name="right_ankle_roll_link" file="right_ankle_roll_link.STL" />
+    <mesh name="waist_yaw_link" file="waist_yaw_link.STL" />
+    <mesh name="waist_roll_link" file="waist_roll_link.STL" />
+    <mesh name="torso_link" file="torso_link.STL" />
+    <mesh name="logo_link" file="logo_link.STL" />
+    <mesh name="head_link" file="head_link.STL" />
+    <mesh name="waist_support_link" file="waist_support_link.STL" />
+    <mesh name="left_shoulder_pitch_link" file="left_shoulder_pitch_link.STL" />
+    <mesh name="left_shoulder_roll_link" file="left_shoulder_roll_link.STL" />
+    <mesh name="left_shoulder_yaw_link" file="left_shoulder_yaw_link.STL" />
+    <mesh name="left_elbow_link" file="left_elbow_link.STL" />
+    <mesh name="left_wrist_roll_link" file="left_wrist_roll_link.STL" />
+    <mesh name="left_wrist_pitch_link" file="left_wrist_pitch_link.STL" />
+    <mesh name="left_wrist_yaw_link" file="left_wrist_yaw_link.STL" />
+    <mesh name="left_hand_palm_link" file="left_hand_palm_link.STL" />
+    <mesh name="left_hand_thumb_0_link" file="left_hand_thumb_0_link.STL" />
+    <mesh name="left_hand_thumb_1_link" file="left_hand_thumb_1_link.STL" />
+    <mesh name="left_hand_thumb_2_link" file="left_hand_thumb_2_link.STL" />
+    <mesh name="left_hand_middle_0_link" file="left_hand_middle_0_link.STL" />
+    <mesh name="left_hand_middle_1_link" file="left_hand_middle_1_link.STL" />
+    <mesh name="left_hand_index_0_link" file="left_hand_index_0_link.STL" />
+    <mesh name="left_hand_index_1_link" file="left_hand_index_1_link.STL" />
+    <mesh name="right_shoulder_pitch_link" file="right_shoulder_pitch_link.STL" />
+    <mesh name="right_shoulder_roll_link" file="right_shoulder_roll_link.STL" />
+    <mesh name="right_shoulder_yaw_link" file="right_shoulder_yaw_link.STL" />
+    <mesh name="right_elbow_link" file="right_elbow_link.STL" />
+    <mesh name="right_wrist_roll_link" file="right_wrist_roll_link.STL" />
+    <mesh name="right_wrist_pitch_link" file="right_wrist_pitch_link.STL" />
+    <mesh name="right_wrist_yaw_link" file="right_wrist_yaw_link.STL" />
+    <mesh name="right_hand_palm_link" file="right_hand_palm_link.STL" />
+    <mesh name="right_hand_thumb_0_link" file="right_hand_thumb_0_link.STL" />
+    <mesh name="right_hand_thumb_1_link" file="right_hand_thumb_1_link.STL" />
+    <mesh name="right_hand_thumb_2_link" file="right_hand_thumb_2_link.STL" />
+    <mesh name="right_hand_middle_0_link" file="right_hand_middle_0_link.STL" />
+    <mesh name="right_hand_middle_1_link" file="right_hand_middle_1_link.STL" />
+    <mesh name="right_hand_index_0_link" file="right_hand_index_0_link.STL" />
+    <mesh name="right_hand_index_1_link" file="right_hand_index_1_link.STL" />
+  <mesh name="inspire_L_hand_base_link" file="/workspace/thirdparty/unitree_ros/robots/g1_description/meshes/L_hand_base_link.STL" /><mesh name="inspire_Link11_L" file="/workspace/thirdparty/unitree_ros/robots/g1_description/meshes/Link11_L.STL" /><mesh name="inspire_Link12_L" file="/workspace/thirdparty/unitree_ros/robots/g1_description/meshes/Link12_L.STL" /><mesh name="inspire_Link13_L" file="/workspace/thirdparty/unitree_ros/robots/g1_description/meshes/Link13_L.STL" /><mesh name="inspire_Link14_L" file="/workspace/thirdparty/unitree_ros/robots/g1_description/meshes/Link14_L.STL" /><mesh name="inspire_Link15_L" file="/workspace/thirdparty/unitree_ros/robots/g1_description/meshes/Link15_L.STL" /><mesh name="inspire_Link16_L" file="/workspace/thirdparty/unitree_ros/robots/g1_description/meshes/Link16_L.STL" /><mesh name="inspire_Link17_L" file="/workspace/thirdparty/unitree_ros/robots/g1_description/meshes/Link17_L.STL" /><mesh name="inspire_Link18_L" file="/workspace/thirdparty/unitree_ros/robots/g1_description/meshes/Link18_L.STL" /><mesh name="inspire_Link19_L" file="/workspace/thirdparty/unitree_ros/robots/g1_description/meshes/Link19_L.STL" /><mesh name="inspire_Link20_L" file="/workspace/thirdparty/unitree_ros/robots/g1_description/meshes/Link20_L.STL" /><mesh name="inspire_Link21_L" file="/workspace/thirdparty/unitree_ros/robots/g1_description/meshes/Link21_L.STL" /><mesh name="inspire_Link22_L" file="/workspace/thirdparty/unitree_ros/robots/g1_description/meshes/Link22_L.STL" /><mesh name="inspire_R_hand_base_link" file="/workspace/thirdparty/unitree_ros/robots/g1_description/meshes/R_hand_base_link.STL" /><mesh name="inspire_Link11_R" file="/workspace/thirdparty/unitree_ros/robots/g1_description/meshes/Link11_R.STL" /><mesh name="inspire_Link12_R" file="/workspace/thirdparty/unitree_ros/robots/g1_description/meshes/Link12_R.STL" /><mesh name="inspire_Link13_R" file="/workspace/thirdparty/unitree_ros/robots/g1_description/meshes/Link13_R.STL" /><mesh name="inspire_Link14_R" file="/workspace/thirdparty/unitree_ros/robots/g1_description/meshes/Link14_R.STL" /><mesh name="inspire_Link15_R" file="/workspace/thirdparty/unitree_ros/robots/g1_description/meshes/Link15_R.STL" /><mesh name="inspire_Link16_R" file="/workspace/thirdparty/unitree_ros/robots/g1_description/meshes/Link16_R.STL" /><mesh name="inspire_Link17_R" file="/workspace/thirdparty/unitree_ros/robots/g1_description/meshes/Link17_R.STL" /><mesh name="inspire_Link18_R" file="/workspace/thirdparty/unitree_ros/robots/g1_description/meshes/Link18_R.STL" /><mesh name="inspire_Link19_R" file="/workspace/thirdparty/unitree_ros/robots/g1_description/meshes/Link19_R.STL" /><mesh name="inspire_Link20_R" file="/workspace/thirdparty/unitree_ros/robots/g1_description/meshes/Link20_R.STL" /><mesh name="inspire_Link21_R" file="/workspace/thirdparty/unitree_ros/robots/g1_description/meshes/Link21_R.STL" /><mesh name="inspire_Link22_R" file="/workspace/thirdparty/unitree_ros/robots/g1_description/meshes/Link22_R.STL" /><mesh name="m4a1_part_00" file="/workspace/sim/assets/m4a1/m4a1_part_00.obj" /><mesh name="m4a1_part_01" file="/workspace/sim/assets/m4a1/m4a1_part_01.obj" /><mesh name="m4a1_part_02" file="/workspace/sim/assets/m4a1/m4a1_part_02.obj" /><mesh name="m4a1_part_03" file="/workspace/sim/assets/m4a1/m4a1_part_03.obj" /><mesh name="m4a1_part_04" file="/workspace/sim/assets/m4a1/m4a1_part_04.obj" /><mesh name="m4a1_part_05" file="/workspace/sim/assets/m4a1/m4a1_part_05.obj" /><mesh name="m4a1_part_06" file="/workspace/sim/assets/m4a1/m4a1_part_06.obj" /><mesh name="m4a1_part_07" file="/workspace/sim/assets/m4a1/m4a1_part_07.obj" /><mesh name="m4a1_part_08" file="/workspace/sim/assets/m4a1/m4a1_part_08.obj" /><mesh name="m4a1_part_09" file="/workspace/sim/assets/m4a1/m4a1_part_09.obj" /><mesh name="m4a1_part_10" file="/workspace/sim/assets/m4a1/m4a1_part_10.obj" /></asset><worldbody><light name="sun_key" pos="18 -14 28" dir="-0.45 0.35 -0.82" directional="true" diffuse="0.85 0.82 0.76" specular="0.25 0.25 0.25" castshadow="true" />
+    <light name="sky_fill" pos="-16 16 20" dir="0.4 -0.4 -0.8" directional="true" diffuse="0.30 0.34 0.42" specular="0.05 0.05 0.05" castshadow="false" />
+    <geom name="floor" type="plane" pos="21 -2 0" size="42 28 0.05" material="mat_turf" friction="0.9 0.005 0.0001" />
+    <site name="spawn_start" type="cylinder" pos="0 -22 0" euler="0 0 0" size="0.40 0.005" rgba="0.20 0.85 0.30 0.45" />
+    <geom name="sprint_lane_surface" type="box" pos="15 -22 0.002" size="16.5 1.45 0.002" material="mat_lane" contype="0" conaffinity="0" />
+    <geom name="sprint_curb_s" type="box" pos="14.5 -23.6 0.1" size="16.5 0.08 0.1" material="mat_barrier" />
+    <geom name="sprint_curb_n" type="box" pos="14.5 -20.4 0.1" size="16.5 0.08 0.1" material="mat_barrier" />
+    <geom name="sprint_gate_start_post_s" type="box" pos="0 -23.85 1.1" size="0.06 0.06 1.1" material="mat_hazard" />
+    <geom name="sprint_gate_start_post_n" type="box" pos="0 -20.15 1.1" size="0.06 0.06 1.1" material="mat_hazard" />
+    <geom name="sprint_gate_start_beam" type="box" pos="0 -22 2.25" size="0.06 1.9 0.06" material="mat_hazard" contype="0" conaffinity="0" />
+    <geom name="sprint_gate_start_line" type="box" pos="0 -22 0.004" size="0.05 1.45 0.002" material="mat_marker" contype="0" conaffinity="0" />
+    <site name="gate_sprint_start" type="cylinder" pos="0 -22 0.02" size="0.12 0.02" rgba="0.1 0.9 0.3 0.6" />
+    <geom name="sprint_gate_end_post_s" type="box" pos="30 -23.85 1.1" size="0.06 0.06 1.1" material="mat_hazard" />
+    <geom name="sprint_gate_end_post_n" type="box" pos="30 -20.15 1.1" size="0.06 0.06 1.1" material="mat_hazard" />
+    <geom name="sprint_gate_end_beam" type="box" pos="30 -22 2.25" size="0.06 1.9 0.06" material="mat_hazard" contype="0" conaffinity="0" />
+    <geom name="sprint_gate_end_line" type="box" pos="30 -22 0.004" size="0.05 1.45 0.002" material="mat_marker" contype="0" conaffinity="0" />
+    <site name="gate_sprint_end" type="cylinder" pos="30 -22 0.02" size="0.12 0.02" rgba="0.1 0.9 0.3 0.6" />
+    <geom name="sprint_mark_05" type="box" pos="5 -22 0.003" size="0.03 1.4 0.002" material="mat_marker" contype="0" conaffinity="0" />
+    <geom name="sprint_mark_10" type="box" pos="10 -22 0.003" size="0.03 1.4 0.002" material="mat_marker" contype="0" conaffinity="0" />
+    <geom name="sprint_mark_15" type="box" pos="15 -22 0.003" size="0.03 1.4 0.002" material="mat_marker" contype="0" conaffinity="0" />
+    <geom name="sprint_mark_20" type="box" pos="20 -22 0.003" size="0.03 1.4 0.002" material="mat_marker" contype="0" conaffinity="0" />
+    <geom name="sprint_mark_25" type="box" pos="25 -22 0.003" size="0.03 1.4 0.002" material="mat_marker" contype="0" conaffinity="0" />
+    <site name="wp_00" type="cylinder" pos="0 -22 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <site name="wp_01" type="cylinder" pos="30 -22 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <site name="wp_02" type="cylinder" pos="34 -20.6 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <geom name="zig_curb_w" type="box" pos="31.3 -12.6 0.1" size="0.08 6.4 0.1" material="mat_barrier" />
+    <geom name="zig_curb_e" type="box" pos="36.7 -14.1 0.1" size="0.08 8 0.1" material="mat_barrier" />
+    <geom name="zig_pylon_01" type="cylinder" pos="34 -17.5 0.55" size="0.18 0.55" material="mat_barrel_orange" />
+    <geom name="zig_pylon_band_01" type="box" pos="34 -17.5 0.9" size="0.19 0.19 0.06" material="mat_marker" contype="0" conaffinity="0" />
+    <site name="wp_03" type="cylinder" pos="32.7 -17.5 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <geom name="zig_pylon_02" type="cylinder" pos="34 -14.5 0.55" size="0.18 0.55" material="mat_barrel_orange" />
+    <geom name="zig_pylon_band_02" type="box" pos="34 -14.5 0.9" size="0.19 0.19 0.06" material="mat_marker" contype="0" conaffinity="0" />
+    <site name="wp_04" type="cylinder" pos="35.3 -14.5 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <geom name="zig_pylon_03" type="cylinder" pos="34 -11.5 0.55" size="0.18 0.55" material="mat_barrel_orange" />
+    <geom name="zig_pylon_band_03" type="box" pos="34 -11.5 0.9" size="0.19 0.19 0.06" material="mat_marker" contype="0" conaffinity="0" />
+    <site name="wp_05" type="cylinder" pos="32.7 -11.5 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <geom name="zig_pylon_04" type="cylinder" pos="34 -8.5 0.55" size="0.18 0.55" material="mat_barrel_orange" />
+    <geom name="zig_pylon_band_04" type="box" pos="34 -8.5 0.9" size="0.19 0.19 0.06" material="mat_marker" contype="0" conaffinity="0" />
+    <site name="wp_06" type="cylinder" pos="35.3 -8.5 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <site name="station_c1" type="box" pos="34 -4 0.01" euler="0 0 0" size="0.35 0.35 0.005" rgba="0.95 0.85 0.10 0.6" />
+    <geom name="cover_c1_low" type="box" pos="35 -4 0.35" size="0.15 1.5 0.35" material="mat_sandbag" />
+    <site name="wp_07" type="cylinder" pos="34 -4 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <geom name="target_plate_c1_01" type="box" pos="40 -6 0.6" size="0.03 0.28 0.28" material="mat_target" euler="0 0 2.8198" />
+    <geom name="target_stand_c1_01" type="box" pos="40.0759 -6.0253 0.16" size="0.04 0.05 0.16" material="mat_steel" euler="0 0 2.8198" />
+    <geom name="target_plate_c1_02" type="box" pos="46 -2 1.6" size="0.03 0.28 0.28" material="mat_target" euler="0 0 -2.9764" />
+    <geom name="target_stand_c1_02" type="box" pos="46.0789 -1.9868 0.66" size="0.04 0.05 0.66" material="mat_steel" euler="0 0 -2.9764" />
+    <geom name="target_plate_c1_03" type="box" pos="52 -6 0.45" size="0.03 0.28 0.28" material="mat_target" euler="0 0 3.0309" />
+    <geom name="target_stand_c1_03" type="box" pos="52.0795 -6.0088 0.085" size="0.04 0.05 0.085" material="mat_steel" euler="0 0 3.0309" />
+    <geom name="target_plate_c1_04" type="box" pos="59 -3.5 2.2" size="0.03 0.28 0.28" material="mat_target" euler="0 0 -3.1216" />
+    <geom name="target_stand_c1_04" type="box" pos="59.08 -3.4984 0.96" size="0.04 0.05 0.96" material="mat_steel" euler="0 0 -3.1216" />
+    <geom name="target_track_c1_mv_01" type="box" pos="49.12 -8.5 0.77" size="0.03 1.98 0.03" material="mat_steel" contype="0" conaffinity="0" />
+    <geom name="target_trackpost_c1_0001" type="box" pos="49.12 -10.48 0.385" size="0.04 0.04 0.385" material="mat_steel" />
+    <geom name="target_trackpost_c1_0002" type="box" pos="49.12 -6.52 0.385" size="0.04 0.04 0.385" material="mat_steel" />
+    <geom name="backstop_east_0003" type="box" pos="62 -0.75 2" size="9.25 0.25 2" material="mat_wall_ext" euler="0 0 1.5708" />
+    <site name="wp_08" type="cylinder" pos="33.5 3 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <geom name="kh_east_wall_0004" type="box" pos="30 -0.9 1.4" size="3.1 0.11 1.4" material="mat_wall_ext" euler="0 0 1.5708" />
+    <geom name="kh_east_wall_lintel_0005" type="box" pos="30 3 2.475" size="0.8 0.11 0.325" material="mat_wall_ext" euler="0 0 1.5708" />
+    <geom name="kh_east_wall_0006" type="box" pos="30 5.3 1.4" size="1.5 0.11 1.4" material="mat_wall_ext" euler="0 0 1.5708" />
+    <geom name="kh_east_wall_sill_0007" type="box" pos="30 7.5 0.475" size="0.7 0.11 0.475" material="mat_wall_ext" euler="0 0 1.5708" />
+    <geom name="window_sill_trim_0008" type="box" pos="30 7.5 0.975" size="0.73 0.15 0.025" material="mat_window_frame" euler="0 0 1.5708" />
+    <geom name="kh_east_wall_lintel_0009" type="box" pos="30 7.5 2.325" size="0.7 0.11 0.475" material="mat_wall_ext" euler="0 0 1.5708" />
+    <geom name="window_jamb_0010" type="box" pos="30 6.8 1.4" size="0.03 0.135 0.45" material="mat_window_frame" euler="0 0 1.5708" />
+    <geom name="window_jamb_0011" type="box" pos="30 8.2 1.4" size="0.03 0.135 0.45" material="mat_window_frame" euler="0 0 1.5708" />
+    <geom name="kh_east_wall_0012" type="box" pos="30 9.1 1.4" size="0.9 0.11 1.4" material="mat_wall_ext" euler="0 0 1.5708" />
+    <site name="wp_09" type="cylinder" pos="31.3 3 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <site name="wp_10" type="cylinder" pos="28.6 3 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <geom name="crate_bay_outline" type="box" pos="23 3 0.003" size="0.55 0.7 0.002" material="mat_hazard" contype="0" conaffinity="0" />
+    <site name="crate_goal_tc_01" type="cylinder" pos="23 3 0.02" size="0.15 0.02" rgba="0.95 0.7 0.1 0.6" />
+    <site name="wp_11" type="cylinder" pos="27.6 3 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <site name="wp_12" type="cylinder" pos="24.2 7 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <geom name="kh_partition_0013" type="box" pos="20 1.1 1.4" size="5.1 0.11 1.4" material="mat_wall_ext" euler="0 0 1.5708" />
+    <geom name="kh_partition_lintel_0014" type="box" pos="20 7 2.475" size="0.8 0.11 0.325" material="mat_wall_ext" euler="0 0 1.5708" />
+    <geom name="kh_partition_0015" type="box" pos="20 8.9 1.4" size="1.1 0.11 1.4" material="mat_wall_ext" euler="0 0 1.5708" />
+    <geom name="door_kick_tc_g1_stop" type="box" pos="20.062 7.66 1" size="0.06 0.022 0.15" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="door_kick_tc_g1_latch_catch" type="capsule" fromto="19.962 7.722 0.94 19.962 7.722 1.06" size="0.018" material="mat_bunker_red" friction="0.30 0.005 0.0001" contype="1" conaffinity="1" />
+    <site name="wp_13" type="cylinder" pos="21.3 7 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <site name="wp_14" type="cylinder" pos="18.6 7 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <geom name="kh_west_wall_0016" type="box" pos="10 -3.35 1.4" size="0.65 0.11 1.4" material="mat_wall_ext" euler="0 0 1.5708" />
+    <geom name="kh_west_wall_sill_0017" type="box" pos="10 -1.5 0.475" size="1.2 0.11 0.475" material="mat_wall_ext" euler="0 0 1.5708" />
+    <geom name="window_sill_trim_0018" type="box" pos="10 -1.5 0.975" size="1.23 0.15 0.025" material="mat_window_frame" euler="0 0 1.5708" />
+    <geom name="kh_west_wall_lintel_0019" type="box" pos="10 -1.5 2.375" size="1.2 0.11 0.425" material="mat_wall_ext" euler="0 0 1.5708" />
+    <geom name="window_jamb_0020" type="box" pos="10 -2.7 1.45" size="0.03 0.135 0.5" material="mat_window_frame" euler="0 0 1.5708" />
+    <geom name="window_jamb_0021" type="box" pos="10 -0.3 1.45" size="0.03 0.135 0.5" material="mat_window_frame" euler="0 0 1.5708" />
+    <geom name="kh_west_wall_0022" type="box" pos="10 4.85 1.4" size="5.15 0.11 1.4" material="mat_wall_ext" euler="0 0 1.5708" />
+    <geom name="kh_south_wall_0023" type="box" pos="11.65 -4 1.4" size="1.65 0.11 1.4" material="mat_wall_ext" euler="0 0 0" />
+    <geom name="kh_south_wall_sill_0024" type="box" pos="14 -4 0.475" size="0.7 0.11 0.475" material="mat_wall_ext" euler="0 0 0" />
+    <geom name="window_sill_trim_0025" type="box" pos="14 -4 0.975" size="0.73 0.15 0.025" material="mat_window_frame" euler="0 0 0" />
+    <geom name="kh_south_wall_lintel_0026" type="box" pos="14 -4 2.325" size="0.7 0.11 0.475" material="mat_wall_ext" euler="0 0 0" />
+    <geom name="window_jamb_0027" type="box" pos="13.3 -4 1.4" size="0.03 0.135 0.45" material="mat_window_frame" euler="0 0 0" />
+    <geom name="window_jamb_0028" type="box" pos="14.7 -4 1.4" size="0.03 0.135 0.45" material="mat_window_frame" euler="0 0 0" />
+    <geom name="kh_south_wall_0029" type="box" pos="19.5 -4 1.4" size="4.8 0.11 1.4" material="mat_wall_ext" euler="0 0 0" />
+    <geom name="kh_south_wall_sill_0030" type="box" pos="25 -4 0.475" size="0.7 0.11 0.475" material="mat_wall_ext" euler="0 0 0" />
+    <geom name="window_sill_trim_0031" type="box" pos="25 -4 0.975" size="0.73 0.15 0.025" material="mat_window_frame" euler="0 0 0" />
+    <geom name="kh_south_wall_lintel_0032" type="box" pos="25 -4 2.325" size="0.7 0.11 0.475" material="mat_wall_ext" euler="0 0 0" />
+    <geom name="window_jamb_0033" type="box" pos="24.3 -4 1.4" size="0.03 0.135 0.45" material="mat_window_frame" euler="0 0 0" />
+    <geom name="window_jamb_0034" type="box" pos="25.7 -4 1.4" size="0.03 0.135 0.45" material="mat_window_frame" euler="0 0 0" />
+    <geom name="kh_south_wall_0035" type="box" pos="27.85 -4 1.4" size="2.15 0.11 1.4" material="mat_wall_ext" euler="0 0 0" />
+    <geom name="kh_north_wall_0036" type="box" pos="12.85 10 1.4" size="2.85 0.11 1.4" material="mat_wall_ext" euler="0 0 0" />
+    <geom name="kh_north_wall_lintel_0037" type="box" pos="16.5 10 2.475" size="0.8 0.11 0.325" material="mat_wall_ext" euler="0 0 0" />
+    <geom name="kh_north_wall_0038" type="box" pos="23.65 10 1.4" size="6.35 0.11 1.4" material="mat_wall_ext" euler="0 0 0" />
+    <site name="station_c2" type="box" pos="11.4 -1.5 0.01" euler="0 0 3.1416" size="0.35 0.35 0.005" rgba="0.95 0.85 0.10 0.6" />
+    <site name="wp_15" type="cylinder" pos="11.4 -1.5 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <geom name="target_plate_c2_01" type="box" pos="2 -1.6 0.55" size="0.03 0.28 0.28" material="mat_target" euler="0 0 0.0106" />
+    <geom name="target_stand_c2_01" type="box" pos="1.92 -1.6009 0.135" size="0.04 0.05 0.135" material="mat_steel" euler="0 0 0.0106" />
+    <geom name="target_plate_c2_02" type="box" pos="-4 0.5 1.8" size="0.03 0.28 0.28" material="mat_target" euler="0 0 -0.1291" />
+    <geom name="target_stand_c2_02" type="box" pos="-4.0793 0.5103 0.76" size="0.04 0.05 0.76" material="mat_steel" euler="0 0 -0.1291" />
+    <geom name="target_plate_c2_03" type="box" pos="-9 -3.5 0.5" size="0.03 0.28 0.28" material="mat_target" euler="0 0 0.0977" />
+    <geom name="target_stand_c2_03" type="box" pos="-9.0796 -3.5078 0.11" size="0.04 0.05 0.11" material="mat_steel" euler="0 0 0.0977" />
+    <geom name="backstop_west_0039" type="box" pos="-15 0.25 3" size="12.25 0.25 3" material="mat_wall_ext" euler="0 0 1.5708" />
+    <site name="wp_16" type="cylinder" pos="16.5 8.6 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <site name="wp_17" type="cylinder" pos="16.5 10.9 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <geom name="beam_platform_start" type="box" pos="16.5 11.9 0.075" size="0.6 0.5 0.075" material="mat_stair" friction="1.0 0.005 0.0001" />
+    <geom name="beam_01_wide" type="box" pos="16.5 14.4 0.075" size="0.15 2 0.075" material="mat_beam" friction="1.0 0.005 0.0001" />
+    <geom name="beam_01_narrow" type="box" pos="16.5 17.4 0.075" size="0.1 1 0.075" material="mat_beam" friction="1.0 0.005 0.0001" />
+    <geom name="beam_platform_end" type="box" pos="16.5 18.9 0.075" size="0.6 0.5 0.075" material="mat_stair" friction="1.0 0.005 0.0001" />
+    <site name="beam_01_start" type="sphere" pos="16.5 12.4 0.16" size="0.05" rgba="0.2 0.6 0.95 0.8" />
+    <site name="beam_01_end" type="sphere" pos="16.5 18.4 0.16" size="0.05" rgba="0.2 0.6 0.95 0.8" />
+    <site name="wp_18" type="cylinder" pos="16.5 11.9 0.17" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <site name="wp_19" type="cylinder" pos="16.5 18.9 0.17" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <geom name="stone_01" type="box" pos="17.75 18.9446 0.0415" size="0.21 0.21 0.0415" material="mat_stone" friction="1.0 0.005 0.0001" />
+    <site name="stone_site_01" type="sphere" pos="17.75 18.9446 0.088" size="0.04" rgba="0.95 0.95 0.2 0.8" />
+    <geom name="stone_02" type="box" pos="18.33 18.828 0.0535" size="0.19 0.19 0.0535" material="mat_stone" friction="1.0 0.005 0.0001" />
+    <site name="stone_site_02" type="sphere" pos="18.33 18.828 0.112" size="0.04" rgba="0.95 0.95 0.2 0.8" />
+    <geom name="stone_03" type="box" pos="18.91 18.9757 0.0805" size="0.19 0.19 0.0805" material="mat_stone" friction="1.0 0.005 0.0001" />
+    <site name="stone_site_03" type="sphere" pos="18.91 18.9757 0.166" size="0.04" rgba="0.95 0.95 0.2 0.8" />
+    <geom name="stone_04" type="box" pos="19.49 19.0255 0.045" size="0.21 0.21 0.045" material="mat_stone" friction="1.0 0.005 0.0001" />
+    <site name="stone_site_04" type="sphere" pos="19.49 19.0255 0.095" size="0.04" rgba="0.95 0.95 0.2 0.8" />
+    <geom name="stone_05" type="box" pos="20.07 18.875 0.042" size="0.19 0.19 0.042" material="mat_stone" friction="1.0 0.005 0.0001" />
+    <site name="stone_site_05" type="sphere" pos="20.07 18.875 0.089" size="0.04" rgba="0.95 0.95 0.2 0.8" />
+    <geom name="stone_06" type="box" pos="20.65 18.81 0.0705" size="0.19 0.19 0.0705" material="mat_stone" friction="1.0 0.005 0.0001" />
+    <site name="stone_site_06" type="sphere" pos="20.65 18.81 0.146" size="0.04" rgba="0.95 0.95 0.2 0.8" />
+    <geom name="stone_07" type="box" pos="21.23 18.7485 0.052" size="0.21 0.21 0.052" material="mat_stone" friction="1.0 0.005 0.0001" />
+    <site name="stone_site_07" type="sphere" pos="21.23 18.7485 0.109" size="0.04" rgba="0.95 0.95 0.2 0.8" />
+    <site name="wp_20" type="cylinder" pos="22 18.9 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <geom name="rubble_0_0" type="box" pos="22.75 17.95 0.022" size="0.3 0.3 0.042" material="mat_rubble" euler="0.0063 -0.0391 0.8839" friction="0.9 0.005 0.0001" />
+    <geom name="rubble_0_1" type="box" pos="22.75 18.57 0.0268" size="0.3 0.3 0.0468" material="mat_rubble" euler="-0.0691 0.0428 1.0472" friction="0.9 0.005 0.0001" />
+    <geom name="rubble_0_2" type="box" pos="22.75 19.19 0.0127" size="0.3 0.3 0.0327" material="mat_rubble" euler="-0.0482 0.064 0.5049" friction="0.9 0.005 0.0001" />
+    <geom name="rubble_0_3" type="box" pos="22.75 19.81 0.0053" size="0.3 0.3 0.0253" material="mat_rubble" euler="-0.0565 0.0486 0.9056" friction="0.9 0.005 0.0001" />
+    <geom name="rubble_1_0" type="box" pos="23.37 17.95 0.0267" size="0.3 0.3 0.0467" material="mat_rubble" euler="0.0322 0.0051 1.4597" friction="0.9 0.005 0.0001" />
+    <geom name="rubble_1_1" type="box" pos="23.37 18.57 0.0139" size="0.3 0.3 0.0339" material="mat_rubble" euler="0.0073 0.0461 0.9278" friction="0.9 0.005 0.0001" />
+    <geom name="rubble_1_2" type="box" pos="23.37 19.19 0.0284" size="0.3 0.3 0.0484" material="mat_rubble" euler="0.0108 0.0286 0.0687" friction="0.9 0.005 0.0001" />
+    <geom name="rubble_1_3" type="box" pos="23.37 19.81 0.0093" size="0.3 0.3 0.0293" material="mat_rubble" euler="-0.0295 -0.0588 0.3492" friction="0.9 0.005 0.0001" />
+    <geom name="rubble_2_0" type="box" pos="23.99 17.95 0.0055" size="0.3 0.3 0.0255" material="mat_rubble" euler="-0.0311 0.019 0.5472" friction="0.9 0.005 0.0001" />
+    <geom name="rubble_2_1" type="box" pos="23.99 18.57 0.0136" size="0.3 0.3 0.0336" material="mat_rubble" euler="-0.0407 -0.0326 1.405" friction="0.9 0.005 0.0001" />
+    <geom name="rubble_2_2" type="box" pos="23.99 19.19 0.0219" size="0.3 0.3 0.0419" material="mat_rubble" euler="0.0153 -0.046 1.0937" friction="0.9 0.005 0.0001" />
+    <geom name="rubble_2_3" type="box" pos="23.99 19.81 0.0074" size="0.3 0.3 0.0274" material="mat_rubble" euler="-0.0169 0.0685 0.96" friction="0.9 0.005 0.0001" />
+    <geom name="rubble_3_0" type="box" pos="24.61 17.95 0.0192" size="0.3 0.3 0.0392" material="mat_rubble" euler="0.0258 0.048 1.164" friction="0.9 0.005 0.0001" />
+    <geom name="rubble_3_1" type="box" pos="24.61 18.57 0.0094" size="0.3 0.3 0.0294" material="mat_rubble" euler="-0.0655 -0.0258 0.4016" friction="0.9 0.005 0.0001" />
+    <geom name="rubble_3_2" type="box" pos="24.61 19.19 0.0088" size="0.3 0.3 0.0288" material="mat_rubble" euler="0.062 0.0527 0.472" friction="0.9 0.005 0.0001" />
+    <geom name="rubble_3_3" type="box" pos="24.61 19.81 0.0222" size="0.3 0.3 0.0422" material="mat_rubble" euler="-0.0146 0.058 0.6883" friction="0.9 0.005 0.0001" />
+    <geom name="rubble_4_0" type="box" pos="25.23 17.95 0.0104" size="0.3 0.3 0.0304" material="mat_rubble" euler="-0.0355 0.0086 0.3941" friction="0.9 0.005 0.0001" />
+    <geom name="rubble_4_1" type="box" pos="25.23 18.57 0.02" size="0.3 0.3 0.04" material="mat_rubble" euler="0.0557 -0.0141 0.329" friction="0.9 0.005 0.0001" />
+    <geom name="rubble_4_2" type="box" pos="25.23 19.19 0.0324" size="0.3 0.3 0.0524" material="mat_rubble" euler="0.0013 -0.0573 0.0707" friction="0.9 0.005 0.0001" />
+    <geom name="rubble_4_3" type="box" pos="25.23 19.81 0.0058" size="0.3 0.3 0.0258" material="mat_rubble" euler="0.0178 0.0409 0.6332" friction="0.9 0.005 0.0001" />
+    <geom name="rubble_5_0" type="box" pos="25.85 17.95 0.0044" size="0.3 0.3 0.0244" material="mat_rubble" euler="-0.0166 0.0695 0.7937" friction="0.9 0.005 0.0001" />
+    <geom name="rubble_5_1" type="box" pos="25.85 18.57 0.0316" size="0.3 0.3 0.0516" material="mat_rubble" euler="0.0505 -0.0684 1.0811" friction="0.9 0.005 0.0001" />
+    <geom name="rubble_5_2" type="box" pos="25.85 19.19 0.023" size="0.3 0.3 0.043" material="mat_rubble" euler="0.0052 -0.0326 0.9614" friction="0.9 0.005 0.0001" />
+    <geom name="rubble_5_3" type="box" pos="25.85 19.81 0.0058" size="0.3 0.3 0.0258" material="mat_rubble" euler="-0.0091 -0.0065 1.4307" friction="0.9 0.005 0.0001" />
+    <site name="wp_21" type="cylinder" pos="26.8 18.9 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <site name="wp_22" type="cylinder" pos="29 17.4 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <geom name="s1_step_0040" type="box" pos="29 15.85 0.075" size="0.154 0.8 0.075" material="mat_stair" euler="0 0 -1.5708" friction="1.0 0.005 0.0001" />
+    <geom name="s1_step_0041" type="box" pos="29 15.55 0.15" size="0.154 0.8 0.15" material="mat_stair" euler="0 0 -1.5708" friction="1.0 0.005 0.0001" />
+    <geom name="s1_step_0042" type="box" pos="29 15.25 0.225" size="0.154 0.8 0.225" material="mat_stair" euler="0 0 -1.5708" friction="1.0 0.005 0.0001" />
+    <geom name="s1_step_0043" type="box" pos="29 14.95 0.3" size="0.154 0.8 0.3" material="mat_stair" euler="0 0 -1.5708" friction="1.0 0.005 0.0001" />
+    <geom name="s1_step_0044" type="box" pos="29 14.65 0.375" size="0.154 0.8 0.375" material="mat_stair" euler="0 0 -1.5708" friction="1.0 0.005 0.0001" />
+    <geom name="s1_step_0045" type="box" pos="29 14.35 0.45" size="0.154 0.8 0.45" material="mat_stair" euler="0 0 -1.5708" friction="1.0 0.005 0.0001" />
+    <geom name="s1_step_0046" type="box" pos="29 14.05 0.525" size="0.154 0.8 0.525" material="mat_stair" euler="0 0 -1.5708" friction="1.0 0.005 0.0001" />
+    <geom name="s1_step_0047" type="box" pos="29 13.75 0.6" size="0.154 0.8 0.6" material="mat_stair" euler="0 0 -1.5708" friction="1.0 0.005 0.0001" />
+    <geom name="s1_step_0048" type="box" pos="29 13.45 0.675" size="0.154 0.8 0.675" material="mat_stair" euler="0 0 -1.5708" friction="1.0 0.005 0.0001" />
+    <geom name="s1_step_0049" type="box" pos="29 13.15 0.75" size="0.154 0.8 0.75" material="mat_stair" euler="0 0 -1.5708" friction="1.0 0.005 0.0001" />
+    <geom name="s1_step_0050" type="box" pos="29 12.85 0.825" size="0.154 0.8 0.825" material="mat_stair" euler="0 0 -1.5708" friction="1.0 0.005 0.0001" />
+    <geom name="s1_step_0051" type="box" pos="29 12.55 0.9" size="0.154 0.8 0.9" material="mat_stair" euler="0 0 -1.5708" friction="1.0 0.005 0.0001" />
+    <geom name="s1_step_0052" type="box" pos="29 12.25 0.975" size="0.154 0.8 0.975" material="mat_stair" euler="0 0 -1.5708" friction="1.0 0.005 0.0001" />
+    <geom name="s1_step_0053" type="box" pos="29 11.95 1.05" size="0.154 0.8 1.05" material="mat_stair" euler="0 0 -1.5708" friction="1.0 0.005 0.0001" />
+    <geom name="s1_step_0054" type="box" pos="29 11.65 1.125" size="0.154 0.8 1.125" material="mat_stair" euler="0 0 -1.5708" friction="1.0 0.005 0.0001" />
+    <geom name="s1_step_0055" type="box" pos="29 11.35 1.2" size="0.154 0.8 1.2" material="mat_stair" euler="0 0 -1.5708" friction="1.0 0.005 0.0001" />
+    <geom name="s1_step_0056" type="box" pos="29 11.05 1.275" size="0.154 0.8 1.275" material="mat_stair" euler="0 0 -1.5708" friction="1.0 0.005 0.0001" />
+    <geom name="s1_step_0057" type="box" pos="29 10.75 1.35" size="0.154 0.8 1.35" material="mat_stair" euler="0 0 -1.5708" friction="1.0 0.005 0.0001" />
+    <geom name="s1_step_0058" type="box" pos="29 10.45 1.425" size="0.154 0.8 1.425" material="mat_stair" euler="0 0 -1.5708" friction="1.0 0.005 0.0001" />
+    <geom name="s1_step_0059" type="box" pos="29 10.15 1.5" size="0.154 0.8 1.5" material="mat_stair" euler="0 0 -1.5708" friction="1.0 0.005 0.0001" />
+    <geom name="s1_hrail_bar_0060" type="box" pos="28.15 13 2.42" size="3.3541 0.025 0.025" material="mat_hazard" quat="0.6882 -0.1625 -0.1625 -0.6882" />
+    <geom name="s1_hrail_bar_0061" type="box" pos="28.15 13 2" size="3.3541 0.025 0.025" material="mat_steel" quat="0.6882 -0.1625 -0.1625 -0.6882" />
+    <geom name="s1_hrail_post_0062" type="box" pos="28.15 16 0.475" size="0.03 0.03 0.475" material="mat_steel" euler="0 0 -1.5708" />
+    <geom name="s1_hrail_post_0063" type="box" pos="28.15 14 1.475" size="0.03 0.03 0.475" material="mat_steel" euler="0 0 -1.5708" />
+    <geom name="s1_hrail_post_0064" type="box" pos="28.15 12 2.475" size="0.03 0.03 0.475" material="mat_steel" euler="0 0 -1.5708" />
+    <geom name="s1_hrail_post_0065" type="box" pos="28.15 10 3.475" size="0.03 0.03 0.475" material="mat_steel" euler="0 0 -1.5708" />
+    <geom name="s1_hrail_bar_0066" type="box" pos="29.85 13 2.42" size="3.3541 0.025 0.025" material="mat_hazard" quat="0.6882 -0.1625 -0.1625 -0.6882" />
+    <geom name="s1_hrail_bar_0067" type="box" pos="29.85 13 2" size="3.3541 0.025 0.025" material="mat_steel" quat="0.6882 -0.1625 -0.1625 -0.6882" />
+    <geom name="s1_hrail_post_0068" type="box" pos="29.85 16 0.475" size="0.03 0.03 0.475" material="mat_steel" euler="0 0 -1.5708" />
+    <geom name="s1_hrail_post_0069" type="box" pos="29.85 14 1.475" size="0.03 0.03 0.475" material="mat_steel" euler="0 0 -1.5708" />
+    <geom name="s1_hrail_post_0070" type="box" pos="29.85 12 2.475" size="0.03 0.03 0.475" material="mat_steel" euler="0 0 -1.5708" />
+    <geom name="s1_hrail_post_0071" type="box" pos="29.85 10 3.475" size="0.03 0.03 0.475" material="mat_steel" euler="0 0 -1.5708" />
+    <site name="wp_23" type="cylinder" pos="29 9.4 3.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <geom name="deck_l2" type="box" pos="20 3 2.9" size="10.11 7.11 0.1" material="mat_l2" friction="1.0 0.005 0.0001" />
+    <geom name="rail_l2_n_post_0072" type="box" pos="20.1 10 3.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_l2_n_post_0073" type="box" pos="22.1 10 3.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_l2_n_post_0074" type="box" pos="24.1 10 3.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_l2_n_post_0075" type="box" pos="26.1 10 3.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_l2_n_post_0076" type="box" pos="28.1 10 3.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_l2_n_bar_0077" type="box" pos="24.1 10 3.12" size="4 0.025 0.025" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_l2_n_bar_0078" type="box" pos="24.1 10 3.52" size="4 0.025 0.025" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_l2_n_bar_0079" type="box" pos="24.1 10 3.97" size="4 0.025 0.025" material="mat_hazard" euler="0 0 0" />
+    <geom name="rail_l2_s1_post_0080" type="box" pos="10 -4 3.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_l2_s1_post_0081" type="box" pos="11.8611 -4 3.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_l2_s1_post_0082" type="box" pos="13.7222 -4 3.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_l2_s1_post_0083" type="box" pos="15.5833 -4 3.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_l2_s1_post_0084" type="box" pos="17.4444 -4 3.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_l2_s1_post_0085" type="box" pos="19.3056 -4 3.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_l2_s1_post_0086" type="box" pos="21.1667 -4 3.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_l2_s1_post_0087" type="box" pos="23.0278 -4 3.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_l2_s1_post_0088" type="box" pos="24.8889 -4 3.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_l2_s1_post_0089" type="box" pos="26.75 -4 3.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_l2_s1_bar_0090" type="box" pos="18.375 -4 3.12" size="8.375 0.025 0.025" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_l2_s1_bar_0091" type="box" pos="18.375 -4 3.52" size="8.375 0.025 0.025" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_l2_s1_bar_0092" type="box" pos="18.375 -4 3.97" size="8.375 0.025 0.025" material="mat_hazard" euler="0 0 0" />
+    <geom name="rail_l2_s2_post_0093" type="box" pos="29.25 -4 3.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_l2_s2_post_0094" type="box" pos="30 -4 3.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_l2_s2_bar_0095" type="box" pos="29.625 -4 3.12" size="0.375 0.025 0.025" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_l2_s2_bar_0096" type="box" pos="29.625 -4 3.52" size="0.375 0.025 0.025" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_l2_s2_bar_0097" type="box" pos="29.625 -4 3.97" size="0.375 0.025 0.025" material="mat_hazard" euler="0 0 0" />
+    <geom name="rail_l2_w_post_0098" type="box" pos="10 -4 3.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_l2_w_post_0099" type="box" pos="10 -2.0333 3.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_l2_w_post_0100" type="box" pos="10 -0.0667 3.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_l2_w_post_0101" type="box" pos="10 1.9 3.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_l2_w_bar_0102" type="box" pos="10 -1.05 3.12" size="2.95 0.025 0.025" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_l2_w_bar_0103" type="box" pos="10 -1.05 3.52" size="2.95 0.025 0.025" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_l2_w_bar_0104" type="box" pos="10 -1.05 3.97" size="2.95 0.025 0.025" material="mat_hazard" euler="0 0 1.5708" />
+    <geom name="rail_l2_e1_post_0105" type="box" pos="30 -4 3.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_l2_e1_post_0106" type="box" pos="30 -2.3 3.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_l2_e1_post_0107" type="box" pos="30 -0.6 3.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_l2_e1_bar_0108" type="box" pos="30 -2.3 3.12" size="1.7 0.025 0.025" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_l2_e1_bar_0109" type="box" pos="30 -2.3 3.52" size="1.7 0.025 0.025" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_l2_e1_bar_0110" type="box" pos="30 -2.3 3.97" size="1.7 0.025 0.025" material="mat_hazard" euler="0 0 1.5708" />
+    <geom name="rail_l2_e2_post_0111" type="box" pos="30 3.6 3.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_l2_e2_post_0112" type="box" pos="30 5.2 3.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_l2_e2_post_0113" type="box" pos="30 6.8 3.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_l2_e2_post_0114" type="box" pos="30 8.4 3.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_l2_e2_post_0115" type="box" pos="30 10 3.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_l2_e2_bar_0116" type="box" pos="30 6.8 3.12" size="3.2 0.025 0.025" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_l2_e2_bar_0117" type="box" pos="30 6.8 3.52" size="3.2 0.025 0.025" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_l2_e2_bar_0118" type="box" pos="30 6.8 3.97" size="3.2 0.025 0.025" material="mat_hazard" euler="0 0 1.5708" />
+    <geom name="cover_c3_parapet" type="box" pos="29.92 1.5 3.4" size="0.08 2.1 0.4" material="mat_barrier" />
+    <site name="station_c3" type="box" pos="29.3 1.5 3.01" euler="0 0 0" size="0.35 0.35 0.005" rgba="0.95 0.85 0.10 0.6" />
+    <site name="wp_24" type="cylinder" pos="29.3 1.5 3.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <geom name="target_plate_c3_01" type="box" pos="40 3 0.5" size="0.03 0.28 0.28" material="mat_target" euler="0 0 -3.0023" />
+    <geom name="target_stand_c3_01" type="box" pos="40.0792 3.0111 0.11" size="0.04 0.05 0.11" material="mat_steel" euler="0 0 -3.0023" />
+    <geom name="target_plate_c3_02" type="box" pos="43 5.5 1.2" size="0.03 0.28 0.28" material="mat_target" euler="0 0 -2.8575" />
+    <geom name="target_stand_c3_02" type="box" pos="43.0768 5.5224 0.46" size="0.04 0.05 0.46" material="mat_steel" euler="0 0 -2.8575" />
+    <geom name="target_plate_c3_03" type="box" pos="51 1 2.4" size="0.03 0.28 0.28" material="mat_target" euler="0 0 3.1186" />
+    <geom name="target_stand_c3_03" type="box" pos="51.08 0.9982 1.06" size="0.04 0.05 1.06" material="mat_steel" euler="0 0 3.1186" />
+    <geom name="target_track_c3_mv_01" type="box" pos="47.12 4.25 0.67" size="0.03 2.73 0.03" material="mat_steel" contype="0" conaffinity="0" />
+    <geom name="target_trackpost_c3_0119" type="box" pos="47.12 1.52 0.335" size="0.04 0.04 0.335" material="mat_steel" />
+    <geom name="target_trackpost_c3_0120" type="box" pos="47.12 6.98 0.335" size="0.04 0.04 0.335" material="mat_steel" />
+    <geom name="l2_west_wall_0121" type="box" pos="10 6 4.4" size="4 0.11 1.4" material="mat_wall_ext" euler="0 0 1.5708" />
+    <geom name="l2_north_wall_0122" type="box" pos="11.15 10 4.4" size="1.15 0.11 1.4" material="mat_wall_ext" euler="0 0 0" />
+    <geom name="l2_north_wall_sill_0123" type="box" pos="13 10 3.475" size="0.7 0.11 0.475" material="mat_wall_ext" euler="0 0 0" />
+    <geom name="window_sill_trim_0124" type="box" pos="13 10 3.975" size="0.73 0.15 0.025" material="mat_window_frame" euler="0 0 0" />
+    <geom name="l2_north_wall_lintel_0125" type="box" pos="13 10 5.325" size="0.7 0.11 0.475" material="mat_wall_ext" euler="0 0 0" />
+    <geom name="window_jamb_0126" type="box" pos="12.3 10 4.4" size="0.03 0.135 0.45" material="mat_window_frame" euler="0 0 0" />
+    <geom name="window_jamb_0127" type="box" pos="13.7 10 4.4" size="0.03 0.135 0.45" material="mat_window_frame" euler="0 0 0" />
+    <geom name="l2_north_wall_0128" type="box" pos="16.85 10 4.4" size="3.15 0.11 1.4" material="mat_wall_ext" euler="0 0 0" />
+    <site name="wp_25" type="cylinder" pos="23 6 3.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <geom name="l2_east_wall_0129" type="box" pos="20 3.6 4.4" size="1.6 0.11 1.4" material="mat_wall_ext" euler="0 0 1.5708" />
+    <geom name="l2_east_wall_lintel_0130" type="box" pos="20 6 5.475" size="0.8 0.11 0.325" material="mat_wall_ext" euler="0 0 1.5708" />
+    <geom name="l2_east_wall_0131" type="box" pos="20 8.4 4.4" size="1.6 0.11 1.4" material="mat_wall_ext" euler="0 0 1.5708" />
+    <site name="wp_26" type="cylinder" pos="21.4 6 3.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <site name="wp_27" type="cylinder" pos="18.7 6 3.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <site name="station_c4" type="box" pos="17.6 6 3.01" euler="0 0 3.1416" size="0.35 0.35 0.005" rgba="0.95 0.85 0.10 0.6" />
+    <site name="wp_28" type="cylinder" pos="17.6 6 3.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <geom name="target_plate_c4_01" type="box" pos="12 8.4 4.55" size="0.03 0.22 0.22" material="mat_target" euler="0 0 -0.4049" />
+    <geom name="target_stand_c4_01" type="box" pos="11.9265 8.4315 3.665" size="0.04 0.05 0.665" material="mat_steel" euler="0 0 -0.4049" />
+    <geom name="target_plate_c4_02" type="box" pos="11.5 4.3 3.45" size="0.03 0.22 0.22" material="mat_target" euler="0 0 0.2718" />
+    <geom name="target_stand_c4_02" type="box" pos="11.4229 4.2785 3.115" size="0.04 0.05 0.115" material="mat_steel" euler="0 0 0.2718" />
+    <geom name="target_plate_c4_03" type="box" pos="12.6 6 4.05" size="0.03 0.22 0.22" material="mat_target" euler="0 0 0" />
+    <geom name="target_stand_c4_03" type="box" pos="12.52 6 3.415" size="0.04 0.05 0.415" material="mat_steel" euler="0 0 0" />
+    <geom name="l2_south_wall_0132" type="box" pos="17.4 2 4.4" size="2.6 0.11 1.4" material="mat_wall_ext" euler="0 0 3.1416" />
+    <geom name="l2_south_wall_lintel_0133" type="box" pos="14 2 5.475" size="0.8 0.11 0.325" material="mat_wall_ext" euler="0 0 3.1416" />
+    <geom name="l2_south_wall_0134" type="box" pos="11.6 2 4.4" size="1.6 0.11 1.4" material="mat_wall_ext" euler="0 0 3.1416" />
+    <geom name="door_kick_tc_l2_stop" type="box" pos="13.34 2.062 4" size="0.06 0.022 0.15" material="mat_steel" euler="0 0 3.1416" />
+    <geom name="door_kick_tc_l2_latch_catch" type="capsule" fromto="13.278 1.962 3.94 13.278 1.962 4.06" size="0.018" material="mat_bunker_red" friction="0.30 0.005 0.0001" contype="1" conaffinity="1" />
+    <site name="wp_29" type="cylinder" pos="14 3.35 3.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <site name="wp_30" type="cylinder" pos="14 0.7 3.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <site name="wp_31" type="cylinder" pos="20.25 0.5 3.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <site name="wp_32" type="cylinder" pos="20.25 -2.9 3.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <geom name="s2a_step_0135" type="box" pos="19.35 -2.9 3.075" size="0.154 0.7 0.075" material="mat_stair" euler="0 0 3.1416" friction="1.0 0.005 0.0001" />
+    <geom name="s2a_step_0136" type="box" pos="19.05 -2.9 3.15" size="0.154 0.7 0.15" material="mat_stair" euler="0 0 3.1416" friction="1.0 0.005 0.0001" />
+    <geom name="s2a_step_0137" type="box" pos="18.75 -2.9 3.225" size="0.154 0.7 0.225" material="mat_stair" euler="0 0 3.1416" friction="1.0 0.005 0.0001" />
+    <geom name="s2a_step_0138" type="box" pos="18.45 -2.9 3.3" size="0.154 0.7 0.3" material="mat_stair" euler="0 0 3.1416" friction="1.0 0.005 0.0001" />
+    <geom name="s2a_step_0139" type="box" pos="18.15 -2.9 3.375" size="0.154 0.7 0.375" material="mat_stair" euler="0 0 3.1416" friction="1.0 0.005 0.0001" />
+    <geom name="s2a_step_0140" type="box" pos="17.85 -2.9 3.45" size="0.154 0.7 0.45" material="mat_stair" euler="0 0 3.1416" friction="1.0 0.005 0.0001" />
+    <geom name="s2a_step_0141" type="box" pos="17.55 -2.9 3.525" size="0.154 0.7 0.525" material="mat_stair" euler="0 0 3.1416" friction="1.0 0.005 0.0001" />
+    <geom name="s2a_step_0142" type="box" pos="17.25 -2.9 3.6" size="0.154 0.7 0.6" material="mat_stair" euler="0 0 3.1416" friction="1.0 0.005 0.0001" />
+    <geom name="s2a_step_0143" type="box" pos="16.95 -2.9 3.675" size="0.154 0.7 0.675" material="mat_stair" euler="0 0 3.1416" friction="1.0 0.005 0.0001" />
+    <geom name="s2a_step_0144" type="box" pos="16.65 -2.9 3.75" size="0.154 0.7 0.75" material="mat_stair" euler="0 0 3.1416" friction="1.0 0.005 0.0001" />
+    <geom name="s2a_hrail_bar_0145" type="box" pos="18 -2.15 4.67" size="1.6771 0.025 0.025" material="mat_hazard" quat="0 0.2298 0 0.9732" />
+    <geom name="s2a_hrail_bar_0146" type="box" pos="18 -2.15 4.25" size="1.6771 0.025 0.025" material="mat_steel" quat="0 0.2298 0 0.9732" />
+    <geom name="s2a_hrail_post_0147" type="box" pos="19.5 -2.15 3.475" size="0.03 0.03 0.475" material="mat_steel" euler="0 0 3.1416" />
+    <geom name="s2a_hrail_post_0148" type="box" pos="18 -2.15 4.225" size="0.03 0.03 0.475" material="mat_steel" euler="0 0 3.1416" />
+    <geom name="s2a_hrail_post_0149" type="box" pos="16.5 -2.15 4.975" size="0.03 0.03 0.475" material="mat_steel" euler="0 0 3.1416" />
+    <geom name="s2a_hrail_bar_0150" type="box" pos="18 -3.65 4.67" size="1.6771 0.025 0.025" material="mat_hazard" quat="0 0.2298 0 0.9732" />
+    <geom name="s2a_hrail_bar_0151" type="box" pos="18 -3.65 4.25" size="1.6771 0.025 0.025" material="mat_steel" quat="0 0.2298 0 0.9732" />
+    <geom name="s2a_hrail_post_0152" type="box" pos="19.5 -3.65 3.475" size="0.03 0.03 0.475" material="mat_steel" euler="0 0 3.1416" />
+    <geom name="s2a_hrail_post_0153" type="box" pos="18 -3.65 4.225" size="0.03 0.03 0.475" material="mat_steel" euler="0 0 3.1416" />
+    <geom name="s2a_hrail_post_0154" type="box" pos="16.5 -3.65 4.975" size="0.03 0.03 0.475" material="mat_steel" euler="0 0 3.1416" />
+    <geom name="landing_s2" type="box" pos="15.552 -2.1 3.75" size="0.952 1.5 0.75" material="mat_stair" friction="1.0 0.005 0.0001" />
+    <geom name="cover_c5_parapet" type="box" pos="14.68 -2.1 4.8" size="0.08 1.5 0.3" material="mat_barrier" />
+    <geom name="rail_landing_s_post_0155" type="box" pos="14.6 -3.65 4.975" size="0.035 0.035 0.475" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_landing_s_post_0156" type="box" pos="16.5 -3.65 4.975" size="0.035 0.035 0.475" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_landing_s_bar_0157" type="box" pos="15.55 -3.65 4.62" size="0.95 0.025 0.025" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_landing_s_bar_0158" type="box" pos="15.55 -3.65 5.02" size="0.95 0.025 0.025" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_landing_s_bar_0159" type="box" pos="15.55 -3.65 5.42" size="0.95 0.025 0.025" material="mat_hazard" euler="0 0 0" />
+    <geom name="rail_landing_n_post_0160" type="box" pos="14.6 -0.55 4.975" size="0.035 0.035 0.475" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_landing_n_post_0161" type="box" pos="16.45 -0.55 4.975" size="0.035 0.035 0.475" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_landing_n_bar_0162" type="box" pos="15.525 -0.55 4.62" size="0.925 0.025 0.025" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_landing_n_bar_0163" type="box" pos="15.525 -0.55 5.02" size="0.925 0.025 0.025" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_landing_n_bar_0164" type="box" pos="15.525 -0.55 5.42" size="0.925 0.025 0.025" material="mat_hazard" euler="0 0 0" />
+    <site name="station_c5" type="box" pos="15.3 -2.1 4.51" euler="0 0 3.1416" size="0.35 0.35 0.005" rgba="0.95 0.85 0.10 0.6" />
+    <site name="wp_33" type="cylinder" pos="15.3 -2.1 4.52" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <geom name="target_plate_c5_01" type="box" pos="-2 -8 1.5" size="0.03 0.28 0.28" material="mat_target" euler="0 0 0.3287" />
+    <geom name="target_stand_c5_01" type="box" pos="-2.0757 -8.0258 0.61" size="0.04 0.05 0.61" material="mat_steel" euler="0 0 0.3287" />
+    <geom name="target_plate_c5_02" type="box" pos="-6 -6 2.5" size="0.03 0.28 0.28" material="mat_target" euler="0 0 0.1811" />
+    <geom name="target_stand_c5_02" type="box" pos="-6.0787 -6.0144 1.11" size="0.04 0.05 1.11" material="mat_steel" euler="0 0 0.1811" />
+    <geom name="target_track_c5_mv_01" type="box" pos="-2.88 -8.25 1.47" size="0.03 2.23 0.03" material="mat_steel" contype="0" conaffinity="0" />
+    <geom name="target_trackpost_c5_0165" type="box" pos="-2.88 -10.48 0.735" size="0.04 0.04 0.735" material="mat_steel" />
+    <geom name="target_trackpost_c5_0166" type="box" pos="-2.88 -6.02 0.735" size="0.04 0.04 0.735" material="mat_steel" />
+    <site name="wp_34" type="cylinder" pos="16.2 -1.3 4.52" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <geom name="s2b_step_0167" type="box" pos="16.65 -1.3 3.825" size="0.154 0.7 0.825" material="mat_stair" euler="0 0 0" friction="1.0 0.005 0.0001" />
+    <geom name="s2b_step_0168" type="box" pos="16.95 -1.3 3.9" size="0.154 0.7 0.9" material="mat_stair" euler="0 0 0" friction="1.0 0.005 0.0001" />
+    <geom name="s2b_step_0169" type="box" pos="17.25 -1.3 3.975" size="0.154 0.7 0.975" material="mat_stair" euler="0 0 0" friction="1.0 0.005 0.0001" />
+    <geom name="s2b_step_0170" type="box" pos="17.55 -1.3 4.05" size="0.154 0.7 1.05" material="mat_stair" euler="0 0 0" friction="1.0 0.005 0.0001" />
+    <geom name="s2b_step_0171" type="box" pos="17.85 -1.3 4.125" size="0.154 0.7 1.125" material="mat_stair" euler="0 0 0" friction="1.0 0.005 0.0001" />
+    <geom name="s2b_step_0172" type="box" pos="18.15 -1.3 4.2" size="0.154 0.7 1.2" material="mat_stair" euler="0 0 0" friction="1.0 0.005 0.0001" />
+    <geom name="s2b_step_0173" type="box" pos="18.45 -1.3 4.275" size="0.154 0.7 1.275" material="mat_stair" euler="0 0 0" friction="1.0 0.005 0.0001" />
+    <geom name="s2b_step_0174" type="box" pos="18.75 -1.3 4.35" size="0.154 0.7 1.35" material="mat_stair" euler="0 0 0" friction="1.0 0.005 0.0001" />
+    <geom name="s2b_step_0175" type="box" pos="19.05 -1.3 4.425" size="0.154 0.7 1.425" material="mat_stair" euler="0 0 0" friction="1.0 0.005 0.0001" />
+    <geom name="s2b_step_0176" type="box" pos="19.35 -1.3 4.5" size="0.154 0.7 1.5" material="mat_stair" euler="0 0 0" friction="1.0 0.005 0.0001" />
+    <geom name="s2b_hrail_bar_0177" type="box" pos="18 -2.05 6.17" size="1.6771 0.025 0.025" material="mat_hazard" quat="0.9732 0 -0.2298 0" />
+    <geom name="s2b_hrail_bar_0178" type="box" pos="18 -2.05 5.75" size="1.6771 0.025 0.025" material="mat_steel" quat="0.9732 0 -0.2298 0" />
+    <geom name="s2b_hrail_post_0179" type="box" pos="16.5 -2.05 4.975" size="0.03 0.03 0.475" material="mat_steel" euler="0 0 0" />
+    <geom name="s2b_hrail_post_0180" type="box" pos="18 -2.05 5.725" size="0.03 0.03 0.475" material="mat_steel" euler="0 0 0" />
+    <geom name="s2b_hrail_post_0181" type="box" pos="19.5 -2.05 6.475" size="0.03 0.03 0.475" material="mat_steel" euler="0 0 0" />
+    <geom name="s2b_hrail_bar_0182" type="box" pos="18 -0.55 6.17" size="1.6771 0.025 0.025" material="mat_hazard" quat="0.9732 0 -0.2298 0" />
+    <geom name="s2b_hrail_bar_0183" type="box" pos="18 -0.55 5.75" size="1.6771 0.025 0.025" material="mat_steel" quat="0.9732 0 -0.2298 0" />
+    <geom name="s2b_hrail_post_0184" type="box" pos="16.5 -0.55 4.975" size="0.03 0.03 0.475" material="mat_steel" euler="0 0 0" />
+    <geom name="s2b_hrail_post_0185" type="box" pos="18 -0.55 5.725" size="0.03 0.03 0.475" material="mat_steel" euler="0 0 0" />
+    <geom name="s2b_hrail_post_0186" type="box" pos="19.5 -0.55 6.475" size="0.03 0.03 0.475" material="mat_steel" euler="0 0 0" />
+    <geom name="landing_s2_top" type="box" pos="20.248 0.025 5.9" size="0.752 2.025 0.1" material="mat_l3" friction="1.0 0.005 0.0001" />
+    <geom name="column_0187" type="box" pos="20.85 -1.85 4.4" size="0.09 0.09 1.4" material="mat_steel" />
+    <geom name="rail_top_e_post_0188" type="box" pos="21 -2 6.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_top_e_post_0189" type="box" pos="21 0 6.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_top_e_post_0190" type="box" pos="21 2 6.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_top_e_bar_0191" type="box" pos="21 0 6.12" size="2 0.025 0.025" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_top_e_bar_0192" type="box" pos="21 0 6.52" size="2 0.025 0.025" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_top_e_bar_0193" type="box" pos="21 0 6.97" size="2 0.025 0.025" material="mat_hazard" euler="0 0 1.5708" />
+    <geom name="rail_top_s_post_0194" type="box" pos="19.5 -2 6.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_top_s_post_0195" type="box" pos="21 -2 6.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_top_s_bar_0196" type="box" pos="20.25 -2 6.12" size="0.75 0.025 0.025" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_top_s_bar_0197" type="box" pos="20.25 -2 6.52" size="0.75 0.025 0.025" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_top_s_bar_0198" type="box" pos="20.25 -2 6.97" size="0.75 0.025 0.025" material="mat_hazard" euler="0 0 0" />
+    <geom name="rail_top_w_post_0199" type="box" pos="19.5 -0.5 6.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_top_w_post_0200" type="box" pos="19.5 2 6.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_top_w_bar_0201" type="box" pos="19.5 0.75 6.12" size="1.25 0.025 0.025" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_top_w_bar_0202" type="box" pos="19.5 0.75 6.52" size="1.25 0.025 0.025" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_top_w_bar_0203" type="box" pos="19.5 0.75 6.97" size="1.25 0.025 0.025" material="mat_hazard" euler="0 0 1.5708" />
+    <site name="wp_35" type="cylinder" pos="20.25 -1 6.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <geom name="deck_l3" type="box" pos="15.445 6 5.9" size="5.555 4.11 0.1" material="mat_l3" friction="1.0 0.005 0.0001" />
+    <geom name="column_0204" type="box" pos="20.85 9.85 4.4" size="0.09 0.09 1.4" material="mat_steel" />
+    <geom name="column_0205" type="box" pos="20.85 2.15 4.4" size="0.09 0.09 1.4" material="mat_steel" />
+    <geom name="rail_l3_w1_post_0206" type="box" pos="10 2 6.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_l3_w1_post_0207" type="box" pos="10 4.6 6.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_l3_w1_bar_0208" type="box" pos="10 3.3 6.12" size="1.3 0.025 0.025" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_l3_w1_bar_0209" type="box" pos="10 3.3 6.52" size="1.3 0.025 0.025" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_l3_w1_bar_0210" type="box" pos="10 3.3 6.97" size="1.3 0.025 0.025" material="mat_hazard" euler="0 0 1.5708" />
+    <geom name="rail_l3_w2_post_0211" type="box" pos="10 9.6 6.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_l3_w2_post_0212" type="box" pos="10 10 6.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_l3_w2_bar_0213" type="box" pos="10 9.8 6.12" size="0.2 0.025 0.025" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_l3_w2_bar_0214" type="box" pos="10 9.8 6.52" size="0.2 0.025 0.025" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_l3_w2_bar_0215" type="box" pos="10 9.8 6.97" size="0.2 0.025 0.025" material="mat_hazard" euler="0 0 1.5708" />
+    <geom name="cover_c6_parapet" type="box" pos="10.08 7.1 6.275" size="0.08 2.5 0.275" material="mat_barrier" />
+    <geom name="rail_l3_s_post_0216" type="box" pos="10 2 6.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_l3_s_post_0217" type="box" pos="11.9 2 6.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_l3_s_post_0218" type="box" pos="13.8 2 6.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_l3_s_post_0219" type="box" pos="15.7 2 6.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_l3_s_post_0220" type="box" pos="17.6 2 6.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_l3_s_post_0221" type="box" pos="19.5 2 6.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_l3_s_bar_0222" type="box" pos="14.75 2 6.12" size="4.75 0.025 0.025" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_l3_s_bar_0223" type="box" pos="14.75 2 6.52" size="4.75 0.025 0.025" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_l3_s_bar_0224" type="box" pos="14.75 2 6.97" size="4.75 0.025 0.025" material="mat_hazard" euler="0 0 0" />
+    <geom name="rail_l3_e_post_0225" type="box" pos="21 2 6.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_l3_e_post_0226" type="box" pos="21 4 6.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_l3_e_post_0227" type="box" pos="21 6 6.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_l3_e_post_0228" type="box" pos="21 8 6.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_l3_e_post_0229" type="box" pos="21 10 6.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_l3_e_bar_0230" type="box" pos="21 6 6.12" size="4 0.025 0.025" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_l3_e_bar_0231" type="box" pos="21 6 6.52" size="4 0.025 0.025" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_l3_e_bar_0232" type="box" pos="21 6 6.97" size="4 0.025 0.025" material="mat_hazard" euler="0 0 1.5708" />
+    <geom name="rail_l3_n_post_0233" type="box" pos="12.6 10 6.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_l3_n_post_0234" type="box" pos="14.28 10 6.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_l3_n_post_0235" type="box" pos="15.96 10 6.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_l3_n_post_0236" type="box" pos="17.64 10 6.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_l3_n_post_0237" type="box" pos="19.32 10 6.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_l3_n_post_0238" type="box" pos="21 10 6.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_l3_n_bar_0239" type="box" pos="16.8 10 6.12" size="4.2 0.025 0.025" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_l3_n_bar_0240" type="box" pos="16.8 10 6.52" size="4.2 0.025 0.025" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_l3_n_bar_0241" type="box" pos="16.8 10 6.97" size="4.2 0.025 0.025" material="mat_hazard" euler="0 0 0" />
+    <site name="wp_36" type="cylinder" pos="20.25 3 6.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <site name="station_c6" type="box" pos="10.7 7 6.01" euler="0 0 3.1416" size="0.35 0.35 0.005" rgba="0.95 0.85 0.10 0.6" />
+    <site name="wp_37" type="cylinder" pos="10.7 7 6.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <geom name="target_plate_c6_01" type="box" pos="-8 8.5 3.5" size="0.03 0.28 0.28" material="mat_target" euler="0 0 -0.08" />
+    <geom name="target_stand_c6_01" type="box" pos="-8.0797 8.5064 1.61" size="0.04 0.05 1.61" material="mat_steel" euler="0 0 -0.08" />
+    <geom name="target_plate_c6_02" type="box" pos="-13 3 4" size="0.03 0.28 0.28" material="mat_target" euler="0 0 0.1672" />
+    <geom name="target_stand_c6_02" type="box" pos="-13.0789 2.9867 1.86" size="0.04 0.05 1.86" material="mat_steel" euler="0 0 0.1672" />
+    <geom name="target_track_c6_mv_01" type="box" pos="-9.88 7.25 2.67" size="0.03 2.73 0.03" material="mat_steel" contype="0" conaffinity="0" />
+    <geom name="target_trackpost_c6_0242" type="box" pos="-9.88 4.52 1.335" size="0.04 0.04 1.335" material="mat_steel" />
+    <geom name="target_trackpost_c6_0243" type="box" pos="-9.88 9.98 1.335" size="0.04 0.04 1.335" material="mat_steel" />
+    <site name="wp_38" type="cylinder" pos="11.5 9.3 6.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <geom name="ramp15_deck" type="box" pos="11.5 15.5748 4.4131" size="5.7956 1 0.09" material="mat_ramp" quat="0.7011 -0.0923 0.0923 0.7011" friction="1.0 0.005 0.0001" />
+    <geom name="column_0244" type="box" pos="12.35 13.11 2.4833" size="0.09 0.09 2.4833" material="mat_steel" />
+    <geom name="column_0245" type="box" pos="10.65 13.11 2.4833" size="0.09 0.09 2.4833" material="mat_steel" />
+    <geom name="column_0246" type="box" pos="12.35 16.2201 2.0667" size="0.09 0.09 2.0667" material="mat_steel" />
+    <geom name="column_0247" type="box" pos="10.65 16.2201 2.0667" size="0.09 0.09 2.0667" material="mat_steel" />
+    <geom name="column_0248" type="box" pos="12.35 19.3301 1.65" size="0.09 0.09 1.65" material="mat_steel" />
+    <geom name="column_0249" type="box" pos="10.65 19.3301 1.65" size="0.09 0.09 1.65" material="mat_steel" />
+    <geom name="ramp15_rail_bar_0250" type="box" pos="12.55 15.5981 5.47" size="5.7956 0.025 0.025" material="mat_hazard" quat="0.7011 -0.0923 0.0923 0.7011" />
+    <geom name="ramp15_rail_bar_0251" type="box" pos="12.55 15.5981 5" size="5.7956 0.025 0.025" material="mat_steel" quat="0.7011 -0.0923 0.0923 0.7011" />
+    <geom name="ramp15_rail_post_0252" type="box" pos="12.55 10 6.5" size="0.03 0.03 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="ramp15_rail_post_0253" type="box" pos="12.55 11.866 6" size="0.03 0.03 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="ramp15_rail_post_0254" type="box" pos="12.55 13.7321 5.5" size="0.03 0.03 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="ramp15_rail_post_0255" type="box" pos="12.55 15.5981 5" size="0.03 0.03 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="ramp15_rail_post_0256" type="box" pos="12.55 17.4641 4.5" size="0.03 0.03 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="ramp15_rail_post_0257" type="box" pos="12.55 19.3301 4" size="0.03 0.03 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="ramp15_rail_post_0258" type="box" pos="12.55 21.1962 3.5" size="0.03 0.03 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="ramp15_rail_bar_0259" type="box" pos="10.45 15.5981 5.47" size="5.7956 0.025 0.025" material="mat_hazard" quat="0.7011 -0.0923 0.0923 0.7011" />
+    <geom name="ramp15_rail_bar_0260" type="box" pos="10.45 15.5981 5" size="5.7956 0.025 0.025" material="mat_steel" quat="0.7011 -0.0923 0.0923 0.7011" />
+    <geom name="ramp15_rail_post_0261" type="box" pos="10.45 10 6.5" size="0.03 0.03 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="ramp15_rail_post_0262" type="box" pos="10.45 11.866 6" size="0.03 0.03 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="ramp15_rail_post_0263" type="box" pos="10.45 13.7321 5.5" size="0.03 0.03 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="ramp15_rail_post_0264" type="box" pos="10.45 15.5981 5" size="0.03 0.03 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="ramp15_rail_post_0265" type="box" pos="10.45 17.4641 4.5" size="0.03 0.03 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="ramp15_rail_post_0266" type="box" pos="10.45 19.3301 4" size="0.03 0.03 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="ramp15_rail_post_0267" type="box" pos="10.45 21.1962 3.5" size="0.03 0.03 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="deck_north_landing" type="box" pos="12.502 22.8961 2.9" size="3.002 1.7039 0.1" material="mat_l2" friction="1.0 0.005 0.0001" />
+    <geom name="column_0268" type="box" pos="9.65 21.3462 1.4" size="0.12 0.12 1.4" material="mat_steel" />
+    <geom name="column_0269" type="box" pos="9.65 24.45 1.4" size="0.12 0.12 1.4" material="mat_steel" />
+    <geom name="column_0270" type="box" pos="15.35 24.45 1.4" size="0.12 0.12 1.4" material="mat_steel" />
+    <geom name="column_0271" type="box" pos="15.35 21.3462 1.4" size="0.12 0.12 1.4" material="mat_steel" />
+    <geom name="rail_nl_s1_post_0272" type="box" pos="9.5 21.1962 3.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_nl_s1_post_0273" type="box" pos="10.4 21.1962 3.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_nl_s1_bar_0274" type="box" pos="9.95 21.1962 3.12" size="0.45 0.025 0.025" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_nl_s1_bar_0275" type="box" pos="9.95 21.1962 3.52" size="0.45 0.025 0.025" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_nl_s1_bar_0276" type="box" pos="9.95 21.1962 3.97" size="0.45 0.025 0.025" material="mat_hazard" euler="0 0 0" />
+    <geom name="rail_nl_s2_post_0277" type="box" pos="12.6 21.1962 3.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_nl_s2_post_0278" type="box" pos="14.05 21.1962 3.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_nl_s2_post_0279" type="box" pos="15.5 21.1962 3.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_nl_s2_bar_0280" type="box" pos="14.05 21.1962 3.12" size="1.45 0.025 0.025" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_nl_s2_bar_0281" type="box" pos="14.05 21.1962 3.52" size="1.45 0.025 0.025" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_nl_s2_bar_0282" type="box" pos="14.05 21.1962 3.97" size="1.45 0.025 0.025" material="mat_hazard" euler="0 0 0" />
+    <geom name="rail_nl_w_post_0283" type="box" pos="9.5 21.1962 3.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_nl_w_post_0284" type="box" pos="9.5 22.8981 3.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_nl_w_post_0285" type="box" pos="9.5 24.6 3.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_nl_w_bar_0286" type="box" pos="9.5 22.8981 3.12" size="1.7019 0.025 0.025" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_nl_w_bar_0287" type="box" pos="9.5 22.8981 3.52" size="1.7019 0.025 0.025" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_nl_w_bar_0288" type="box" pos="9.5 22.8981 3.97" size="1.7019 0.025 0.025" material="mat_hazard" euler="0 0 1.5708" />
+    <geom name="rail_nl_n_post_0289" type="box" pos="9.5 24.6 3.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_nl_n_post_0290" type="box" pos="11.5 24.6 3.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_nl_n_post_0291" type="box" pos="13.5 24.6 3.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_nl_n_post_0292" type="box" pos="15.5 24.6 3.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_nl_n_bar_0293" type="box" pos="12.5 24.6 3.12" size="3 0.025 0.025" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_nl_n_bar_0294" type="box" pos="12.5 24.6 3.52" size="3 0.025 0.025" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_nl_n_bar_0295" type="box" pos="12.5 24.6 3.97" size="3 0.025 0.025" material="mat_hazard" euler="0 0 0" />
+    <geom name="rail_nl_e1_post_0296" type="box" pos="15.5 21.1962 3.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_nl_e1_post_0297" type="box" pos="15.5 22.15 3.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_nl_e1_bar_0298" type="box" pos="15.5 21.6731 3.12" size="0.4769 0.025 0.025" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_nl_e1_bar_0299" type="box" pos="15.5 21.6731 3.52" size="0.4769 0.025 0.025" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_nl_e1_bar_0300" type="box" pos="15.5 21.6731 3.97" size="0.4769 0.025 0.025" material="mat_hazard" euler="0 0 1.5708" />
+    <geom name="rail_nl_e2_post_0301" type="box" pos="15.5 23.85 3.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_nl_e2_post_0302" type="box" pos="15.5 24.6 3.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_nl_e2_bar_0303" type="box" pos="15.5 24.225 3.12" size="0.375 0.025 0.025" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_nl_e2_bar_0304" type="box" pos="15.5 24.225 3.52" size="0.375 0.025 0.025" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_nl_e2_bar_0305" type="box" pos="15.5 24.225 3.97" size="0.375 0.025 0.025" material="mat_hazard" euler="0 0 1.5708" />
+    <site name="wp_39" type="cylinder" pos="11.5 21.796 3.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <site name="wp_40" type="cylinder" pos="15 23 3.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <geom name="s3_step_0306" type="box" pos="18.35 23 0.825" size="0.154 0.8 0.825" material="mat_stair" euler="0 0 3.1416" friction="1.0 0.005 0.0001" />
+    <geom name="s3_step_0307" type="box" pos="18.05 23 0.9" size="0.154 0.8 0.9" material="mat_stair" euler="0 0 3.1416" friction="1.0 0.005 0.0001" />
+    <geom name="s3_step_0308" type="box" pos="17.75 23 0.975" size="0.154 0.8 0.975" material="mat_stair" euler="0 0 3.1416" friction="1.0 0.005 0.0001" />
+    <geom name="s3_step_0309" type="box" pos="17.45 23 1.05" size="0.154 0.8 1.05" material="mat_stair" euler="0 0 3.1416" friction="1.0 0.005 0.0001" />
+    <geom name="s3_step_0310" type="box" pos="17.15 23 1.125" size="0.154 0.8 1.125" material="mat_stair" euler="0 0 3.1416" friction="1.0 0.005 0.0001" />
+    <geom name="s3_step_0311" type="box" pos="16.85 23 1.2" size="0.154 0.8 1.2" material="mat_stair" euler="0 0 3.1416" friction="1.0 0.005 0.0001" />
+    <geom name="s3_step_0312" type="box" pos="16.55 23 1.275" size="0.154 0.8 1.275" material="mat_stair" euler="0 0 3.1416" friction="1.0 0.005 0.0001" />
+    <geom name="s3_step_0313" type="box" pos="16.25 23 1.35" size="0.154 0.8 1.35" material="mat_stair" euler="0 0 3.1416" friction="1.0 0.005 0.0001" />
+    <geom name="s3_step_0314" type="box" pos="15.95 23 1.425" size="0.154 0.8 1.425" material="mat_stair" euler="0 0 3.1416" friction="1.0 0.005 0.0001" />
+    <geom name="s3_step_0315" type="box" pos="15.65 23 1.5" size="0.154 0.8 1.5" material="mat_stair" euler="0 0 3.1416" friction="1.0 0.005 0.0001" />
+    <geom name="s3_hrail_bar_0316" type="box" pos="17 23.85 3.17" size="1.6771 0.025 0.025" material="mat_hazard" quat="0 0.2298 0 0.9732" />
+    <geom name="s3_hrail_bar_0317" type="box" pos="17 23.85 2.75" size="1.6771 0.025 0.025" material="mat_steel" quat="0 0.2298 0 0.9732" />
+    <geom name="s3_hrail_post_0318" type="box" pos="18.5 23.85 1.975" size="0.03 0.03 0.475" material="mat_steel" euler="0 0 3.1416" />
+    <geom name="s3_hrail_post_0319" type="box" pos="17 23.85 2.725" size="0.03 0.03 0.475" material="mat_steel" euler="0 0 3.1416" />
+    <geom name="s3_hrail_post_0320" type="box" pos="15.5 23.85 3.475" size="0.03 0.03 0.475" material="mat_steel" euler="0 0 3.1416" />
+    <geom name="s3_hrail_bar_0321" type="box" pos="17 22.15 3.17" size="1.6771 0.025 0.025" material="mat_hazard" quat="0 0.2298 0 0.9732" />
+    <geom name="s3_hrail_bar_0322" type="box" pos="17 22.15 2.75" size="1.6771 0.025 0.025" material="mat_steel" quat="0 0.2298 0 0.9732" />
+    <geom name="s3_hrail_post_0323" type="box" pos="18.5 22.15 1.975" size="0.03 0.03 0.475" material="mat_steel" euler="0 0 3.1416" />
+    <geom name="s3_hrail_post_0324" type="box" pos="17 22.15 2.725" size="0.03 0.03 0.475" material="mat_steel" euler="0 0 3.1416" />
+    <geom name="s3_hrail_post_0325" type="box" pos="15.5 22.15 3.475" size="0.03 0.03 0.475" material="mat_steel" euler="0 0 3.1416" />
+    <geom name="deck_mezz" type="box" pos="20.498 23 0.75" size="2.002 1.4 0.75" material="mat_mezz" friction="1.0 0.005 0.0001" />
+    <geom name="rail_mz_s_post_0326" type="box" pos="18.5 21.6 2" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_mz_s_post_0327" type="box" pos="20.5 21.6 2" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_mz_s_post_0328" type="box" pos="22.5 21.6 2" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_mz_s_bar_0329" type="box" pos="20.5 21.6 1.62" size="2 0.025 0.025" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_mz_s_bar_0330" type="box" pos="20.5 21.6 2.02" size="2 0.025 0.025" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_mz_s_bar_0331" type="box" pos="20.5 21.6 2.47" size="2 0.025 0.025" material="mat_hazard" euler="0 0 0" />
+    <geom name="rail_mz_n_post_0332" type="box" pos="18.5 24.4 2" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_mz_n_post_0333" type="box" pos="20.5 24.4 2" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_mz_n_post_0334" type="box" pos="22.5 24.4 2" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_mz_n_bar_0335" type="box" pos="20.5 24.4 1.62" size="2 0.025 0.025" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_mz_n_bar_0336" type="box" pos="20.5 24.4 2.02" size="2 0.025 0.025" material="mat_steel" euler="0 0 0" />
+    <geom name="rail_mz_n_bar_0337" type="box" pos="20.5 24.4 2.47" size="2 0.025 0.025" material="mat_hazard" euler="0 0 0" />
+    <geom name="rail_mz_e1_post_0338" type="box" pos="22.5 21.6 2" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_mz_e1_post_0339" type="box" pos="22.5 21.9 2" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_mz_e1_bar_0340" type="box" pos="22.5 21.75 1.62" size="0.15 0.025 0.025" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_mz_e1_bar_0341" type="box" pos="22.5 21.75 2.02" size="0.15 0.025 0.025" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_mz_e1_bar_0342" type="box" pos="22.5 21.75 2.47" size="0.15 0.025 0.025" material="mat_hazard" euler="0 0 1.5708" />
+    <geom name="rail_mz_e2_post_0343" type="box" pos="22.5 24.1 2" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_mz_e2_post_0344" type="box" pos="22.5 24.4 2" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_mz_e2_bar_0345" type="box" pos="22.5 24.25 1.62" size="0.15 0.025 0.025" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_mz_e2_bar_0346" type="box" pos="22.5 24.25 2.02" size="0.15 0.025 0.025" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="rail_mz_e2_bar_0347" type="box" pos="22.5 24.25 2.47" size="0.15 0.025 0.025" material="mat_hazard" euler="0 0 1.5708" />
+    <site name="wp_41" type="cylinder" pos="19 23 1.52" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <site name="wp_42" type="cylinder" pos="22.2 23 1.52" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <geom name="ramp8_deck" type="box" pos="27.824 23 0.6609" size="5.389 1 0.09" material="mat_ramp" quat="0.9976 0 0.0698 0" friction="1.0 0.005 0.0001" />
+    <geom name="column_0348" type="box" pos="25.4647 22.15 0.4417" size="0.09 0.09 0.4417" material="mat_steel" />
+    <geom name="column_0349" type="box" pos="25.4647 23.85 0.4417" size="0.09 0.09 0.4417" material="mat_steel" />
+    <geom name="column_0350" type="box" pos="28.4295 22.15 0.2333" size="0.09 0.09 0.2333" material="mat_steel" />
+    <geom name="column_0351" type="box" pos="28.4295 23.85 0.2333" size="0.09 0.09 0.2333" material="mat_steel" />
+    <geom name="ramp8_rail_bar_0352" type="box" pos="27.8365 21.95 1.72" size="5.389 0.025 0.025" material="mat_hazard" quat="0.9976 0 0.0698 0" />
+    <geom name="ramp8_rail_bar_0353" type="box" pos="27.8365 21.95 1.25" size="5.389 0.025 0.025" material="mat_steel" quat="0.9976 0 0.0698 0" />
+    <geom name="ramp8_rail_post_0354" type="box" pos="22.5 21.95 2" size="0.03 0.03 0.5" material="mat_steel" euler="0 0 0" />
+    <geom name="ramp8_rail_post_0355" type="box" pos="24.6346 21.95 1.7" size="0.03 0.03 0.5" material="mat_steel" euler="0 0 0" />
+    <geom name="ramp8_rail_post_0356" type="box" pos="26.7692 21.95 1.4" size="0.03 0.03 0.5" material="mat_steel" euler="0 0 0" />
+    <geom name="ramp8_rail_post_0357" type="box" pos="28.9038 21.95 1.1" size="0.03 0.03 0.5" material="mat_steel" euler="0 0 0" />
+    <geom name="ramp8_rail_post_0358" type="box" pos="31.0384 21.95 0.8" size="0.03 0.03 0.5" material="mat_steel" euler="0 0 0" />
+    <geom name="ramp8_rail_post_0359" type="box" pos="33.1731 21.95 0.5" size="0.03 0.03 0.5" material="mat_steel" euler="0 0 0" />
+    <geom name="ramp8_rail_bar_0360" type="box" pos="27.8365 24.05 1.72" size="5.389 0.025 0.025" material="mat_hazard" quat="0.9976 0 0.0698 0" />
+    <geom name="ramp8_rail_bar_0361" type="box" pos="27.8365 24.05 1.25" size="5.389 0.025 0.025" material="mat_steel" quat="0.9976 0 0.0698 0" />
+    <geom name="ramp8_rail_post_0362" type="box" pos="22.5 24.05 2" size="0.03 0.03 0.5" material="mat_steel" euler="0 0 0" />
+    <geom name="ramp8_rail_post_0363" type="box" pos="24.6346 24.05 1.7" size="0.03 0.03 0.5" material="mat_steel" euler="0 0 0" />
+    <geom name="ramp8_rail_post_0364" type="box" pos="26.7692 24.05 1.4" size="0.03 0.03 0.5" material="mat_steel" euler="0 0 0" />
+    <geom name="ramp8_rail_post_0365" type="box" pos="28.9038 24.05 1.1" size="0.03 0.03 0.5" material="mat_steel" euler="0 0 0" />
+    <geom name="ramp8_rail_post_0366" type="box" pos="31.0384 24.05 0.8" size="0.03 0.03 0.5" material="mat_steel" euler="0 0 0" />
+    <geom name="ramp8_rail_post_0367" type="box" pos="33.1731 24.05 0.5" size="0.03 0.03 0.5" material="mat_steel" euler="0 0 0" />
+    <site name="wp_43" type="cylinder" pos="33.773 23 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <geom name="finish_pad" type="box" pos="36 16 0.01" size="1.2 1.2 0.01" material="mat_hazard" />
+    <site name="wp_44" type="cylinder" pos="36 16 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <geom name="ramp12_deck" type="box" pos="28 -11.0382 1.412" size="7.2146 1 0.09" material="mat_ramp" quat="0.7032 0.0739 -0.0739 0.7032" friction="1.0 0.005 0.0001" />
+    <geom name="column_0368" type="box" pos="28.85 -15.0457 0.2261" size="0.09 0.09 0.2261" material="mat_steel" />
+    <geom name="column_0369" type="box" pos="27.15 -15.0457 0.2261" size="0.09 0.09 0.2261" material="mat_steel" />
+    <geom name="column_0370" type="box" pos="28.85 -11.9774 0.5522" size="0.09 0.09 0.5522" material="mat_steel" />
+    <geom name="column_0371" type="box" pos="27.15 -11.9774 0.5522" size="0.09 0.09 0.5522" material="mat_steel" />
+    <geom name="column_0372" type="box" pos="28.85 -8.9092 0.8783" size="0.09 0.09 0.8783" material="mat_steel" />
+    <geom name="column_0373" type="box" pos="27.15 -8.9092 0.8783" size="0.09 0.09 0.8783" material="mat_steel" />
+    <geom name="column_0374" type="box" pos="28.85 -5.8409 1.2043" size="0.09 0.09 1.2043" material="mat_steel" />
+    <geom name="column_0375" type="box" pos="27.15 -5.8409 1.2043" size="0.09 0.09 1.2043" material="mat_steel" />
+    <geom name="ramp12_rail_bar_0376" type="box" pos="29.05 -11.0569 2.47" size="7.2146 0.025 0.025" material="mat_hazard" quat="0.7032 0.0739 -0.0739 0.7032" />
+    <geom name="ramp12_rail_bar_0377" type="box" pos="29.05 -11.0569 2" size="7.2146 0.025 0.025" material="mat_steel" quat="0.7032 0.0739 -0.0739 0.7032" />
+    <geom name="ramp12_rail_post_0378" type="box" pos="29.05 -18.1139 0.5" size="0.03 0.03 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="ramp12_rail_post_0379" type="box" pos="29.05 -16.0976 0.9286" size="0.03 0.03 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="ramp12_rail_post_0380" type="box" pos="29.05 -14.0814 1.3571" size="0.03 0.03 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="ramp12_rail_post_0381" type="box" pos="29.05 -12.0651 1.7857" size="0.03 0.03 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="ramp12_rail_post_0382" type="box" pos="29.05 -10.0488 2.2143" size="0.03 0.03 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="ramp12_rail_post_0383" type="box" pos="29.05 -8.0325 2.6429" size="0.03 0.03 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="ramp12_rail_post_0384" type="box" pos="29.05 -6.0163 3.0714" size="0.03 0.03 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="ramp12_rail_post_0385" type="box" pos="29.05 -4 3.5" size="0.03 0.03 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="ramp12_rail_bar_0386" type="box" pos="26.95 -11.0569 2.47" size="7.2146 0.025 0.025" material="mat_hazard" quat="0.7032 0.0739 -0.0739 0.7032" />
+    <geom name="ramp12_rail_bar_0387" type="box" pos="26.95 -11.0569 2" size="7.2146 0.025 0.025" material="mat_steel" quat="0.7032 0.0739 -0.0739 0.7032" />
+    <geom name="ramp12_rail_post_0388" type="box" pos="26.95 -18.1139 0.5" size="0.03 0.03 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="ramp12_rail_post_0389" type="box" pos="26.95 -16.0976 0.9286" size="0.03 0.03 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="ramp12_rail_post_0390" type="box" pos="26.95 -14.0814 1.3571" size="0.03 0.03 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="ramp12_rail_post_0391" type="box" pos="26.95 -12.0651 1.7857" size="0.03 0.03 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="ramp12_rail_post_0392" type="box" pos="26.95 -10.0488 2.2143" size="0.03 0.03 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="ramp12_rail_post_0393" type="box" pos="26.95 -8.0325 2.6429" size="0.03 0.03 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="ramp12_rail_post_0394" type="box" pos="26.95 -6.0163 3.0714" size="0.03 0.03 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <geom name="ramp12_rail_post_0395" type="box" pos="26.95 -4 3.5" size="0.03 0.03 0.5" material="mat_steel" euler="0 0 1.5708" />
+    <site name="wp_alt_00" type="cylinder" pos="28 -18.914 0.02" size="0.18 0.02" rgba="0.95 0.55 0.15 0.7" />
+    <site name="wp_alt_01" type="cylinder" pos="28 -3.3 3.02" size="0.18 0.02" rgba="0.95 0.55 0.15 0.7" />
+    <site name="wp_alt_02" type="cylinder" pos="29.3 1.5 3.02" size="0.18 0.02" rgba="0.95 0.55 0.15 0.7" />
+    <site name="spawn_sprint_end" type="cylinder" pos="31 -22 0" euler="0 0 1.5708" size="0.40 0.005" rgba="0.20 0.85 0.30 0.45" />
+    <site name="spawn_range" type="cylinder" pos="34 -4 0" euler="0 0 0" size="0.40 0.005" rgba="0.20 0.85 0.30 0.45" />
+    <site name="spawn_killhouse" type="cylinder" pos="25 6.5 0" euler="0 0 3.1416" size="0.40 0.005" rgba="0.20 0.85 0.30 0.45" />
+    <site name="spawn_yard" type="cylinder" pos="16.5 10.9 0" euler="0 0 1.5708" size="0.40 0.005" rgba="0.20 0.85 0.30 0.45" />
+    <site name="spawn_stairs" type="cylinder" pos="29 17.4 0" euler="0 0 -1.5708" size="0.40 0.005" rgba="0.20 0.85 0.30 0.45" />
+    <site name="spawn_l2" type="cylinder" pos="26 6 3" euler="0 0 3.1416" size="0.40 0.005" rgba="0.20 0.85 0.30 0.45" />
+    <site name="spawn_l2_room" type="cylinder" pos="17 7.5 3" euler="0 0 3.1416" size="0.40 0.005" rgba="0.20 0.85 0.30 0.45" />
+    <site name="spawn_landing" type="cylinder" pos="15.4 -2.1 4.5" euler="0 0 3.1416" size="0.40 0.005" rgba="0.20 0.85 0.30 0.45" />
+    <site name="spawn_l3" type="cylinder" pos="15 6 6" euler="0 0 3.1416" size="0.40 0.005" rgba="0.20 0.85 0.30 0.45" />
+    <site name="spawn_north_landing" type="cylinder" pos="12.5 23 3" euler="0 0 0" size="0.40 0.005" rgba="0.20 0.85 0.30 0.45" />
+    <site name="spawn_mezz" type="cylinder" pos="20.5 23 1.5" euler="0 0 0" size="0.40 0.005" rgba="0.20 0.85 0.30 0.45" />
+    <site name="spawn_ramp12" type="cylinder" pos="28 -19 0" euler="0 0 1.5708" size="0.40 0.005" rgba="0.20 0.85 0.30 0.45" />
+    <site name="spawn_finish" type="cylinder" pos="36 16 0" euler="0 0 -1.5708" size="0.40 0.005" rgba="0.20 0.85 0.30 0.45" />
+  <body name="pelvis" pos="15.0000 6.0000 6.0000" quat="0.000000 0 0 1.000000">
+      <inertial pos="0 0 -0.07605" quat="1 0 -0.000399148 0" mass="3.813" diaginertia="0.010549 0.0093089 0.0079184" />
+      <joint name="floating_base_joint" type="free" limited="false" actuatorfrclimited="false" />
+      <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.2 0.2 0.2 1" mesh="pelvis" />
+      <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.7 0.7 0.7 1" mesh="pelvis_contour_link" />
+      <geom type="mesh" rgba="0.7 0.7 0.7 1" mesh="pelvis_contour_link" />
+      <body name="left_hip_pitch_link" pos="0 0.064452 -0.1027">
+        <inertial pos="0.002741 0.047791 -0.02606" quat="0.954862 0.293964 0.0302556 0.030122" mass="1.35" diaginertia="0.00181517 0.00153422 0.00116212" />
+        <joint name="left_hip_pitch_joint" pos="0 0 0" axis="0 1 0" range="-2.5307 2.8798" actuatorfrcrange="-88 88" class="leg_motor" />
+        <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.2 0.2 0.2 1" mesh="left_hip_pitch_link" />
+        <geom type="mesh" rgba="0.2 0.2 0.2 1" mesh="left_hip_pitch_link" />
+        <body name="left_hip_roll_link" pos="0 0.052 -0.030465" quat="0.996179 0 -0.0873386 0">
+          <inertial pos="0.029812 -0.001045 -0.087934" quat="0.977808 -1.97119e-05 0.205576 -0.0403793" mass="1.52" diaginertia="0.00254986 0.00241169 0.00148755" />
+          <joint name="left_hip_roll_joint" pos="0 0 0" axis="1 0 0" range="-0.5236 2.9671" actuatorfrcrange="-88 88" class="leg_motor" />
+          <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.7 0.7 0.7 1" mesh="left_hip_roll_link" />
+          <geom type="mesh" rgba="0.7 0.7 0.7 1" mesh="left_hip_roll_link" />
+          <body name="left_hip_yaw_link" pos="0.025001 0 -0.12412">
+            <inertial pos="-0.057709 -0.010981 -0.15078" quat="0.600598 0.15832 0.223482 0.751181" mass="1.702" diaginertia="0.00776166 0.00717575 0.00160139" />
+            <joint name="left_hip_yaw_joint" pos="0 0 0" axis="0 0 1" range="-2.7576 2.7576" actuatorfrcrange="-88 88" class="leg_motor" />
+            <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.7 0.7 0.7 1" mesh="left_hip_yaw_link" />
+            <geom type="mesh" rgba="0.7 0.7 0.7 1" mesh="left_hip_yaw_link" />
+            <body name="left_knee_link" pos="-0.078273 0.0021489 -0.17734" quat="0.996179 0 0.0873386 0">
+              <inertial pos="0.005457 0.003964 -0.12074" quat="0.923418 -0.0327699 0.0158246 0.382067" mass="1.932" diaginertia="0.0113804 0.0112778 0.00146458" />
+              <joint name="left_knee_joint" pos="0 0 0" axis="0 1 0" range="-0.087267 2.8798" actuatorfrcrange="-139 139" class="leg_motor" />
+              <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.7 0.7 0.7 1" mesh="left_knee_link" />
+              <geom type="mesh" rgba="0.7 0.7 0.7 1" mesh="left_knee_link" />
+              <body name="left_ankle_pitch_link" pos="0 -9.4445e-05 -0.30001">
+                <inertial pos="-0.007269 0 0.011137" quat="0.603053 0.369225 0.369225 0.603053" mass="0.074" diaginertia="1.89e-05 1.40805e-05 6.9195e-06" />
+                <joint name="left_ankle_pitch_joint" pos="0 0 0" axis="0 1 0" range="-0.87267 0.5236" actuatorfrcrange="-50 50" class="ankle_motor" />
+                <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.7 0.7 0.7 1" mesh="left_ankle_pitch_link" />
+                <geom type="mesh" rgba="0.7 0.7 0.7 1" mesh="left_ankle_pitch_link" />
+                <body name="left_ankle_roll_link" pos="0 0 -0.017558">
+                  <inertial pos="0.026505 0 -0.016425" quat="-0.000481092 0.728482 -0.000618967 0.685065" mass="0.608" diaginertia="0.00167218 0.0016161 0.000217621" />
+                  <joint name="left_ankle_roll_joint" pos="0 0 0" axis="1 0 0" range="-0.2618 0.2618" actuatorfrcrange="-50 50" class="ankle_motor" />
+                  <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.2 0.2 0.2 1" mesh="left_ankle_roll_link" />
+                  
+                  <geom type="box" size="0.085 0.03 0.005" pos="0.035 0 -0.03" rgba="0.2 0.2 0.2 0.4" />
+                <geom name="left_foot_toe_col" type="box" pos="0.102 0 -0.020" size="0.036 0.028 0.010" contype="1" conaffinity="1" friction="0.9 0.005 0.0001" rgba="0 0 0 0" density="0" /></body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="right_hip_pitch_link" pos="0 -0.064452 -0.1027">
+        <inertial pos="0.002741 -0.047791 -0.02606" quat="0.954862 -0.293964 0.0302556 -0.030122" mass="1.35" diaginertia="0.00181517 0.00153422 0.00116212" />
+        <joint name="right_hip_pitch_joint" pos="0 0 0" axis="0 1 0" range="-2.5307 2.8798" actuatorfrcrange="-88 88" class="leg_motor" />
+        <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.2 0.2 0.2 1" mesh="right_hip_pitch_link" />
+        <geom type="mesh" rgba="0.2 0.2 0.2 1" mesh="right_hip_pitch_link" />
+        <body name="right_hip_roll_link" pos="0 -0.052 -0.030465" quat="0.996179 0 -0.0873386 0">
+          <inertial pos="0.029812 0.001045 -0.087934" quat="0.977808 1.97119e-05 0.205576 0.0403793" mass="1.52" diaginertia="0.00254986 0.00241169 0.00148755" />
+          <joint name="right_hip_roll_joint" pos="0 0 0" axis="1 0 0" range="-2.9671 0.5236" actuatorfrcrange="-88 88" class="leg_motor" />
+          <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.7 0.7 0.7 1" mesh="right_hip_roll_link" />
+          <geom type="mesh" rgba="0.7 0.7 0.7 1" mesh="right_hip_roll_link" />
+          <body name="right_hip_yaw_link" pos="0.025001 0 -0.12412">
+            <inertial pos="-0.057709 0.010981 -0.15078" quat="0.751181 0.223482 0.15832 0.600598" mass="1.702" diaginertia="0.00776166 0.00717575 0.00160139" />
+            <joint name="right_hip_yaw_joint" pos="0 0 0" axis="0 0 1" range="-2.7576 2.7576" actuatorfrcrange="-88 88" class="leg_motor" />
+            <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.7 0.7 0.7 1" mesh="right_hip_yaw_link" />
+            <geom type="mesh" rgba="0.7 0.7 0.7 1" mesh="right_hip_yaw_link" />
+            <body name="right_knee_link" pos="-0.078273 -0.0021489 -0.17734" quat="0.996179 0 0.0873386 0">
+              <inertial pos="0.005457 -0.003964 -0.12074" quat="0.923439 0.0345276 0.0116333 -0.382012" mass="1.932" diaginertia="0.011374 0.0112843 0.00146452" />
+              <joint name="right_knee_joint" pos="0 0 0" axis="0 1 0" range="-0.087267 2.8798" actuatorfrcrange="-139 139" class="leg_motor" />
+              <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.7 0.7 0.7 1" mesh="right_knee_link" />
+              <geom type="mesh" rgba="0.7 0.7 0.7 1" mesh="right_knee_link" />
+              <body name="right_ankle_pitch_link" pos="0 9.4445e-05 -0.30001">
+                <inertial pos="-0.007269 0 0.011137" quat="0.603053 0.369225 0.369225 0.603053" mass="0.074" diaginertia="1.89e-05 1.40805e-05 6.9195e-06" />
+                <joint name="right_ankle_pitch_joint" pos="0 0 0" axis="0 1 0" range="-0.87267 0.5236" actuatorfrcrange="-50 50" class="ankle_motor" />
+                <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.7 0.7 0.7 1" mesh="right_ankle_pitch_link" />
+                <geom type="mesh" rgba="0.7 0.7 0.7 1" mesh="right_ankle_pitch_link" />
+                <body name="right_ankle_roll_link" pos="0 0 -0.017558">
+                  <inertial pos="0.026505 0 -0.016425" quat="0.000481092 0.728482 0.000618967 0.685065" mass="0.608" diaginertia="0.00167218 0.0016161 0.000217621" />
+                  <joint name="right_ankle_roll_joint" pos="0 0 0" axis="1 0 0" range="-0.2618 0.2618" actuatorfrcrange="-50 50" class="ankle_motor" />
+                  <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.2 0.2 0.2 1" mesh="right_ankle_roll_link" />
+                  
+                  <geom type="box" size="0.085 0.03 0.005" pos="0.035 0 -0.03" rgba="0.2 0.2 0.2 0.4" />
+                <geom name="right_foot_toe_col" type="box" pos="0.102 0 -0.020" size="0.036 0.028 0.010" contype="1" conaffinity="1" friction="0.9 0.005 0.0001" rgba="0 0 0 0" density="0" /></body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="waist_yaw_link">
+        <inertial pos="0.003964 0 0.018769" quat="-0.0178291 0.628464 0.0282471 0.777121" mass="0.244" diaginertia="0.000158561 0.000124229 9.67669e-05" />
+        <joint name="waist_yaw_joint" pos="0 0 0" axis="0 0 1" range="-2.618 2.618" actuatorfrcrange="-88 88" class="torso_motor" />
+        <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.7 0.7 0.7 1" mesh="waist_yaw_link" />
+        <body name="waist_roll_link" pos="-0.0039635 0 0.035">
+          <inertial pos="0 -0.000236 0.010111" quat="0.99979 0.020492 0 0" mass="0.047" diaginertia="7.515e-06 6.40206e-06 3.98394e-06" />
+          <joint name="waist_roll_joint" pos="0 0 0" axis="1 0 0" range="-0.52 0.52" actuatorfrcrange="-50 50" class="torso_motor" />
+          <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.7 0.7 0.7 1" mesh="waist_roll_link" />
+          <body name="torso_link" pos="0 0 0.019">
+            <camera name="head_camera" pos="0.06 0.0 0.45" euler="0 -0.8 -1.57" />
+            <inertial pos="0.00331658 0.000261533 0.179856" quat="0.999831 0.000376204 0.0179895 -0.00377704" mass="9.598" diaginertia="0.12407 0.111951 0.0325382" />
+            <joint name="waist_pitch_joint" pos="0 0 0" axis="0 1 0" range="-0.52 0.52" actuatorfrcrange="-50 50" class="torso_motor" />
+            <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.7 0.7 0.7 1" mesh="torso_link" />
+            <geom type="mesh" rgba="0.7 0.7 0.7 1" mesh="torso_link" />
+            <geom pos="0.0039635 0 -0.054" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.2 0.2 0.2 1" mesh="logo_link" />
+            <geom pos="0.0039635 0 -0.054" quat="1 0 0 0" type="mesh" rgba="0.2 0.2 0.2 1" mesh="logo_link" />
+            <geom pos="0.0039635 0 -0.054" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.2 0.2 0.2 1" mesh="head_link" />
+            <geom pos="0.0039635 0 -0.054" type="mesh" rgba="0.2 0.2 0.2 1" mesh="head_link" />
+            <geom pos="0.0039635 0 -0.054" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.7 0.7 0.7 1" mesh="waist_support_link" />
+            <geom pos="0.0039635 0 -0.054" quat="1 0 0 0" type="mesh" rgba="0.7 0.7 0.7 1" mesh="waist_support_link" />
+            <site name="imu" size="0.01" pos="-0.03959 -0.00224 0.13792" />
+            <body name="left_shoulder_pitch_link" pos="0.0039563 0.10022 0.23778" quat="0.990264 0.139201 1.38722e-05 -9.86868e-05">
+              <inertial pos="0 0.035892 -0.011628" quat="0.654152 0.0130458 -0.326267 0.68225" mass="0.718" diaginertia="0.000465864 0.000432842 0.000406394" />
+              <joint name="left_shoulder_pitch_joint" pos="0 0 0" axis="0 1 0" range="-3.0892 2.6704" actuatorfrcrange="-25 25" class="arm_motor" />
+              <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.7 0.7 0.7 1" mesh="left_shoulder_pitch_link" />
+              <geom size="0.03 0.025" pos="0 0.04 -0.01" quat="0.707107 0 0.707107 0" type="cylinder" rgba="0.7 0.7 0.7 1" />
+              <body name="left_shoulder_roll_link" pos="0 0.038 -0.013831" quat="0.990268 -0.139172 0 0">
+                <inertial pos="-0.000227 0.00727 -0.063243" quat="0.701256 -0.0196223 -0.00710317 0.712604" mass="0.643" diaginertia="0.000691311 0.000618011 0.000388977" />
+                <joint name="left_shoulder_roll_joint" pos="0 0 0" axis="1 0 0" range="-1.5882 2.2515" actuatorfrcrange="-25 25" class="arm_motor" />
+                <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.7 0.7 0.7 1" mesh="left_shoulder_roll_link" />
+                <geom size="0.03 0.015" pos="-0.004 0.006 -0.053" type="cylinder" rgba="0.7 0.7 0.7 1" />
+                <body name="left_shoulder_yaw_link" pos="0 0.00624 -0.1032">
+                  <inertial pos="0.010773 -0.002949 -0.072009" quat="0.716879 -0.0964829 -0.0679942 0.687134" mass="0.734" diaginertia="0.00106187 0.00103217 0.000400661" />
+                  <joint name="left_shoulder_yaw_joint" pos="0 0 0" axis="0 0 1" range="-2.618 2.618" actuatorfrcrange="-25 25" class="arm_motor" />
+                  <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.7 0.7 0.7 1" mesh="left_shoulder_yaw_link" />
+                  <geom type="mesh" rgba="0.7 0.7 0.7 1" mesh="left_shoulder_yaw_link" />
+                  <body name="left_elbow_link" pos="0.015783 0 -0.080518">
+                    <inertial pos="0.064956 0.004454 -0.010062" quat="0.541765 0.636132 0.388821 0.388129" mass="0.6" diaginertia="0.000443035 0.000421612 0.000259353" />
+                    <joint name="left_elbow_joint" pos="0 0 0" axis="0 1 0" range="-1.0472 2.0944" actuatorfrcrange="-25 25" class="arm_motor" />
+                    <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.7 0.7 0.7 1" mesh="left_elbow_link" />
+                    <geom type="mesh" rgba="0.7 0.7 0.7 1" mesh="left_elbow_link" />
+                    <body name="left_wrist_roll_link" pos="0.1 0.00188791 -0.01">
+                      <inertial pos="0.0171394 0.000537591 4.8864e-07" quat="0.575338 0.411667 -0.574906 0.411094" mass="0.085445" diaginertia="5.48211e-05 4.96646e-05 3.57798e-05" />
+                      <joint name="left_wrist_roll_joint" pos="0 0 0" axis="1 0 0" range="-1.97222 1.97222" actuatorfrcrange="-25 25" class="arm_motor" />
+                      <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.7 0.7 0.7 1" mesh="left_wrist_roll_link" />
+                      <geom type="mesh" rgba="0.7 0.7 0.7 1" mesh="left_wrist_roll_link" />
+                      <body name="left_wrist_pitch_link" pos="0.038 0 0">
+                        <inertial pos="0.0229999 -0.00111685 -0.00111658" quat="0.249998 0.661363 0.293036 0.643608" mass="0.48405" diaginertia="0.000430353 0.000429873 0.000164648" />
+                        <joint name="left_wrist_pitch_joint" pos="0 0 0" axis="0 1 0" range="-1.61443 1.61443" actuatorfrcrange="-5 5" class="wrist_motor" />
+                        <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.7 0.7 0.7 1" mesh="left_wrist_pitch_link" />
+                        <geom type="mesh" rgba="0.7 0.7 0.7 1" mesh="left_wrist_pitch_link" />
+                        <body name="left_wrist_yaw_link" pos="0.046 0 0">
+                          <inertial pos="0.0885506 0.00212216 -0.000374562" quat="0.487149 0.493844 0.513241 0.505358" mass="0.457415" diaginertia="0.00105989 0.000895419 0.000323842" />
+                          <joint name="left_wrist_yaw_joint" pos="0 0 0" axis="0 0 1" range="-1.61443 1.61443" actuatorfrcrange="-5 5" class="wrist_motor" />
+                          <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.7 0.7 0.7 1" mesh="left_wrist_yaw_link" />
+                          <geom type="mesh" rgba="0.7 0.7 0.7 1" mesh="left_wrist_yaw_link" />
+                          <geom pos="0.0415 0.003 0" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0 0 0 0" mesh="left_hand_palm_link" />
+                          <geom pos="0.0415 0.003 0" quat="1 0 0 0" type="mesh" rgba="0 0 0 0" mesh="left_hand_palm_link" contype="0" conaffinity="0" />
+                          <body name="left_hand_thumb_0_link" pos="0.067 0.003 0">
+                            <inertial pos="-0.000884246 -0.00863407 0.000944293" quat="0.462991 0.643965 -0.460173 0.398986" mass="0.0862366" diaginertia="1.6546e-05 1.60058e-05 1.43741e-05" />
+                            <joint name="left_hand_thumb_0_joint" pos="0 0 0" axis="0 1 0" range="-1.0472 1.0472" actuatorfrcrange="-2.45 2.45" class="finger_motor" />
+                            <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0 0 0 0" mesh="left_hand_thumb_0_link" />
+                            <geom type="mesh" rgba="0 0 0 0" mesh="left_hand_thumb_0_link" contype="0" conaffinity="0" />
+                            <body name="left_hand_thumb_1_link" pos="-0.0025 -0.0193 0">
+                              <inertial pos="-0.000827888 -0.0354744 -0.0003809" quat="0.685598 0.705471 -0.15207 0.0956069" mass="0.0588507" diaginertia="1.28514e-05 1.22902e-05 5.9666e-06" />
+                              <joint name="left_hand_thumb_1_joint" pos="0 0 0" axis="0 0 1" range="-0.724312 1.0472" actuatorfrcrange="-1.4 1.4" class="finger_motor" />
+                              <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0 0 0 0" mesh="left_hand_thumb_1_link" />
+                              <geom size="0.01 0.015 0.01" pos="-0.001 -0.032 0" type="box" rgba="0 0 0 0" contype="0" conaffinity="0" />
+                              <body name="left_hand_thumb_2_link" pos="0 -0.0458 0">
+                                <inertial pos="-0.00171735 -0.0262819 0.000107789" quat="0.703174 0.710977 -0.00017564 -0.00766553" mass="0.0203063" diaginertia="4.61314e-06 3.86645e-06 1.53495e-06" />
+                                <joint name="left_hand_thumb_2_joint" pos="0 0 0" axis="0 0 1" range="0 1.74533" actuatorfrcrange="-1.4 1.4" class="finger_motor" />
+                                <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0 0 0 0" mesh="left_hand_thumb_2_link" />
+                                <geom type="mesh" rgba="0 0 0 0" mesh="left_hand_thumb_2_link" contype="0" conaffinity="0" />
+                              </body>
+                            </body>
+                          </body>
+                          <body name="left_hand_middle_0_link" pos="0.1192 0.0046 -0.0285">
+                            <inertial pos="0.0354744 0.000827888 0.0003809" quat="0.391313 0.552395 0.417187 0.606373" mass="0.0588507" diaginertia="1.28514e-05 1.22902e-05 5.9666e-06" />
+                            <joint name="left_hand_middle_0_joint" pos="0 0 0" axis="0 0 1" range="-1.5708 0" actuatorfrcrange="-1.4 1.4" class="finger_motor" />
+                            <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0 0 0 0" mesh="left_hand_middle_0_link" />
+                            <geom type="mesh" rgba="0 0 0 0" mesh="left_hand_middle_0_link" contype="0" conaffinity="0" />
+                            <body name="left_hand_middle_1_link" pos="0.0458 0 0">
+                              <inertial pos="0.0262819 0.00171735 -0.000107789" quat="0.502612 0.491799 0.502639 0.502861" mass="0.0203063" diaginertia="4.61314e-06 3.86645e-06 1.53495e-06" />
+                              <joint name="left_hand_middle_1_joint" pos="0 0 0" axis="0 0 1" range="-1.74533 0" actuatorfrcrange="-1.4 1.4" class="finger_motor" />
+                              <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0 0 0 0" mesh="left_hand_middle_1_link" />
+                              <geom type="mesh" rgba="0 0 0 0" mesh="left_hand_middle_1_link" contype="0" conaffinity="0" />
+                            </body>
+                          </body>
+                          <body name="left_hand_index_0_link" pos="0.1192 0.0046 0.0285">
+                            <inertial pos="0.0354744 0.000827888 0.0003809" quat="0.391313 0.552395 0.417187 0.606373" mass="0.0588507" diaginertia="1.28514e-05 1.22902e-05 5.9666e-06" />
+                            <joint name="left_hand_index_0_joint" pos="0 0 0" axis="0 0 1" range="-1.5708 0" actuatorfrcrange="-1.4 1.4" class="finger_motor" />
+                            <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0 0 0 0" mesh="left_hand_index_0_link" />
+                            <geom type="mesh" rgba="0 0 0 0" mesh="left_hand_index_0_link" contype="0" conaffinity="0" />
+                            <body name="left_hand_index_1_link" pos="0.0458 0 0">
+                              <inertial pos="0.0262819 0.00171735 -0.000107789" quat="0.502612 0.491799 0.502639 0.502861" mass="0.0203063" diaginertia="4.61314e-06 3.86645e-06 1.53495e-06" />
+                              <joint name="left_hand_index_1_joint" pos="0 0 0" axis="0 0 1" range="-1.74533 0" actuatorfrcrange="-1.4 1.4" class="finger_motor" />
+                              <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0 0 0 0" mesh="left_hand_index_1_link" />
+                              <geom type="mesh" rgba="0 0 0 0" mesh="left_hand_index_1_link" contype="0" conaffinity="0" />
+                            </body>
+                          </body>
+                        <geom type="mesh" mesh="inspire_L_hand_base_link" pos="0.041500 0.000000 -0.000000" quat="0.707107 -0.000000 -0.000000 0.707107" rgba="0.850 0.870 0.900 1.000" contype="0" conaffinity="0" /><geom type="mesh" mesh="inspire_Link11_L" pos="0.110600 -0.016960 0.020450" quat="-0.215712 0.673402 -0.215709 0.673401" rgba="0.850 0.870 0.900 1.000" contype="0" conaffinity="0" /><geom type="mesh" mesh="inspire_Link12_L" pos="0.101700 -0.030758 0.022870" quat="0.335053 0.813482 -0.439557 0.181042" rgba="0.850 0.870 0.900 1.000" contype="0" conaffinity="0" /><geom type="mesh" mesh="inspire_Link13_L" pos="0.154754 -0.042922 0.036063" quat="0.375321 0.911251 -0.156795 0.064580" rgba="0.850 0.870 0.900 1.000" contype="0" conaffinity="0" /><geom type="mesh" mesh="inspire_Link14_L" pos="0.177232 -0.040086 0.034940" quat="0.377643 0.916887 0.119501 -0.049220" rgba="0.850 0.870 0.900 1.000" contype="0" conaffinity="0" /><geom type="mesh" mesh="inspire_Link15_L" pos="0.178030 0.000285 0.032268" quat="0.956541 -0.005081 -0.016697 0.291076" rgba="0.850 0.870 0.900 1.000" contype="0" conaffinity="0" /><geom type="mesh" mesh="inspire_Link16_L" pos="0.193891 -0.027674 0.031821" quat="0.980975 0.003375 -0.017123 -0.193346" rgba="0.850 0.870 0.900 1.000" contype="0" conaffinity="0" /><geom type="mesh" mesh="inspire_Link17_L" pos="0.178600 0.000285 0.012950" quat="0.966288 0.000000 -0.000000 0.257465" rgba="0.850 0.870 0.900 1.000" contype="0" conaffinity="0" /><geom type="mesh" mesh="inspire_Link18_L" pos="0.192441 -0.028713 0.011950" quat="0.965197 0.000000 -0.000000 -0.261525" rgba="0.850 0.870 0.900 1.000" contype="0" conaffinity="0" /><geom type="mesh" mesh="inspire_Link19_L" pos="0.178410 0.000285 -0.006287" quat="0.965956 0.006740 0.025295 0.257377" rgba="0.850 0.870 0.900 1.000" contype="0" conaffinity="0" /><geom type="mesh" mesh="inspire_Link20_L" pos="0.192180 -0.028713 -0.008010" quat="0.964866 -0.006846 0.025266 -0.261435" rgba="0.850 0.870 0.900 1.000" contype="0" conaffinity="0" /><geom type="mesh" mesh="inspire_Link21_L" pos="0.177210 0.000285 -0.025488" quat="0.955375 0.015236 0.050069 0.290722" rgba="0.850 0.870 0.900 1.000" contype="0" conaffinity="0" /><geom type="mesh" mesh="inspire_Link22_L" pos="0.192854 -0.027674 -0.028138" quat="0.979780 -0.010121 0.051348 -0.193111" rgba="0.850 0.870 0.900 1.000" contype="0" conaffinity="0" /><geom name="left_hand_palm_col" type="box" pos="0.105 -0.0060 0.002" size="0.045 0.020 0.038" contype="1" conaffinity="1" friction="0.9 0.005 0.0001" rgba="0 0 0 0" density="0" /><geom name="left_hand_fingers_col" type="box" pos="0.165 -0.0120 0.002" size="0.026 0.018 0.036" contype="1" conaffinity="1" friction="0.9 0.005 0.0001" rgba="0 0 0 0" density="0" /><site name="left_palm_site" pos="0.1540 -0.0250 0.0040" size="0.008" rgba="0.1 0.9 1.0 0.0" /></body>
+                      </body>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+            <body name="right_shoulder_pitch_link" pos="0.0039563 -0.10021 0.23778" quat="0.990264 -0.139201 1.38722e-05 9.86868e-05">
+              <inertial pos="0 -0.035892 -0.011628" quat="0.68225 -0.326267 0.0130458 0.654152" mass="0.718" diaginertia="0.000465864 0.000432842 0.000406394" />
+              <joint name="right_shoulder_pitch_joint" pos="0 0 0" axis="0 1 0" range="-3.0892 2.6704" actuatorfrcrange="-25 25" class="arm_motor" />
+              <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.7 0.7 0.7 1" mesh="right_shoulder_pitch_link" />
+              <geom size="0.03 0.025" pos="0 -0.04 -0.01" quat="0.707107 0 0.707107 0" type="cylinder" rgba="0.7 0.7 0.7 1" />
+              <body name="right_shoulder_roll_link" pos="0 -0.038 -0.013831" quat="0.990268 0.139172 0 0">
+                <inertial pos="-0.000227 -0.00727 -0.063243" quat="0.712604 -0.00710317 -0.0196223 0.701256" mass="0.643" diaginertia="0.000691311 0.000618011 0.000388977" />
+                <joint name="right_shoulder_roll_joint" pos="0 0 0" axis="1 0 0" range="-2.2515 1.5882" actuatorfrcrange="-25 25" class="arm_motor" />
+                <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.7 0.7 0.7 1" mesh="right_shoulder_roll_link" />
+                <geom size="0.03 0.015" pos="-0.004 -0.006 -0.053" type="cylinder" rgba="0.7 0.7 0.7 1" />
+                <body name="right_shoulder_yaw_link" pos="0 -0.00624 -0.1032">
+                  <inertial pos="0.010773 0.002949 -0.072009" quat="0.687134 -0.0679942 -0.0964829 0.716879" mass="0.734" diaginertia="0.00106187 0.00103217 0.000400661" />
+                  <joint name="right_shoulder_yaw_joint" pos="0 0 0" axis="0 0 1" range="-2.618 2.618" actuatorfrcrange="-25 25" class="arm_motor" />
+                  <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.7 0.7 0.7 1" mesh="right_shoulder_yaw_link" />
+                  <geom type="mesh" rgba="0.7 0.7 0.7 1" mesh="right_shoulder_yaw_link" />
+                  <body name="right_elbow_link" pos="0.015783 0 -0.080518">
+                    <inertial pos="0.064956 -0.004454 -0.010062" quat="0.388129 0.388821 0.636132 0.541765" mass="0.6" diaginertia="0.000443035 0.000421612 0.000259353" />
+                    <joint name="right_elbow_joint" pos="0 0 0" axis="0 1 0" range="-1.0472 2.0944" actuatorfrcrange="-25 25" class="arm_motor" />
+                    <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.7 0.7 0.7 1" mesh="right_elbow_link" />
+                    <geom type="mesh" rgba="0.7 0.7 0.7 1" mesh="right_elbow_link" />
+                    <body name="right_wrist_roll_link" pos="0.1 -0.00188791 -0.01">
+                      <inertial pos="0.0171394 -0.000537591 4.8864e-07" quat="0.411667 0.575338 -0.411094 0.574906" mass="0.085445" diaginertia="5.48211e-05 4.96646e-05 3.57798e-05" />
+                      <joint name="right_wrist_roll_joint" pos="0 0 0" axis="1 0 0" range="-1.97222 1.97222" actuatorfrcrange="-25 25" class="arm_motor" />
+                      <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.7 0.7 0.7 1" mesh="right_wrist_roll_link" />
+                      <geom type="mesh" rgba="0.7 0.7 0.7 1" mesh="right_wrist_roll_link" />
+                      <body name="right_wrist_pitch_link" pos="0.038 0 0">
+                        <inertial pos="0.0229999 0.00111685 -0.00111658" quat="0.643608 0.293036 0.661363 0.249998" mass="0.48405" diaginertia="0.000430353 0.000429873 0.000164648" />
+                        <joint name="right_wrist_pitch_joint" pos="0 0 0" axis="0 1 0" range="-1.61443 1.61443" actuatorfrcrange="-5 5" class="wrist_motor" />
+                        <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.7 0.7 0.7 1" mesh="right_wrist_pitch_link" />
+                        <geom type="mesh" rgba="0.7 0.7 0.7 1" mesh="right_wrist_pitch_link" />
+                        <body name="right_wrist_yaw_link" pos="0.046 0 0">
+                          <inertial pos="0.0885506 -0.00212216 0.000573742" quat="0.507224 0.511377 0.494292 0.486717" mass="0.457415" diaginertia="0.0010598 0.000895373 0.0003238" />
+                          <joint name="right_wrist_yaw_joint" pos="0 0 0" axis="0 0 1" range="-1.61443 1.61443" actuatorfrcrange="-5 5" class="wrist_motor" />
+                          <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0.7 0.7 0.7 1" mesh="right_wrist_yaw_link" />
+                          <geom type="mesh" rgba="0.7 0.7 0.7 1" mesh="right_wrist_yaw_link" />
+                          <geom pos="0.0415 -0.003 0" quat="1 0 0 0" type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0 0 0 0" mesh="right_hand_palm_link" />
+                          <geom pos="0.0415 -0.003 0" quat="1 0 0 0" type="mesh" rgba="0 0 0 0" mesh="right_hand_palm_link" contype="0" conaffinity="0" />
+                          <body name="right_hand_thumb_0_link" pos="0.067 -0.003 0">
+                              <inertial pos="-0.000884246 0.00863407 0.000944293" quat="0.643965 0.462991 -0.398986 0.460173" mass="0.0862366" diaginertia="1.6546e-05 1.60058e-05 1.43741e-05" />
+                              <joint name="right_hand_thumb_0_joint" pos="0 0 0" axis="0 1 0" range="-1.0472 1.0472" actuatorfrcrange="-2.45 2.45" class="finger_motor" />
+                              <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0 0 0 0" mesh="right_hand_thumb_0_link" />
+                              <geom type="mesh" rgba="0 0 0 0" mesh="right_hand_thumb_0_link" contype="0" conaffinity="0" />
+                              <body name="right_hand_thumb_1_link" pos="-0.0025 0.0193 0">
+                                <inertial pos="-0.000827888 0.0354744 -0.0003809" quat="0.705471 0.685598 -0.0956069 0.15207" mass="0.0588507" diaginertia="1.28514e-05 1.22902e-05 5.9666e-06" />
+                                <joint name="right_hand_thumb_1_joint" pos="0 0 0" axis="0 0 1" range="-1.0472 0.724312" actuatorfrcrange="-1.4 1.4" class="finger_motor" />
+                                <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0 0 0 0" mesh="right_hand_thumb_1_link" />
+                                <geom size="0.01 0.015 0.01" pos="-0.001 0.032 0" type="box" rgba="0 0 0 0" contype="0" conaffinity="0" />
+                                <body name="right_hand_thumb_2_link" pos="0 0.0458 0">
+                                  <inertial pos="-0.00171735 0.0262819 0.000107789" quat="0.710977 0.703174 0.00766553 0.00017564" mass="0.0203063" diaginertia="4.61314e-06 3.86645e-06 1.53495e-06" />
+                                  <joint name="right_hand_thumb_2_joint" pos="0 0 0" axis="0 0 1" range="-1.74533 0" actuatorfrcrange="-1.4 1.4" class="finger_motor" />
+                                  <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0 0 0 0" mesh="right_hand_thumb_2_link" />
+                                  <geom type="mesh" rgba="0 0 0 0" mesh="right_hand_thumb_2_link" contype="0" conaffinity="0" />
+                                </body>
+                              </body>
+                          </body>
+                          <body name="right_hand_middle_0_link" pos="0.1192 -0.0046 -0.0285">
+                            <inertial pos="0.0354744 -0.000827888 0.0003809" quat="0.606373 0.417187 0.552395 0.391313" mass="0.0588507" diaginertia="1.28514e-05 1.22902e-05 5.9666e-06" />
+                            <joint name="right_hand_middle_0_joint" pos="0 0 0" axis="0 0 1" range="0 1.5708" actuatorfrcrange="-1.4 1.4" class="finger_motor" />
+                            <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0 0 0 0" mesh="right_hand_middle_0_link" />
+                            <geom type="mesh" rgba="0 0 0 0" mesh="right_hand_middle_0_link" contype="0" conaffinity="0" />
+                            <body name="right_hand_middle_1_link" pos="0.0458 0 0">
+                              <inertial pos="0.0262819 -0.00171735 -0.000107789" quat="0.502861 0.502639 0.491799 0.502612" mass="0.0203063" diaginertia="4.61314e-06 3.86645e-06 1.53495e-06" />
+                              <joint name="right_hand_middle_1_joint" pos="0 0 0" axis="0 0 1" range="0 1.74533" actuatorfrcrange="-1.4 1.4" class="finger_motor" />
+                              <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0 0 0 0" mesh="right_hand_middle_1_link" />
+                              <geom type="mesh" rgba="0 0 0 0" mesh="right_hand_middle_1_link" contype="0" conaffinity="0" />
+                            </body>
+                          </body>
+                          <body name="right_hand_index_0_link" pos="0.1192 -0.0046 0.0285">
+                            <inertial pos="0.0354744 -0.000827888 0.0003809" quat="0.606373 0.417187 0.552395 0.391313" mass="0.0588507" diaginertia="1.28514e-05 1.22902e-05 5.9666e-06" />
+                            <joint name="right_hand_index_0_joint" pos="0 0 0" axis="0 0 1" range="0 1.5708" actuatorfrcrange="-1.4 1.4" class="finger_motor" />
+                            <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0 0 0 0" mesh="right_hand_index_0_link" />
+                            <geom type="mesh" rgba="0 0 0 0" mesh="right_hand_index_0_link" contype="0" conaffinity="0" />
+                            <body name="right_hand_index_1_link" pos="0.0458 0 0">
+                              <inertial pos="0.0262819 -0.00171735 -0.000107789" quat="0.502861 0.502639 0.491799 0.502612" mass="0.0203063" diaginertia="4.61314e-06 3.86645e-06 1.53495e-06" />
+                              <joint name="right_hand_index_1_joint" pos="0 0 0" axis="0 0 1" range="0 1.74533" actuatorfrcrange="-1.4 1.4" class="finger_motor" />
+                              <geom type="mesh" contype="0" conaffinity="0" group="1" density="0" rgba="0 0 0 0" mesh="right_hand_index_1_link" />
+                              <geom type="mesh" rgba="0 0 0 0" mesh="right_hand_index_1_link" contype="0" conaffinity="0" />
+                            </body>
+                          </body>
+                        <geom type="mesh" mesh="inspire_R_hand_base_link" pos="0.041500 0.000000 -0.000000" quat="0.000000 0.707107 -0.707107 0.000000" rgba="0.850 0.870 0.900 1.000" contype="0" conaffinity="0" /><geom type="mesh" mesh="inspire_Link11_R" pos="0.110600 0.016960 0.020450" quat="0.611876 -0.354409 0.611878 -0.354411" rgba="0.850 0.870 0.900 1.000" contype="0" conaffinity="0" /><geom type="mesh" mesh="inspire_Link12_R" pos="0.101350 0.030022 0.015386" quat="-0.100522 0.841059 0.527766 0.063077" rgba="0.850 0.870 0.900 1.000" contype="0" conaffinity="0" /><geom type="mesh" mesh="inspire_Link13_R" pos="0.151632 0.053792 0.021973" quat="-0.113873 0.952769 0.279548 0.033410" rgba="0.850 0.870 0.900 1.000" contype="0" conaffinity="0" /><geom type="mesh" mesh="inspire_Link14_R" pos="0.174158 0.055835 0.023703" quat="-0.118667 0.992880 0.010323 0.001233" rgba="0.850 0.870 0.900 1.000" contype="0" conaffinity="0" /><geom type="mesh" mesh="inspire_Link15_R" pos="0.178030 -0.000285 0.032268" quat="0.872417 0.008523 -0.015222 -0.488450" rgba="0.850 0.870 0.900 1.000" contype="0" conaffinity="0" /><geom type="mesh" mesh="inspire_Link16_R" pos="0.203986 0.018683 0.032173" quat="0.987014 0.002786 -0.017221 -0.159687" rgba="0.850 0.870 0.900 1.000" contype="0" conaffinity="0" /><geom type="mesh" mesh="inspire_Link17_R" pos="0.178600 -0.000285 0.012950" quat="0.987164 -0.000001 0.000004 -0.159711" rgba="0.850 0.870 0.900 1.000" contype="0" conaffinity="0" /><geom type="mesh" mesh="inspire_Link18_R" pos="0.186404 0.030885 0.011950" quat="0.870489 0.000002 0.000003 0.492188" rgba="0.850 0.870 0.900 1.000" contype="0" conaffinity="0" /><geom type="mesh" mesh="inspire_Link19_R" pos="0.178410 -0.000285 -0.006287" quat="0.990508 -0.003536 0.025954 -0.134939" rgba="0.850 0.870 0.900 1.000" contype="0" conaffinity="0" /><geom type="mesh" mesh="inspire_Link20_R" pos="0.184585 0.031236 -0.007612" quat="0.857619 0.013458 0.022472 0.513618" rgba="0.850 0.870 0.900 1.000" contype="0" conaffinity="0" /><geom type="mesh" mesh="inspire_Link21_R" pos="0.177210 -0.000285 -0.025488" quat="0.989490 -0.007063 0.051844 -0.134800" rgba="0.850 0.870 0.900 1.000" contype="0" conaffinity="0" /><geom type="mesh" mesh="inspire_Link22_R" pos="0.183308 0.031236 -0.027134" quat="0.856738 0.026883 0.044888 0.513091" rgba="0.850 0.870 0.900 1.000" contype="0" conaffinity="0" /><geom name="right_hand_palm_col" type="box" pos="0.105 0.0060 0.002" size="0.045 0.020 0.038" contype="1" conaffinity="1" friction="0.9 0.005 0.0001" rgba="0 0 0 0" density="0" /><geom name="right_hand_fingers_col" type="box" pos="0.165 0.0120 0.002" size="0.026 0.018 0.036" contype="1" conaffinity="1" friction="0.9 0.005 0.0001" rgba="0 0 0 0" density="0" /><body name="m4a1_rifle" pos="0.1420 0.0340 0.0040" quat="0.981627 0.000000 0.190809 0.000000"><inertial pos="0.10 0 0.05" mass="1.5000" diaginertia="0.006000 0.052500 0.052500" /><geom name="m4a1_part_00" type="mesh" mesh="m4a1_part_00" contype="0" conaffinity="0" rgba="0.095 0.095 0.095 1.000" /><geom name="m4a1_part_01" type="mesh" mesh="m4a1_part_01" contype="0" conaffinity="0" rgba="0.092 0.092 0.092 1.000" /><geom name="m4a1_part_02" type="mesh" mesh="m4a1_part_02" contype="0" conaffinity="0" rgba="0.080 0.080 0.080 1.000" /><geom name="m4a1_part_03" type="mesh" mesh="m4a1_part_03" contype="0" conaffinity="0" rgba="0.106 0.105 0.105 1.000" /><geom name="m4a1_part_04" type="mesh" mesh="m4a1_part_04" contype="0" conaffinity="0" rgba="0.348 0.327 0.316 1.000" /><geom name="m4a1_part_05" type="mesh" mesh="m4a1_part_05" contype="0" conaffinity="0" rgba="1.000 1.000 1.000 1.000" /><geom name="m4a1_part_06" type="mesh" mesh="m4a1_part_06" contype="0" conaffinity="0" rgba="0.138 0.138 0.138 1.000" /><geom name="m4a1_part_07" type="mesh" mesh="m4a1_part_07" contype="0" conaffinity="0" rgba="0.097 0.097 0.097 1.000" /><geom name="m4a1_part_08" type="mesh" mesh="m4a1_part_08" contype="0" conaffinity="0" rgba="0.143 0.143 0.143 1.000" /><geom name="m4a1_part_09" type="mesh" mesh="m4a1_part_09" contype="0" conaffinity="0" rgba="0.080 0.080 0.080 1.000" /><geom name="m4a1_part_10" type="mesh" mesh="m4a1_part_10" contype="0" conaffinity="0" rgba="0.103 0.103 0.103 1.000" /><site name="rifle_muzzle_site" pos="0.5069 0.0000 0.0780" size="0.010" rgba="1.0 0.2 0.2 0.0" /><site name="rifle_foregrip_site" pos="0.2257 0.0000 0.0450" size="0.010" rgba="0.1 0.9 1.0 0.0" /><site name="rifle_stock_site" pos="-0.2331 0.0000 0.0650" size="0.010" rgba="1.0 0.85 0.1 0.0" /><site name="rifle_handguard_grasp_site" pos="0.2650 0.0080 0.0910" quat="0.944660 -0.266535 0.189087 -0.028679" size="0.008" rgba="0.1 0.9 1.0 0.0" /></body></body>
+                      </body>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          <body name="m4a1_rifle_slung" pos="-0.1180 -0.0550 0.2450" quat="0.370810 0.602080 0.602080 -0.370810"><inertial pos="0.10 0 0.05" mass="0.0050" diaginertia="0.000020 0.000175 0.000175" /><geom name="slung_m4a1_part_00" type="mesh" mesh="m4a1_part_00" contype="0" conaffinity="0" rgba="0.095 0.095 0.095 0.000" /><geom name="slung_m4a1_part_01" type="mesh" mesh="m4a1_part_01" contype="0" conaffinity="0" rgba="0.092 0.092 0.092 0.000" /><geom name="slung_m4a1_part_02" type="mesh" mesh="m4a1_part_02" contype="0" conaffinity="0" rgba="0.080 0.080 0.080 0.000" /><geom name="slung_m4a1_part_03" type="mesh" mesh="m4a1_part_03" contype="0" conaffinity="0" rgba="0.106 0.105 0.105 0.000" /><geom name="slung_m4a1_part_04" type="mesh" mesh="m4a1_part_04" contype="0" conaffinity="0" rgba="0.348 0.327 0.316 0.000" /><geom name="slung_m4a1_part_05" type="mesh" mesh="m4a1_part_05" contype="0" conaffinity="0" rgba="1.000 1.000 1.000 0.000" /><geom name="slung_m4a1_part_06" type="mesh" mesh="m4a1_part_06" contype="0" conaffinity="0" rgba="0.138 0.138 0.138 0.000" /><geom name="slung_m4a1_part_07" type="mesh" mesh="m4a1_part_07" contype="0" conaffinity="0" rgba="0.097 0.097 0.097 0.000" /><geom name="slung_m4a1_part_08" type="mesh" mesh="m4a1_part_08" contype="0" conaffinity="0" rgba="0.143 0.143 0.143 0.000" /><geom name="slung_m4a1_part_09" type="mesh" mesh="m4a1_part_09" contype="0" conaffinity="0" rgba="0.080 0.080 0.080 0.000" /><geom name="slung_m4a1_part_10" type="mesh" mesh="m4a1_part_10" contype="0" conaffinity="0" rgba="0.103 0.103 0.103 0.000" /></body><geom name="slung_tactical_strap_front" type="capsule" fromto="0.088 -0.075 0.282 0.086 0.085 0.105" size="0.009" contype="0" conaffinity="0" rgba="0.10 0.11 0.10 0.000" /><geom name="slung_tactical_strap_shoulder" type="capsule" fromto="0.088 -0.075 0.282 -0.105 -0.075 0.275" size="0.009" contype="0" conaffinity="0" rgba="0.10 0.11 0.10 0.000" /></body>
+        </body>
+      </body>
+    </body>
+  <body name="target_mover_c1_mv_01" pos="49 -10 1.1">
+      <joint name="target_mover_c1_mv_01_slide" type="slide" axis="0 1 0" stiffness="0.72000" springref="1.5000" damping="0" limited="false" />
+      <geom name="target_plate_c1_mv_01" type="box" size="0.03 0.28 0.28" euler="0 0 3.1416" material="mat_target_mv" mass="2.000" contype="0" conaffinity="0" />
+    </body>
+    <body name="door_hand_tc_g1" pos="30 2.26 0" euler="0 0 1.5708">
+      <joint name="door_hand_tc_g1_hinge" type="hinge" pos="0 0 0" axis="0 0 1" limited="true" range="-2.15 2.15" damping="0.45" frictionloss="0.08" armature="0.04" />
+      <geom name="door_hand_tc_g1_panel" type="box" pos="0.75 0 1.06" size="0.74 0.026 1.02" mass="2.5" material="mat_wood" contype="1" conaffinity="1" />
+      <geom name="door_hand_tc_g1_kickplate" type="box" pos="0.75 0 0.18" size="0.69 0.03 0.1" mass="0.12" material="mat_steel" contype="1" conaffinity="1" />
+      <geom name="door_hand_tc_g1_pushplate" type="box" pos="1.02 0 1" size="0.36 0.032 0.18" mass="0.12" material="mat_steel" contype="1" conaffinity="1" />
+      <geom name="door_hand_tc_g1_handle_pos" type="box" pos="1.34 0.075 0.96" size="0.075 0.018 0.018" mass="0.06" material="mat_hazard" contype="1" conaffinity="1" />
+      <site name="door_handle_door_hand_tc_g1_pos" pos="1.34 0.0862 0.96" size="0.03" rgba="0.95 0.78 0.15 0.55" />
+      <geom name="door_hand_tc_g1_handle_neg" type="box" pos="1.34 -0.075 0.96" size="0.075 0.018 0.018" mass="0.06" material="mat_hazard" contype="1" conaffinity="1" />
+      <site name="door_handle_door_hand_tc_g1_neg" pos="1.34 -0.0862 0.96" size="0.03" rgba="0.95 0.78 0.15 0.55" />
+    </body>
+    <body name="movable_crate_tc_01" pos="26.6 3 0.42">
+      <inertial pos="0 0 0" mass="6.00" diaginertia="0.8400 0.8400 0.8400" />
+      <joint name="movable_crate_tc_01_slide_x" type="slide" axis="1 0 0" limited="true" range="-4.2 4.2" damping="8.50" />
+      <joint name="movable_crate_tc_01_slide_y" type="slide" axis="0 1 0" limited="true" range="-4.2 4.2" damping="8.50" />
+      <geom name="movable_crate_tc_01_box" type="box" pos="0 0 0" size="0.38 0.52 0.42" material="mat_barrel_orange" friction="0.14 0.005 0.0001" />
+      <geom name="movable_crate_tc_01_trim" type="box" pos="0 0 0.06" size="0.388 0.528 0.05" material="mat_bunker_dark" contype="0" conaffinity="0" />
+    </body>
+    <body name="door_kick_tc_g1" pos="20 6.26 0" euler="0 0 1.5708">
+      <joint name="door_kick_tc_g1_hinge" type="hinge" pos="0 0 0" axis="0 0 1" limited="true" range="-0.04 2.15" damping="0.16" frictionloss="0.04" armature="0.03" />
+      <geom name="door_kick_tc_g1_panel" type="box" pos="0.74 0 1.05" size="0.69 0.026 1.01" mass="2.2" material="mat_bunker_dark" contype="1" conaffinity="1" />
+      <geom name="door_kick_tc_g1_kickplate" type="box" pos="0.74 0 0.28" size="0.65 0.032 0.17" mass="0.25" material="mat_hazard" contype="1" conaffinity="1" />
+      <geom name="door_kick_tc_g1_breach_stripe" type="box" pos="0.74 0 1.32" size="0.5525 0.029 0.08" mass="0.02" material="mat_bunker_red" contype="0" conaffinity="0" />
+      <body name="door_kick_tc_g1_latch" pos="1.44 0 1">
+        <joint name="door_kick_tc_g1_latch_slide" type="slide" axis="-1 0 0" limited="true" range="0 0.035" stiffness="2600" damping="12" springref="0" />
+        <geom name="door_kick_tc_g1_latch_bolt" type="sphere" pos="0 0 0" size="0.018" mass="0.05" material="mat_hazard" friction="0.30 0.005 0.0001" contype="1" conaffinity="1" />
+      </body>
+      <site name="kick_zone_door_kick_tc_g1" pos="0.8352 -0.04 0.28" size="0.06" rgba="0.95 0.25 0.15 0.70" />
+    </body>
+    <body name="target_mover_c3_mv_01" pos="47 2 1">
+      <joint name="target_mover_c3_mv_01_slide" type="slide" axis="0 1 0" stiffness="0.47802" springref="2.2500" damping="0" limited="false" />
+      <geom name="target_plate_c3_mv_01" type="box" size="0.03 0.28 0.28" euler="0 0 3.1416" material="mat_target_mv" mass="2.000" contype="0" conaffinity="0" />
+    </body>
+    <body name="door_hand_tc_l2" pos="20 5.26 3" euler="0 0 1.5708">
+      <joint name="door_hand_tc_l2_hinge" type="hinge" pos="0 0 0" axis="0 0 1" limited="true" range="-2.15 2.15" damping="0.45" frictionloss="0.08" armature="0.04" />
+      <geom name="door_hand_tc_l2_panel" type="box" pos="0.75 0 1.06" size="0.74 0.026 1.02" mass="2.5" material="mat_wood" contype="1" conaffinity="1" />
+      <geom name="door_hand_tc_l2_kickplate" type="box" pos="0.75 0 0.18" size="0.69 0.03 0.1" mass="0.12" material="mat_steel" contype="1" conaffinity="1" />
+      <geom name="door_hand_tc_l2_pushplate" type="box" pos="1.02 0 1" size="0.36 0.032 0.18" mass="0.12" material="mat_steel" contype="1" conaffinity="1" />
+      <geom name="door_hand_tc_l2_handle_pos" type="box" pos="1.34 0.075 0.96" size="0.075 0.018 0.018" mass="0.06" material="mat_hazard" contype="1" conaffinity="1" />
+      <site name="door_handle_door_hand_tc_l2_pos" pos="1.34 0.0862 0.96" size="0.03" rgba="0.95 0.78 0.15 0.55" />
+      <geom name="door_hand_tc_l2_handle_neg" type="box" pos="1.34 -0.075 0.96" size="0.075 0.018 0.018" mass="0.06" material="mat_hazard" contype="1" conaffinity="1" />
+      <site name="door_handle_door_hand_tc_l2_neg" pos="1.34 -0.0862 0.96" size="0.03" rgba="0.95 0.78 0.15 0.55" />
+    </body>
+    <body name="door_kick_tc_l2" pos="14.74 2 3" euler="0 0 3.1416">
+      <joint name="door_kick_tc_l2_hinge" type="hinge" pos="0 0 0" axis="0 0 1" limited="true" range="-0.04 2.15" damping="0.16" frictionloss="0.04" armature="0.03" />
+      <geom name="door_kick_tc_l2_panel" type="box" pos="0.74 0 1.05" size="0.69 0.026 1.01" mass="2.2" material="mat_bunker_dark" contype="1" conaffinity="1" />
+      <geom name="door_kick_tc_l2_kickplate" type="box" pos="0.74 0 0.28" size="0.65 0.032 0.17" mass="0.25" material="mat_hazard" contype="1" conaffinity="1" />
+      <geom name="door_kick_tc_l2_breach_stripe" type="box" pos="0.74 0 1.32" size="0.5525 0.029 0.08" mass="0.02" material="mat_bunker_red" contype="0" conaffinity="0" />
+      <body name="door_kick_tc_l2_latch" pos="1.44 0 1">
+        <joint name="door_kick_tc_l2_latch_slide" type="slide" axis="-1 0 0" limited="true" range="0 0.035" stiffness="2600" damping="12" springref="0" />
+        <geom name="door_kick_tc_l2_latch_bolt" type="sphere" pos="0 0 0" size="0.018" mass="0.05" material="mat_hazard" friction="0.30 0.005 0.0001" contype="1" conaffinity="1" />
+      </body>
+      <site name="kick_zone_door_kick_tc_l2" pos="0.8352 -0.04 0.28" size="0.06" rgba="0.95 0.25 0.15 0.70" />
+    </body>
+    <body name="target_mover_c5_mv_01" pos="-3 -10 1.8">
+      <joint name="target_mover_c5_mv_01_slide" type="slide" axis="0 1 0" stiffness="0.41796" springref="1.7500" damping="0" limited="false" />
+      <geom name="target_plate_c5_mv_01" type="box" size="0.03 0.28 0.28" euler="0 0 0" material="mat_target_mv" mass="2.000" contype="0" conaffinity="0" />
+    </body>
+    <body name="target_mover_c6_mv_01" pos="-10 5 3">
+      <joint name="target_mover_c6_mv_01_slide" type="slide" axis="0 1 0" stiffness="0.39506" springref="2.2500" damping="0" limited="false" />
+      <geom name="target_plate_c6_mv_01" type="box" size="0.03 0.28 0.28" euler="0 0 0" material="mat_target_mv" mass="2.000" contype="0" conaffinity="0" />
+    </body>
+    <site name="com_marker" pos="15.1000 6.0000 6.0000" size="0.05" rgba="1 0 0 0" type="sphere" /></worldbody><actuator>
+    <motor name="left_hip_pitch" joint="left_hip_pitch_joint" ctrlrange="-88 88" />
+    <motor name="left_hip_roll" joint="left_hip_roll_joint" ctrlrange="-88 88" />
+    <motor name="left_hip_yaw" joint="left_hip_yaw_joint" ctrlrange="-88 88" />
+    <motor name="left_knee" joint="left_knee_joint" ctrlrange="-139 139" />
+    <motor name="left_ankle_pitch" joint="left_ankle_pitch_joint" ctrlrange="-50 50" />
+    <motor name="left_ankle_roll" joint="left_ankle_roll_joint" ctrlrange="-50 50" />
+
+    <motor name="right_hip_pitch" joint="right_hip_pitch_joint" ctrlrange="-88 88" />
+    <motor name="right_hip_roll" joint="right_hip_roll_joint" ctrlrange="-88 88" />
+    <motor name="right_hip_yaw" joint="right_hip_yaw_joint" ctrlrange="-88 88" />
+    <motor name="right_knee" joint="right_knee_joint" ctrlrange="-139 139" />
+    <motor name="right_ankle_pitch" joint="right_ankle_pitch_joint" ctrlrange="-50 50" />
+    <motor name="right_ankle_roll" joint="right_ankle_roll_joint" ctrlrange="-50 50" />
+
+    <motor name="waist_yaw" joint="waist_yaw_joint" ctrlrange="-88 88" />
+    <motor name="waist_roll" joint="waist_roll_joint" ctrlrange="-50 50" />
+    <motor name="waist_pitch" joint="waist_pitch_joint" ctrlrange="-50 50" />
+
+    <motor name="left_shoulder_pitch" joint="left_shoulder_pitch_joint" ctrlrange="-25 25" />
+    <motor name="left_shoulder_roll" joint="left_shoulder_roll_joint" ctrlrange="-25 25" />
+    <motor name="left_shoulder_yaw" joint="left_shoulder_yaw_joint" ctrlrange="-25 25" />
+    <motor name="left_elbow" joint="left_elbow_joint" ctrlrange="-25 25" />
+    <motor name="left_wrist_roll" joint="left_wrist_roll_joint" ctrlrange="-25 25" />
+    <motor name="left_wrist_pitch" joint="left_wrist_pitch_joint" ctrlrange="-5 5" />
+    <motor name="left_wrist_yaw" joint="left_wrist_yaw_joint" ctrlrange="-5 5" />
+
+    <motor name="left_hand_thumb_0" joint="left_hand_thumb_0_joint" ctrlrange="-2.45 2.45" />
+    <motor name="left_hand_thumb_1" joint="left_hand_thumb_1_joint" ctrlrange="-1.4 1.4" />
+    <motor name="left_hand_thumb_2" joint="left_hand_thumb_2_joint" ctrlrange="-1.4 1.4" />
+    <motor name="left_hand_middle_0" joint="left_hand_middle_0_joint" ctrlrange="-1.4 1.4" />
+    <motor name="left_hand_middle_1" joint="left_hand_middle_1_joint" ctrlrange="-1.4 1.4" />
+    <motor name="left_hand_index_0" joint="left_hand_index_0_joint" ctrlrange="-1.4 1.4" />
+    <motor name="left_hand_index_1" joint="left_hand_index_1_joint" ctrlrange="-1.4 1.4" />
+
+    <motor name="right_shoulder_pitch" joint="right_shoulder_pitch_joint" ctrlrange="-25 25" />
+    <motor name="right_shoulder_roll" joint="right_shoulder_roll_joint" ctrlrange="-25 25" />
+    <motor name="right_shoulder_yaw" joint="right_shoulder_yaw_joint" ctrlrange="-25 25" />
+    <motor name="right_elbow" joint="right_elbow_joint" ctrlrange="-25 25" />
+    <motor name="right_wrist_roll" joint="right_wrist_roll_joint" ctrlrange="-25 25" />
+    <motor name="right_wrist_pitch" joint="right_wrist_pitch_joint" ctrlrange="-5 5" />
+    <motor name="right_wrist_yaw" joint="right_wrist_yaw_joint" ctrlrange="-5 5" />
+
+    <motor name="right_hand_thumb_0" joint="right_hand_thumb_0_joint" ctrlrange="-2.45 2.45" />
+    <motor name="right_hand_thumb_1" joint="right_hand_thumb_1_joint" ctrlrange="-1.4 1.4" />
+    <motor name="right_hand_thumb_2" joint="right_hand_thumb_2_joint" ctrlrange="-1.4 1.4" />
+    <motor name="right_hand_middle_0" joint="right_hand_middle_0_joint" ctrlrange="-1.4 1.4" />
+    <motor name="right_hand_middle_1" joint="right_hand_middle_1_joint" ctrlrange="-1.4 1.4" />
+    <motor name="right_hand_index_0" joint="right_hand_index_0_joint" ctrlrange="-1.4 1.4" />
+    <motor name="right_hand_index_1" joint="right_hand_index_1_joint" ctrlrange="-1.4 1.4" />
+  </actuator>
+
+  <sensor>
+    <jointpos name="left_hip_pitch_pos" joint="left_hip_pitch_joint" />
+    <jointpos name="left_hip_roll_pos" joint="left_hip_roll_joint" />
+    <jointpos name="left_hip_yaw_pos" joint="left_hip_yaw_joint" />
+    <jointpos name="left_knee_pos" joint="left_knee_joint" />
+    <jointpos name="left_ankle_pitch_pos" joint="left_ankle_pitch_joint" />
+    <jointpos name="left_ankle_roll_pos" joint="left_ankle_roll_joint" />
+    <jointpos name="right_hip_pitch_pos" joint="right_hip_pitch_joint" />
+    <jointpos name="right_hip_roll_pos" joint="right_hip_roll_joint" />
+    <jointpos name="right_hip_yaw_pos" joint="right_hip_yaw_joint" />
+    <jointpos name="right_knee_pos" joint="right_knee_joint" />
+    <jointpos name="right_ankle_pitch_pos" joint="right_ankle_pitch_joint" />
+    <jointpos name="right_ankle_roll_pos" joint="right_ankle_roll_joint" />
+    <jointpos name="waist_yaw_pos" joint="waist_yaw_joint" />
+    <jointpos name="waist_roll_pos" joint="waist_roll_joint" />
+    <jointpos name="waist_pitch_pos" joint="waist_pitch_joint" />
+    <jointpos name="left_shoulder_pitch_pos" joint="left_shoulder_pitch_joint" />
+    <jointpos name="left_shoulder_roll_pos" joint="left_shoulder_roll_joint" />
+    <jointpos name="left_shoulder_yaw_pos" joint="left_shoulder_yaw_joint" />
+    <jointpos name="left_elbow_pos" joint="left_elbow_joint" />
+    <jointpos name="left_wrist_roll_pos" joint="left_wrist_roll_joint" />
+    <jointpos name="left_wrist_pitch_pos" joint="left_wrist_pitch_joint" />
+    <jointpos name="left_wrist_yaw_pos" joint="left_wrist_yaw_joint" />
+    <jointpos name="right_shoulder_pitch_pos" joint="right_shoulder_pitch_joint" />
+    <jointpos name="right_shoulder_roll_pos" joint="right_shoulder_roll_joint" />
+    <jointpos name="right_shoulder_yaw_pos" joint="right_shoulder_yaw_joint" />
+    <jointpos name="right_elbow_pos" joint="right_elbow_joint" />
+    <jointpos name="right_wrist_roll_pos" joint="right_wrist_roll_joint" />
+    <jointpos name="right_wrist_pitch_pos" joint="right_wrist_pitch_joint" />
+    <jointpos name="right_wrist_yaw_pos" joint="right_wrist_yaw_joint" />
+
+    <jointpos name="left_hand_thumb_0_pos" joint="left_hand_thumb_0_joint" />
+    <jointpos name="left_hand_thumb_1_pos" joint="left_hand_thumb_1_joint" />
+    <jointpos name="left_hand_thumb_2_pos" joint="left_hand_thumb_2_joint" />
+    <jointpos name="left_hand_middle_0_pos" joint="left_hand_middle_0_joint" />
+    <jointpos name="left_hand_middle_1_pos" joint="left_hand_middle_1_joint" />
+    <jointpos name="left_hand_index_0_pos" joint="left_hand_index_0_joint" />
+    <jointpos name="left_hand_index_1_pos" joint="left_hand_index_1_joint" />
+    <jointpos name="right_hand_thumb_0_pos" joint="right_hand_thumb_0_joint" />
+    <jointpos name="right_hand_thumb_1_pos" joint="right_hand_thumb_1_joint" />
+    <jointpos name="right_hand_thumb_2_pos" joint="right_hand_thumb_2_joint" />
+    <jointpos name="right_hand_middle_0_pos" joint="right_hand_middle_0_joint" />
+    <jointpos name="right_hand_middle_1_pos" joint="right_hand_middle_1_joint" />
+    <jointpos name="right_hand_index_0_pos" joint="right_hand_index_0_joint" />
+    <jointpos name="right_hand_index_1_pos" joint="right_hand_index_1_joint" />
+
+    <jointvel name="left_hip_pitch_vel" joint="left_hip_pitch_joint" />
+    <jointvel name="left_hip_roll_vel" joint="left_hip_roll_joint" />
+    <jointvel name="left_hip_yaw_vel" joint="left_hip_yaw_joint" />
+    <jointvel name="left_knee_vel" joint="left_knee_joint" />
+    <jointvel name="left_ankle_pitch_vel" joint="left_ankle_pitch_joint" />
+    <jointvel name="left_ankle_roll_vel" joint="left_ankle_roll_joint" />
+    <jointvel name="right_hip_pitch_vel" joint="right_hip_pitch_joint" />
+    <jointvel name="right_hip_roll_vel" joint="right_hip_roll_joint" />
+    <jointvel name="right_hip_yaw_vel" joint="right_hip_yaw_joint" />
+    <jointvel name="right_knee_vel" joint="right_knee_joint" />
+    <jointvel name="right_ankle_pitch_vel" joint="right_ankle_pitch_joint" />
+    <jointvel name="right_ankle_roll_vel" joint="right_ankle_roll_joint" />
+    <jointvel name="waist_yaw_vel" joint="waist_yaw_joint" />
+    <jointvel name="waist_roll_vel" joint="waist_roll_joint" />
+    <jointvel name="waist_pitch_vel" joint="waist_pitch_joint" />
+    <jointvel name="left_shoulder_pitch_vel" joint="left_shoulder_pitch_joint" />
+    <jointvel name="left_shoulder_roll_vel" joint="left_shoulder_roll_joint" />
+    <jointvel name="left_shoulder_yaw_vel" joint="left_shoulder_yaw_joint" />
+    <jointvel name="left_elbow_vel" joint="left_elbow_joint" />
+    <jointvel name="left_wrist_roll_vel" joint="left_wrist_roll_joint" />
+    <jointvel name="left_wrist_pitch_vel" joint="left_wrist_pitch_joint" />
+    <jointvel name="left_wrist_yaw_vel" joint="left_wrist_yaw_joint" />
+    <jointvel name="right_shoulder_pitch_vel" joint="right_shoulder_pitch_joint" />
+    <jointvel name="right_shoulder_roll_vel" joint="right_shoulder_roll_joint" />
+    <jointvel name="right_shoulder_yaw_vel" joint="right_shoulder_yaw_joint" />
+    <jointvel name="right_elbow_vel" joint="right_elbow_joint" />
+    <jointvel name="right_wrist_roll_vel" joint="right_wrist_roll_joint" />
+    <jointvel name="right_wrist_pitch_vel" joint="right_wrist_pitch_joint" />
+    <jointvel name="right_wrist_yaw_vel" joint="right_wrist_yaw_joint" />
+
+    <jointvel name="left_hand_thumb_0_vel" joint="left_hand_thumb_0_joint" />
+    <jointvel name="left_hand_thumb_1_vel" joint="left_hand_thumb_1_joint" />
+    <jointvel name="left_hand_thumb_2_vel" joint="left_hand_thumb_2_joint" />
+    <jointvel name="left_hand_middle_0_vel" joint="left_hand_middle_0_joint" />
+    <jointvel name="left_hand_middle_1_vel" joint="left_hand_middle_1_joint" />
+    <jointvel name="left_hand_index_0_vel" joint="left_hand_index_0_joint" />
+    <jointvel name="left_hand_index_1_vel" joint="left_hand_index_1_joint" />
+    <jointvel name="right_hand_thumb_0_vel" joint="right_hand_thumb_0_joint" />
+    <jointvel name="right_hand_thumb_1_vel" joint="right_hand_thumb_1_joint" />
+    <jointvel name="right_hand_thumb_2_vel" joint="right_hand_thumb_2_joint" />
+    <jointvel name="right_hand_middle_0_vel" joint="right_hand_middle_0_joint" />
+    <jointvel name="right_hand_middle_1_vel" joint="right_hand_middle_1_joint" />
+    <jointvel name="right_hand_index_0_vel" joint="right_hand_index_0_joint" />
+    <jointvel name="right_hand_index_1_vel" joint="right_hand_index_1_joint" />
+
+    <jointactuatorfrc name="left_hip_pitch_torque" joint="left_hip_pitch_joint" />
+    <jointactuatorfrc name="left_hip_roll_torque" joint="left_hip_roll_joint" />
+    <jointactuatorfrc name="left_hip_yaw_torque" joint="left_hip_yaw_joint" />
+    <jointactuatorfrc name="left_knee_torque" joint="left_knee_joint" />
+    <jointactuatorfrc name="left_ankle_pitch_torque" joint="left_ankle_pitch_joint" />
+    <jointactuatorfrc name="left_ankle_roll_torque" joint="left_ankle_roll_joint" />
+    <jointactuatorfrc name="right_hip_pitch_torque" joint="right_hip_pitch_joint" />
+    <jointactuatorfrc name="right_hip_roll_torque" joint="right_hip_roll_joint" />
+    <jointactuatorfrc name="right_hip_yaw_torque" joint="right_hip_yaw_joint" />
+    <jointactuatorfrc name="right_knee_torque" joint="right_knee_joint" />
+    <jointactuatorfrc name="right_ankle_pitch_torque" joint="right_ankle_pitch_joint" />
+    <jointactuatorfrc name="right_ankle_roll_torque" joint="right_ankle_roll_joint" />
+    <jointactuatorfrc name="waist_yaw_torque" joint="waist_yaw_joint" />
+    <jointactuatorfrc name="waist_roll_torque" joint="waist_roll_joint" />
+    <jointactuatorfrc name="waist_pitch_torque" joint="waist_pitch_joint" />
+    <jointactuatorfrc name="left_shoulder_pitch_torque" joint="left_shoulder_pitch_joint" />
+    <jointactuatorfrc name="left_shoulder_roll_torque" joint="left_shoulder_roll_joint" />
+    <jointactuatorfrc name="left_shoulder_yaw_torque" joint="left_shoulder_yaw_joint" />
+    <jointactuatorfrc name="left_elbow_torque" joint="left_elbow_joint" />
+    <jointactuatorfrc name="left_wrist_roll_torque" joint="left_wrist_roll_joint" />
+    <jointactuatorfrc name="left_wrist_pitch_torque" joint="left_wrist_pitch_joint" />
+    <jointactuatorfrc name="left_wrist_yaw_torque" joint="left_wrist_yaw_joint" />
+    <jointactuatorfrc name="right_shoulder_pitch_torque" joint="right_shoulder_pitch_joint" />
+    <jointactuatorfrc name="right_shoulder_roll_torque" joint="right_shoulder_roll_joint" />
+    <jointactuatorfrc name="right_shoulder_yaw_torque" joint="right_shoulder_yaw_joint" />
+    <jointactuatorfrc name="right_elbow_torque" joint="right_elbow_joint" />
+    <jointactuatorfrc name="right_wrist_roll_torque" joint="right_wrist_roll_joint" />
+    <jointactuatorfrc name="right_wrist_pitch_torque" joint="right_wrist_pitch_joint" />
+    <jointactuatorfrc name="right_wrist_yaw_torque" joint="right_wrist_yaw_joint" />
+
+    <jointactuatorfrc name="left_hand_thumb_0_torque" joint="left_hand_thumb_0_joint" />
+    <jointactuatorfrc name="left_hand_thumb_1_torque" joint="left_hand_thumb_1_joint" />
+    <jointactuatorfrc name="left_hand_thumb_2_torque" joint="left_hand_thumb_2_joint" />
+    <jointactuatorfrc name="left_hand_middle_0_torque" joint="left_hand_middle_0_joint" />
+    <jointactuatorfrc name="left_hand_middle_1_torque" joint="left_hand_middle_1_joint" />
+    <jointactuatorfrc name="left_hand_index_0_torque" joint="left_hand_index_0_joint" />
+    <jointactuatorfrc name="left_hand_index_1_torque" joint="left_hand_index_1_joint" />
+    <jointactuatorfrc name="right_hand_thumb_0_torque" joint="right_hand_thumb_0_joint" />
+    <jointactuatorfrc name="right_hand_thumb_1_torque" joint="right_hand_thumb_1_joint" />
+    <jointactuatorfrc name="right_hand_thumb_2_torque" joint="right_hand_thumb_2_joint" />
+    <jointactuatorfrc name="right_hand_middle_0_torque" joint="right_hand_middle_0_joint" />
+    <jointactuatorfrc name="right_hand_middle_1_torque" joint="right_hand_middle_1_joint" />
+    <jointactuatorfrc name="right_hand_index_0_torque" joint="right_hand_index_0_joint" />
+    <jointactuatorfrc name="right_hand_index_1_torque" joint="right_hand_index_1_joint" />
+
+    <framequat name="imu_quat" objtype="site" objname="imu" />
+    <gyro name="imu_gyro" site="imu" />
+    <accelerometer name="imu_acc" site="imu" />
+
+    <framepos name="frame_pos" objtype="site" objname="imu" />
+    <framelinvel name="frame_vel" objtype="site" objname="imu" />
+  </sensor>
+<contact><exclude body1="left_knee_link" body2="left_ankle_roll_link" /><exclude body1="right_knee_link" body2="right_ankle_roll_link" /></contact><equality><weld name="left_hand_handguard" site1="left_palm_site" site2="rifle_handguard_grasp_site" solref="0.0180 1.0000" solimp="0.9200 0.9700 0.0040" /></equality></mujoco>

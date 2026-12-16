@@ -31,3 +31,85 @@ Cross-checks:
 - README table: say that 89 N counts hand geoms only, while the GIF's 95 N counts all robot<->door contacts, so the two numbers do not look inconsistent.
 - training_progression.gif: end each checkpoint segment about 1.5 s after the door settles. The robot turning away from the door at the end of the 2899 segment (f879-928) is distracting.
 - Consider keeping only about 10 key PNGs in `keyframes/` (41 files, 3.5 MB).
+
+---
+
+# RE-REVIEW (fix round), 2026-12-16: VERDICT **APPROVE**
+
+I checked everything myself with static inspection only: no simulations, no tests, no project edits. My own frames are in /tmp/claude-1000/s/303560789672/scratchpad/review2/ (course_a/b, hand, kick, combat, train contact sheets).
+
+## Previous REQUIRED items
+1. **"bit-for-bit" claim: FIXED.** The README now says the initializer tensors match with max|diff| <= 1e-6. I confirmed that `export_kick_progression_onnx.py` adds `training_iteration` metadata.
+   - Residual: the follow-on sentence "bytes differ only by an added `training_iteration` metadata entry" is slightly wrong. A byte diff shows the existing `run_path` metadata value also differs: the full `training/logs/.../model_2899.pt` path vs the short run name. The difference starts at byte 889152, and the files are 891,240 vs 891,156 bytes.
+   - This is a non-blocking wording fix: change it to "differ only in metadata (`training_iteration` added, `run_path` holds the full checkpoint path)".
+2. **Progression honesty: FIXED.**
+   - The manifest now holds a 5-trial protocol per checkpoint (stand 0.4/0.8/1.2/1.6/2.0 s). The README table matches it exactly: 0/5 1° 0 N; 0/5 2° 0 N; 2/5 17° 0 N; 2/5 23° 66 N; 5/5 50° 158 N. The shown trial is 37° / 201 N 79° / 372 N 104°.
+   - The README states that iteration 200 is opened by the arm/hand at 0 N foot force, that 1700 is weak, and that the shown 1.2 s trial is the best of five for 200, 1700 and 2899. It tells readers to treat the 5-trial column as the representative result.
+   - The GIF HUD also prints the 5-trial summary on every frame, so it does not mislead even outside the README. The badge is renamed "LATCH DEFEATED (>20 deg)" and explained.
+   - I judge the best-of-5 framing honest.
+   - One claim I could not verify from the artifacts: that 1.2 s was chosen from a 3-run probe (0.3/1.5/2.5 s) before these results. It is plausible and harmless, but nothing records it.
+3. **CSV provenance: FIXED.**
+   - `docs/assets/gifs/data/soldier_kick_progression.csv` has 2,901 lines and is not git-ignored (`git check-ignore` rc=1).
+   - `PROGRESSION_CSV` points at it (`capture_gifs.py:57`).
+   - The Reproduce block documents the `cp` refresh step.
+4. **Sizes: FIXED.**
+
+   | GIF | Size | Resolution, frames, frame time |
+   |---|---|---|
+   | course | 5.75 MB | 448x252, 208 frames, 100 ms |
+   | training_progression | 4.66 MB | 740x360, 540 frames, 50 ms |
+   | combat | 3.76 MB | 640x360, 451 frames, 50 ms |
+   | hand | 2.59 MB | 640x360, 343 frames, 40 ms |
+   | kick | 2.24 MB | 640x360, 233 frames, 40 ms |
+
+   The total is 19.0 MB, and keyframes are down to 14 PNGs (about 1.1 MB). All of this meets the targets (each <= 6 MB, total <= 20 MB).
+
+## Legibility at the new resolution (looked at frames)
+- **Course GIF:** the HUD text is small but readable. The robot is visible at every stage:
+  - start targets (f0-22)
+  - hand-door push at 25.2 s (f35)
+  - hurdle (f47)
+  - crate two-hand shove, 1.37 -> 1.83 m (f80-87)
+  - 2-tier climb (f112-118)
+  - kick-door align and breach (f124-145, kick door 82.9 deg)
+  - ramp (f150-160)
+  - finish targets, then 10/10 COURSE COMPLETE at 135.1 s (f190-207)
+
+  The deck still shows light speckle, which is cosmetic only.
+- **Hand GIF:**
+  - f99 (26.81 s): 60.9 N, palm on the push plate, magenta marker.
+  - f102-109: 11.8-29.4 N while the door goes 0.7 -> 2.4 deg.
+  - f173-178: second push, 63.8 N, 20.9 -> 22.9 deg.
+  - The door then swings on to 88.7 deg (f260) and ends at 95.9 deg (f342) with the robot through.
+  - Contact is genuine and impulsive. The caption says "11 of 343 frames", which matches the manifest.
+- **Kick GIF:**
+  - f86: chambered.
+  - f87 (102.44 s): 325.9 N, orange arrow at the right foot on the kickplate, 0.6 deg.
+  - f88: 72 N, 1.5 deg.
+  - The door goes 8.3 -> 32 -> 100.5 deg (f95-160), and the robot enters.
+  - The clip ends at 77.7 deg after the door rebounds. The README's 0.6 -> 104 deg correctly uses the maximum from telemetry.
+- **Combat GIF:**
+  - Tracer to a start plate at f37-40.
+  - 4/4 hits at f297.
+  - Finish-plate tracer at f314-318.
+  - 10 shots, 10 impacts, 10 hits at f450, with splats visible.
+- **Progression GIF:** legible at 740 px, with the curves panel and the red iteration cursor readable. What it shows: arm-flail no-breach at iterations 0 and 100, an arm-caused 37 deg opening at 200 (foot force 0 N on the HUD), a toe strike at 1700, and a 372 N toe strike breaching to 104 deg at 2899.
+
+## README numbers vs the canonical rollout manifest (all consistent)
+| Metric | Manifest / clip | README |
+|---|---|---|
+| Duration | 135.42 s, exit 0, no fall | 135 s |
+| Hand | 88.4 N, 1.751 rad | 88 N, 1.75 rad (100 deg) |
+| Foot | 325.9 N, 1.822 rad | 326 N, 1.82 rad (104 deg) |
+| Crate | 1.83 m / 174.6 N | 1.83 m / 175 N, stage list "≈1.8 m" |
+| Shots / waypoints | 10/10, 7 waypoints, 0/0 qfrc/xfrc | 10/10, 7 waypoints, 0/0 |
+| Hand-clip peak | 63.8 N, 11 contact frames | ≈64 N, 11/343 |
+
+- The README explains the GIF HUD (all robot<->door contacts) vs hand-geom-only telemetry.
+- The 25/26 robustness claim belongs to the integrity auditor and is out of my scope.
+
+## Remaining nice-to-haves (non-blocking)
+- Fix the "bytes differ only by …" sentence (see 1).
+- Kick clip: hold the impact frame for about 0.5 s. Only 2 contact frames, about 80 ms on screen.
+- Hand clip: thicker or brighter contact markers.
+- Make sure `docs/assets/gifs/data/` and the 14 keyframes are actually `git add`-ed when committing.

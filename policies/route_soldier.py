@@ -1,0 +1,1365 @@
+#!/usr/bin/env python3
+"""Route Soldier: route-following autonomous executive for the GNDM Training Complex.
+
+Drives the Unitree G1 along the machine-readable route `sim/mjcf/scenes/training_complex_route.json`
+(`wp_00` -> `wp_44`): sprint lane, zig-zag, six firing stations (stand / crouch / kneel, static and moving
+targets), two hand-push doors (`OffhandManipulator` palm contact), two foot-kick doors (29-DOF KICK skill),
+the movable crate push into its bay, beam, stepping stones, rubble, three stair flights (up, switchback, down)
+and two ramps down.
+
+Layering (same as `policies/general_soldier.py`, whose helpers this module reuses):
+
+  * Low level: `StairPolicyRouter` (COMBAT unified RL legs + C-clamp rifle aim, GENERAL 29-DOF athletic RL with
+    the rifle slung, KICK 29-DOF skill). This module never touches joint targets or torques.
+  * High level (this module, 50 Hz): a task list compiled from the route JSON. Each task is a small state
+    machine (leg pursuit, station, hand door, kick door, crate push, mode switch). Velocity, turn, stance and
+    aim commands go to `router.update_perception`.
+
+Perception is privileged (named MJCF entities: waypoint list, door hinges/kickplates, crate body, target plate
+geoms and their observed motion). The RL phase has to replace this with onboard sensing.
+
+Hard physical-integrity rules: this module NEVER writes `qfrc_applied`, `xfrc_applied`, `qpos`, `qvel`,
+door / crate / target state, or joint limits. All interaction is through the robot's own actuators and contact.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+import json
+import math
+from pathlib import Path
+from typing import Any, Callable
+
+import mujoco
+import numpy as np
+
+from policies.general_soldier import StageRecord, _wrap
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_ROUTE_JSON = REPO_ROOT / "sim" / "mjcf" / "scenes" / "training_complex_route.json"
+
+# Stance heights [m] commanded to the router (pelvis height target). SPEC bands: crouch 0.55-0.70, kneel 0.38-0.50.
+STATION_COVER_TOP_M = {"c1": 0.70, "c2": 0.95, "c3": 0.80, "c4": None, "c5": 0.60, "c6": 0.55}
+
+
+def robot_body_ids(m: mujoco.MjModel, root_name: str = "pelvis") -> set[int]:
+    """All bodies of the robot kinematic tree (incl. rifle / hands attached to it)."""
+    pid = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, root_name)
+    if pid < 0:
+        return set()
+    root = int(m.body_rootid[pid])
+    return {b for b in range(m.nbody) if int(m.body_rootid[b]) == root}
+
+
+def ray_skip_bodies(m: mujoco.MjModel, d: mujoco.MjData, p0: np.ndarray, v: np.ndarray, skip: set[int],
+                    max_iter: int = 8) -> tuple[float, int]:
+    """mj_ray from p0 along unit v, skipping geoms of bodies in `skip`. Returns (distance, geom) or (-1, -1)."""
+    p = np.asarray(p0, dtype=np.float64).copy()
+    v = np.asarray(v, dtype=np.float64)
+    travelled = 0.0
+    gid = np.array([-1], dtype=np.int32)
+    for _ in range(max_iter):
+        dist = mujoco.mj_ray(m, d, p, v, None, 1, -1, gid)
+        if dist < 0 or gid[0] < 0:
+            return -1.0, -1
+        if int(m.geom_bodyid[gid[0]]) in skip:
+            step = dist + 1e-3
+            p = p + v * step
+            travelled += step
+            continue
+        return travelled + float(dist), int(gid[0])
+    return -1.0, -1
+
+
+def floor_z_below(m: mujoco.MjModel, d: mujoco.MjData, xy: np.ndarray, z_from: float, skip: set[int]) -> float:
+    """Height of the first non-robot surface below (xy, z_from); nan if none."""
+    dist, _g = ray_skip_bodies(m, d, np.array([xy[0], xy[1], z_from]), np.array([0.0, 0.0, -1.0]), skip)
+    return float("nan") if dist < 0 else float(z_from - dist)
+
+
+@dataclass
+class RouteSoldierConfig:
+    """Tunable executive parameters (SI units; speeds in m/s, converted to router-normalised commands)."""
+
+    # speed limits per segment type [m/s]
+    v_flat: float = 0.80
+    v_zigzag: float = 0.80
+    v_door: float = 0.55
+    v_stairs: float = 0.55
+    v_ramp_down: float = 0.55
+    v_beam: float = 0.30
+    v_stones: float = 0.30
+    v_rubble: float = 0.50
+    v_general: float = 0.50
+    v_sprint: float = 3.6              # requested; clipped to the router's sprint limit (v1 1.45, v2 3.5)
+    a_decel: float = 0.8               # [m/s^2] planned deceleration before turns / stops
+    line_gain: float = 1.4
+    max_heading_corr: float = 0.45
+    turn_gain: float = 1.6
+    min_turn: float = 0.45             # normalised; RL legs have a yaw-rate deadband
+    turn_in_place_rad: float = 0.70    # COMBAT stops translating above this heading error
+    pass_tol_m: float = 0.25           # along-track remaining distance at which a pass-through waypoint is taken
+    stop_tol_m: float = 0.15
+    leg_stall_s: float = 9.0
+    max_recoveries: int = 4
+    # combat
+    aim_gain: float = 0.05
+    aim_pitch_bias: float = -0.55
+    aim_yaw_bias: float = -0.33
+    aim_tol_rad: float = 0.020
+    aim_fire_frac: float = 0.60        # fire when angular error < frac * plate half-angle
+    aim_fire_floor_rad: float = 0.004
+    aim_fire_cap_rad: float = 0.030
+    aim_timeout_s: float = 6.0
+    max_shots_static: int = 3
+    max_shots_moving: int = 4
+    shot_interval_s: float = 0.40
+    mover_latency_s: float = 0.03      # extra lead beyond the bullet flight time (one control tick + aim lag)
+    stand_height: float | None = None  # None -> router config
+    crouch_height: float = 0.60
+    kneel_height: float = 0.40
+    # kick (door frame; see general_soldier for the original +x-course tuning)
+    kick_standoff_m: float = 0.72
+    kick_target_lat_m: float = -0.16
+    kick_target_z_m: float = 0.30
+    kick_target_depth_m: float = 0.12
+    kick_point_lat_m: float = 0.35     # strike point offset from door centre toward the latch side
+    max_kick_attempts: int = 4
+    kick_align_timeout_s: float = 110.0
+    kick_accept_ey_m: tuple[float, float] = (-0.26, 0.25)
+    kick_accept_yaw_rad: float = 0.35
+    kick_creep_yaw_bias: float = 0.15
+    max_kick_realigns: int = 10
+    # crate
+    crate_stop_early_m: float = 0.12
+    task_timeout_s: float = 90.0
+
+
+@dataclass
+class Task:
+    kind: str
+    args: dict[str, Any] = field(default_factory=dict)
+    label: str = ""
+    mode: str = "COMBAT"   # locomotion mode required while this task runs
+
+
+class RouteSoldierPolicy:
+    """Autonomous route-following executive for `training_complex.xml`."""
+
+    def __init__(
+        self,
+        mj_model: mujoco.MjModel,
+        router: Any,
+        offhand: Any,
+        bullets: Any,
+        *,
+        sim_dt: float,
+        route: dict[str, Any] | str | Path | None = None,
+        cfg: RouteSoldierConfig | None = None,
+        log: Callable[[str], None] = print,
+        start_wp: str | None = None,
+        continue_on_fail: bool = False,
+    ) -> None:
+        self.m = mj_model
+        self.router = router
+        self.offhand = offhand
+        self.bullets = bullets
+        self.dt = float(sim_dt)
+        self.cfg = cfg or RouteSoldierConfig()
+        self.log = log
+        self.continue_on_fail = bool(continue_on_fail)
+        self.decim = max(1, int(round(0.02 / self.dt)))
+        if route is None:
+            route = DEFAULT_ROUTE_JSON
+        if not isinstance(route, dict):
+            route = json.loads(Path(route).read_text(encoding="utf-8"))
+        self.route = route
+        self.wp: dict[str, np.ndarray] = {w["name"]: np.array(w["pos"], dtype=np.float64)
+                                          for w in route["waypoints"] + route.get("alt_waypoints", [])}
+        self.wp_tag: dict[str, str] = {w["name"]: w.get("tag", "") for w in route["waypoints"] + route.get("alt_waypoints", [])}
+        self.pelvis_id = mujoco.mj_name2id(mj_model, mujoco.mjtObj.mjOBJ_BODY, "pelvis")
+        self.robot_bodies = robot_body_ids(mj_model)
+        self._discover()
+
+        pc = router.pol_cfg
+        self.max_vx = float(pc.get("max_lin_vel_x", 0.85))
+        self.sprint_vx = float(pc.get("sprint_lin_vel_x", self.max_vx))
+        gen_lim = pc.get("general_cmd_limits", None) or {}
+        self.general_sprint_vx = float(gen_lim.get("sprint_lin_vel_x", self.sprint_vx))
+        self.stand_h = float(self.cfg.stand_height or router.router_cfg.get("stand_height_m", 0.74))
+
+        self.tasks: list[Task] = self._compile_plan()
+        self.task_idx = 0
+        if start_wp:
+            self._jump_to_wp(start_wp)
+
+        self.t = 0.0
+        self._tick = 0
+        self.done = False
+        self.failed = False
+        self.fail_reason = ""
+        self.task_t0 = 0.0
+        self.stage = "INIT"
+        self.stage_log: list[StageRecord] = []
+        self.task_results: list[dict[str, Any]] = []
+        self.shots: list[dict[str, Any]] = []
+        self.kick_attempts: dict[str, int] = {}
+        self.kick_log: list[dict[str, float]] = []
+        self.recoveries: list[dict[str, Any]] = []
+        self.station_log: dict[str, dict[str, Any]] = {}
+        self.stance_events: list[dict[str, Any]] = []
+
+        # outward-facing state for metrics
+        self.cur_leg: tuple[str, str, str] | None = None   # (from, to, seg_type)
+        self.cur_station: str | None = None
+        self.engaging = False
+        self.terrain_label = "FLAT"
+
+        # command state
+        self._mx = self._my = self._turn = 0.0
+        self._sprint = False
+        self._aim_pitch = 0.0
+        self._aim_yaw = 0.0
+        self._stance = self.stand_h
+        self._sv: dict[str, Any] = {}
+        self._progress_ref: tuple[float, float | None] = (0.0, None)
+        self._mover_est: dict[int, dict[str, Any]] = {}
+        self._pending_shot: dict[str, Any] | None = None
+        self._d: mujoco.MjData | None = None
+        self._start_task()
+
+    # ------------------------------------------------------------------
+    # Scene discovery
+    # ------------------------------------------------------------------
+    def _discover(self) -> None:
+        m = self.m
+        d = mujoco.MjData(m)
+        mujoco.mj_forward(m, d)
+        self.door_info: dict[str, dict[str, Any]] = {}
+        for name, info in self.route["doors"].items():
+            jid = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_JOINT, f"{name}_hinge")
+            if jid < 0:
+                raise ValueError(f"door hinge {name}_hinge missing from the scene")
+            kp = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_GEOM, f"{name}_kickplate")
+            self.door_info[name] = {
+                **info,
+                "qadr": int(m.jnt_qposadr[jid]),
+                "bid": int(m.jnt_bodyid[jid]),
+                "kickplate_gid": int(kp),
+            }
+        self.crate_info: dict[str, dict[str, Any]] = {}
+        for name, info in self.route["crates"].items():
+            bid = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, name)
+            gid = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_GEOM, f"{name}_box")
+            half = m.geom_size[gid].copy() if gid >= 0 else np.array([0.38, 0.52, 0.42])
+            self.crate_info[name] = {**info, "bid": int(bid), "half": half}
+        self.target_gid: dict[str, int] = {}
+        self.target_station: dict[int, str] = {}
+        for sid, st in self.route["stations"].items():
+            for t in st["targets"]:
+                gid = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_GEOM, t["geom"])
+                if gid < 0:
+                    raise ValueError(f"target geom {t['geom']} missing")
+                self.target_gid[t["geom"]] = gid
+                self.target_station[gid] = sid
+        # stair flight centre lines (used to keep the S2A leg on its 1.2 m flight)
+        self.flights: dict[str, tuple[np.ndarray, np.ndarray]] = {}
+        for prefix in ("s1_step", "s2a_step", "s2b_step", "s3_step"):
+            pts = [d.geom_xpos[g].copy() for g in range(m.ngeom)
+                   if (mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_GEOM, g) or "").startswith(prefix)]
+            if pts:
+                pts.sort(key=lambda p: p[2])
+                self.flights[prefix] = (pts[0], pts[-1])
+
+    # ------------------------------------------------------------------
+    # Plan compilation (route JSON -> task list)
+    # ------------------------------------------------------------------
+    def _seg_type(self, a: str, b: str) -> str:
+        ta, tb = self.wp_tag.get(a, ""), self.wp_tag.get(b, "")
+        za, zb = self.wp[a][2], self.wp[b][2]
+        if a == "wp_00":
+            return "sprint"
+        if a in ("wp_02", "wp_03", "wp_04", "wp_05"):
+            return "zigzag"
+        if ta.startswith("beam_start"):
+            return "beam"
+        if ta.startswith("beam_end"):
+            return "stones"
+        if ta.startswith("stones_end"):
+            return "rubble"
+        if tb.startswith("beam_start"):
+            return "step_up"
+        if abs(zb - za) > 0.5:
+            if ta.startswith("ramp_down_top") or tb.startswith("ramp_down_bottom"):
+                return "ramp_down"
+            if ta.startswith("ramp_up") or tb.startswith("ramp_up_top"):
+                return "ramp_up"
+            return "stairs_up" if zb > za else "stairs_down"
+        if tb.startswith(("hand_door_approach", "kick_door_approach")):
+            return "door_approach"
+        return "flat"
+
+    def _compile_plan(self) -> list[Task]:
+        wps = [w["name"] for w in self.route["waypoints"]]
+        T: list[Task] = [Task("settle", {"dur": 1.2}, "settle")]
+        i = 0
+        mode = "COMBAT"
+        while i < len(wps) - 1:
+            a, b = wps[i], wps[i + 1]
+            tb = self.wp_tag.get(b, "")
+            if tb.startswith("hand_door_approach"):
+                door = tb.split(":", 1)[1]
+                T.append(Task("leg", {"a": a, "b": b, "seg": "door_approach", "stop": False}, f"{a}->{b}", mode))
+                exit_wp = wps[i + 2]
+                T.append(Task("hand_door", {"door": door, "a": b, "b": exit_wp}, f"hand door {door}", mode))
+                i += 2
+                continue
+            if tb.startswith("kick_door_approach"):
+                door = tb.split(":", 1)[1]
+                exit_wp = wps[i + 2]
+                T.append(Task("leg", {"a": a, "b": b, "seg": "door_approach", "stop": True}, f"{a}->{b}", mode))
+                T.append(Task("kick_prep", {"door": door, "a": b, "b": exit_wp}, f"kick prep {door}", "COMBAT"))
+                T.append(Task("mode", {"want": "GENERAL"}, "sling (COMBAT->GENERAL)", "GENERAL"))
+                T.append(Task("kick_door", {"door": door, "a": b, "b": exit_wp}, f"kick door {door}", "GENERAL"))
+                T.append(Task("mode", {"want": "COMBAT"}, "draw (GENERAL->COMBAT)", "COMBAT"))
+                mode = "COMBAT"
+                i += 2
+                continue
+            if tb.startswith("crate_push"):
+                crate = tb.split(":", 1)[1]
+                T.append(Task("mode", {"want": "GENERAL"}, "sling (COMBAT->GENERAL)", "GENERAL"))
+                T.append(Task("leg", {"a": a, "b": b, "seg": "general", "stop": False}, f"{a}->{b}", "GENERAL"))
+                T.append(Task("crate", {"crate": crate}, f"crate push {crate}", "GENERAL"))
+                T.append(Task("mode", {"want": "COMBAT"}, "draw (GENERAL->COMBAT)", "COMBAT"))
+                mode = "COMBAT"
+                i += 1
+                continue
+            seg = self._seg_type(a, b)
+            nxt_station = tb.startswith("station_")
+            stop = nxt_station or seg in ("step_up",) or (i + 1 == len(wps) - 1)
+            # square up before entering stairs / beam / stones
+            nb = wps[i + 2] if i + 2 < len(wps) else None
+            if nb is not None and self._seg_type(b, nb) in ("stairs_up", "stairs_down", "beam", "stones"):
+                stop = True
+            T.append(Task("leg", {"a": a, "b": b, "seg": seg, "stop": stop}, f"{a}->{b}", mode))
+            if nxt_station:
+                sid = tb.split("_", 1)[1].split(":")[0]
+                T.append(Task("station", {"sid": sid, "wp": b}, f"station {sid.upper()}", mode))
+            i += 1
+        T.append(Task("finish", {}, "finish"))
+        return T
+
+    def _jump_to_wp(self, wp: str) -> None:
+        """DEVELOPMENT / segment evaluation: start at the first task that begins at waypoint `wp`."""
+        for k, t in enumerate(self.tasks):
+            if t.args.get("a") == wp or t.args.get("wp") == wp:
+                req = self.tasks[k].mode
+                head = [Task("settle", {"dur": 1.2}, "settle")]
+                if req == "GENERAL" and self.tasks[k].kind != "mode":
+                    head.append(Task("mode", {"want": "GENERAL"}, "sling (segment start)", "GENERAL"))
+                self.tasks = head + self.tasks[k:]
+                return
+        raise ValueError(f"no task starts at {wp}")
+
+    # ------------------------------------------------------------------
+    # Generic helpers
+    # ------------------------------------------------------------------
+    def _pose(self, d: mujoco.MjData) -> tuple[np.ndarray, float]:
+        p = d.xpos[self.pelvis_id].copy()
+        R = d.xmat[self.pelvis_id].reshape(3, 3)
+        return p, math.atan2(float(R[1, 0]), float(R[0, 0]))
+
+    @property
+    def general(self) -> bool:
+        return bool(self.router.rifle_slung or self.router.is_general_mode)
+
+    def _stop(self) -> None:
+        self._mx = self._my = self._turn = 0.0
+        self._sprint = False
+
+    def _face(self, yaw: float, yaw_des: float, *, max_rate: float = 1.0) -> float:
+        err = _wrap(yaw_des - yaw)
+        cmd = self.cfg.turn_gain * err
+        if abs(err) > 0.05:
+            cmd = math.copysign(max(abs(cmd), self.cfg.min_turn), cmd)
+        self._turn = float(np.clip(cmd, -max_rate, max_rate))
+        return err
+
+    def _set_speed(self, v: float, *, allow_sprint: bool = False) -> None:
+        """Convert a forward speed [m/s] to the router's normalised move_x (+ sprint flag)."""
+        if v <= 0.0:
+            self._mx = float(np.clip(v / self.max_vx, -1.0, 0.0))
+            self._sprint = False
+            return
+        lim = self.max_vx
+        if allow_sprint and v > self.max_vx + 0.05:
+            s_lim = self.general_sprint_vx if self.general else self.sprint_vx
+            v = min(v, s_lim)
+            self._mx = float(np.clip(v / s_lim, 0.0, 1.0))
+            self._sprint = self._mx > 0.2 and v > self.max_vx + 0.05
+            if not self._sprint:
+                self._mx = float(np.clip(v / lim, 0.0, 1.0))
+            return
+        self._mx = float(np.clip(v / lim, 0.0, 1.0))
+        self._sprint = False
+
+    def _hold_pose(self, d: mujoco.MjData, goal_xy: np.ndarray, yaw_des: float, *, max_v: float = 0.45,
+                   min_v: float = 0.0) -> tuple[float, float, float]:
+        p, yaw = self._pose(d)
+        e_w = np.asarray(goal_xy[:2], dtype=np.float64) - p[:2]
+        c, s = math.cos(yaw), math.sin(yaw)
+        ex = c * e_w[0] + s * e_w[1]
+        ey = -s * e_w[0] + c * e_w[1]
+        yaw_err = self._face(yaw, yaw_des)
+        self._mx = float(np.clip(1.5 * ex, -max_v, max_v))
+        self._my = float(np.clip(1.8 * ey, -0.6, 0.6))
+        if min_v > 0.0:
+            self._mx = math.copysign(max(abs(self._mx), min_v), ex) if abs(ex) > 0.035 else 0.0
+            self._my = math.copysign(max(abs(self._my), min_v), ey) if abs(ey) > 0.05 else 0.0
+        self._sprint = False
+        return ex, ey, yaw_err
+
+    def _check_progress(self, metric: float, *, window_s: float, min_gain: float) -> bool:
+        t_ref, m_ref = self._progress_ref
+        if m_ref is None or metric < m_ref - min_gain:
+            self._progress_ref = (self.t, metric)
+            return True
+        return (self.t - t_ref) <= window_s
+
+    def _probe_clear(self, d: mujoco.MjData, heading: float, lateral: float, dist: float = 0.8) -> bool:
+        """True if a horizontal probe from the pelvis (shifted `lateral` m left) along `heading` is clear."""
+        p, _ = self._pose(d)
+        u = np.array([math.cos(heading), math.sin(heading), 0.0])
+        n = np.array([-u[1], u[0], 0.0])
+        for h in (-0.35, 0.15):
+            o = p + n * lateral + np.array([0.0, 0.0, h])
+            dd, _g = ray_skip_bodies(self.m, self._d, o, u, self.robot_bodies)
+            if 0.0 <= dd < dist:
+                return False
+        return True
+
+    # ------------------------------------------------------------------
+    # Leg pursuit
+    # ------------------------------------------------------------------
+    def _leg_speed(self, seg: str) -> float:
+        c = self.cfg
+        return {
+            "sprint": c.v_sprint, "zigzag": c.v_zigzag, "door_approach": c.v_door, "stairs_up": c.v_stairs,
+            "stairs_down": c.v_stairs, "ramp_down": c.v_ramp_down, "ramp_up": c.v_stairs, "beam": c.v_beam,
+            "stones": c.v_stones, "rubble": c.v_rubble, "step_up": 0.35, "general": c.v_general,
+        }.get(seg, c.v_flat)
+
+    def _terrain_for(self, seg: str) -> str:
+        return {"stairs_up": "STAIRS_UP", "stairs_down": "STAIRS_DOWN", "ramp_up": "RAMP_UP",
+                "ramp_down": "RAMP_DOWN"}.get(seg, "FLAT")
+
+    def _track_line(self, d: mujoco.MjData, a: np.ndarray, b: np.ndarray, v_max: float, *, stop: bool,
+                    next_turn: float = 0.0, allow_sprint: bool = False) -> tuple[float, float, float]:
+        """Follow segment a->b. Returns (remaining along-track, lateral offset, heading error)."""
+        c = self.cfg
+        p, yaw = self._pose(d)
+        ab = b[:2] - a[:2]
+        L = float(np.linalg.norm(ab))
+        u = ab / max(L, 1e-6)
+        n = np.array([-u[1], u[0]])
+        rel = p[:2] - a[:2]
+        along = float(rel @ u)
+        lat = float(rel @ n)
+        rem = L - along
+        heading = math.atan2(u[1], u[0])
+        corr = float(np.clip(-c.line_gain * lat, -c.max_heading_corr, c.max_heading_corr))
+        if rem < 0.4:
+            corr *= max(0.0, rem / 0.4)
+        yaw_err = self._face(yaw, heading + corr)
+        if stop:
+            v = min(v_max, 0.12 + math.sqrt(max(0.0, 2.0 * c.a_decel * max(rem - 0.05, 0.0))))
+        else:
+            v_turn = max(0.30, v_max * max(0.0, math.cos(min(abs(next_turn), math.pi / 2))) ** 0.5) \
+                if abs(next_turn) > 0.35 else v_max
+            v_turn = min(v_turn, self.max_vx)
+            v = min(v_max, v_turn + math.sqrt(max(0.0, 2.0 * c.a_decel * max(rem, 0.0))))
+        align = max(0.0, math.cos(yaw_err)) ** 2
+        v *= align
+        if self.general:
+            # athletic policy barely turns in place: keep a minimum forward speed while turning (car-like)
+            v = max(v, 0.22) if rem > 0.1 else v
+        elif abs(yaw_err) > c.turn_in_place_rad:
+            v = 0.0
+        self._my = 0.0
+        self._set_speed(v, allow_sprint=allow_sprint and abs(yaw_err) < 0.25)
+        return rem, lat, yaw_err
+
+    def _next_turn(self, b: str) -> float:
+        names = [w["name"] for w in self.route["waypoints"]]
+        if b not in names:
+            return 0.0
+        k = names.index(b)
+        if k == 0 or k + 1 >= len(names):
+            return 0.0
+        a, c = self.wp[names[k - 1]], self.wp[names[k + 1]]
+        h1 = math.atan2(self.wp[b][1] - a[1], self.wp[b][0] - a[0])
+        h2 = math.atan2(c[1] - self.wp[b][1], c[0] - self.wp[b][0])
+        return _wrap(h2 - h1)
+
+    def _leg_points(self, a: str, b: str, seg: str) -> list[np.ndarray]:
+        """Waypoint polyline for a leg (adds a flight-centreline via point where the straight leg would leave it)."""
+        pa, pb = self.wp[a], self.wp[b]
+        pts = [pa, pb]
+        if seg in ("stairs_up", "stairs_down"):
+            for prefix, (lo, hi) in self.flights.items():
+                start, end = (lo, hi) if seg == "stairs_up" else (hi, lo)
+                ax = end[:2] - start[:2]
+                Lf = float(np.linalg.norm(ax))
+                if Lf < 1e-6:
+                    continue
+                u = ax / Lf
+                n = np.array([-u[1], u[0]])
+                # leg starts at this flight's foot?
+                if float(np.linalg.norm(pa[:2] - (start[:2] - u * 0.5))) < 1.6 and abs(float((pa[:2] - start[:2]) @ n)) < 0.3:
+                    lat_b = float((pb[:2] - start[:2]) @ n)
+                    if abs(lat_b) > 0.15:
+                        via = np.array([*(end[:2] + u * 0.45), pb[2]])
+                        pts = [pa, via, pb]
+                    break
+        return pts
+
+    def _run_leg(self, d: mujoco.MjData, task: Task) -> bool:
+        a, b, seg, stop = task.args["a"], task.args["b"], task.args["seg"], task.args.get("stop", False)
+        sv = self._sv
+        if "pts" not in sv:
+            sv["pts"] = self._leg_points(a, b, seg)
+            sv["k"] = 0
+            sv["rec"] = 0
+            p, _ = self._pose(d)
+            # start from the robot itself when it is far from the leg (e.g. after the crate push or a recovery)
+            pa0, pb0 = sv["pts"][0], sv["pts"][1]
+            ab = pb0[:2] - pa0[:2]
+            s_ = float(np.clip((p[:2] - pa0[:2]) @ ab / max(float(ab @ ab), 1e-9), 0.0, 1.0))
+            if float(np.linalg.norm(p[:2] - (pa0[:2] + s_ * ab))) > 0.8:
+                sv["pts"][0] = np.array([p[0], p[1], pa0[2]])
+            self._progress_ref = (self.t, None)
+        pts = sv["pts"]
+        k = sv["k"]
+        pa, pb = pts[k], pts[k + 1]
+        last = k + 1 == len(pts) - 1
+        self.cur_leg = (a, b, seg)
+        self.terrain_label = self._terrain_for(seg)
+        p, yaw = self._pose(d)
+
+        # recovery manoeuvre in progress
+        if sv.get("recover_until", -1.0) > self.t:
+            self._mx = sv["rec_mx"]
+            self._my = sv["rec_my"]
+            heading = math.atan2(pb[1] - pa[1], pb[0] - pa[0])
+            self._face(yaw, heading, max_rate=0.6)
+            self._sprint = False
+            return False
+
+        next_turn = self._next_turn(b) if last else _wrap(
+            math.atan2(pts[k + 2][1] - pb[1], pts[k + 2][0] - pb[0]) - math.atan2(pb[1] - pa[1], pb[0] - pa[0]))
+        rem, lat, yerr = self._track_line(d, pa, pb, self._leg_speed(seg), stop=(stop and last),
+                                          next_turn=next_turn, allow_sprint=(seg == "sprint"))
+        tol = self.cfg.stop_tol_m if (stop and last) else self.cfg.pass_tol_m
+        if rem <= tol:
+            if not last:
+                sv["k"] = k + 1
+                self._progress_ref = (self.t, None)
+                return False
+            if stop:
+                self._stop()
+                # settle: the final waypoint has to be inside the capture circle
+                dist = float(np.linalg.norm(p[:2] - pb[:2]))
+                if dist > 0.22 and sv.get("fine_t", 0.0) < 3.0:
+                    sv["fine_t"] = sv.get("fine_t", 0.0) + 0.02
+                    self._hold_pose(d, pb, yaw, max_v=0.25, min_v=0.18 if self.general else 0.0)
+                    return False
+            return True
+        if not self._check_progress(rem, window_s=self.cfg.leg_stall_s, min_gain=0.10):
+            return self._recover(d, task, pa, pb, lat)
+        return False
+
+    def _recover(self, d: mujoco.MjData, task: Task, pa: np.ndarray, pb: np.ndarray, lat: float) -> bool:
+        sv = self._sv
+        sv["rec"] = sv.get("rec", 0) + 1
+        p, yaw = self._pose(d)
+        heading = math.atan2(pb[1] - pa[1], pb[0] - pa[0])
+        if sv["rec"] > self.cfg.max_recoveries:
+            self._task_fail(f"{task.label} stalled at ({p[0]:.2f},{p[1]:.2f},{p[2]:.2f}) after {sv['rec'] - 1} recoveries")
+            return False
+        left_ok = self._probe_clear(d, heading, +0.35)
+        right_ok = self._probe_clear(d, heading, -0.35)
+        # strafe toward the leg line if possible, else toward whichever side is clear; back off a little
+        side = -math.copysign(1.0, lat) if abs(lat) > 0.08 else (1.0 if left_ok else -1.0)
+        if side > 0 and not left_ok and right_ok:
+            side = -1.0
+        if side < 0 and not right_ok and left_ok:
+            side = 1.0
+        sv["rec_my"] = 0.6 * side
+        sv["rec_mx"] = -0.35
+        sv["recover_until"] = self.t + 1.6
+        self._progress_ref = (self.t + 1.6, None)
+        self.recoveries.append({"t": round(self.t, 2), "task": task.label, "pos": [round(float(v), 2) for v in p],
+                                "lat": round(lat, 3), "side": side, "n": sv["rec"]})
+        self.log(f"[RouteSoldier t={self.t:7.2f}s]    stall in {task.label} at ({p[0]:.2f},{p[1]:.2f}) lat={lat:+.2f} "
+                 f"-> recovery #{sv['rec']} (back + strafe {'left' if side > 0 else 'right'})")
+        return False
+
+    # ------------------------------------------------------------------
+    # Mode switches
+    # ------------------------------------------------------------------
+    def _run_mode(self, d: mujoco.MjData, task: Task) -> bool:
+        r = self.router
+        st = self._stage_time()
+        self._stop()
+        want_general = task.args["want"] == "GENERAL"
+        if want_general:
+            if r.general_mode_ready and self._sv.get("cmd"):
+                return st > 0.8
+            if st > 0.4 and not self._sv.get("cmd"):
+                r.set_rifle_slung(True)
+                self._sv["cmd"] = True
+            if st > 8.0:
+                self._task_fail("sling did not complete")
+            return False
+        if st > 0.8 and not self._sv.get("cmd"):
+            r.set_rifle_slung(False)
+            self._sv["cmd"] = self.t
+        if self._sv.get("cmd") and r.combat_mode_ready and st > 2.0 and (r.rifle_two_hand_ready or st > 5.8):
+            return True
+        if st > 10.0:
+            self._task_fail("rifle draw did not complete")
+        return False
+
+    # ------------------------------------------------------------------
+    # Firing stations
+    # ------------------------------------------------------------------
+    def _target_point(self, d: mujoco.MjData, gid: int, rng: float) -> tuple[np.ndarray, np.ndarray]:
+        """Aim point for a plate: current centre (static) or lead-compensated (moving). Returns (point, velocity)."""
+        pos = d.geom_xpos[gid].copy()
+        est = self._mover_est.get(gid)
+        if est is None:
+            return pos, np.zeros(3)
+        v = est["v"]
+        t_flight = rng / float(self.bullets.firing_cfg.get("muzzle_velocity_mps", 884.0))
+        return pos + v * (t_flight + self.cfg.mover_latency_s), v
+
+    def _update_movers(self, d: mujoco.MjData, gids: list[int]) -> None:
+        for gid in gids:
+            pos = d.geom_xpos[gid].copy()
+            est = self._mover_est.setdefault(gid, {"p": pos, "v": np.zeros(3), "t": self.t})
+            dt = self.t - est["t"]
+            if dt > 1e-6:
+                v_raw = (pos - est["p"]) / dt
+                est["v"] = 0.6 * est["v"] + 0.4 * v_raw   # observed velocity (EMA over 50 Hz finite differences)
+            est["p"], est["t"] = pos, self.t
+
+    def _los_target(self, d: mujoco.MjData) -> tuple[int, float]:
+        """First non-robot geom along the barrel axis (what a shot would hit, ignoring spread/drop)."""
+        pos, fwd, _u, _r = self.bullets.get_muzzle_frame(d)
+        dist, g = ray_skip_bodies(self.m, d, pos, fwd, self.robot_bodies)
+        return g, dist
+
+    def _resolve_pending_shot(self) -> None:
+        ps = self._pending_shot
+        if ps is None:
+            return
+        b = self.bullets
+        hits_now = int(b.hits)
+        names_now = len(b.target_hit_names)
+        if names_now > ps["_names0"]:
+            name = b.target_hit_names[ps["_names0"]]
+            ps["hit_geom"] = name
+            ps["hit"] = name == ps["target"]
+            ps["wrong_target"] = (name != ps["target"]) and not name.startswith(f"target_plate_{ps['station']}_")
+            ps["hit_station_plate"] = name.startswith(f"target_plate_{ps['station']}_")
+        elif hits_now > ps["_hits0"]:
+            ps["hit_geom"] = "world"
+            ps["hit"] = False
+        elif self.t - ps["t"] > 0.7:
+            ps["hit_geom"] = "none"
+            ps["hit"] = False
+        else:
+            return
+        # lead error at impact: barrel direction vs. muzzle -> target position now (mover has moved)
+        if ps.get("_gid") is not None and self._d is not None:
+            tp = self._d.geom_xpos[ps["_gid"]]
+            v = tp - ps["_muzzle"]
+            ang = math.acos(float(np.clip(np.dot(v / max(np.linalg.norm(v), 1e-9), ps["_fwd"]), -1.0, 1.0)))
+            ps["err_at_impact_deg"] = math.degrees(ang)
+            ps["t_resolve"] = self.t
+        for k in [k for k in ps if k.startswith("_")]:
+            ps.pop(k)
+        self._pending_shot = None
+
+    def _run_station(self, d: mujoco.MjData, task: Task) -> bool:
+        cfg = self.cfg
+        sid = task.args["sid"]
+        st = self.route["stations"][sid]
+        sv = self._sv
+        p, yaw = self._pose(d)
+        self.cur_station = sid
+        self.cur_leg = None
+        rec = self.station_log.setdefault(sid, {"t_arrive": None, "t_last_hit": None, "t_done": None,
+                                                 "stance_cmd": st["stance"], "stance_adapt": [],
+                                                 "targets": {}})
+        if "phase" not in sv:
+            sv.update(phase="ARRIVE", t_phase=self.t)
+            rec["t_arrive"] = round(self.t, 3)
+            static = [t for t in st["targets"] if not t["moving"]]
+            moving = [t for t in st["targets"] if t["moving"]]
+            sv["targets"] = static + moving
+            sv["idx"] = 0
+            sv["stance"] = {"crouch": cfg.crouch_height, "kneel": cfg.kneel_height}.get(st["stance"], self.stand_h)
+        goal = np.array(st["pos"][:2])
+        yaw_st = float(st["yaw"])
+        mover_gids = [self.target_gid[t["geom"]] for t in st["targets"] if t["moving"]]
+        self._update_movers(d, mover_gids)
+        ph = sv["phase"]
+        if ph == "ARRIVE":
+            ex, ey, yerr = self._hold_pose(d, goal, yaw_st, max_v=0.3)
+            ok = math.hypot(ex, ey) < 0.15 and abs(yerr) < 0.08
+            sv["ok_t"] = sv.get("ok_t", 0.0) + 0.02 if ok else 0.0
+            if sv["ok_t"] > 0.3 or self.t - sv["t_phase"] > 6.0:
+                self._stop()
+                sv.update(phase="STANCE", t_phase=self.t)
+            return False
+        if ph == "STANCE":
+            self._stop()
+            self._stance = sv["stance"]
+            settle = 3.0 if st["stance"] == "kneel" else (1.8 if st["stance"] == "crouch" else 0.6)
+            if self.t - sv["t_phase"] > settle:
+                sv.update(phase="ENGAGE", t_phase=self.t)
+            return False
+        if ph == "ENGAGE":
+            self.engaging = True
+            done = self._engage(d, sv, sid, st, rec)
+            if done:
+                self.engaging = False
+                sv.update(phase="RISE", t_phase=self.t)
+            return False
+        if ph == "RISE":
+            self._stop()
+            self._aim_yaw *= 0.9
+            self._aim_pitch *= 0.9
+            self._stance = self.stand_h
+            rise = 2.5 if st["stance"] == "kneel" else (1.5 if st["stance"] == "crouch" else 0.4)
+            if self.t - sv["t_phase"] > rise:
+                rec["t_done"] = round(self.t, 3)
+                self.cur_station = None
+                return True
+        return False
+
+    def _engage(self, d: mujoco.MjData, sv: dict[str, Any], sid: str, st: dict[str, Any], rec: dict[str, Any]) -> bool:
+        cfg = self.cfg
+        self._mx = self._my = 0.0
+        self._sprint = False
+        p, yaw = self._pose(d)
+        self._resolve_pending_shot()
+        if sv["idx"] >= len(sv["targets"]):
+            self._turn = 0.0
+            return self._pending_shot is None
+        tinfo = sv["targets"][sv["idx"]]
+        gid = self.target_gid[tinfo["geom"]]
+        trec = rec["targets"].setdefault(tinfo["geom"], {"shots": 0, "hit": False, "first_shot_hit": None,
+                                                           "moving": bool(tinfo["moving"])})
+        if "tphase" not in sv:
+            sv.update(tphase="AIM", t_t=self.t, iy=0.0, ip=0.0, shots=0, t_last=-9.0, blocked_t=0.0)
+        mz, fwd, _u, _r = self.bullets.get_muzzle_frame(d)
+        rng0 = float(np.linalg.norm(d.geom_xpos[gid] - mz))
+        tgt, _vel = self._target_point(d, gid, rng0)
+        v = tgt - mz
+        rng = float(np.linalg.norm(v))
+        yaw_t = math.atan2(v[1], v[0])
+        pit_t = math.atan2(v[2], math.hypot(v[0], v[1]))
+        yaw_f = math.atan2(fwd[1], fwd[0])
+        pit_f = math.atan2(fwd[2], math.hypot(fwd[0], fwd[1]))
+        yaw_err, pit_err = _wrap(yaw_t - yaw_f), pit_t - pit_f
+        # body heading follows the target bearing (gently when kneeling)
+        yaw_to_tgt = math.atan2(tgt[1] - p[1], tgt[0] - p[0])
+        body_err = _wrap(yaw_to_tgt - yaw)
+        kneel = st["stance"] == "kneel"
+        dead = 0.30 if kneel else 0.08
+        self._turn = float(np.clip(1.0 * body_err, -0.5, 0.5)) if abs(body_err) > dead else 0.0
+        if abs(body_err) > (0.45 if kneel else 0.25):
+            self._turn = math.copysign(max(abs(self._turn), 0.6), body_err)
+        horiz = math.hypot(tgt[0] - mz[0], tgt[1] - mz[1])
+        yaw_ff = _wrap(yaw_to_tgt - yaw) + cfg.aim_yaw_bias
+        pitch_ff = cfg.aim_pitch_bias - math.atan2(tgt[2] - mz[2], max(horiz, 0.5))
+        if self.t - sv["t_t"] > 0.30:
+            sv["iy"] = float(np.clip(sv["iy"] + cfg.aim_gain * yaw_err, -0.45, 0.45))
+            sv["ip"] = float(np.clip(sv["ip"] - cfg.aim_gain * pit_err, -0.45, 0.45))
+        self._aim_yaw = float(np.clip(yaw_ff + sv["iy"], -0.52, 0.52))
+        self._aim_pitch = float(np.clip(pitch_ff + sv["ip"], -0.62, 0.62))
+        half_ang = math.atan2(float(tinfo.get("half", 0.28)), max(rng, 0.5))
+        fire_tol = float(np.clip(cfg.aim_fire_frac * half_ang, cfg.aim_fire_floor_rad, cfg.aim_fire_cap_rad))
+        err = math.hypot(yaw_err, pit_err)
+        max_shots = cfg.max_shots_moving if tinfo["moving"] else cfg.max_shots_static
+        if self._pending_shot is not None:
+            return False
+        if trec["hit"] or sv["shots"] >= max_shots or (self.t - sv["t_t"] > cfg.aim_timeout_s + 4.0 * sv["shots"]):
+            if not trec["hit"] and sv["shots"] == 0:
+                trec["note"] = "never got a firing solution"
+            sv["idx"] += 1
+            sv.pop("tphase")
+            return False
+        if self.t - sv["t_last"] < cfg.shot_interval_s:
+            return False
+        settled = self.t - sv["t_t"] > 0.5
+        if err < fire_tol and settled:
+            # line of sight along the barrel: never shoot into our own cover
+            g_los, d_los = self._los_target(d)
+            static_ok = (g_los == gid) if not tinfo["moving"] else True
+            blocked = g_los >= 0 and g_los not in self.target_station and 0.0 <= d_los < rng - 0.6
+            if blocked:
+                sv["blocked_t"] += 0.02
+                if sv["blocked_t"] > 1.2 and self._stance < self.stand_h - 0.02:
+                    old = self._stance
+                    self._stance = min(self.stand_h, self._stance + 0.04)
+                    sv["stance"] = self._stance
+                    rec["stance_adapt"].append({"t": round(self.t, 2), "from": round(old, 3), "to": round(self._stance, 3),
+                                                "blocked_by": mujoco.mj_id2name(self.m, mujoco.mjtObj.mjOBJ_GEOM, g_los)})
+                    sv["blocked_t"] = 0.0
+                return False
+            if not static_ok:
+                return False
+            # angular error vs. the plate centre at trigger (SPEC angular_error_deg), miss distance at range
+            c_now = d.geom_xpos[gid].copy()
+            vc = c_now - mz
+            ang_c = math.acos(float(np.clip(np.dot(vc / max(np.linalg.norm(vc), 1e-9), fwd), -1.0, 1.0)))
+            miss = float(np.linalg.norm(np.cross(fwd, vc)))
+            self.bullets.spawn_shot(d)
+            self.router.trigger_recoil_kick()
+            sv["shots"] += 1
+            sv["t_last"] = self.t
+            trec["shots"] += 1
+            shot = {"t": round(self.t, 3), "station": sid, "target": tinfo["geom"], "moving": bool(tinfo["moving"]),
+                    "shot_idx": sv["shots"], "range_m": round(rng0, 2), "ang_err_deg": math.degrees(ang_c),
+                    "aim_err_pred_deg": math.degrees(err), "miss_dist_m": miss, "stance_cmd": round(self._stance, 3),
+                    "_names0": len(self.bullets.target_hit_names), "_hits0": int(self.bullets.hits),
+                    "_gid": gid, "_muzzle": mz.copy(), "_fwd": fwd.copy()}
+            self.shots.append(shot)
+            self._pending_shot = shot
+            self.log(f"[RouteSoldier t={self.t:7.2f}s] FIRE {sid.upper()} #{sv['shots']} at {tinfo['geom']} "
+                     f"(err {math.degrees(ang_c):.2f} deg, tol {math.degrees(fire_tol):.2f})")
+        return False
+
+    def on_shot_resolved_update(self) -> None:
+        """Book hit/first-shot results onto the station record (called every tick)."""
+        for s in self.shots:
+            if s.get("_booked") or "hit" not in s:
+                continue
+            s["_booked"] = True
+            rec = self.station_log.get(s["station"], {})
+            trec = rec.get("targets", {}).get(s["target"])
+            if trec is None:
+                continue
+            if s["shot_idx"] == 1:
+                trec["first_shot_hit"] = bool(s["hit"])
+            if s["hit"]:
+                trec["hit"] = True
+                rec["t_last_hit"] = round(s["t"], 3)
+
+    # ------------------------------------------------------------------
+    # Doors
+    # ------------------------------------------------------------------
+    def _door_frame(self, door: str, a: str, b: str) -> tuple[np.ndarray, np.ndarray, np.ndarray, float]:
+        info = self.door_info[door]
+        c = np.array(info["center"][:2], dtype=np.float64)
+        ab = self.wp[b][:2] - self.wp[a][:2]
+        u = ab / max(float(np.linalg.norm(ab)), 1e-9)
+        n = np.array([-u[1], u[0]])
+        return c, u, n, math.atan2(u[1], u[0])
+
+    def _run_hand_door(self, d: mujoco.MjData, task: Task) -> bool:
+        door, a, b = task.args["door"], task.args["a"], task.args["b"]
+        info = self.door_info[door]
+        sv = self._sv
+        self.cur_leg = (a, b, "door")
+        q = abs(float(d.qpos[info["qadr"]]))
+        sv["qmax"] = max(sv.get("qmax", 0.0), q)
+        if sv.get("recover_until", -1.0) > self.t:
+            p, yaw = self._pose(d)
+            c, u, n, hdg = self._door_frame(door, a, b)
+            self._face(yaw, hdg, max_rate=0.6)
+            self._mx, self._my = sv["rec_mx"], sv["rec_my"]
+            return False
+        if "lane" not in sv:
+            sv["lane"] = (self.wp[a], self.wp[b])
+            self._progress_ref = (self.t, None)
+        pa, pb = sv["lane"]
+        rem, lat, _ = self._track_line(d, pa, pb, self.cfg.v_door, stop=False, next_turn=self._next_turn(b))
+        if rem < self.cfg.pass_tol_m:
+            self.log(f"[RouteSoldier t={self.t:7.2f}s]    through {door} (|q| max {sv['qmax']:.2f} rad)")
+            return True
+        if not self._check_progress(rem, window_s=10.0, min_gain=0.10):
+            sv["rec"] = sv.get("rec", 0) + 1
+            if sv["rec"] > 3:
+                self._task_fail(f"{door}: door push stalled (|q|={q:.2f})")
+                return False
+            # back off straight and retry (the offhand cooldown re-arms after 4.5 s)
+            sv["rec_mx"], sv["rec_my"] = -0.35, float(np.clip(-1.2 * lat, -0.4, 0.4))
+            sv["recover_until"] = self.t + 2.5
+            self._progress_ref = (self.t + 2.5, None)
+            self.recoveries.append({"t": round(self.t, 2), "task": task.label, "q": round(q, 3), "n": sv["rec"]})
+            self.log(f"[RouteSoldier t={self.t:7.2f}s]    {door} push stalled (|q|={q:.2f}) -> back off & retry #{sv['rec']}")
+        return False
+
+    def _kickplate_face_a(self, d: mujoco.MjData, door: str, c: np.ndarray, u: np.ndarray) -> float:
+        info = self.door_info[door]
+        gid = info["kickplate_gid"]
+        if gid < 0:
+            return float((d.xpos[info["bid"]][:2] - c) @ u) - 0.06
+        R = d.geom_xmat[gid].reshape(3, 3)
+        half = self.m.geom_size[gid]
+        u3 = np.array([u[0], u[1], 0.0])
+        ext = float(np.sum(np.abs(R.T @ u3) * half))
+        return float((d.geom_xpos[gid][:2] - c) @ u) - ext
+
+    def _kick_goal(self, d: mujoco.MjData, door: str, a: str, b: str) -> tuple[np.ndarray, float, float]:
+        cfg = self.cfg
+        c, u, n, hdg = self._door_frame(door, a, b)
+        info = self.door_info[door]
+        l_hinge = float((np.array(info["hinge"][:2]) - c) @ n)
+        point_l = -math.copysign(cfg.kick_point_lat_m, l_hinge)  # latch side
+        face_a = self._kickplate_face_a(d, door, c, u)
+        goal = np.array([face_a + cfg.kick_target_depth_m - cfg.kick_standoff_m, point_l - cfg.kick_target_lat_m])
+        return goal, point_l, face_a
+
+    def _to_door(self, p: np.ndarray, c: np.ndarray, u: np.ndarray, n: np.ndarray) -> tuple[float, float]:
+        rel = p[:2] - c
+        return float(rel @ u), float(rel @ n)
+
+    def _from_door(self, al: np.ndarray, c: np.ndarray, u: np.ndarray, n: np.ndarray) -> np.ndarray:
+        return c + u * al[0] + n * al[1]
+
+    def _run_kick_prep(self, d: mujoco.MjData, task: Task) -> bool:
+        """COMBAT: precise station keeping onto the strike line, square to the door (before slinging)."""
+        door, a, b = task.args["door"], task.args["a"], task.args["b"]
+        c, u, n, hdg = self._door_frame(door, a, b)
+        goal, _pl, _fa = self._kick_goal(d, door, a, b)
+        pre = self._from_door(np.array([goal[0] - 0.55, goal[1]]), c, u, n)
+        self.cur_leg = (a, b, "door")
+        ex, ey, yerr = self._hold_pose(d, pre, hdg, max_v=0.3)
+        ok = math.hypot(ex, ey) < 0.10 and abs(yerr) < 0.06
+        self._sv["ok_t"] = self._sv.get("ok_t", 0.0) + 0.02 if ok else 0.0
+        if self._sv["ok_t"] > 0.4 or self._stage_time() > 12.0:
+            self._stop()
+            return True
+        return False
+
+    def _run_kick_door(self, d: mujoco.MjData, task: Task) -> bool:
+        cfg = self.cfg
+        r = self.router
+        door, a, b = task.args["door"], task.args["a"], task.args["b"]
+        info = self.door_info[door]
+        c, u, n, hdg = self._door_frame(door, a, b)
+        sv = self._sv
+        p3, yaw_w = self._pose(d)
+        pa_, pl_ = self._to_door(p3, c, u, n)
+        yaw = _wrap(yaw_w - hdg)  # door-frame yaw (0 = square to the door)
+        q = abs(float(d.qpos[info["qadr"]]))
+        self.cur_leg = (a, b, "door")
+        nk = self.kick_attempts.get(door, 0)
+        ph = sv.setdefault("ph", "ALIGN0")
+
+        def face(yaw_des_door: float, max_rate: float = 1.0) -> float:
+            return self._face(yaw_w, hdg + yaw_des_door, max_rate=max_rate)
+
+        goal, point_l, face_a = self._kick_goal(d, door, a, b)
+        entry = np.array([goal[0] - 1.4, goal[1]])
+        if ph.startswith("ALIGN") and nk == 0 and q > 0.35:
+            self._task_fail(f"{door}: unlatched by incidental contact before any kick (|q|={q:.2f})")
+            return False
+        if self._stage_time() > cfg.kick_align_timeout_s and ph.startswith("ALIGN"):
+            self._task_fail(f"{door}: kick alignment timed out")
+            return False
+
+        if ph == "ALIGN3":  # retreat straight back holding the door heading
+            self._stop()
+            face(0.0)
+            self._mx = -0.40
+            lat = abs(pl_ - goal[1])
+            back_a = entry[0] - 0.3 - 0.8 * max(0.0, lat - 0.30)
+            t3 = sv.setdefault("t3", self.t)
+            if pa_ < back_a or self.t - t3 > 8.0:
+                sv["ph"] = "ALIGN0"
+                sv.pop("t3", None)
+            return False
+        if ph == "ALIGN5":  # short back-up while re-squaring
+            self._stop()
+            if self.t - sv.get("t5", self.t) > 1.0:
+                self._turn = float(np.clip(3.0 * _wrap(cfg.kick_creep_yaw_bias - yaw), -1.0, 1.0))
+            self._mx = -0.40
+            back = sv.get("back5", 0.9)
+            if self.t - sv.get("t5", self.t) > 1.5 + 3.0 * back or pa_ < goal[0] - back:
+                sv["ph"] = "ALIGN1"
+            return False
+        if ph == "ALIGN0":  # car-like walk to the entry point on the strike line
+            if abs(pl_ - goal[1]) < 0.30 and pa_ < goal[0] - 0.30 and abs(yaw) < 0.8:
+                sv["ph"] = "ALIGN1"
+                return False
+            if pa_ > entry[0] + 0.25 and abs(pl_ - goal[1]) > 0.30:
+                sv["ph"] = "ALIGN3"
+                return False
+            vec_l = entry - np.array([pa_, pl_])
+            dist = float(np.linalg.norm(vec_l))
+            yerr = face(math.atan2(vec_l[1], vec_l[0]))
+            self._mx = 0.22 + 0.18 * max(0.0, math.cos(yerr))
+            self._my = 0.0
+            self._sprint = False
+            if dist <= 0.30:
+                sv["ph"] = "ALIGN1"
+            return False
+        if ph == "ALIGN1":  # slow line-following creep onto the stance
+            line_l = goal[1] + sv.get("line_off", 0.0)
+            a_w = self._from_door(np.array([entry[0] - 0.6, line_l]), c, u, n)
+            b_w = self._from_door(np.array([goal[0], line_l]), c, u, n)
+            rem, _lat, _ = self._track_line(d, a_w, b_w, 0.30 * self.max_vx, stop=True)
+            if rem > 0.05:
+                if rem < 0.45:
+                    des = float(np.clip(0.8 * (line_l - pl_), -0.15, 0.15)) + cfg.kick_creep_yaw_bias
+                    self._turn = float(np.clip(3.0 * _wrap(des - yaw), -1.0, 1.0))
+                self._mx = max(self._mx, 0.20)
+                return False
+            sv["ph"] = "ALIGN2"
+            sv["t_stop"] = self.t
+            return False
+        if ph == "ALIGN2":  # stand, settle, verify stance
+            self._stop()
+            if self.t - sv["t_stop"] < 0.5:
+                return False
+            ex, ey = float(goal[0] - pa_), float(goal[1] - pl_)
+            lat_ok = cfg.kick_accept_ey_m[0] <= ey <= cfg.kick_accept_ey_m[1]
+            if not lat_ok:
+                sv["line_off"] = float(np.clip(sv.get("line_off", 0.0) + 0.7 * ey, -0.35, 0.35))
+            lat_near = cfg.kick_accept_ey_m[0] - 0.15 <= ey <= cfg.kick_accept_ey_m[1] + 0.15
+            nre = sv.get("realigns", 0)
+            if lat_near and (not lat_ok or abs(yaw) > cfg.kick_accept_yaw_rad) and nre < cfg.max_kick_realigns \
+                    and sv.get("n5", 0) < 3:
+                sv["n5"] = sv.get("n5", 0) + 1
+                sv["back5"] = 0.9 if lat_ok else 1.5
+                sv["realigns"] = nre + 1
+                sv["ph"] = "ALIGN5"
+                sv["t5"] = self.t
+                self.log(f"[RouteSoldier t={self.t:7.2f}s]    {door} stance slightly off (ey={ey:+.2f} yaw={yaw:+.2f}) -> re-square")
+                return False
+            if ((not lat_ok) or abs(yaw) > cfg.kick_accept_yaw_rad) and nre < cfg.max_kick_realigns:
+                sv["realigns"] = nre + 1
+                sv["ph"] = "ALIGN3"
+                self.log(f"[RouteSoldier t={self.t:7.2f}s]    {door} stance off (ex={ex:+.2f} ey={ey:+.2f} yaw={yaw:+.2f}) -> back off")
+                return False
+            if ex > 0.12 and nre < cfg.max_kick_realigns:
+                sv["realigns"] = nre + 1
+                sv["ph"] = "ALIGN1"
+                return False
+            sv["ph"] = "SETTLE"
+            sv["t_settle"] = self.t
+            return False
+        if ph == "SETTLE":
+            self._stop()
+            if self.t - sv["t_settle"] > 0.12:
+                tgt_l = float(np.clip(point_l, pl_ - 0.26, pl_ - 0.06))  # right foot: right of the pelvis
+                tgt_a = float(np.clip(face_a + cfg.kick_target_depth_m, pa_ + 0.50, pa_ + 0.75))
+                floor_z = float(info.get("floor_z", 0.0))
+                xy = self._from_door(np.array([tgt_a, tgt_l]), c, u, n)
+                tgt = np.array([xy[0], xy[1], floor_z + cfg.kick_target_z_m])
+                if r.start_kick(tgt, floor_z=floor_z):
+                    self.kick_attempts[door] = nk + 1
+                    sv["ph"] = "KICK"
+                    self.log(f"[RouteSoldier t={self.t:7.2f}s]    KICK #{nk + 1} {door} target=({tgt[0]:.2f},{tgt[1]:.2f},{tgt[2]:.2f}) "
+                             f"rel_a={tgt_a - pa_:.2f}")
+                else:
+                    self._task_fail("router refused KICK skill (no kick checkpoint or not in GENERAL mode)")
+            return False
+        if ph == "KICK":
+            self._stop()
+            if not r.is_kick_mode:
+                self.kick_log.append({"door": door, "attempt": float(nk), "t": round(self.t, 3), "door_abs_q": round(q, 3)})
+                if q >= 0.35:
+                    sv["ph"] = "ENTER"
+                    sv["a_enter"] = None
+                    self._progress_ref = (self.t, None)
+                    self.log(f"[RouteSoldier t={self.t:7.2f}s]    {door} breached |q|={q:.2f} rad")
+                elif nk >= cfg.max_kick_attempts:
+                    self._task_fail(f"{door}: not breached after {nk} kicks (|q|={q:.2f})")
+                else:
+                    sv["ph"] = "ALIGN2"
+                    sv["t_stop"] = self.t
+            return False
+        if ph == "UNJAM":
+            self._stop()
+            face(0.0)
+            self._mx = -0.40
+            if self.t - sv["unjam_t"] > 2.0:
+                sv["ph"] = "ENTER"
+                sv["a_enter"] = None
+                self._progress_ref = (self.t, None)
+            return False
+        if ph == "ENTER":
+            exit_al = self._to_door(self.wp[b], c, u, n)
+            if sv.get("a_enter") is None:
+                sv["a_enter"] = pa_ - 1.0
+            a_w = self._from_door(np.array([sv["a_enter"], 0.0]), c, u, n)
+            b_w = self._from_door(np.array([exit_al[0], exit_al[1]]), c, u, n)
+            rem, _lat, _ = self._track_line(d, a_w, b_w, 0.55 * self.max_vx, stop=True)
+            self._mx = max(self._mx, 0.22) if rem > 0.15 else self._mx
+            if rem < self.cfg.pass_tol_m:
+                self._stop()
+                self.log(f"[RouteSoldier t={self.t:7.2f}s]    through {door} |q|={q:.2f} rad")
+                return True
+            if not self._check_progress(rem, window_s=10.0, min_gain=0.10):
+                if q > 0.9 and sv.get("unjams", 0) < 2:
+                    sv["unjams"] = sv.get("unjams", 0) + 1
+                    sv["ph"] = "UNJAM"
+                    sv["unjam_t"] = self.t
+                    return False
+                if nk < cfg.max_kick_attempts:
+                    sv["ph"] = "ALIGN3"
+                    self.log(f"[RouteSoldier t={self.t:7.2f}s]    {door} entry blocked (|q|={q:.2f}) -> re-kick")
+                    return False
+                self._task_fail(f"{door}: entry stalled")
+            return False
+        return False
+
+    # ------------------------------------------------------------------
+    # Crate push (GENERAL, two-hand physical contact through OffhandManipulator)
+    # ------------------------------------------------------------------
+    def _run_crate(self, d: mujoco.MjData, task: Task) -> bool:
+        cfg = self.cfg
+        name = task.args["crate"]
+        ci = self.crate_info[name]
+        sv = self._sv
+        p, yaw = self._pose(d)
+        cpos = d.xpos[ci["bid"]][:2].copy()
+        goal = np.array(ci["goal"], dtype=np.float64)
+        start = np.array(ci["start"], dtype=np.float64)
+        u = goal - start
+        u /= max(float(np.linalg.norm(u)), 1e-9)
+        hdg = math.atan2(u[1], u[0])
+        remaining = float((goal - cpos) @ u)
+        half_u = float(np.sum(np.abs(np.array([u[0], u[1]])) * ci["half"][:2]))
+        self.cur_leg = None
+        ph = sv.setdefault("ph", "PUSH")
+        if ph == "PUSH":
+            if sv.get("t_first") is None:
+                sv["t_first"] = self.t
+                self._progress_ref = (self.t, None)
+            # push line through the crate centre along the goal direction (follows lateral crate drift)
+            a_w = cpos - u * 3.0
+            b_w = goal + u * 0.5
+            self._track_line(d, a_w, b_w, cfg.v_general, stop=False)
+            self._mx = max(self._mx, 0.30)
+            if remaining <= cfg.crate_stop_early_m:
+                sv["ph"] = "HOLD"
+                sv["t_hold"] = self.t
+                self.log(f"[RouteSoldier t={self.t:7.2f}s]    crate at ({cpos[0]:.2f},{cpos[1]:.2f}), {remaining:+.2f} m to goal -> release")
+                return False
+            if not self._check_progress(remaining, window_s=10.0, min_gain=0.05):
+                sv["rec"] = sv.get("rec", 0) + 1
+                if sv["rec"] > 2:
+                    self.log(f"[RouteSoldier t={self.t:7.2f}s]    crate push stalled ({remaining:.2f} m short)")
+                    self._task_fail(f"crate push stalled {remaining:.2f} m short of the bay", blocking=False)
+                    sv["ph"] = "BACK"
+                    sv["t_back"] = self.t
+                    return False
+                sv["ph"] = "REAPPROACH"
+                sv["t_re"] = self.t
+            return False
+        if ph == "REAPPROACH":
+            self._stop()
+            self._face(yaw, hdg)
+            self._mx = -0.40
+            if self.t - sv["t_re"] > 2.0:
+                sv["ph"] = "PUSH"
+                self._progress_ref = (self.t, None)
+            return False
+        if ph == "HOLD":
+            self._stop()
+            if self.t - sv["t_hold"] > 1.0:
+                sv["ph"] = "BACK"
+                sv["t_back"] = self.t
+            return False
+        if ph == "BACK":
+            self._stop()
+            self._face(yaw, hdg, max_rate=0.5)
+            clearance = float((cpos - p[:2]) @ u) - half_u
+            if clearance < 1.0 and self.t - sv["t_back"] < 6.0:
+                self._mx = -0.45
+                return False
+            if self.t - sv["t_back"] > 0.6:
+                err = float(np.linalg.norm(goal - cpos))
+                self.log(f"[RouteSoldier t={self.t:7.2f}s]    crate final error {err:.2f} m")
+                return True
+        return False
+
+    # ------------------------------------------------------------------
+    # Task machinery
+    # ------------------------------------------------------------------
+    def _stage_time(self) -> float:
+        return self.t - self.task_t0
+
+    def _start_task(self) -> None:
+        if self.stage_log and self.stage_log[-1].t_end is None:
+            self.stage_log[-1].t_end = self.t
+        self._sv = {}
+        self._progress_ref = (self.t, None)
+        self.task_t0 = self.t
+        if self.task_idx >= len(self.tasks):
+            return
+        t = self.tasks[self.task_idx]
+        self.stage = t.label
+        self.stage_log.append(StageRecord(t.label, self.t))
+        self.log(f"[RouteSoldier t={self.t:7.2f}s] -> [{self.task_idx:02d}] {t.label} ({t.kind}, {t.mode})")
+
+    def _finish_task(self, ok: bool = True, note: str = "") -> None:
+        t = self.tasks[self.task_idx]
+        self.task_results.append({"idx": self.task_idx, "label": t.label, "kind": t.kind, "ok": bool(ok),
+                                  "t_start": round(self.task_t0, 3), "t_end": round(self.t, 3), "note": note})
+        if self.stage_log:
+            self.stage_log[-1].note = note
+        self.task_idx += 1
+        self._start_task()
+
+    def _task_fail(self, reason: str, *, blocking: bool = True) -> None:
+        self.log(f"[RouteSoldier t={self.t:7.2f}s] TASK FAILED: {reason}")
+        if blocking and not self.continue_on_fail:
+            self.failed = True
+            self.fail_reason = reason
+            self._stop()
+            t = self.tasks[self.task_idx]
+            self.task_results.append({"idx": self.task_idx, "label": t.label, "kind": t.kind, "ok": False,
+                                      "t_start": round(self.task_t0, 3), "t_end": round(self.t, 3), "note": reason})
+            return
+        self._sv["_failed_note"] = reason
+        if blocking:
+            self._finish_task(False, reason)
+
+    def step(self, d: mujoco.MjData) -> None:
+        """Advance by one physics step (commands are refreshed at 50 Hz)."""
+        self.t += self.dt
+        self._tick += 1
+        self._d = d
+        if self.done or self.failed:
+            self._stop()
+            self._push_commands()
+            return
+        if self._tick % self.decim != 0:
+            return
+        try:
+            self._update(d)
+        except Exception as exc:  # pragma: no cover - report instead of crashing the rollout
+            import traceback
+
+            traceback.print_exc()
+            self.failed = True
+            self.fail_reason = f"executive exception in {self.stage}: {exc!r}"
+        self.on_shot_resolved_update()
+        if (not self.done) and (not self.failed) and self.task_idx < len(self.tasks):
+            t = self.tasks[self.task_idx]
+            limit = self.cfg.kick_align_timeout_s + 60.0 if t.kind == "kick_door" else self.cfg.task_timeout_s
+            if t.kind == "leg":
+                L = float(np.linalg.norm(self.wp[t.args["b"]][:2] - self.wp[t.args["a"]][:2]))
+                limit = max(limit, 25.0 + 4.0 * L)
+            if self._stage_time() > limit:
+                self._task_fail(f"{t.label} timed out (> {limit:.0f} s)")
+        self._push_commands()
+
+    def _push_commands(self) -> None:
+        self.router.update_perception(
+            self.terrain_label,
+            None,
+            move_x=self._mx,
+            move_y=self._my,
+            turn=self._turn,
+            sprint=self._sprint,
+            stance_height=self._stance,
+            aim_pitch=self._aim_pitch,
+            aim_yaw=self._aim_yaw,
+            rifle_hold=True,
+            lean=0.0,
+            jump=False,
+        )
+
+    def _update(self, d: mujoco.MjData) -> None:
+        if self.task_idx >= len(self.tasks):
+            self.done = True
+            return
+        task = self.tasks[self.task_idx]
+        if task.kind not in ("station",):
+            self._stance = self.stand_h
+            self._aim_yaw *= 0.92
+            self._aim_pitch *= 0.92
+            self.engaging = False
+        if task.kind != "leg":
+            self.terrain_label = "FLAT"
+        if task.kind == "settle":
+            self._stop()
+            if self._stage_time() > task.args["dur"]:
+                self._finish_task()
+            return
+        if task.kind == "leg":
+            if self._run_leg(d, task) and not self.failed:
+                self._finish_task()
+            return
+        if task.kind == "station":
+            if self._run_station(d, task):
+                rec = self.station_log[task.args["sid"]]
+                n_hit = sum(1 for v in rec["targets"].values() if v["hit"])
+                self._finish_task(True, f"{n_hit}/{len(rec['targets'])} plates hit")
+            return
+        if task.kind == "mode":
+            if self._run_mode(d, task) and not self.failed:
+                self._finish_task()
+            return
+        if task.kind == "hand_door":
+            if self._run_hand_door(d, task) and not self.failed:
+                q = abs(float(d.qpos[self.door_info[task.args['door']]['qadr']]))
+                self._finish_task(True, f"|q|={q:.2f}")
+            return
+        if task.kind == "kick_prep":
+            if self._run_kick_prep(d, task):
+                self._finish_task()
+            return
+        if task.kind == "kick_door":
+            if self._run_kick_door(d, task) and not self.failed:
+                q = abs(float(d.qpos[self.door_info[task.args['door']]['qadr']]))
+                self._finish_task(True, f"kicks={self.kick_attempts.get(task.args['door'], 0)} |q|={q:.2f}")
+            return
+        if task.kind == "crate":
+            if self._run_crate(d, task) and not self.failed:
+                self._finish_task(self._sv.get("_failed_note") is None, self._sv.get("_failed_note", ""))
+            return
+        if task.kind == "finish":
+            self._stop()
+            self.done = True
+            self._finish_task(True, "course complete")
+            return
+        raise ValueError(f"unknown task kind {task.kind}")
+
+    # ------------------------------------------------------------------
+    # Reporting
+    # ------------------------------------------------------------------
+    def debug_line(self, d: mujoco.MjData) -> str:
+        p, yaw = self._pose(d)
+        R = d.xmat[self.pelvis_id].reshape(3, 3)
+        return (f"  [dbg t={self.t:7.2f}] {self.stage:<28} pel=({p[0]:.2f},{p[1]:.2f},{p[2]:.2f}) yaw={yaw:+.2f} "
+                f"up={R[2, 2]:.2f} cmd=({self._mx:+.2f},{self._my:+.2f},{self._turn:+.2f}{',S' if self._sprint else ''}) "
+                f"h={self._stance:.2f} aim=({self._aim_pitch:+.2f},{self._aim_yaw:+.2f}) {self.router.status_summary()} "
+                f"off={self.offhand.mode}")
+
+    def summary(self) -> dict[str, Any]:
+        shots = [{k: v for k, v in s.items() if not k.startswith("_")} for s in self.shots]
+        return {
+            "final_task": self.stage,
+            "task_idx": self.task_idx,
+            "n_tasks": len(self.tasks),
+            "done": self.done,
+            "failed": self.failed,
+            "fail_reason": self.fail_reason,
+            "kick_attempts": dict(self.kick_attempts),
+            "kick_log": self.kick_log,
+            "recoveries": self.recoveries,
+            "tasks": self.task_results,
+            "stations": self.station_log,
+            "shots": shots,
+        }

@@ -1,0 +1,16 @@
+== r7_19899
+kneel_hold:
+  seed 40 fell False drift 0.201 dyaw -38.4 maxerr 29.5 knee 0.95
+  seed 41 fell False drift 0.06 dyaw -7.4 maxerr 12.1 knee 0.99
+  seed 42 fell False drift 0.411 dyaw -22.2 maxerr 18.9 knee 0.98
+  seed 43 fell False drift 0.538 dyaw -21.4 maxerr 24.1 knee 0.94
+kneel_grid: falls 3/30, max|dyaw| 121.9 max drift 1.821
+extreme_aim:
+  {"cfg": "config.yaml", "aim": [-0.62, -0.52], "turn": -0.6, "fell": false, "yaw_rate_cmd": -0.51, "yaw_rate_meas": -0.05, "drift": 0.01}
+  {"cfg": "config.yaml", "aim": [-0.62, 0.52], "turn": 0.6, "fell": false, "yaw_rate_cmd": 0.51, "yaw_rate_meas": 0.24, "drift": 0.17}
+  {"cfg": "config.yaml", "aim": [-0.62, -0.52], "turn": 0.0, "fell": false, "yaw_rate_cmd": 0.0, "yaw_rate_meas": 0.02, "drift": 0.01}
+  {"cfg": "config.yaml", "aim": [-0.62, 0.52], "turn": 0.0, "fell": false, "yaw_rate_cmd": 0.0, "yaw_rate_meas": 0.04, "drift": 0.3}
+  {"cfg": "config.yaml", "aim": [0.4, -0.52], "turn": -0.6, "fell": false, "yaw_rate_cmd": -0.51, "yaw_rate_meas": -0.05, "drift": 0.02}
+  {"cfg": "config.yaml", "aim": [0.0, -0.52], "turn": -0.6, "fell": false, "yaw_rate_cmd": -0.51, "yaw_rate_meas": -0.06, "drift": 0.02}
+crouch_run_turns: falls 0/10
+sprint: falls 0/10  mean=3.55 mean=3.48 mean=3.58 mean=3.63 mean=3.59 mean=3.51 mean=3.58 mean=3.47 mean=3.54 mean=3.58 

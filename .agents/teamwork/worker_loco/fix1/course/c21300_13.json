@@ -1,0 +1,138 @@
+{
+  "max_abs_qfrc_applied": 0.0,
+  "max_abs_xfrc_applied": 0.0,
+  "cheat_force_step_violations": 0,
+  "hand_door_max_force_n": 135.65328283752746,
+  "max_robot_object_penetration_m": 0.002942217114410649,
+  "max_robot_object_penetration_pair": "left_hand_fingers_col<->door_hand_01_pushplate@57.14s",
+  "max_arm_object_penetration_m": 0.002942217114410649,
+  "hand_door_impulse_ns": 4.025327894041484,
+  "hand_door_max_angle_rad": 1.7513903522669156,
+  "foot_door_max_force_n": 0.0,
+  "foot_door_impulse_ns": 0.0,
+  "foot_door_max_angle_rad": 0.0,
+  "foot_any_door_max_force_n": 0.0,
+  "hand_crate_max_force_n": 79.33451687808659,
+  "hand_crate_impulse_ns": 1.8088555409343026,
+  "crate_max_displacement_m": 0.20728015663946642,
+  "min_pelvis_z_m": 0.610627913689326,
+  "fell": false,
+  "waypoints_reached": [
+    "wp_start",
+    "wp_hand_door",
+    "wp_after_hand_door",
+    "wp_obstacles"
+  ],
+  "shots_fired": 1,
+  "targets_hit": 1,
+  "bullet_impacts": 1,
+  "target_hit_names": [
+    "target_plate_start_01"
+  ],
+  "completed": false,
+  "duration_s": 113.29999999996944,
+  "steps": 22660,
+  "doors": {
+    "door_hand_01": {
+      "is_kick_door": false,
+      "max_abs_angle_rad": 1.7513903522669156,
+      "last_angle_rad": 1.6554877537322392,
+      "hand_max_force_n": 135.65328283752746,
+      "hand_impulse_ns": 4.025327894041484,
+      "foot_max_force_n": 0.0,
+      "foot_impulse_ns": 0.0
+    },
+    "door_kick_01": {
+      "is_kick_door": true,
+      "max_abs_angle_rad": 0.0,
+      "last_angle_rad": 0.0,
+      "hand_max_force_n": 0.0,
+      "hand_impulse_ns": 0.0,
+      "foot_max_force_n": 0.0,
+      "foot_impulse_ns": 0.0
+    }
+  },
+  "crates": {
+    "movable_crate_course_01": {
+      "max_displacement_m": 0.20728015663946642,
+      "last_displacement_m": 0.20728015663946642,
+      "hand_max_force_n": 79.33451687808659,
+      "hand_impulse_ns": 1.8088555409343026
+    }
+  },
+  "scene": "combat_obstacle_course.xml",
+  "exit_code": 5,
+  "exit_reason": "stage CRATE_APPROACH stalled (> 45 s)",
+  "elastic_band": false,
+  "seed": 13,
+  "spawn_jitter": 0.15,
+  "wall_time_s": 74.52,
+  "realtime_factor": 1.52,
+  "general_soldier": {
+    "final_stage": "CRATE_APPROACH",
+    "done": false,
+    "failed": true,
+    "fail_reason": "stage CRATE_APPROACH stalled (> 45 s)",
+    "kick_attempts": 0,
+    "kick_log": [],
+    "shots_by_stage": {
+      "start": 1
+    },
+    "stages": [
+      {
+        "name": "SETTLE",
+        "t_start": 0.0,
+        "t_end": 1.22,
+        "note": ""
+      },
+      {
+        "name": "ENGAGE_START_TARGETS",
+        "t_start": 1.22,
+        "t_end": 43.9,
+        "note": "2 plates"
+      },
+      {
+        "name": "ADVANCE_TO_HAND_DOOR",
+        "t_start": 43.9,
+        "t_end": 55.46,
+        "note": ""
+      },
+      {
+        "name": "BREACH_HAND_DOOR",
+        "t_start": 55.46,
+        "t_end": 60.96,
+        "note": "COMBAT one-hand physical push"
+      },
+      {
+        "name": "ADVANCE_TO_OBSTACLES",
+        "t_start": 60.96,
+        "t_end": 63.3,
+        "note": "door_hand |q|=1.66 rad"
+      },
+      {
+        "name": "SLING_RIFLE",
+        "t_start": 63.3,
+        "t_end": 64.1,
+        "note": "COMBAT -> GENERAL"
+      },
+      {
+        "name": "HURDLE",
+        "t_start": 64.1,
+        "t_end": 68.28,
+        "note": ""
+      },
+      {
+        "name": "CRATE_APPROACH",
+        "t_start": 68.28,
+        "t_end": null,
+        "note": "flank movable crate"
+      }
+    ]
+  },
+  "skills": {
+    "combat": ".agents/teamwork/worker_loco/fix1/r10_21300b/policy.onnx",
+    "general_athletic": true,
+    "kick": true,
+    "kicks_completed": 0
+  }
+}

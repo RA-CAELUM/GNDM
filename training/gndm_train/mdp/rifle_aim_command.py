@@ -149,6 +149,7 @@ class RifleAimStanceCommandCfg(CommandTermCfg):
     crouch_rsi_root_drop: float = 0.18
     # v2 fix round: aim extremes, turn-in-place under aim, zig-zag heading in crouch-run / sprint
     aim_extreme_prob: float = 0.0           # share of samples snapped near the aim limits
+    aim_extreme_prob_static: float = 0.0    # same, for idle-ish envs (stand non-sprint / static crouch / turn / kneel)
     aim_extreme_pitch: tuple[float, float] = (-0.64, 0.50)
     aim_extreme_yaw: float = 0.53
     turn_in_place_prob: float = 0.0         # standing / static-crouch envs: vx=vy=0, |wz| in turn_in_place_wz
@@ -284,6 +285,17 @@ class RifleAimStanceCommand(CommandTerm):
         y_lo, y_hi = self.cfg.aim_yaw_range
         aim_p = p_lo + (p_hi - p_lo) * torch.rand(n, device=self.device)
         aim_y = y_lo + (y_hi - y_lo) * torch.rand(n, device=self.device)
+        def _extreme_aims() -> tuple[torch.Tensor, torch.Tensor]:
+            ep_lo, ep_hi = self.cfg.aim_extreme_pitch
+            up_ = ep_lo + 0.14 * torch.rand(n, device=self.device)
+            dn_ = ep_hi - 0.12 * torch.rand(n, device=self.device)
+            any_ = ep_lo + (ep_hi - ep_lo) * torch.rand(n, device=self.device)
+            r_ = torch.rand(n, device=self.device)
+            p_ = torch.where(r_ < 0.4, up_, torch.where(r_ < 0.7, dn_, any_))
+            sg_ = torch.where(torch.rand(n, device=self.device) < 0.5, 1.0, -1.0)
+            y_ = sg_ * (self.cfg.aim_extreme_yaw - 0.10 * torch.rand(n, device=self.device))
+            return p_, y_
+
         if self.cfg.aim_extreme_prob > 0.0:
             ext = torch.rand(n, device=self.device) < self.cfg.aim_extreme_prob
             ep_lo, ep_hi = self.cfg.aim_extreme_pitch
@@ -350,6 +362,12 @@ class RifleAimStanceCommand(CommandTerm):
             self._fixed_vel[env_ids] = fv
             self.is_fixed_vel[env_ids] = c_static | c_strafe | tp
             self.is_turn_place[env_ids] = tp
+            if self.cfg.aim_extreme_prob_static > 0.0:
+                static = (is_stand & (~sprint_m)) | c_static | is_kneel
+                ext_s = static & (torch.rand(n, device=self.device) < self.cfg.aim_extreme_prob_static)
+                ps, ys = _extreme_aims()
+                aim_p = torch.where(ext_s, ps, aim_p)
+                aim_y = torch.where(ext_s, ys, aim_y)
             self._turn_wz[env_ids] = torch.where(tp, wz, torch.zeros_like(wz))
 
         # 3. Sample rifle hold flag (always hold rifle while kneeling!)

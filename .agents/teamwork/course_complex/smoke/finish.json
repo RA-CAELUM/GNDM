@@ -1,0 +1,76 @@
+{
+  "max_abs_qfrc_applied": 0.0,
+  "max_abs_xfrc_applied": 0.0,
+  "cheat_force_step_violations": 0,
+  "hand_door_max_force_n": 0.0,
+  "max_robot_object_penetration_m": 0.0,
+  "max_robot_object_penetration_pair": "",
+  "max_arm_object_penetration_m": 0.0,
+  "hand_door_impulse_ns": 0.0,
+  "hand_door_max_angle_rad": 0.0,
+  "foot_door_max_force_n": 0.0,
+  "foot_door_impulse_ns": 0.0,
+  "foot_door_max_angle_rad": 0.0,
+  "foot_any_door_max_force_n": 0.0,
+  "hand_crate_max_force_n": 0.0,
+  "hand_crate_impulse_ns": 0.0,
+  "crate_max_displacement_m": 0.0,
+  "min_pelvis_z_m": 0.7247852666498914,
+  "fell": false,
+  "waypoints_reached": [
+    "wp_44"
+  ],
+  "shots_fired": 0,
+  "targets_hit": 0,
+  "bullet_impacts": 0,
+  "target_hit_names": [],
+  "completed": false,
+  "duration_s": 2.9999999999999583,
+  "steps": 600,
+  "doors": {
+    "door_hand_tc_g1": {
+      "is_kick_door": false,
+      "max_abs_angle_rad": 0.0,
+      "last_angle_rad": 0.0,
+      "hand_max_force_n": 0.0,
+      "hand_impulse_ns": 0.0,
+      "foot_max_force_n": 0.0,
+      "foot_impulse_ns": 0.0
+    },
+    "door_kick_tc_g1": {
+      "is_kick_door": true,
+      "max_abs_angle_rad": 0.0,
+      "last_angle_rad": 0.0,
+      "hand_max_force_n": 0.0,
+      "hand_impulse_ns": 0.0,
+      "foot_max_force_n": 0.0,
+      "foot_impulse_ns": 0.0
+    },
+    "door_hand_tc_l2": {
+      "is_kick_door": false,
+      "max_abs_angle_rad": 0.0,
+      "last_angle_rad": 0.0,
+      "hand_max_force_n": 0.0,
+      "hand_impulse_ns": 0.0,
+      "foot_max_force_n": 0.0,
+      "foot_impulse_ns": 0.0
+    },
+    "door_kick_tc_l2": {
+      "is_kick_door": true,
+      "max_abs_angle_rad": 0.0,
+      "last_angle_rad": 0.0,
+      "hand_max_force_n": 0.0,
+      "hand_impulse_ns": 0.0,
+      "foot_max_force_n": 0.0,
+      "foot_impulse_ns": 0.0
+    }
+  },
+  "crates": {
+    "movable_crate_tc_01": {
+      "max_displacement_m": 0.0,
+      "last_displacement_m": 0.0,
+      "hand_max_force_n": 0.0,
+      "hand_impulse_ns": 0.0
+    }
+  }
+}

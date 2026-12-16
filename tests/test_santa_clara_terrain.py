@@ -74,6 +74,11 @@ class ParkTerrainTest(unittest.TestCase):
         model = mujoco.MjModel.from_xml_string(ET.tostring(root, encoding="unicode"))
         data = mujoco.MjData(model)
         mujoco.mj_forward(model, data)
+        # Keep the city backdrop out of physics in both published and regenerated scenes.
+        for material in ("window", "bay", "hills", "ridge"):
+            geom = model.geom("reference_city_" + material)
+            self.assertEqual(int(geom.contype[0]) | int(geom.conaffinity[0]), 0)
+            self.assertEqual(int(geom.bodyid[0]), 0)
         self.check_galleries(model, data)
         bank = model.geom("park_banks").id
 

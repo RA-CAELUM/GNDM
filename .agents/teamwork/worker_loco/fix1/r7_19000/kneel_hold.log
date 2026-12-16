@@ -1,0 +1,16 @@
+[StairRouter] Loaded onnxruntime policy: r7_19000/policy.onnx (obs_dim=292, act_dim=12)
+[StairRouter] Loaded 29-DOF General/Athletic policy: gndm_athletic/policy.onnx (obs_dim=286, act_dim=29)
+[StairRouter] Loaded 29-DOF General Soldier KICK skill: gndm_soldier_kick/policy.onnx (obs_dim=104, act_dim=29)
+{"cfg": "config.yaml", "seed": 40, "fell": false, "reason": "", "drift_15s": 0.038, "dyaw": -0.0, "max_heading_err_deg": 15.5, "knee": 1.0}
+[StairRouter] Loaded onnxruntime policy: r7_19000/policy.onnx (obs_dim=292, act_dim=12)
+[StairRouter] Loaded 29-DOF General/Athletic policy: gndm_athletic/policy.onnx (obs_dim=286, act_dim=29)
+[StairRouter] Loaded 29-DOF General Soldier KICK skill: gndm_soldier_kick/policy.onnx (obs_dim=104, act_dim=29)
+{"cfg": "config.yaml", "seed": 41, "fell": false, "reason": "", "drift_15s": 0.063, "dyaw": -1.2, "max_heading_err_deg": 22.5, "knee": 0.99}
+[StairRouter] Loaded onnxruntime policy: r7_19000/policy.onnx (obs_dim=292, act_dim=12)
+[StairRouter] Loaded 29-DOF General/Athletic policy: gndm_athletic/policy.onnx (obs_dim=286, act_dim=29)
+[StairRouter] Loaded 29-DOF General Soldier KICK skill: gndm_soldier_kick/policy.onnx (obs_dim=104, act_dim=29)
+{"cfg": "config.yaml", "seed": 42, "fell": false, "reason": "", "drift_15s": 0.044, "dyaw": -1.7, "max_heading_err_deg": 14.6, "knee": 1.0}
+[StairRouter] Loaded onnxruntime policy: r7_19000/policy.onnx (obs_dim=292, act_dim=12)
+[StairRouter] Loaded 29-DOF General/Athletic policy: gndm_athletic/policy.onnx (obs_dim=286, act_dim=29)
+[StairRouter] Loaded 29-DOF General Soldier KICK skill: gndm_soldier_kick/policy.onnx (obs_dim=104, act_dim=29)
+{"cfg": "config.yaml", "seed": 43, "fell": false, "reason": "", "drift_15s": 0.064, "dyaw": -0.1, "max_heading_err_deg": 18.9, "knee": 1.0}

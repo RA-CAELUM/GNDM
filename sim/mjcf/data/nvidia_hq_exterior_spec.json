@@ -1,0 +1,4918 @@
+{
+ "schema": "nvidia_hq_exterior_spec/1",
+ "generated": "2026-12-14",
+ "license_note": "Geometry derived from OpenStreetMap data (c) OpenStreetMap contributors, ODbL 1.0. Raw extract: osm_nvidia_hq.json",
+ "provenance_legend": {
+  "MEASURED": "computed from OSM geometry in this file's frame",
+  "SOURCED": "published figure, URL given",
+  "ESTIMATED": "inferred; reasoning given; low/medium confidence"
+ },
+ "frame": {
+  "origin_lat": 37.37178738625,
+  "origin_lon": -121.9672147575,
+  "origin_definition": "midpoint of the vertex-mean centroids of OSM way 543998399 (Endeavor) and way 1053138344 (Voyager)",
+  "projection": "local tangent plane ENU on WGS84 ellipsoid (exact geodetic->ECEF->ENU rotation at origin; h=0). Distortion vs UTM 10N < 0.05% inside 600 m.",
+  "axes": {
+   "x": "east (m)",
+   "y": "north (m)",
+   "z": "up (m), z=0 = local grade (site is essentially flat; absolute elevation not surveyed here)"
+  },
+  "bearings": "degrees clockwise from true north; side bearing = direction of travel along the CCW polygon; outward normal = bearing+90 (interior on the left)",
+  "units": "metres unless *_ft",
+  "polygon_winding": "counter-clockwise, closing vertex not repeated"
+ },
+ "osm_snapshot": "Overpass API, osm_base 2026-12-15T04:04Z",
+ "buildings": {
+  "endeavor": {
+   "name": "NVIDIA Endeavor (Phase I)",
+   "address": "2788 San Tomas Expressway, Santa Clara CA 95051 (OSM addr)",
+   "completed": {
+    "value": 2017,
+    "provenance": "SOURCED",
+    "source": "https://www.archpaper.com/?p=237451"
+   },
+   "footprint": {
+    "osm_id": "way543998399",
+    "provenance": "MEASURED (OSM geometry, projected)",
+    "polygon_ccw_m": [
+     [
+      -24.38,
+      -226.01
+     ],
+     [
+      42.01,
+      -187.71
+     ],
+     [
+      103.38,
+      -152.34
+     ],
+     [
+      102.63,
+      -123.71
+     ],
+     [
+      102.42,
+      -101.46
+     ],
+     [
+      91.39,
+      -94.59
+     ],
+     [
+      64.45,
+      -77.91
+     ],
+     [
+      44.8,
+      -63.49
+     ],
+     [
+      25.79,
+      -52.07
+     ],
+     [
+      5.58,
+      -43.98
+     ],
+     [
+      -35.85,
+      -21.51
+     ],
+     [
+      -58.63,
+      -34.79
+     ],
+     [
+      -78.14,
+      -46.1
+     ],
+     [
+      -80.04,
+      -206.74
+     ],
+     [
+      -75.48,
+      -209.47
+     ],
+     [
+      -36.56,
+      -233.0
+     ]
+    ],
+    "area_m2": 26504.7,
+    "area_ft2": 285294,
+    "area_centroid_m": [
+     -3.53,
+     -126.6
+    ],
+    "sides": [
+     {
+      "from": 0,
+      "to": 1,
+      "length_m": 76.65,
+      "bearing_deg": 60.0,
+      "outward_normal_bearing_deg": 150.0
+     },
+     {
+      "from": 1,
+      "to": 2,
+      "length_m": 70.83,
+      "bearing_deg": 60.0,
+      "outward_normal_bearing_deg": 150.0
+     },
+     {
+      "from": 2,
+      "to": 3,
+      "length_m": 28.63,
+      "bearing_deg": 358.5,
+      "outward_normal_bearing_deg": 88.5
+     },
+     {
+      "from": 3,
+      "to": 4,
+      "length_m": 22.25,
+      "bearing_deg": 359.5,
+      "outward_normal_bearing_deg": 89.5
+     },
+     {
+      "from": 4,
+      "to": 5,
+      "length_m": 12.99,
+      "bearing_deg": 301.9,
+      "outward_normal_bearing_deg": 31.9
+     },
+     {
+      "from": 5,
+      "to": 6,
+      "length_m": 31.68,
+      "bearing_deg": 301.8,
+      "outward_normal_bearing_deg": 31.8
+     },
+     {
+      "from": 6,
+      "to": 7,
+      "length_m": 24.38,
+      "bearing_deg": 306.3,
+      "outward_normal_bearing_deg": 36.3
+     },
+     {
+      "from": 7,
+      "to": 8,
+      "length_m": 22.18,
+      "bearing_deg": 301.0,
+      "outward_normal_bearing_deg": 31.0
+     },
+     {
+      "from": 8,
+      "to": 9,
+      "length_m": 21.77,
+      "bearing_deg": 291.8,
+      "outward_normal_bearing_deg": 21.8
+     },
+     {
+      "from": 9,
+      "to": 10,
+      "length_m": 47.13,
+      "bearing_deg": 298.5,
+      "outward_normal_bearing_deg": 28.5
+     },
+     {
+      "from": 10,
+      "to": 11,
+      "length_m": 26.37,
+      "bearing_deg": 239.8,
+      "outward_normal_bearing_deg": 329.8
+     },
+     {
+      "from": 11,
+      "to": 12,
+      "length_m": 22.55,
+      "bearing_deg": 239.9,
+      "outward_normal_bearing_deg": 329.9
+     },
+     {
+      "from": 12,
+      "to": 13,
+      "length_m": 160.65,
+      "bearing_deg": 180.7,
+      "outward_normal_bearing_deg": 270.7
+     },
+     {
+      "from": 13,
+      "to": 14,
+      "length_m": 5.32,
+      "bearing_deg": 120.9,
+      "outward_normal_bearing_deg": 210.9
+     },
+     {
+      "from": 14,
+      "to": 15,
+      "length_m": 45.48,
+      "bearing_deg": 121.2,
+      "outward_normal_bearing_deg": 211.2
+     },
+     {
+      "from": 15,
+      "to": 0,
+      "length_m": 14.04,
+      "bearing_deg": 60.1,
+      "outward_normal_bearing_deg": 150.1
+     }
+    ],
+    "merged_sides": [
+     {
+      "bearing_deg": 60.0,
+      "length_m": 161.5,
+      "length_ft": 530
+     },
+     {
+      "bearing_deg": 358.9,
+      "length_m": 50.9,
+      "length_ft": 167
+     },
+     {
+      "bearing_deg": 301.8,
+      "length_m": 44.7,
+      "length_ft": 147
+     },
+     {
+      "bearing_deg": 306.3,
+      "length_m": 24.4,
+      "length_ft": 80
+     },
+     {
+      "bearing_deg": 301.0,
+      "length_m": 22.2,
+      "length_ft": 73
+     },
+     {
+      "bearing_deg": 291.8,
+      "length_m": 21.8,
+      "length_ft": 71
+     },
+     {
+      "bearing_deg": 298.5,
+      "length_m": 47.1,
+      "length_ft": 155
+     },
+     {
+      "bearing_deg": 239.8,
+      "length_m": 48.9,
+      "length_ft": 160
+     },
+     {
+      "bearing_deg": 180.7,
+      "length_m": 160.7,
+      "length_ft": 527
+     },
+     {
+      "bearing_deg": 121.1,
+      "length_m": 50.8,
+      "length_ft": 167
+     }
+    ],
+    "osm_tags": {
+     "addr:city": "Santa Clara",
+     "addr:housenumber": "2788",
+     "addr:postcode": "95051",
+     "addr:state": "CA",
+     "addr:street": "San Tomas Expressway",
+     "building": "yes",
+     "building:levels": "3",
+     "building:material": "glass",
+     "description": "NVIDIA's headquarters. Built 2017.",
+     "height": "22",
+     "name": "NVIDIA Endeavor",
+     "operator": "NVIDIA",
+     "roof:colour": "white"
+    }
+   },
+   "footprint_note": "OSM outline is a truncated equilateral triangle (3 long sides ~160-161.5 m at bearings ~0/120/240 + 3 chamfered corners ~49-51 m). It is most likely the roof/soffit outline: 26,505 m2 = 285,294 ft2 vs Gensler/Architect 'floor plan 250,000 sq ft' per floor -> outline ~14% larger than the floor plate, consistent with the soffit overhang (ESTIMATED). Long west side backs onto San Tomas Aquino Creek; tapered east corner faces San Tomas Expressway (SOURCED metropolismag). The NE (park-facing) side is mapped with small kinks (291.8-306.3 deg) - may be faceted facade or trace noise.",
+   "equivalent_full_triangle_side_m": {
+    "value": 261.4,
+    "provenance": "ESTIMATED",
+    "note": "long side + 2*chamfer length (chamfer at 60deg corner cuts equal length from each side)"
+   },
+   "area_checks": {
+    "published_gross_ft2": {
+     "value": 500000,
+     "provenance": "SOURCED",
+     "source": "https://enclos.com/?p=1135 ; https://www.archpaper.com/?p=237451"
+    },
+    "published_floor_plate_ft2": {
+     "value": 250000,
+     "provenance": "SOURCED",
+     "source": "https://gensler.com/projects/nvidia ; https://www.architectmagazine.com/?p=252301"
+    },
+    "osm_footprint_x2_storeys_ft2": 570588,
+    "ratio_floorplate_to_osm": 0.876
+   },
+   "storeys_above_grade": {
+    "value": 2,
+    "provenance": "SOURCED",
+    "source": "https://www.archpaper.com/?p=237451 ; https://metropolismag.com/projects/nvidia-new-tech-campus/ ; https://techcrunch.com/2018/05/29/this-is-the-first-look-at-nvidias-wild-new-750000-sq-ft-building/",
+    "note": "OSM tag building:levels=3 conflicts (likely counts a mezzanine/platform level); zoning limited to 2 storeys per Archpaper"
+   },
+   "storeys_below_grade": {
+    "value": 2,
+    "use": "parking, ~1,500 stalls",
+    "provenance": "SOURCED",
+    "source": "https://www.archpaper.com/?p=237451 ; https://enclos.com/?p=1135"
+   },
+   "height": {
+    "max_roof_m": {
+     "value": 21.95,
+     "ft": 72,
+     "provenance": "SOURCED",
+     "source": "https://enclos.com/?p=1135",
+     "note": "OSM height=22 agrees (probably copied)"
+    },
+    "alt_reported_m": {
+     "value": 15.24,
+     "ft": 50,
+     "provenance": "SOURCED",
+     "source": "https://www.archpaper.com/?p=237451",
+     "note": "'topped out at 50 feet' - probably the zoning/typical roof height; 72 ft likely the highest roof facet/peak"
+    },
+    "roof_eave_m": {
+     "value": 12.0,
+     "provenance": "ESTIMATED",
+     "note": "undulating roof; perimeter low point assumed ~40 ft, i.e. 72-ft peak minus a ~30-ft undulation similar to Voyager's sourced 30-ft range"
+    }
+   },
+   "floor_to_floor_m": {
+    "ground_to_L2": {
+     "value": 6.1,
+     "provenance": "ESTIMATED",
+     "note": "~20 ft, typical for large-plate tech office w/ raised floor; L2 is a partial 'platform' level - Architect mag: 'oversized platforms replace stairways as vertical connectors'"
+    },
+    "garage_levels": {
+     "value": 3.4,
+     "provenance": "ESTIMATED"
+    }
+   },
+   "roof": {
+    "type": "undulating faceted steel roof on equilateral-triangle grid, columns at triangle vertices, column-free spans",
+    "provenance": "SOURCED",
+    "source": "https://metropolismag.com/projects/nvidia-new-tech-campus/",
+    "triangle_module_edge": {
+     "value_ft": "70 or 72",
+     "value_m": [
+      21.34,
+      21.95
+     ],
+     "provenance": "SOURCED (ambiguous)",
+     "source": "https://metropolismag.com/projects/nvidia-new-tech-campus/",
+     "note": "Metropolis: '70-foot spans in one building and 72-foot spans in the other'; AISC (via search snippet) gives Voyager grid 70 ft => Endeavor most likely 72 ft (ESTIMATED)"
+    },
+    "skylights": {
+     "value": 245,
+     "shape": "triangular, small, set in roof facets",
+     "provenance": "SOURCED",
+     "source": "https://www.archpaper.com/?p=237451"
+    },
+    "colour": {
+     "value": "white",
+     "provenance": "OSM tag roof:colour"
+    }
+   },
+   "facade": {
+    "type": "sloped glazed unitized curtainwall (12 ft wide x 4 ft tall cassette panels, double glazed) + AESS wind girts; large soffit panels under the overhanging roof",
+    "sloped_curtainwall_ft2": 57000,
+    "soffit_ft2": 48000,
+    "facade_total_ft2": 123000,
+    "provenance": "SOURCED",
+    "source": "https://enclos.com/?p=1135",
+    "slope_angle_deg": {
+     "value": null,
+     "estimate": 15,
+     "provenance": "ESTIMATED",
+     "note": "No published angle found. Photos show glass leaning outward at the top under the soffit; ~10-20 deg from vertical is a plausible game value"
+    }
+   },
+   "entrances": [
+    {
+     "kind": "parking (garage) entrance",
+     "xy_m": [
+      -58.63,
+      -34.79
+     ],
+     "location": "north chamfer, on the facade",
+     "provenance": "MEASURED (OSM node 9589382053 amenity=parking_entrance)"
+    },
+    {
+     "kind": "pedestrian bridge (level 1/elevated) from east corner over San Tomas Expressway to older NVIDIA buildings",
+     "polyline_m": [
+      [
+       91.95,
+       -93.6
+      ],
+      [
+       120.2,
+       -110.19
+      ],
+      [
+       166.57,
+       -103.35
+      ]
+     ],
+     "provenance": "MEASURED (OSM ways 1218717176, 1043666877, bridge=yes layer=1)"
+    },
+    {
+     "kind": "covered service/vehicle access at east corner",
+     "polyline_m": [
+      [
+       108.79,
+       -107.38
+      ],
+      [
+       108.77,
+       -101.58
+      ]
+     ],
+     "provenance": "MEASURED (OSM way 1217694803 covered=yes)"
+    },
+    {
+     "kind": "probable park-side pedestrian entrance (north/NE face)",
+     "xy_m": [
+      21.0,
+      -45.8
+     ],
+     "provenance": "ESTIMATED (end of OSM footway 1160555302 that runs from Voyager entrance node across the park to Endeavor's NE face)"
+    }
+   ],
+   "interior_public_facts": {
+    "note": "Archpaper: 'multifunctional lab spaces orbit the opaque core' on the ground floor; dining hall (800 seats per Enclos), 30,000 ft2 executive briefing center, 200+ conference rooms. VentureBeat: busy/noisy core, quiet perimeter. No public source places a data center/server room in Endeavor.",
+    "sources": [
+     "https://www.archpaper.com/?p=237451",
+     "https://enclos.com/?p=1135",
+     "https://venturebeat.com/ai/nvidia-became-a-1-trillion-company-thanks-to-ai-look-inside-their-lavish-star-trek-inspired-hq-the-ai-beat"
+    ]
+   }
+  },
+  "voyager": {
+   "name": "NVIDIA Voyager (Phase II)",
+   "address": "2888 San Tomas Expressway (OSM addr)",
+   "completed": {
+    "value": 2022,
+    "provenance": "SOURCED",
+    "source": "https://fortune.com/2025/08/19/nvidia-hq-triangles-symbolism-history-graphics/"
+   },
+   "footprint": {
+    "osm_id": "way1053138344",
+    "provenance": "MEASURED (OSM geometry, projected)",
+    "polygon_ccw_m": [
+     [
+      83.59,
+      60.82
+     ],
+     [
+      83.51,
+      103.96
+     ],
+     [
+      83.35,
+      146.15
+     ],
+     [
+      -27.52,
+      210.37
+     ],
+     [
+      -55.29,
+      194.46
+     ],
+     [
+      -63.37,
+      189.84
+     ],
+     [
+      -82.6,
+      178.88
+     ],
+     [
+      -84.02,
+      49.71
+     ],
+     [
+      -49.71,
+      30.38
+     ],
+     [
+      -8.77,
+      7.24
+     ]
+    ],
+    "area_m2": 25384.0,
+    "area_ft2": 273231,
+    "area_centroid_m": [
+     -5.66,
+     107.82
+    ],
+    "sides": [
+     {
+      "from": 0,
+      "to": 1,
+      "length_m": 43.14,
+      "bearing_deg": 359.9,
+      "outward_normal_bearing_deg": 89.9
+     },
+     {
+      "from": 1,
+      "to": 2,
+      "length_m": 42.19,
+      "bearing_deg": 359.8,
+      "outward_normal_bearing_deg": 89.8
+     },
+     {
+      "from": 2,
+      "to": 3,
+      "length_m": 128.14,
+      "bearing_deg": 300.1,
+      "outward_normal_bearing_deg": 30.1
+     },
+     {
+      "from": 3,
+      "to": 4,
+      "length_m": 32.01,
+      "bearing_deg": 240.2,
+      "outward_normal_bearing_deg": 330.2
+     },
+     {
+      "from": 4,
+      "to": 5,
+      "length_m": 9.3,
+      "bearing_deg": 240.3,
+      "outward_normal_bearing_deg": 330.3
+     },
+     {
+      "from": 5,
+      "to": 6,
+      "length_m": 22.14,
+      "bearing_deg": 240.3,
+      "outward_normal_bearing_deg": 330.3
+     },
+     {
+      "from": 6,
+      "to": 7,
+      "length_m": 129.17,
+      "bearing_deg": 180.6,
+      "outward_normal_bearing_deg": 270.6
+     },
+     {
+      "from": 7,
+      "to": 8,
+      "length_m": 39.38,
+      "bearing_deg": 119.4,
+      "outward_normal_bearing_deg": 209.4
+     },
+     {
+      "from": 8,
+      "to": 9,
+      "length_m": 47.03,
+      "bearing_deg": 119.5,
+      "outward_normal_bearing_deg": 209.5
+     },
+     {
+      "from": 9,
+      "to": 0,
+      "length_m": 106.78,
+      "bearing_deg": 59.9,
+      "outward_normal_bearing_deg": 149.9
+     }
+    ],
+    "merged_sides": [
+     {
+      "bearing_deg": 359.8,
+      "length_m": 85.3,
+      "length_ft": 280
+     },
+     {
+      "bearing_deg": 300.1,
+      "length_m": 128.1,
+      "length_ft": 420
+     },
+     {
+      "bearing_deg": 240.2,
+      "length_m": 63.4,
+      "length_ft": 208
+     },
+     {
+      "bearing_deg": 180.6,
+      "length_m": 129.2,
+      "length_ft": 424
+     },
+     {
+      "bearing_deg": 119.4,
+      "length_m": 86.4,
+      "length_ft": 283
+     },
+     {
+      "bearing_deg": 59.9,
+      "length_m": 106.8,
+      "length_ft": 350
+     }
+    ],
+    "osm_tags": {
+     "addr:city": "Santa Clara",
+     "addr:housenumber": "2888",
+     "addr:postcode": "95051",
+     "addr:state": "CA",
+     "addr:street": "San Tomas Expressway",
+     "building": "office",
+     "building:material": "glass",
+     "name": "NVIDIA Voyager",
+     "roof:colour": "white"
+    }
+   },
+   "roof_outline": {
+    "osm_id": "way788287633",
+    "provenance": "MEASURED (OSM geometry, projected)",
+    "polygon_ccw_m": [
+     [
+      32.41,
+      20.82
+     ],
+     [
+      50.98,
+      31.6
+     ],
+     [
+      89.72,
+      57.33
+     ],
+     [
+      87.77,
+      81.96
+     ],
+     [
+      87.92,
+      103.99
+     ],
+     [
+      90.82,
+      150.8
+     ],
+     [
+      68.79,
+      163.24
+     ],
+     [
+      48.73,
+      172.05
+     ],
+     [
+      -6.71,
+      203.72
+     ],
+     [
+      -27.82,
+      218.76
+     ],
+     [
+      -66.83,
+      196.07
+     ],
+     [
+      -90.15,
+      182.56
+     ],
+     [
+      -88.29,
+      157.19
+     ],
+     [
+      -87.94,
+      92.0
+     ],
+     [
+      -90.56,
+      70.52
+     ],
+     [
+      -90.95,
+      45.72
+     ],
+     [
+      -48.76,
+      25.22
+     ],
+     [
+      -29.97,
+      14.27
+     ],
+     [
+      -20.6,
+      8.13
+     ],
+     [
+      -8.99,
+      0.48
+     ]
+    ],
+    "area_m2": 29160.3,
+    "area_ft2": 313878,
+    "area_centroid_m": [
+     -5.42,
+     107.79
+    ],
+    "sides": [
+     {
+      "from": 0,
+      "to": 1,
+      "length_m": 21.47,
+      "bearing_deg": 59.9,
+      "outward_normal_bearing_deg": 149.9
+     },
+     {
+      "from": 1,
+      "to": 2,
+      "length_m": 46.51,
+      "bearing_deg": 56.4,
+      "outward_normal_bearing_deg": 146.4
+     },
+     {
+      "from": 2,
+      "to": 3,
+      "length_m": 24.72,
+      "bearing_deg": 355.5,
+      "outward_normal_bearing_deg": 85.5
+     },
+     {
+      "from": 3,
+      "to": 4,
+      "length_m": 22.03,
+      "bearing_deg": 0.4,
+      "outward_normal_bearing_deg": 90.4
+     },
+     {
+      "from": 4,
+      "to": 5,
+      "length_m": 46.89,
+      "bearing_deg": 3.5,
+      "outward_normal_bearing_deg": 93.5
+     },
+     {
+      "from": 5,
+      "to": 6,
+      "length_m": 25.3,
+      "bearing_deg": 299.5,
+      "outward_normal_bearing_deg": 29.5
+     },
+     {
+      "from": 6,
+      "to": 7,
+      "length_m": 21.91,
+      "bearing_deg": 293.7,
+      "outward_normal_bearing_deg": 23.7
+     },
+     {
+      "from": 7,
+      "to": 8,
+      "length_m": 63.85,
+      "bearing_deg": 299.7,
+      "outward_normal_bearing_deg": 29.7
+     },
+     {
+      "from": 8,
+      "to": 9,
+      "length_m": 25.92,
+      "bearing_deg": 305.5,
+      "outward_normal_bearing_deg": 35.5
+     },
+     {
+      "from": 9,
+      "to": 10,
+      "length_m": 45.14,
+      "bearing_deg": 239.8,
+      "outward_normal_bearing_deg": 329.8
+     },
+     {
+      "from": 10,
+      "to": 11,
+      "length_m": 26.94,
+      "bearing_deg": 239.9,
+      "outward_normal_bearing_deg": 329.9
+     },
+     {
+      "from": 11,
+      "to": 12,
+      "length_m": 25.44,
+      "bearing_deg": 175.8,
+      "outward_normal_bearing_deg": 265.8
+     },
+     {
+      "from": 12,
+      "to": 13,
+      "length_m": 65.19,
+      "bearing_deg": 179.7,
+      "outward_normal_bearing_deg": 269.7
+     },
+     {
+      "from": 13,
+      "to": 14,
+      "length_m": 21.63,
+      "bearing_deg": 187.0,
+      "outward_normal_bearing_deg": 277.0
+     },
+     {
+      "from": 14,
+      "to": 15,
+      "length_m": 24.81,
+      "bearing_deg": 180.9,
+      "outward_normal_bearing_deg": 270.9
+     },
+     {
+      "from": 15,
+      "to": 16,
+      "length_m": 46.91,
+      "bearing_deg": 115.9,
+      "outward_normal_bearing_deg": 205.9
+     },
+     {
+      "from": 16,
+      "to": 17,
+      "length_m": 21.74,
+      "bearing_deg": 120.2,
+      "outward_normal_bearing_deg": 210.2
+     },
+     {
+      "from": 17,
+      "to": 18,
+      "length_m": 11.21,
+      "bearing_deg": 123.3,
+      "outward_normal_bearing_deg": 213.3
+     },
+     {
+      "from": 18,
+      "to": 19,
+      "length_m": 13.9,
+      "bearing_deg": 123.4,
+      "outward_normal_bearing_deg": 213.4
+     },
+     {
+      "from": 19,
+      "to": 0,
+      "length_m": 46.13,
+      "bearing_deg": 63.8,
+      "outward_normal_bearing_deg": 153.8
+     }
+    ],
+    "merged_sides": [
+     {
+      "bearing_deg": 57.5,
+      "length_m": 68.0,
+      "length_ft": 223
+     },
+     {
+      "bearing_deg": 355.5,
+      "length_m": 24.7,
+      "length_ft": 81
+     },
+     {
+      "bearing_deg": 2.5,
+      "length_m": 68.9,
+      "length_ft": 226
+     },
+     {
+      "bearing_deg": 299.5,
+      "length_m": 25.3,
+      "length_ft": 83
+     },
+     {
+      "bearing_deg": 293.7,
+      "length_m": 21.9,
+      "length_ft": 72
+     },
+     {
+      "bearing_deg": 299.7,
+      "length_m": 63.8,
+      "length_ft": 209
+     },
+     {
+      "bearing_deg": 305.5,
+      "length_m": 25.9,
+      "length_ft": 85
+     },
+     {
+      "bearing_deg": 239.9,
+      "length_m": 72.1,
+      "length_ft": 236
+     },
+     {
+      "bearing_deg": 178.6,
+      "length_m": 90.6,
+      "length_ft": 297
+     },
+     {
+      "bearing_deg": 187.0,
+      "length_m": 21.6,
+      "length_ft": 71
+     },
+     {
+      "bearing_deg": 180.9,
+      "length_m": 24.8,
+      "length_ft": 81
+     },
+     {
+      "bearing_deg": 115.9,
+      "length_m": 46.9,
+      "length_ft": 154
+     },
+     {
+      "bearing_deg": 121.9,
+      "length_m": 46.8,
+      "length_ft": 154
+     },
+     {
+      "bearing_deg": 63.8,
+      "length_m": 46.1,
+      "length_ft": 151
+     }
+    ],
+    "osm_tags": {
+     "building:part": "roof",
+     "layer": "1"
+    }
+   },
+   "footprint_note": "OSM building way = enclosure; separate building:part=roof way 788287633 is the larger overhanging roof (29,160 m2), extending ~4-15 m beyond walls. Plan is an irregular hexagon / truncated triangle: long sides W 129 m, NE 128 m, SE 107 m; short sides E 85 m, SW 86 m, NW 63 m.",
+   "area_checks": {
+    "published_gross_ft2": {
+     "value": 750000,
+     "provenance": "SOURCED",
+     "source": "https://enclos.com/project/nvidia-voyager/ ; https://www.imegcorp.com/?p=11982"
+    },
+    "published_above_grade_office_ft2": {
+     "value": 525000,
+     "provenance": "SOURCED",
+     "source": "https://www.devcon-const.com/projects-home/endeavor-campus",
+     "note": "page URL says 'endeavor-campus' but content (260 skylights, 90 ft atrium, 3 levels, 220,000 ft2 terrazzo) matches IMEG's Voyager description"
+    },
+    "published_garage_ft2": {
+     "value": 540000,
+     "levels": 2,
+     "provenance": "SOURCED",
+     "source": "https://www.devcon-const.com/projects-home/endeavor-campus"
+    },
+    "osm_footprint_ft2": 273231,
+    "garage_per_level_ft2": 270000,
+    "note": "garage per level (270k ft2) ~= OSM footprint (273k ft2) -> garage under the whole building; 525k above-grade over 273k footprint = ~1.9 full-plate equivalents, consistent with a ground plate + partial upper levels/mezzanines stepping up the 'mountain' (ESTIMATED)"
+   },
+   "storeys_above_grade": {
+    "value": 3,
+    "plus": "mezzanines",
+    "provenance": "SOURCED",
+    "source": "https://www.imegcorp.com/?p=11982 ; https://metropolismag.com/projects/nvidia-new-tech-campus/",
+    "conflicts": "Enclos says '4-story' (likely counts mezzanine or garage); TechCrunch 2018 (pre-construction) said 2 storeys"
+   },
+   "storeys_below_grade": {
+    "value": 2,
+    "use": "parking",
+    "provenance": "SOURCED",
+    "source": "https://www.imegcorp.com/?p=11982"
+   },
+   "height": {
+    "max_roof_m": {
+     "value": 20.73,
+     "ft": 68,
+     "provenance": "SOURCED",
+     "source": "https://enclos.com/project/nvidia-voyager/"
+    },
+    "roof_undulation_m": {
+     "value": 9.14,
+     "ft": 30,
+     "provenance": "SOURCED (secondary: AISC IDEAS2 page text via search snippet; page now 404; corroborated by TABPI snippet)",
+     "source": "https://www.aisc.org/awards-and-competitions/ideas2-awards/ideas2-awards-archives/nvidia-phase-ii---voyager/"
+    },
+    "roof_low_m": {
+     "value": 11.58,
+     "ft": 38,
+     "provenance": "ESTIMATED",
+     "note": "68 ft max minus 30 ft undulation"
+    },
+    "max_column_height_m": {
+     "value": 18.29,
+     "ft": 60,
+     "provenance": "SOURCED (secondary, AISC via search snippet)"
+    }
+   },
+   "floor_to_floor_m": {
+    "typical": {
+     "value": 5.2,
+     "provenance": "ESTIMATED",
+     "note": "~17 ft; 3 levels + mezzanines under a roof whose perimeter is ~38 ft and peak ~68 ft"
+    },
+    "garage_levels": {
+     "value": 3.4,
+     "provenance": "ESTIMATED"
+    },
+    "garage_grid_ft": {
+     "value": 62,
+     "provenance": "SOURCED (secondary, AISC via search snippet): 62-ft rectangular garage grid"
+    }
+   },
+   "roof": {
+    "type": "vaulted, faceted steel-truss roof on equilateral-triangle grid covering the whole building; floats on columns (reverse base isolation)",
+    "provenance": "SOURCED",
+    "source": "https://www.imegcorp.com/?p=11982 ; https://metropolismag.com/projects/nvidia-new-tech-campus/",
+    "triangle_module_edge": {
+     "value_ft": "70 (AISC snippet) / 72 (Metropolis ambiguous)",
+     "value_m": [
+      21.34,
+      21.95
+     ],
+     "provenance": "SOURCED (ambiguous)"
+    },
+    "skylights": {
+     "value": 260,
+     "provenance": "SOURCED",
+     "source": "https://www.imegcorp.com/?p=11982",
+     "note": "245 (Endeavor) + 260 = 505 vs Fortune's campus-wide 511"
+    },
+    "central_atrium_span_ft": {
+     "value": 90,
+     "provenance": "SOURCED",
+     "source": "https://www.imegcorp.com/?p=11982"
+    },
+    "colour": {
+     "value": "white",
+     "provenance": "OSM tag roof:colour"
+    }
+   },
+   "facade": {
+    "type": "sloped glass curtain wall, faceted; 14 ft x 4 ft glass cassette panels; main entrance 7 ft wide x 13 ft tall vertical cassettes; tallest glass facade on SE side",
+    "facade_ft2": 170000,
+    "provenance": "SOURCED",
+    "source": "https://enclos.com/project/nvidia-voyager/ ; https://metropolismag.com/projects/nvidia-new-tech-campus/",
+    "slope_angle_deg": {
+     "value": null,
+     "estimate": 15,
+     "provenance": "ESTIMATED"
+    }
+   },
+   "mountain": {
+    "description": "terraced, stepped interior volume at the centre of Voyager; communal 'basecamp' at level 1, ascending levels of (windowless, noisy) labs and flexible spaces, bar 'Shannon's' at the summit; back side acts as amphitheatre",
+    "position_xy_m": [
+     -5.66,
+     107.82
+    ],
+    "position_provenance": "ESTIMATED (Metropolis: 'at the center of Voyager' -> footprint area centroid)",
+    "footprint_radius_m": {
+     "value": 40,
+     "provenance": "ESTIMATED"
+    },
+    "provenance": "SOURCED",
+    "source": "https://metropolismag.com/projects/nvidia-new-tech-campus/ ; https://venturebeat.com/ai/nvidia-became-a-1-trillion-company-thanks-to-ai-look-inside-their-lavish-star-trek-inspired-hq-the-ai-beat"
+   },
+   "entrances": [
+    {
+     "kind": "main pedestrian entrance (south corner, under/adjacent to trellis; SE-facing side)",
+     "xy_m": [
+      -20.6,
+      8.13
+     ],
+     "provenance": "MEASURED (OSM node 10793679789 entrance=yes) + SOURCED (Metropolis: main entrance on SE side under trellis)"
+    },
+    {
+     "kind": "parking entrance",
+     "xy_m": [
+      -49.71,
+      30.38
+     ],
+     "location": "SW face",
+     "provenance": "MEASURED (OSM node 9678246977)"
+    },
+    {
+     "kind": "parking entrance",
+     "xy_m": [
+      -55.29,
+      194.46
+     ],
+     "location": "NW (north) chamfer",
+     "provenance": "MEASURED (OSM node 9678246979)"
+    },
+    {
+     "kind": "parking entrance",
+     "xy_m": [
+      83.51,
+      103.96
+     ],
+     "location": "E face",
+     "provenance": "MEASURED (OSM node 10795261741)"
+    },
+    {
+     "kind": "level-2 walkways/stairs connecting Voyager and Endeavor",
+     "provenance": "SOURCED (designer portfolio, low authority)",
+     "source": "https://vasudharathi.squarespace.com/nvidia",
+     "geometry": null
+    }
+   ],
+   "perimeter_drive": {
+    "polyline_m": [
+     [
+      -96.9,
+      13.7
+     ],
+     [
+      -95.9,
+      189.0
+     ],
+     [
+      -95.1,
+      192.5
+     ],
+     [
+      -93.0,
+      196.3
+     ],
+     [
+      -89.5,
+      199.6
+     ],
+     [
+      -65.5,
+      212.4
+     ],
+     [
+      -56.7,
+      216.2
+     ],
+     [
+      -48.3,
+      218.0
+     ],
+     [
+      -32.9,
+      219.9
+     ],
+     [
+      -24.6,
+      219.0
+     ],
+     [
+      -16.9,
+      216.1
+     ],
+     [
+      -11.1,
+      213.8
+     ],
+     [
+      85.0,
+      158.7
+     ],
+     [
+      92.0,
+      152.2
+     ],
+     [
+      90.7,
+      104.0
+     ],
+     [
+      91.8,
+      56.4
+     ],
+     [
+      90.6,
+      47.8
+     ],
+     [
+      86.0,
+      37.3
+     ],
+     [
+      81.6,
+      30.8
+     ],
+     [
+      78.0,
+      23.1
+     ],
+     [
+      80.7,
+      3.2
+     ]
+    ],
+    "provenance": "MEASURED (OSM way 850362416, service road ringing W/N/E sides of Voyager)"
+   },
+   "interior_public_facts": {
+    "labs": "Large windowless labs occupy the centre of the mountain (WSJ tour transcript; VentureBeat: 'many noisy, whirring labs in the center, called The Mountain'; a windowless chip-test lab)",
+    "data_center": "No public source locates a data center/server hall in Endeavor or Voyager; NVIDIA's supercomputers are not described as on-site in these buildings. Nearby third-party data centers: Csquare SFO1 (west, across creek) and CoreSite SV9 (north).",
+    "sources": [
+     "https://venturebeat.com/ai/nvidia-became-a-1-trillion-company-thanks-to-ai-look-inside-their-lavish-star-trek-inspired-hq-the-ai-beat",
+     "https://lilys.ai/notes/zh/nvidia-20251111/nvidia-hq-office-tour-wsj"
+    ]
+   }
+  }
+ },
+ "trellis_canopy": {
+  "name": "Voyager park trellis (PV canopy)",
+  "osm_id": "way1041619428",
+  "osm_tags": {
+   "building": "roof",
+   "layer": "1"
+  },
+  "identification": {
+   "provenance": "ESTIMATED (high confidence)",
+   "reasoning": "OSM building=roof layer=1 polygon in the park between the buildings, adjacent to Voyager's SE-facing side; its width perpendicular to the long sides is 73.7 m = 242 ft, matching the published 240-ft canopy"
+  },
+  "polygon_ccw_m": [
+   [
+    59.67,
+    28.85
+   ],
+   [
+    4.28,
+    -2.7
+   ],
+   [
+    4.06,
+    -24.94
+   ],
+   [
+    58.98,
+    -55.58
+   ],
+   [
+    78.13,
+    -45.14
+   ],
+   [
+    77.66,
+    18.72
+   ]
+  ],
+  "area_m2": 4318.1,
+  "area_centroid_m": [
+   47.02,
+   -13.59
+  ],
+  "sides": [
+   {
+    "from": 0,
+    "to": 1,
+    "length_m": 63.74,
+    "bearing_deg": 240.3,
+    "outward_normal_bearing_deg": 330.3
+   },
+   {
+    "from": 1,
+    "to": 2,
+    "length_m": 22.24,
+    "bearing_deg": 180.6,
+    "outward_normal_bearing_deg": 270.6
+   },
+   {
+    "from": 2,
+    "to": 3,
+    "length_m": 62.89,
+    "bearing_deg": 119.2,
+    "outward_normal_bearing_deg": 209.2
+   },
+   {
+    "from": 3,
+    "to": 4,
+    "length_m": 21.81,
+    "bearing_deg": 61.4,
+    "outward_normal_bearing_deg": 151.4
+   },
+   {
+    "from": 4,
+    "to": 5,
+    "length_m": 63.86,
+    "bearing_deg": 359.6,
+    "outward_normal_bearing_deg": 89.6
+   },
+   {
+    "from": 5,
+    "to": 0,
+    "length_m": 20.64,
+    "bearing_deg": 299.4,
+    "outward_normal_bearing_deg": 29.4
+   }
+  ],
+  "merged_sides": [
+   {
+    "bearing_deg": 240.3,
+    "length_m": 63.7,
+    "length_ft": 209
+   },
+   {
+    "bearing_deg": 180.6,
+    "length_m": 22.2,
+    "length_ft": 73
+   },
+   {
+    "bearing_deg": 119.2,
+    "length_m": 62.9,
+    "length_ft": 206
+   },
+   {
+    "bearing_deg": 61.4,
+    "length_m": 21.8,
+    "length_ft": 72
+   },
+   {
+    "bearing_deg": 359.6,
+    "length_m": 63.9,
+    "length_ft": 210
+   },
+   {
+    "bearing_deg": 299.4,
+    "length_m": 20.6,
+    "length_ft": 68
+   }
+  ],
+  "shape": "truncated equilateral triangle (hexagon with alternating ~63.5 m and ~21.5 m sides; short sides ~ one 70-72 ft roof module). Long sides at bearings 240/120/0 -> faces parallel to Voyager's SE side (bearing 240) and Endeavor's NE side (bearing 120)",
+  "width_m": {
+   "value": 73.7,
+   "provenance": "MEASURED",
+   "note": "perpendicular extent across long sides"
+  },
+  "max_extent_m": {
+   "value": 85.6,
+   "provenance": "MEASURED"
+  },
+  "published_width_ft": {
+   "value": 240,
+   "provenance": "SOURCED",
+   "source": "https://metropolismag.com/projects/nvidia-new-tech-campus/"
+  },
+  "height_m": {
+   "value": 21.34,
+   "ft": 70,
+   "provenance": "SOURCED",
+   "source": "https://metropolismag.com/projects/nvidia-new-tech-campus/"
+  },
+  "clearance_to_voyager_m": 15.1,
+  "clearance_to_endeavor_NE_face_m": 17.0,
+  "columns": {
+   "count": {
+    "value": 3,
+    "provenance": "SOURCED (low authority: designer portfolio)",
+    "source": "https://vasudharathi.squarespace.com/nvidia"
+   },
+   "positions_xy_m": null,
+   "estimated_positions_xy_m": [
+    [
+     67.02,
+     -13.59
+    ],
+    [
+     37.02,
+     -30.91
+    ],
+    [
+     37.02,
+     3.73
+    ]
+   ],
+   "estimated_provenance": "ESTIMATED (low confidence): 3-fold symmetric placement 20 m from the canopy area centroid toward the three truncated corners (bearings 90/210/330 from centroid); chosen by symmetry only, not observed"
+  },
+  "cladding": "photovoltaic panels (Gensler: 390 kW campus PV array)",
+  "sources": [
+   "https://enclos.com/project/nvidia-voyager/",
+   "https://gensler.com/projects/nvidia"
+  ],
+  "tree_houses": {
+   "count": 2,
+   "diameter_ft": 40,
+   "diameter_m": 12.19,
+   "shape": "round pods floating above ground beneath the trellis, ~100 people total",
+   "provenance": "SOURCED",
+   "source": "https://metropolismag.com/projects/nvidia-new-tech-campus/ ; https://vasudharathi.squarespace.com/nvidia",
+   "positions": "unknown"
+  }
+ },
+ "site_relationships": {
+  "gap_voyager_south_corner_to_endeavor_NE_face_line_m": 38.4,
+  "endeavor_centroid_m": [
+   -3.53,
+   -126.6
+  ],
+  "voyager_centroid_m": [
+   -5.66,
+   107.82
+  ],
+  "provenance": "MEASURED"
+ },
+ "context": {
+  "park_between_buildings": {
+   "polygon_ccw_m": [
+    [
+     -84.02,
+     49.71
+    ],
+    [
+     -84.0,
+     -46.1
+    ],
+    [
+     -78.14,
+     -46.1
+    ],
+    [
+     -58.63,
+     -34.79
+    ],
+    [
+     -35.85,
+     -21.51
+    ],
+    [
+     5.58,
+     -43.98
+    ],
+    [
+     25.79,
+     -52.07
+    ],
+    [
+     44.8,
+     -63.49
+    ],
+    [
+     64.45,
+     -77.91
+    ],
+    [
+     91.39,
+     -94.59
+    ],
+    [
+     102.42,
+     -101.46
+    ],
+    [
+     110.0,
+     -101.5
+    ],
+    [
+     103.0,
+     28.0
+    ],
+    [
+     96.0,
+     60.8
+    ],
+    [
+     83.59,
+     60.82
+    ],
+    [
+     -8.77,
+     7.24
+    ],
+    [
+     -49.71,
+     30.38
+    ]
+   ],
+   "area_m2": 16785.0,
+   "acres": 4.15,
+   "provenance": "ESTIMATED polygon (open ground bounded by Endeavor NE face, Voyager SW/S faces, site edge along San Tomas Expwy); published: 'A four-acre park connects the two buildings' (SOURCED https://fortune.com/2025/08/19/nvidia-hq-triangles-symbolism-history-graphics/). OSM maps only small grass islands here."
+  },
+  "nvidia_site_landuse": {
+   "polygon_ccw_m": [
+    [
+     121.33,
+     -228.54
+    ],
+    [
+     127.64,
+     -215.97
+    ],
+    [
+     103.37,
+     27.65
+    ],
+    [
+     94.35,
+     175.86
+    ],
+    [
+     90.56,
+     189.95
+    ],
+    [
+     81.6,
+     202.39
+    ],
+    [
+     59.04,
+     214.0
+    ],
+    [
+     19.0,
+     219.84
+    ],
+    [
+     -40.55,
+     224.02
+    ],
+    [
+     -55.69,
+     231.03
+    ],
+    [
+     -65.78,
+     241.93
+    ],
+    [
+     -78.26,
+     268.03
+    ],
+    [
+     -82.51,
+     273.36
+    ],
+    [
+     -89.05,
+     275.32
+    ],
+    [
+     -106.33,
+     276.07
+    ],
+    [
+     -105.82,
+     -222.97
+    ],
+    [
+     -100.84,
+     -234.1
+    ],
+    [
+     -105.11,
+     -233.7
+    ],
+    [
+     -108.92,
+     -235.34
+    ],
+    [
+     -107.6,
+     -241.87
+    ],
+    [
+     105.19,
+     -233.41
+    ]
+   ],
+   "area_m2": 99648.0,
+   "provenance": "MEASURED (OSM way 38207911 landuse=commercial name=Nvidia)"
+  },
+  "surface_parking_west_strip": {
+   "polygon_ccw_m": [
+    [
+     -87.73,
+     -48.46
+    ],
+    [
+     -92.08,
+     -48.46
+    ],
+    [
+     -92.58,
+     -47.77
+    ],
+    [
+     -92.57,
+     92.95
+    ],
+    [
+     -91.94,
+     93.51
+    ],
+    [
+     -88.07,
+     93.45
+    ],
+    [
+     -87.7,
+     185.85
+    ],
+    [
+     -92.11,
+     185.92
+    ],
+    [
+     -92.76,
+     186.21
+    ],
+    [
+     -92.7,
+     187.44
+    ],
+    [
+     -100.17,
+     187.52
+    ],
+    [
+     -104.89,
+     187.36
+    ],
+    [
+     -105.05,
+     -215.93
+    ],
+    [
+     -104.53,
+     -220.26
+    ],
+    [
+     -103.67,
+     -223.84
+    ],
+    [
+     -102.6,
+     -226.24
+    ],
+    [
+     -90.87,
+     -219.91
+    ],
+    [
+     -91.26,
+     -219.01
+    ],
+    [
+     -92.2,
+     -216.06
+    ],
+    [
+     -92.54,
+     -213.62
+    ],
+    [
+     -91.9,
+     -212.94
+    ],
+    [
+     -87.73,
+     -212.94
+    ]
+   ],
+   "provenance": "MEASURED (OSM way 1334866205) - narrow parking strip along west side, between buildings and creek"
+  },
+  "grass_islands": [
+   {
+    "osm_id": "way1160668679",
+    "polygon_ccw_m": [
+     [
+      -21.02,
+      0.91
+     ],
+     [
+      -24.21,
+      -1.7
+     ],
+     [
+      -25.94,
+      -5.13
+     ],
+     [
+      -26.02,
+      -9.44
+     ],
+     [
+      -24.46,
+      -13.04
+     ],
+     [
+      -19.54,
+      -14.35
+     ],
+     [
+      -14.3,
+      -15.33
+     ],
+     [
+      -12.5,
+      -17.03
+     ],
+     [
+      -11.02,
+      -20.71
+     ],
+     [
+      -9.22,
+      -27.89
+     ],
+     [
+      -7.17,
+      -31.47
+     ],
+     [
+      -3.0,
+      -32.37
+     ],
+     [
+      0.45,
+      -30.57
+     ],
+     [
+      2.33,
+      -27.07
+     ],
+     [
+      3.31,
+      -24.14
+     ],
+     [
+      2.98,
+      -15.48
+     ],
+     [
+      -0.86,
+      -10.92
+     ],
+     [
+      -1.27,
+      -5.29
+     ],
+     [
+      -0.29,
+      -2.92
+     ],
+     [
+      -1.27,
+      -0.64
+     ],
+     [
+      -3.0,
+      0.1
+     ],
+     [
+      -5.53,
+      -0.07
+     ],
+     [
+      -6.76,
+      -1.7
+     ],
+     [
+      -7.01,
+      -3.74
+     ],
+     [
+      -7.17,
+      -6.1
+     ],
+     [
+      -8.9,
+      -7.98
+     ],
+     [
+      -10.86,
+      -8.56
+     ],
+     [
+      -13.32,
+      -8.56
+     ],
+     [
+      -14.96,
+      -7.9
+     ],
+     [
+      -15.53,
+      -5.86
+     ],
+     [
+      -14.88,
+      -2.35
+     ],
+     [
+      -14.14,
+      -0.07
+     ],
+     [
+      -15.2,
+      1.08
+     ],
+     [
+      -17.83,
+      1.89
+     ]
+    ],
+    "provenance": "MEASURED"
+   },
+   {
+    "osm_id": "way1160684464",
+    "polygon_ccw_m": [
+     [
+      -35.53,
+      3.03
+     ],
+     [
+      -34.5,
+      4.59
+     ],
+     [
+      -34.07,
+      6.17
+     ],
+     [
+      -34.13,
+      7.8
+     ],
+     [
+      -34.69,
+      9.35
+     ],
+     [
+      -35.68,
+      10.66
+     ],
+     [
+      -37.02,
+      11.61
+     ],
+     [
+      -38.59,
+      12.12
+     ],
+     [
+      -40.24,
+      12.14
+     ],
+     [
+      -42.02,
+      11.57
+     ],
+     [
+      -43.51,
+      10.42
+     ],
+     [
+      -44.52,
+      8.85
+     ],
+     [
+      -44.93,
+      7.02
+     ],
+     [
+      -44.69,
+      5.16
+     ],
+     [
+      -43.83,
+      3.49
+     ],
+     [
+      -42.45,
+      2.21
+     ],
+     [
+      -40.72,
+      1.48
+     ],
+     [
+      -38.84,
+      1.38
+     ],
+     [
+      -37.05,
+      1.91
+     ]
+    ],
+    "provenance": "MEASURED"
+   },
+   {
+    "osm_id": "way1160685978",
+    "polygon_ccw_m": [
+     [
+      -66.66,
+      197.12
+     ],
+     [
+      -68.26,
+      199.81
+     ],
+     [
+      -69.53,
+      201.06
+     ],
+     [
+      -71.38,
+      202.24
+     ],
+     [
+      -73.52,
+      202.57
+     ],
+     [
+      -75.17,
+      202.57
+     ],
+     [
+      -76.97,
+      202.16
+     ],
+     [
+      -86.5,
+      196.79
+     ],
+     [
+      -88.35,
+      195.53
+     ],
+     [
+      -89.61,
+      194.24
+     ],
+     [
+      -90.92,
+      192.47
+     ],
+     [
+      -91.93,
+      190.37
+     ],
+     [
+      -92.14,
+      189.79
+     ],
+     [
+      -87.34,
+      188.44
+     ],
+     [
+      -86.28,
+      188.44
+     ],
+     [
+      -84.98,
+      188.99
+     ],
+     [
+      -69.53,
+      197.92
+     ],
+     [
+      -68.09,
+      197.88
+     ]
+    ],
+    "provenance": "MEASURED"
+   },
+   {
+    "osm_id": "way1160686125",
+    "polygon_ccw_m": [
+     [
+      -37.31,
+      213.68
+     ],
+     [
+      -40.44,
+      213.91
+     ],
+     [
+      -46.83,
+      213.68
+     ],
+     [
+      -49.86,
+      213.44
+     ],
+     [
+      -52.17,
+      212.67
+     ],
+     [
+      -53.86,
+      211.76
+     ],
+     [
+      -55.01,
+      210.23
+     ],
+     [
+      -55.78,
+      208.45
+     ],
+     [
+      -56.12,
+      206.88
+     ],
+     [
+      -56.12,
+      205.1
+     ],
+     [
+      -55.54,
+      203.09
+     ]
+    ],
+    "provenance": "MEASURED"
+   }
+  ],
+  "park_footpath": {
+   "polyline_m": [
+    [
+     -20.6,
+     8.1
+    ],
+    [
+     -21.8,
+     6.0
+    ],
+    [
+     -26.7,
+     -2.7
+    ],
+    [
+     -30.3,
+     -9.0
+    ],
+    [
+     -31.9,
+     -11.7
+    ],
+    [
+     -34.0,
+     -15.3
+    ],
+    [
+     -32.9,
+     -16.8
+    ],
+    [
+     -28.8,
+     -23.0
+    ],
+    [
+     -26.6,
+     -24.1
+    ],
+    [
+     10.4,
+     -43.7
+    ],
+    [
+     14.5,
+     -37.1
+    ],
+    [
+     18.6,
+     -40.2
+    ],
+    [
+     21.0,
+     -45.8
+    ]
+   ],
+   "provenance": "MEASURED (OSM way 1160555302)"
+  },
+  "garages": {
+   "note": "No above-ground garage on the Endeavor/Voyager site: both buildings sit on 2-level underground garages (SOURCED). Nearest multi-storey garage: NVIDIA garage across San Tomas Expwy (OSM way 37767325).",
+   "nvidia_multistorey_garage_east": {
+    "polygon_ccw_m": [
+     [
+      360.0,
+      -64.33
+     ],
+     [
+      410.26,
+      -63.94
+     ],
+     [
+      410.21,
+      -57.23
+     ],
+     [
+      417.48,
+      -57.18
+     ],
+     [
+      416.84,
+      27.71
+     ],
+     [
+      409.42,
+      27.66
+     ],
+     [
+      409.39,
+      32.95
+     ],
+     [
+      374.93,
+      32.69
+     ],
+     [
+      369.8,
+      32.66
+     ],
+     [
+      366.88,
+      32.64
+     ],
+     [
+      366.91,
+      27.2
+     ],
+     [
+      359.29,
+      27.14
+     ]
+    ],
+    "provenance": "MEASURED"
+   }
+  },
+  "roads_centerlines": {
+   "provenance": "MEASURED (OSM centerlines, clipped to 650 m; points beyond dropped)",
+   "lane_width_m_estimate": 3.6,
+   "by_name": {
+    "Condensa Street": [
+     {
+      "osm_id": "way8942035",
+      "highway": "residential",
+      "lanes": "2",
+      "oneway": null,
+      "bridge": null,
+      "polyline_m": [
+       [
+        -428.9,
+        247.3
+       ],
+       [
+        -412.0,
+        252.9
+       ],
+       [
+        -410.5,
+        253.1
+       ],
+       [
+        -408.5,
+        253.3
+       ],
+       [
+        -366.2,
+        257.9
+       ],
+       [
+        -346.4,
+        263.6
+       ],
+       [
+        -333.7,
+        266.6
+       ],
+       [
+        -312.2,
+        272.3
+       ],
+       [
+        -277.4,
+        274.4
+       ],
+       [
+        -273.5,
+        274.6
+       ],
+       [
+        -204.3,
+        273.1
+       ],
+       [
+        -179.2,
+        271.6
+       ],
+       [
+        -161.8,
+        264.4
+       ]
+      ]
+     },
+     {
+      "osm_id": "way72509805",
+      "highway": "service",
+      "lanes": null,
+      "oneway": null,
+      "bridge": null,
+      "polyline_m": [
+       [
+        -161.8,
+        264.4
+       ],
+       [
+        -144.1,
+        260.6
+       ]
+      ]
+     },
+     {
+      "osm_id": "way72509806",
+      "highway": "service",
+      "lanes": null,
+      "oneway": null,
+      "bridge": "yes",
+      "polyline_m": [
+       [
+        -141.7,
+        260.0
+       ],
+       [
+        -107.7,
+        260.1
+       ]
+      ]
+     },
+     {
+      "osm_id": "way1041619226",
+      "highway": "service",
+      "lanes": null,
+      "oneway": null,
+      "bridge": null,
+      "polyline_m": [
+       [
+        -144.1,
+        260.6
+       ],
+       [
+        -141.7,
+        260.0
+       ]
+      ]
+     }
+    ],
+    "Central Expressway": [
+     {
+      "osm_id": "way25866275",
+      "highway": "trunk",
+      "lanes": "3",
+      "oneway": "yes",
+      "bridge": null,
+      "polyline_m": [
+       [
+        150.6,
+        278.6
+       ],
+       [
+        220.7,
+        271.3
+       ],
+       [
+        256.2,
+        267.6
+       ]
+      ]
+     },
+     {
+      "osm_id": "way26296548",
+      "highway": "trunk",
+      "lanes": "3",
+      "oneway": "yes",
+      "bridge": "yes",
+      "polyline_m": [
+       [
+        150.7,
+        295.8
+       ],
+       [
+        92.8,
+        302.1
+       ]
+      ]
+     },
+     {
+      "osm_id": "way26296549",
+      "highway": "trunk",
+      "lanes": "2",
+      "oneway": "yes",
+      "bridge": null,
+      "polyline_m": [
+       [
+        -29.9,
+        311.2
+       ],
+       [
+        -49.8,
+        312.0
+       ],
+       [
+        -107.8,
+        314.3
+       ],
+       [
+        -112.5,
+        314.5
+       ]
+      ]
+     },
+     {
+      "osm_id": "way26296550",
+      "highway": "trunk",
+      "lanes": "3",
+      "oneway": "yes",
+      "bridge": "yes",
+      "polyline_m": [
+       [
+        92.9,
+        285.3
+       ],
+       [
+        150.6,
+        278.6
+       ]
+      ]
+     },
+     {
+      "osm_id": "way28485287",
+      "highway": "trunk",
+      "lanes": "2",
+      "oneway": "yes",
+      "bridge": "yes",
+      "polyline_m": [
+       [
+        -138.4,
+        290.6
+       ],
+       [
+        -116.3,
+        289.5
+       ]
+      ]
+     },
+     {
+      "osm_id": "way28485289",
+      "highway": "trunk",
+      "lanes": "2",
+      "oneway": "yes",
+      "bridge": null,
+      "polyline_m": [
+       [
+        -116.3,
+        289.5
+       ],
+       [
+        -108.2,
+        289.8
+       ],
+       [
+        -49.7,
+        292.2
+       ],
+       [
+        -29.5,
+        292.4
+       ]
+      ]
+     },
+     {
+      "osm_id": "way28485291",
+      "highway": "trunk",
+      "lanes": "2",
+      "oneway": "yes",
+      "bridge": "yes",
+      "polyline_m": [
+       [
+        -112.5,
+        314.5
+       ],
+       [
+        -140.0,
+        314.5
+       ]
+      ]
+     },
+     {
+      "osm_id": "way65538455",
+      "highway": "trunk",
+      "lanes": "3",
+      "oneway": "yes",
+      "bridge": null,
+      "polyline_m": [
+       [
+        496.7,
+        282.1
+       ],
+       [
+        436.2,
+        280.8
+       ],
+       [
+        380.4,
+        280.0
+       ]
+      ]
+     },
+     {
+      "osm_id": "way125016700",
+      "highway": "trunk",
+      "lanes": "3",
+      "oneway": "yes",
+      "bridge": null,
+      "polyline_m": [
+       [
+        305.9,
+        282.3
+       ],
+       [
+        283.6,
+        284.1
+       ],
+       [
+        255.5,
+        286.7
+       ],
+       [
+        203.0,
+        290.5
+       ]
+      ]
+     },
+     {
+      "osm_id": "way394185401",
+      "highway": "trunk",
+      "lanes": "2",
+      "oneway": "yes",
+      "bridge": null,
+      "polyline_m": [
+       [
+        -140.0,
+        314.5
+       ],
+       [
+        -240.4,
+        312.3
+       ],
+       [
+        -361.6,
+        310.3
+       ],
+       [
+        -550.0,
+        310.2
+       ]
+      ]
+     },
+     {
+      "osm_id": "way395327388",
+      "highway": "trunk",
+      "lanes": "2",
+      "oneway": "yes",
+      "bridge": null,
+      "polyline_m": [
+       [
+        329.2,
+        263.1
+       ],
+       [
+        370.0,
+        262.3
+       ],
+       [
+        394.9,
+        262.3
+       ]
+      ]
+     },
+     {
+      "osm_id": "way395327391",
+      "highway": "trunk",
+      "lanes": "3",
+      "oneway": "yes",
+      "bridge": null,
+      "polyline_m": [
+       [
+        -29.5,
+        292.4
+       ],
+       [
+        92.9,
+        285.3
+       ]
+      ]
+     },
+     {
+      "osm_id": "way395340498",
+      "highway": "trunk",
+      "lanes": "6",
+      "oneway": "yes",
+      "bridge": null,
+      "polyline_m": [
+       [
+        560.6,
+        265.5
+       ],
+       [
+        588.7,
+        266.3
+       ]
+      ]
+     },
+     {
+      "osm_id": "way395340511",
+      "highway": "trunk",
+      "lanes": "4",
+      "oneway": "yes",
+      "bridge": null,
+      "polyline_m": [
+       [
+        458.8,
+        262.7
+       ],
+       [
+        491.9,
+        263.5
+       ]
+      ]
+     },
+     {
+      "osm_id": "way395340523",
+      "highway": "trunk",
+      "lanes": "6",
+      "oneway": "yes",
+      "bridge": null,
+      "polyline_m": [
+       [
+        491.9,
+        263.5
+       ],
+       [
+        560.6,
+        265.5
+       ]
+      ]
+     },
+     {
+      "osm_id": "way395340534",
+      "highway": "trunk",
+      "lanes": "3",
+      "oneway": "yes",
+      "bridge": null,
+      "polyline_m": [
+       [
+        394.9,
+        262.3
+       ],
+       [
+        458.8,
+        262.7
+       ]
+      ]
+     },
+     {
+      "osm_id": "way395341614",
+      "highway": "trunk",
+      "lanes": "3",
+      "oneway": "yes",
+      "bridge": null,
+      "polyline_m": [
+       [
+        203.0,
+        290.5
+       ],
+       [
+        150.7,
+        295.8
+       ]
+      ]
+     },
+     {
+      "osm_id": "way395341617",
+      "highway": "trunk",
+      "lanes": "3",
+      "oneway": "yes",
+      "bridge": null,
+      "polyline_m": [
+       [
+        380.4,
+        280.0
+       ],
+       [
+        347.1,
+        280.7
+       ],
+       [
+        305.9,
+        282.3
+       ]
+      ]
+     },
+     {
+      "osm_id": "way395351622",
+      "highway": "trunk",
+      "lanes": "3",
+      "oneway": "yes",
+      "bridge": null,
+      "polyline_m": [
+       [
+        92.8,
+        302.1
+       ],
+       [
+        -29.9,
+        311.2
+       ]
+      ]
+     },
+     {
+      "osm_id": "way682887493",
+      "highway": "trunk",
+      "lanes": "2",
+      "oneway": "yes",
+      "bridge": null,
+      "polyline_m": [
+       [
+        -453.5,
+        289.8
+       ],
+       [
+        -428.9,
+        289.9
+       ],
+       [
+        -404.8,
+        290.0
+       ],
+       [
+        -138.4,
+        290.6
+       ]
+      ]
+     },
+     {
+      "osm_id": "way1028629893",
+      "highway": "trunk",
+      "lanes": "3",
+      "oneway": "yes",
+      "bridge": null,
+      "polyline_m": [
+       [
+        256.2,
+        267.6
+       ],
+       [
+        283.3,
+        265.8
+       ],
+       [
+        329.2,
+        263.1
+       ]
+      ]
+     }
+    ],
+    "Walsh Avenue": [
+     {
+      "osm_id": "way26296566",
+      "highway": "secondary",
+      "lanes": null,
+      "oneway": "yes",
+      "bridge": null,
+      "polyline_m": [
+       [
+        168.8,
+        -247.1
+       ],
+       [
+        146.8,
+        -247.5
+       ]
+      ]
+     },
+     {
+      "osm_id": "way28485282",
+      "highway": "secondary",
+      "lanes": null,
+      "oneway": "yes",
+      "bridge": null,
+      "polyline_m": [
+       [
+        -142.6,
+        -249.5
+       ],
+       [
+        -144.8,
+        -249.5
+       ]
+      ]
+     },
+     {
+      "osm_id": "way28485283",
+      "highway": "secondary",
+      "lanes": "2",
+      "oneway": "yes",
+      "bridge": "yes",
+      "polyline_m": [
+       [
+        -108.7,
+        -248.9
+       ],
+       [
+        -142.6,
+        -249.5
+       ]
+      ]
+     },
+     {
+      "osm_id": "way52639115",
+      "highway": "secondary",
+      "lanes": null,
+      "oneway": "yes",
+      "bridge": null,
+      "polyline_m": [
+       [
+        147.7,
+        -260.1
+       ],
+       [
+        169.6,
+        -259.5
+       ]
+      ]
+     },
+     {
+      "osm_id": "way52639116",
+      "highway": "secondary",
+      "lanes": "2",
+      "oneway": "yes",
+      "bridge": null,
+      "polyline_m": [
+       [
+        14.6,
+        -248.0
+       ],
+       [
+        0.6,
+        -248.2
+       ],
+       [
+        -32.4,
+        -248.8
+       ],
+       [
+        -51.5,
+        -249.1
+       ],
+       [
+        -83.8,
+        -249.6
+       ],
+       [
+        -89.6,
+        -249.4
+       ]
+      ]
+     },
+     {
+      "osm_id": "way95429958",
+      "highway": "secondary",
+      "lanes": "2",
+      "oneway": "yes",
+      "bridge": null,
+      "polyline_m": [
+       [
+        -162.0,
+        -255.7
+       ],
+       [
+        -152.1,
+        -260.2
+       ],
+       [
+        -142.8,
+        -260.6
+       ],
+       [
+        -141.2,
+        -260.6
+       ]
+      ]
+     },
+     {
+      "osm_id": "way95429959",
+      "highway": "secondary",
+      "lanes": "2",
+      "oneway": "yes",
+      "bridge": null,
+      "polyline_m": [
+       [
+        -90.1,
+        -259.9
+       ],
+       [
+        -86.5,
+        -260.0
+       ],
+       [
+        -32.2,
+        -259.6
+       ]
+      ]
+     },
+     {
+      "osm_id": "way95429962",
+      "highway": "secondary",
+      "lanes": "2",
+      "oneway": "yes",
+      "bridge": "yes",
+      "polyline_m": [
+       [
+        -141.2,
+        -260.6
+       ],
+       [
+        -136.2,
+        -260.5
+       ],
+       [
+        -108.9,
+        -260.2
+       ]
+      ]
+     },
+     {
+      "osm_id": "way416147799",
+      "highway": "secondary",
+      "lanes": "2",
+      "oneway": "yes",
+      "bridge": null,
+      "polyline_m": [
+       [
+        264.6,
+        -252.3
+       ],
+       [
+        240.3,
+        -246.5
+       ]
+      ]
+     },
+     {
+      "osm_id": "way416147800",
+      "highway": "secondary",
+      "lanes": null,
+      "oneway": "yes",
+      "bridge": null,
+      "polyline_m": [
+       [
+        92.3,
+        -260.6
+       ],
+       [
+        132.4,
+        -260.2
+       ],
+       [
+        134.3,
+        -260.2
+       ],
+       [
+        147.7,
+        -260.1
+       ]
+      ]
+     },
+     {
+      "osm_id": "way416147801",
+      "highway": "secondary",
+      "lanes": "3",
+      "oneway": "yes",
+      "bridge": null,
+      "polyline_m": [
+       [
+        197.9,
+        -246.8
+       ],
+       [
+        181.4,
+        -247.0
+       ],
+       [
+        179.9,
+        -247.0
+       ],
+       [
+        168.8,
+        -247.1
+       ]
+      ]
+     },
+     {
+      "osm_id": "way416147803",
+      "highway": "secondary",
+      "lanes": "2",
+      "oneway": "yes",
+      "bridge": null,
+      "polyline_m": [
+       [
+        15.3,
+        -259.3
+       ],
+       [
+        43.0,
+        -260.2
+       ],
+       [
+        61.0,
+        -260.8
+       ],
+       [
+        92.3,
+        -260.6
+       ]
+      ]
+     },
+     {
+      "osm_id": "way416152120",
+      "highway": "secondary",
+      "lanes": "3",
+      "oneway": "yes",
+      "bridge": null,
+      "polyline_m": [
+       [
+        -144.8,
+        -249.5
+       ],
+       [
+        -155.5,
+        -249.2
+       ],
+       [
+        -162.0,
+        -255.7
+       ]
+      ]
+     },
+     {
+      "osm_id": "way416152121",
+      "highway": "secondary",
+      "lanes": null,
+      "oneway": "yes",
+      "bridge": null,
+      "polyline_m": [
+       [
+        -32.2,
+        -259.6
+       ],
+       [
+        0.6,
+        -259.4
+       ],
+       [
+        15.3,
+        -259.3
+       ]
+      ]
+     },
+     {
+      "osm_id": "way416152122",
+      "highway": "secondary",
+      "lanes": null,
+      "oneway": "yes",
+      "bridge": null,
+      "polyline_m": [
+       [
+        63.8,
+        -248.4
+       ],
+       [
+        29.1,
+        -248.1
+       ],
+       [
+        14.6,
+        -248.0
+       ]
+      ]
+     },
+     {
+      "osm_id": "way416152123",
+      "highway": "secondary",
+      "lanes": "2",
+      "oneway": "yes",
+      "bridge": "yes",
+      "polyline_m": [
+       [
+        -108.9,
+        -260.2
+       ],
+       [
+        -90.1,
+        -259.9
+       ]
+      ]
+     },
+     {
+      "osm_id": "way417013156",
+      "highway": "secondary",
+      "lanes": "5",
+      "oneway": null,
+      "bridge": null,
+      "polyline_m": [
+       [
+        -178.8,
+        -253.2
+       ],
+       [
+        -190.7,
+        -251.1
+       ],
+       [
+        -198.1,
+        -249.1
+       ],
+       [
+        -210.3,
+        -245.7
+       ],
+       [
+        -234.8,
+        -239.0
+       ],
+       [
+        -252.5,
+        -232.0
+       ],
+       [
+        -271.6,
+        -224.5
+       ],
+       [
+        -275.1,
+        -223.1
+       ],
+       [
+        -293.8,
+        -212.9
+       ],
+       [
+        -317.1,
+        -200.1
+       ],
+       [
+        -341.5,
+        -186.8
+       ],
+       [
+        -350.9,
+        -181.6
+       ],
+       [
+        -358.4,
+        -177.5
+       ],
+       [
+        -376.6,
+        -167.6
+       ],
+       [
+        -427.6,
+        -139.7
+       ],
+       [
+        -444.5,
+        -130.4
+       ]
+      ]
+     },
+     {
+      "osm_id": "way417680679",
+      "highway": "secondary",
+      "lanes": "4",
+      "oneway": null,
+      "bridge": null,
+      "polyline_m": [
+       [
+        590.5,
+        -251.3
+       ],
+       [
+        572.9,
+        -251.5
+       ],
+       [
+        524.4,
+        -251.9
+       ],
+       [
+        479.1,
+        -250.7
+       ],
+       [
+        450.3,
+        -251.0
+       ],
+       [
+        429.1,
+        -251.2
+       ],
+       [
+        426.8,
+        -251.2
+       ],
+       [
+        335.1,
+        -251.8
+       ]
+      ]
+     },
+     {
+      "osm_id": "way580463643",
+      "highway": "secondary",
+      "lanes": null,
+      "oneway": "yes",
+      "bridge": "yes",
+      "polyline_m": [
+       [
+        -89.6,
+        -249.4
+       ],
+       [
+        -108.7,
+        -248.9
+       ]
+      ]
+     },
+     {
+      "osm_id": "way682921705",
+      "highway": "secondary",
+      "lanes": "2",
+      "oneway": "yes",
+      "bridge": null,
+      "polyline_m": [
+       [
+        146.8,
+        -247.5
+       ],
+       [
+        133.8,
+        -247.6
+       ],
+       [
+        63.8,
+        -248.4
+       ]
+      ]
+     },
+     {
+      "osm_id": "way682921707",
+      "highway": "secondary",
+      "lanes": "2",
+      "oneway": "yes",
+      "bridge": null,
+      "polyline_m": [
+       [
+        169.6,
+        -259.5
+       ],
+       [
+        180.6,
+        -259.4
+       ],
+       [
+        238.9,
+        -258.9
+       ],
+       [
+        246.5,
+        -257.0
+       ],
+       [
+        264.6,
+        -252.3
+       ]
+      ]
+     },
+     {
+      "osm_id": "way707103687",
+      "highway": "secondary",
+      "lanes": "4",
+      "oneway": null,
+      "bridge": null,
+      "polyline_m": [
+       [
+        335.1,
+        -251.8
+       ],
+       [
+        297.1,
+        -252.9
+       ],
+       [
+        285.9,
+        -252.7
+       ],
+       [
+        274.3,
+        -252.5
+       ],
+       [
+        264.6,
+        -252.3
+       ]
+      ]
+     },
+     {
+      "osm_id": "way1498697927",
+      "highway": "secondary",
+      "lanes": "3",
+      "oneway": "yes",
+      "bridge": null,
+      "polyline_m": [
+       [
+        240.3,
+        -246.5
+       ],
+       [
+        202.3,
+        -246.8
+       ],
+       [
+        197.9,
+        -246.8
+       ]
+      ]
+     },
+     {
+      "osm_id": "way1498697961",
+      "highway": "secondary",
+      "lanes": "5",
+      "oneway": null,
+      "bridge": null,
+      "polyline_m": [
+       [
+        -162.0,
+        -255.7
+       ],
+       [
+        -178.8,
+        -253.2
+       ]
+      ]
+     }
+    ],
+    "Owen Street": [
+     {
+      "osm_id": "way27145904",
+      "highway": "trunk",
+      "lanes": "2",
+      "oneway": "no",
+      "bridge": null,
+      "polyline_m": [
+       [
+        -86.9,
+        345.4
+       ],
+       [
+        -94.9,
+        373.8
+       ],
+       [
+        -96.4,
+        388.2
+       ],
+       [
+        -96.5,
+        410.6
+       ],
+       [
+        -96.5,
+        421.7
+       ],
+       [
+        -95.5,
+        449.9
+       ],
+       [
+        -94.6,
+        460.3
+       ],
+       [
+        -91.4,
+        467.3
+       ],
+       [
+        -90.4,
+        469.3
+       ],
+       [
+        -84.3,
+        474.4
+       ],
+       [
+        -77.7,
+        476.2
+       ],
+       [
+        -67.8,
+        477.0
+       ],
+       [
+        -21.0,
+        477.2
+       ],
+       [
+        -9.7,
+        477.4
+       ],
+       [
+        -1.1,
+        477.4
+       ],
+       [
+        38.1,
+        477.6
+       ],
+       [
+        47.8,
+        477.5
+       ],
+       [
+        48.9,
+        477.6
+       ],
+       [
+        62.5,
+        477.8
+       ],
+       [
+        79.9,
+        477.8
+       ]
+      ]
+     }
+    ],
+    "San Tomas Expressway": [
+     {
+      "osm_id": "way28596086",
+      "highway": "trunk",
+      "lanes": "4",
+      "oneway": "yes",
+      "bridge": null,
+      "polyline_m": [
+       [
+        162.8,
+        -174.8
+       ],
+       [
+        139.3,
+        21.7
+       ]
+      ]
+     },
+     {
+      "osm_id": "way125016744",
+      "highway": "trunk",
+      "lanes": "4",
+      "oneway": "yes",
+      "bridge": null,
+      "polyline_m": [
+       [
+        112.7,
+        513.6
+       ],
+       [
+        113.2,
+        419.2
+       ],
+       [
+        114.3,
+        335.9
+       ],
+       [
+        113.9,
+        270.0
+       ],
+       [
+        113.2,
+        117.6
+       ],
+       [
+        117.6,
+        46.1
+       ],
+       [
+        127.8,
+        -36.8
+       ],
+       [
+        139.3,
+        -150.4
+       ]
+      ]
+     },
+     {
+      "osm_id": "way125016745",
+      "highway": "trunk",
+      "lanes": "4",
+      "oneway": "yes",
+      "bridge": null,
+      "polyline_m": [
+       [
+        131.0,
+        264.1
+       ],
+       [
+        131.0,
+        277.3
+       ],
+       [
+        131.2,
+        335.1
+       ],
+       [
+        131.5,
+        356.0
+       ]
+      ]
+     },
+     {
+      "osm_id": "way125016747",
+      "highway": "trunk",
+      "lanes": "4",
+      "oneway": "yes",
+      "bridge": null,
+      "polyline_m": [
+       [
+        113.4,
+        603.6
+       ],
+       [
+        112.7,
+        513.6
+       ]
+      ]
+     },
+     {
+      "osm_id": "way395318361",
+      "highway": "trunk",
+      "lanes": "4",
+      "oneway": "yes",
+      "bridge": null,
+      "polyline_m": [
+       [
+        131.5,
+        356.0
+       ],
+       [
+        131.6,
+        410.2
+       ]
+      ]
+     },
+     {
+      "osm_id": "way395318365",
+      "highway": "trunk",
+      "lanes": "4",
+      "oneway": "yes",
+      "bridge": null,
+      "polyline_m": [
+       [
+        131.8,
+        453.5
+       ],
+       [
+        133.4,
+        511.2
+       ],
+       [
+        134.0,
+        578.3
+       ],
+       [
+        134.7,
+        592.2
+       ],
+       [
+        135.8,
+        605.3
+       ]
+      ]
+     },
+     {
+      "osm_id": "way416147790",
+      "highway": "trunk",
+      "lanes": "6",
+      "oneway": "yes",
+      "bridge": null,
+      "polyline_m": [
+       [
+        173.8,
+        -347.0
+       ],
+       [
+        170.1,
+        -269.2
+       ],
+       [
+        170.0,
+        -267.8
+       ],
+       [
+        169.6,
+        -259.5
+       ]
+      ]
+     },
+     {
+      "osm_id": "way416147791",
+      "highway": "trunk",
+      "lanes": "6",
+      "oneway": "yes",
+      "bridge": null,
+      "polyline_m": [
+       [
+        142.1,
+        -186.7
+       ],
+       [
+        146.0,
+        -236.7
+       ],
+       [
+        146.1,
+        -238.2
+       ],
+       [
+        146.8,
+        -247.5
+       ]
+      ]
+     },
+     {
+      "osm_id": "way416147793",
+      "highway": "trunk",
+      "lanes": "4",
+      "oneway": "yes",
+      "bridge": null,
+      "polyline_m": [
+       [
+        147.7,
+        -260.1
+       ],
+       [
+        148.1,
+        -267.8
+       ],
+       [
+        150.7,
+        -329.3
+       ],
+       [
+        156.6,
+        -398.4
+       ],
+       [
+        167.3,
+        -575.4
+       ],
+       [
+        167.4,
+        -605.2
+       ]
+      ]
+     },
+     {
+      "osm_id": "way416147795",
+      "highway": "trunk",
+      "lanes": "4",
+      "oneway": "yes",
+      "bridge": null,
+      "polyline_m": [
+       [
+        182.2,
+        -611.0
+       ],
+       [
+        182.4,
+        -574.8
+       ],
+       [
+        176.1,
+        -397.5
+       ],
+       [
+        173.8,
+        -347.0
+       ]
+      ]
+     },
+     {
+      "osm_id": "way517628027",
+      "highway": "trunk",
+      "lanes": "5",
+      "oneway": "yes",
+      "bridge": null,
+      "polyline_m": [
+       [
+        139.3,
+        -150.4
+       ],
+       [
+        142.1,
+        -186.7
+       ]
+      ]
+     },
+     {
+      "osm_id": "way682921706",
+      "highway": "trunk",
+      "lanes": "6",
+      "oneway": "yes",
+      "bridge": null,
+      "polyline_m": [
+       [
+        146.8,
+        -247.5
+       ],
+       [
+        147.7,
+        -260.1
+       ]
+      ]
+     },
+     {
+      "osm_id": "way682921708",
+      "highway": "trunk",
+      "lanes": "6",
+      "oneway": "yes",
+      "bridge": null,
+      "polyline_m": [
+       [
+        169.6,
+        -259.5
+       ],
+       [
+        168.8,
+        -247.1
+       ]
+      ]
+     },
+     {
+      "osm_id": "way970915300",
+      "highway": "trunk",
+      "lanes": "5",
+      "oneway": "yes",
+      "bridge": null,
+      "polyline_m": [
+       [
+        131.7,
+        423.4
+       ],
+       [
+        131.8,
+        453.5
+       ]
+      ]
+     },
+     {
+      "osm_id": "way1028629890",
+      "highway": "trunk",
+      "lanes": "5",
+      "oneway": "yes",
+      "bridge": null,
+      "polyline_m": [
+       [
+        131.6,
+        410.2
+       ],
+       [
+        131.7,
+        423.4
+       ]
+      ]
+     },
+     {
+      "osm_id": "way1218717162",
+      "highway": "trunk",
+      "lanes": "4",
+      "oneway": "yes",
+      "bridge": null,
+      "polyline_m": [
+       [
+        139.3,
+        21.7
+       ],
+       [
+        132.1,
+        116.9
+       ],
+       [
+        131.4,
+        141.1
+       ],
+       [
+        131.0,
+        264.1
+       ]
+      ]
+     },
+     {
+      "osm_id": "way1218717163",
+      "highway": "trunk",
+      "lanes": "4",
+      "oneway": "yes",
+      "bridge": null,
+      "polyline_m": [
+       [
+        168.8,
+        -247.1
+       ],
+       [
+        168.1,
+        -238.3
+       ],
+       [
+        162.8,
+        -174.8
+       ]
+      ]
+     }
+    ],
+    "San Tomas Aquino Creek Trail": [
+     {
+      "osm_id": "way52303489",
+      "highway": "cycleway",
+      "lanes": "2",
+      "oneway": "no",
+      "bridge": null,
+      "polyline_m": [
+       [
+        -139.2,
+        -632.3
+       ],
+       [
+        -137.8,
+        -626.3
+       ],
+       [
+        -136.7,
+        -619.0
+       ],
+       [
+        -136.4,
+        -552.1
+       ],
+       [
+        -135.3,
+        -546.7
+       ],
+       [
+        -133.2,
+        -538.5
+       ],
+       [
+        -132.3,
+        -532.6
+       ],
+       [
+        -132.2,
+        -526.7
+       ],
+       [
+        -132.1,
+        -458.0
+       ],
+       [
+        -132.4,
+        -433.0
+       ],
+       [
+        -134.0,
+        -427.1
+       ],
+       [
+        -137.2,
+        -419.3
+       ],
+       [
+        -138.2,
+        -412.9
+       ],
+       [
+        -138.8,
+        -387.7
+       ],
+       [
+        -141.8,
+        -378.5
+       ],
+       [
+        -143.5,
+        -373.1
+       ],
+       [
+        -143.0,
+        -343.9
+       ]
+      ]
+     },
+     {
+      "osm_id": "way235498977",
+      "highway": "cycleway",
+      "lanes": null,
+      "oneway": "no",
+      "bridge": null,
+      "polyline_m": [
+       [
+        -144.4,
+        159.9
+       ],
+       [
+        -141.3,
+        175.0
+       ],
+       [
+        -140.6,
+        182.9
+       ],
+       [
+        -140.6,
+        225.9
+       ],
+       [
+        -139.6,
+        232.1
+       ],
+       [
+        -134.8,
+        246.9
+       ],
+       [
+        -134.6,
+        327.8
+       ],
+       [
+        -135.4,
+        334.3
+       ],
+       [
+        -139.3,
+        346.4
+       ],
+       [
+        -140.6,
+        394.2
+       ],
+       [
+        -144.1,
+        404.2
+       ]
+      ]
+     },
+     {
+      "osm_id": "way407813970",
+      "highway": "cycleway",
+      "lanes": null,
+      "oneway": null,
+      "bridge": null,
+      "polyline_m": [
+       [
+        -140.0,
+        314.5
+       ],
+       [
+        -144.1,
+        322.2
+       ],
+       [
+        -144.8,
+        323.7
+       ],
+       [
+        -144.8,
+        327.9
+       ],
+       [
+        -144.1,
+        404.2
+       ]
+      ]
+     },
+     {
+      "osm_id": "way407813971",
+      "highway": "cycleway",
+      "lanes": null,
+      "oneway": "no",
+      "bridge": null,
+      "polyline_m": [
+       [
+        -144.4,
+        159.9
+       ],
+       [
+        -144.4,
+        251.6
+       ],
+       [
+        -144.2,
+        255.8
+       ],
+       [
+        -144.2,
+        256.6
+       ],
+       [
+        -144.1,
+        260.6
+       ]
+      ]
+     },
+     {
+      "osm_id": "way939152523",
+      "highway": "cycleway",
+      "lanes": null,
+      "oneway": "no",
+      "bridge": null,
+      "polyline_m": [
+       [
+        -143.4,
+        -164.5
+       ],
+       [
+        -143.4,
+        -161.7
+       ],
+       [
+        -144.4,
+        156.2
+       ],
+       [
+        -144.4,
+        159.9
+       ]
+      ]
+     },
+     {
+      "osm_id": "way939152524",
+      "highway": "cycleway",
+      "lanes": null,
+      "oneway": "no",
+      "bridge": null,
+      "polyline_m": [
+       [
+        -143.0,
+        -343.9
+       ],
+       [
+        -140.5,
+        -336.6
+       ],
+       [
+        -139.8,
+        -332.8
+       ],
+       [
+        -139.6,
+        -328.4
+       ],
+       [
+        -139.4,
+        -324.6
+       ],
+       [
+        -139.5,
+        -305.6
+       ],
+       [
+        -138.9,
+        -285.9
+       ],
+       [
+        -135.7,
+        -275.9
+       ],
+       [
+        -134.9,
+        -270.8
+       ],
+       [
+        -135.0,
+        -265.6
+       ],
+       [
+        -135.6,
+        -233.3
+       ],
+       [
+        -136.4,
+        -229.1
+       ],
+       [
+        -137.9,
+        -224.8
+       ],
+       [
+        -139.6,
+        -216.1
+       ],
+       [
+        -139.6,
+        -193.6
+       ],
+       [
+        -140.3,
+        -173.0
+       ],
+       [
+        -141.4,
+        -168.2
+       ],
+       [
+        -143.4,
+        -164.5
+       ]
+      ]
+     }
+    ],
+    "San Tomas Aquino Creek": [
+     {
+      "osm_id": "way49461979",
+      "highway": null,
+      "lanes": null,
+      "oneway": null,
+      "bridge": null,
+      "polyline_m": [
+       [
+        -122.8,
+        -484.2
+       ],
+       [
+        -123.0,
+        -473.1
+       ],
+       [
+        -124.2,
+        -453.2
+       ],
+       [
+        -124.4,
+        -418.4
+       ],
+       [
+        -127.6,
+        -404.1
+       ],
+       [
+        -128.6,
+        -388.8
+       ],
+       [
+        -126.9,
+        -307.8
+       ],
+       [
+        -124.9,
+        -276.8
+       ],
+       [
+        -124.5,
+        -265.5
+       ],
+       [
+        -123.8,
+        -242.1
+       ],
+       [
+        -124.4,
+        -198.8
+       ],
+       [
+        -124.9,
+        -194.5
+       ],
+       [
+        -125.6,
+        -187.6
+       ],
+       [
+        -128.3,
+        -134.3
+       ],
+       [
+        -127.6,
+        -125.1
+       ],
+       [
+        -124.7,
+        -109.1
+       ],
+       [
+        -128.5,
+        -86.2
+       ],
+       [
+        -127.3,
+        5.2
+       ],
+       [
+        -122.7,
+        35.5
+       ],
+       [
+        -122.4,
+        41.6
+       ],
+       [
+        -128.6,
+        96.2
+       ],
+       [
+        -129.3,
+        123.1
+       ],
+       [
+        -125.6,
+        175.7
+       ],
+       [
+        -125.4,
+        191.6
+       ],
+       [
+        -126.5,
+        220.2
+       ],
+       [
+        -126.4,
+        235.6
+       ],
+       [
+        -125.2,
+        253.7
+       ],
+       [
+        -123.7,
+        264.3
+       ],
+       [
+        -122.9,
+        276.0
+       ],
+       [
+        -122.7,
+        297.7
+       ],
+       [
+        -122.3,
+        308.6
+       ],
+       [
+        -123.3,
+        322.0
+       ],
+       [
+        -125.7,
+        506.1
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "nearby_buildings": {
+   "way38305568": {
+    "name": "Csquare SFO1",
+    "tags": {
+     "addr:city": "Santa Clara",
+     "addr:housenumber": "2401",
+     "addr:postcode": "95051",
+     "addr:state": "CA",
+     "addr:street": "Walsh Avenue",
+     "building": "data_center",
+     "name": "Csquare SFO1",
+     "operator": "Csquare",
+     "telecom": "data_center",
+     "website": "https://www.csquare.com/data-centers/silicon-valley#santaclara-sfo1"
+    },
+    "polygon_ccw_m": [
+     [
+      -240.19,
+      -84.94
+     ],
+     [
+      -240.38,
+      -71.17
+     ],
+     [
+      -191.48,
+      -71.59
+     ],
+     [
+      -190.77,
+      -67.45
+     ],
+     [
+      -189.7,
+      -63.31
+     ],
+     [
+      -187.21,
+      -59.53
+     ],
+     [
+      -184.12,
+      -56.58
+     ],
+     [
+      -180.2,
+      -54.45
+     ],
+     [
+      -175.45,
+      -52.79
+     ],
+     [
+      -170.46,
+      -52.79
+     ],
+     [
+      -166.3,
+      -53.86
+     ],
+     [
+      -163.45,
+      -51.6
+     ],
+     [
+      -162.74,
+      4.93
+     ],
+     [
+      -171.88,
+      4.93
+     ],
+     [
+      -173.47,
+      4.93
+     ],
+     [
+      -173.5,
+      14.91
+     ],
+     [
+      -219.89,
+      14.79
+     ],
+     [
+      -219.86,
+      4.82
+     ],
+     [
+      -274.45,
+      4.7
+     ],
+     [
+      -274.31,
+      -21.65
+     ],
+     [
+      -274.04,
+      -70.88
+     ],
+     [
+      -247.04,
+      -71.11
+     ],
+     [
+      -246.84,
+      -85.06
+     ]
+    ],
+    "provenance": "MEASURED"
+   },
+   "way460159928": {
+    "name": "Csquare SFO1",
+    "tags": {
+     "addr:city": "Santa Clara",
+     "addr:housenumber": "2403",
+     "addr:postcode": "95051",
+     "addr:state": "CA",
+     "addr:street": "Walsh Avenue",
+     "building": "data_center",
+     "name": "Csquare SFO1",
+     "operator": "Csquare",
+     "telecom": "data_center",
+     "website": "https://www.csquare.com/data-centers/silicon-valley#santaclara-sfo1"
+    },
+    "polygon_ccw_m": [
+     [
+      -246.84,
+      -85.06
+     ],
+     [
+      -246.66,
+      -98.8
+     ],
+     [
+      -270.48,
+      -99.29
+     ],
+     [
+      -270.1,
+      -183.88
+     ],
+     [
+      -270.04,
+      -195.56
+     ],
+     [
+      -225.96,
+      -195.41
+     ],
+     [
+      -225.66,
+      -209.81
+     ],
+     [
+      -217.25,
+      -209.65
+     ],
+     [
+      -217.21,
+      -211.91
+     ],
+     [
+      -208.54,
+      -211.73
+     ],
+     [
+      -208.58,
+      -209.47
+     ],
+     [
+      -191.98,
+      -209.14
+     ],
+     [
+      -192.45,
+      -195.12
+     ],
+     [
+      -196.01,
+      -195.12
+     ],
+     [
+      -195.92,
+      -97.27
+     ],
+     [
+      -240.0,
+      -98.67
+     ],
+     [
+      -240.19,
+      -84.94
+     ]
+    ],
+    "provenance": "MEASURED"
+   },
+   "way37767321": {
+    "name": "NVIDIA Building A",
+    "tags": {
+     "addr:city": "Santa Clara",
+     "addr:housenumber": "2721",
+     "addr:postcode": "95050",
+     "addr:street": "San Tomas Expressway",
+     "building": "yes",
+     "name": "NVIDIA Building A"
+    },
+    "polygon_ccw_m": [
+     [
+      207.2,
+      -39.94
+     ],
+     [
+      207.17,
+      -56.44
+     ],
+     [
+      208.99,
+      -74.32
+     ],
+     [
+      214.8,
+      -92.2
+     ],
+     [
+      216.87,
+      -96.11
+     ],
+     [
+      222.02,
+      -106.19
+     ],
+     [
+      226.14,
+      -114.39
+     ],
+     [
+      220.97,
+      -117.02
+     ],
+     [
+      235.97,
+      -146.81
+     ],
+     [
+      258.81,
+      -134.69
+     ],
+     [
+      278.02,
+      -124.46
+     ],
+     [
+      262.46,
+      -93.68
+     ],
+     [
+      236.07,
+      -41.58
+     ],
+     [
+      232.05,
+      -43.51
+     ],
+     [
+      230.76,
+      -41.64
+     ],
+     [
+      217.55,
+      -49.43
+     ],
+     [
+      211.54,
+      -37.56
+     ]
+    ],
+    "provenance": "MEASURED"
+   },
+   "way37767322": {
+    "name": "NVIDIA Building B",
+    "tags": {
+     "addr:city": "Santa Clara",
+     "addr:postcode": "95050",
+     "addr:street": "San Tomas Expressway",
+     "building": "yes",
+     "name": "NVIDIA Building B"
+    },
+    "polygon_ccw_m": [
+     [
+      297.75,
+      31.3
+     ],
+     [
+      293.1,
+      31.19
+     ],
+     [
+      280.18,
+      4.7
+     ],
+     [
+      274.88,
+      -26.43
+     ],
+     [
+      276.68,
+      -49.33
+     ],
+     [
+      284.95,
+      -77.36
+     ],
+     [
+      291.2,
+      -81.25
+     ],
+     [
+      299.8,
+      -82.24
+     ],
+     [
+      304.68,
+      -80.75
+     ],
+     [
+      309.05,
+      -73.59
+     ],
+     [
+      317.39,
+      -71.49
+     ],
+     [
+      317.57,
+      17.58
+     ],
+     [
+      298.09,
+      17.12
+     ]
+    ],
+    "provenance": "MEASURED"
+   },
+   "way37767323": {
+    "name": "NVIDIA Building C",
+    "tags": {
+     "addr:city": "Santa Clara",
+     "addr:housenumber": "2711",
+     "addr:postcode": "95050",
+     "addr:street": "San Tomas Expressway",
+     "building": "yes",
+     "name": "NVIDIA Building C"
+    },
+    "polygon_ccw_m": [
+     [
+      318.96,
+      -112.64
+     ],
+     [
+      315.22,
+      -119.67
+     ],
+     [
+      321.99,
+      -123.24
+     ],
+     [
+      322.11,
+      -135.23
+     ],
+     [
+      353.5,
+      -134.93
+     ],
+     [
+      353.47,
+      -131.11
+     ],
+     [
+      384.34,
+      -130.81
+     ],
+     [
+      409.43,
+      -123.99
+     ],
+     [
+      429.95,
+      -113.39
+     ],
+     [
+      430.06,
+      -106.48
+     ],
+     [
+      416.55,
+      -106.28
+     ],
+     [
+      416.82,
+      -87.85
+     ],
+     [
+      319.34,
+      -86.42
+     ]
+    ],
+    "provenance": "MEASURED"
+   },
+   "way37767324": {
+    "name": "NVIDIA Building D",
+    "tags": {
+     "addr:city": "Santa Clara",
+     "addr:housenumber": "2701",
+     "addr:postcode": "95050",
+     "addr:street": "San Tomas Expressway",
+     "building": "yes",
+     "name": "NVIDIA Building D"
+    },
+    "polygon_ccw_m": [
+     [
+      227.74,
+      -187.3
+     ],
+     [
+      225.36,
+      -188.85
+     ],
+     [
+      230.0,
+      -196.14
+     ],
+     [
+      233.22,
+      -201.37
+     ],
+     [
+      221.38,
+      -207.41
+     ],
+     [
+      223.64,
+      -212.31
+     ],
+     [
+      237.09,
+      -212.31
+     ],
+     [
+      260.7,
+      -209.08
+     ],
+     [
+      284.67,
+      -200.18
+     ],
+     [
+      298.55,
+      -192.29
+     ],
+     [
+      300.61,
+      -196.4
+     ],
+     [
+      330.6,
+      -180.74
+     ],
+     [
+      324.52,
+      -169.51
+     ],
+     [
+      327.32,
+      -165.02
+     ],
+     [
+      322.4,
+      -162.25
+     ],
+     [
+      309.26,
+      -140.59
+     ],
+     [
+      225.32,
+      -183.05
+     ]
+    ],
+    "provenance": "MEASURED"
+   },
+   "way37783119": {
+    "name": "Nvidia Building S",
+    "tags": {
+     "building": "yes",
+     "name": "Nvidia Building S"
+    },
+    "polygon_ccw_m": [
+     [
+      201.01,
+      67.79
+     ],
+     [
+      253.46,
+      69.3
+     ],
+     [
+      254.23,
+      96.56
+     ],
+     [
+      248.9,
+      95.8
+     ],
+     [
+      245.86,
+      111.7
+     ],
+     [
+      233.7,
+      113.96
+     ],
+     [
+      233.7,
+      139.71
+     ],
+     [
+      199.48,
+      139.71
+     ]
+    ],
+    "provenance": "MEASURED"
+   },
+   "way37783120": {
+    "name": "Nvidia Building T",
+    "tags": {
+     "building": "yes",
+     "name": "Nvidia Building T"
+    },
+    "polygon_ccw_m": [
+     [
+      201.77,
+      152.57
+     ],
+     [
+      201.77,
+      159.39
+     ],
+     [
+      218.49,
+      160.14
+     ],
+     [
+      226.09,
+      163.17
+     ],
+     [
+      228.38,
+      169.99
+     ],
+     [
+      228.38,
+      187.4
+     ],
+     [
+      235.21,
+      187.4
+     ],
+     [
+      234.46,
+      205.57
+     ],
+     [
+      193.41,
+      204.81
+     ],
+     [
+      185.05,
+      201.03
+     ],
+     [
+      182.0,
+      193.45
+     ],
+     [
+      182.76,
+      152.57
+     ]
+    ],
+    "provenance": "MEASURED"
+   },
+   "way37783121": {
+    "name": "Nvidia Building U",
+    "tags": {
+     "building": "yes",
+     "name": "Nvidia Building U"
+    },
+    "polygon_ccw_m": [
+     [
+      249.66,
+      153.33
+     ],
+     [
+      275.51,
+      153.33
+     ],
+     [
+      275.51,
+      145.76
+     ],
+     [
+      280.07,
+      140.47
+     ],
+     [
+      293.76,
+      137.44
+     ],
+     [
+      293.76,
+      133.65
+     ],
+     [
+      316.56,
+      135.16
+     ],
+     [
+      315.8,
+      188.91
+     ],
+     [
+      249.66,
+      188.16
+     ]
+    ],
+    "provenance": "MEASURED"
+   },
+   "way1041620804": {
+    "name": "",
+    "tags": {
+     "building": "roof",
+     "layer": "1"
+    },
+    "polygon_ccw_m": [
+     [
+      271.17,
+      -75.36
+     ],
+     [
+      279.7,
+      -70.96
+     ],
+     [
+      275.22,
+      -62.35
+     ],
+     [
+      279.52,
+      -60.14
+     ],
+     [
+      275.17,
+      -51.78
+     ],
+     [
+      271.17,
+      -53.84
+     ],
+     [
+      266.66,
+      -45.16
+     ],
+     [
+      254.22,
+      -51.58
+     ],
+     [
+      262.75,
+      -67.98
+     ],
+     [
+      270.9,
+      -63.78
+     ],
+     [
+      273.3,
+      -68.4
+     ],
+     [
+      268.77,
+      -70.75
+     ]
+    ],
+    "provenance": "MEASURED"
+   },
+   "way54383197": {
+    "name": "CoreSite SV9",
+    "tags": {
+     "building": "commercial",
+     "name": "CoreSite SV9",
+     "operator": "CoreSite",
+     "ref": "SV9",
+     "telecom": "data_center"
+    },
+    "polygon_ccw_m": [
+     [
+      -180.09,
+      393.03
+     ],
+     [
+      -174.67,
+      392.99
+     ],
+     [
+      -174.14,
+      455.97
+     ],
+     [
+      -248.64,
+      456.59
+     ],
+     [
+      -249.26,
+      380.28
+     ],
+     [
+      -180.2,
+      379.73
+     ]
+    ],
+    "provenance": "MEASURED"
+   }
+  }
+ },
+ "uncertainties": [
+  "Footprints are OSM traces (likely roof/soffit outlines from aerial imagery); expect +-1-3 m positional error; Endeavor outline ~14% larger than the published floor plate.",
+  "Endeavor height: 50 ft (Archpaper) vs 72 ft (Enclos/OSM). Treated as roof low ~40 ft / peak 72 ft (ESTIMATED).",
+  "Voyager storeys: 3 + mezzanines (IMEG, Metropolis) vs 4 (Enclos) vs 2 (TechCrunch 2018).",
+  "Which building has 70 ft vs 72 ft triangle modules is ambiguous.",
+  "Roof undulation 30 ft and 60 ft columns come from the AISC page via search snippets (page now 404).",
+  "Trellis identification is inferred; trellis column count (3) is from a low-authority source; column positions are not observable in OSM.",
+  "Curtainwall slope angle not published.",
+  "Park polygon is hand-constructed."
+ ]
+}

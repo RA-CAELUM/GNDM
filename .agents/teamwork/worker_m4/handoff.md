@@ -23,3 +23,16 @@
 ## Gotchas
 - Deterministic: re-running produces byte-identical course GIFs.
 - Perimeter fence at y=-3.4 (2.3 m tall) occludes low side cameras; walls at x=9 / x=28 occlude some angles.
+
+## Media fix round (Dec 16) — reviewer_media REJECT(minor) fixes
+- README: dropped the "bit-for-bit" claim (now: initializer tensors max|diff| <= 1e-6, bytes differ by added metadata);
+  progression table covers all 5 checkpoints incl. weak iter 1700 and iter 200 (opened by arm, 0 N foot);
+  badge renamed "LATCH DEFEATED (>20 deg)" and explained; 5-trial protocol (stand 0.4/0.8/1.2/1.6/2.0 s) per checkpoint,
+  shown trial = 1.2 s for all, disclosed it is the best trial for 200/1700/2899.
+- CSV tracked at docs/assets/gifs/data/soldier_kick_progression.csv; PROGRESSION_CSV points there; README Reproduce has the cp step.
+- Encoding: ffmpeg global palettegen (stats_mode=full) + paletteuse dither=none. Course 448x252 @100 ms (7x),
+  combat 50 ms, progression 740x360 @50 ms with 0.4x contact slow-mo. Keyframe PNGs curated to 14.
+- Recaptured from current audited course code with default gndm_unified_policy_config.yaml (seed 0: 135.4 s, 10/10,
+  hand door 1.75 rad, kick door 1.82 rad, foot 326 N, crate 1.83 m, qfrc/xfrc 0/0). README robustness 25/26 = 96 %.
+- README note: headless paintball-rifle without GR00T deploy goes limp by design; use paintball-unified / soldier-course.
+- All sims run under `flock /workspace/.agents/sim.lock`.

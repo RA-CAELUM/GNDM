@@ -41,6 +41,8 @@ from gndm_train.mdp import (
     stance_posture_masked_factory,
     track_lin_vel_adaptive,
     still_when_commanded,
+    idle_feet_planted,
+    idle_yaw_hold,
     RifleAimStanceCommandCfg,
     action_rate_l2_jump_masked,
     aim_pitch_yaw_command,
@@ -465,10 +467,11 @@ def gndm_paintball_decoupled_v2_env_cfg(play: bool = False) -> ManagerBasedRlEnv
     aim.aim_pitch_range = (-0.64, 0.50)
     aim.aim_yaw_range = (-0.55, 0.55)
     aim.aim_extreme_prob = 0.35
-    aim.turn_in_place_prob = 0.25
+    aim.turn_in_place_prob = 0.35
+    aim.aim_extreme_prob_static = 0.6
     aim.mode_heading_jitter_crouch_run = 0.75
     aim.mode_heading_jitter_sprint = 0.35
-    twist_cmd.rel_standing_envs = 0.15
+    twist_cmd.rel_standing_envs = 0.30
 
     # Left shank/knee ground contact (crouch must keep BOTH knees off the ground)
     lk_cfg = ContactSensorCfg(
@@ -485,15 +488,19 @@ def gndm_paintball_decoupled_v2_env_cfg(play: bool = False) -> ManagerBasedRlEnv
     cfg.rewards["track_linear_velocity"] = RewardTermCfg(
         func=track_lin_vel_adaptive,
         weight=4.5,
-        params={"std": 0.45, "std_per_mps": 0.10, "command_name": "twist"},
+        params={"std": 0.45, "std_per_mps": 0.10, "command_name": "twist", "std_idle": 0.12},
     )
     cfg.rewards["sprint_progress"] = RewardTermCfg(
         func=sprint_progress, weight=1.5, params={"command_name": "rifle_aim", "twist_command_name": "twist"}
     )
     cfg.rewards["still_when_commanded"] = RewardTermCfg(
         func=still_when_commanded,
-        weight=-2.0,
-        params={"command_name": "rifle_aim", "twist_command_name": "twist", "kneel_scale": 2.5},
+        weight=-5.0,
+        params={"command_name": "rifle_aim", "twist_command_name": "twist", "kneel_scale": 2.5, "l1": True},
+    )
+    cfg.rewards["idle_yaw_hold"] = RewardTermCfg(func=idle_yaw_hold, weight=2.0, params={"twist_command_name": "twist"})
+    cfg.rewards["idle_feet_planted"] = RewardTermCfg(
+        func=idle_feet_planted, weight=-1.0, params={"command_name": "rifle_aim", "twist_command_name": "twist"}
     )
     cfg.rewards["track_stance_height"].params.update({"kneel_threshold": 0.45, "kneel_pelvis_height": 0.43, "std": 0.06})
     cfg.rewards["track_stance_height"].weight = 3.0

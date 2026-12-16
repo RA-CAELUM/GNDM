@@ -1,0 +1,302 @@
+[
+ {
+  "recoil": false,
+  "ap": -0.6,
+  "ay": -0.5,
+  "fell": false,
+  "t_fall": null,
+  "drift": 0.268,
+  "dyaw": -3.3,
+  "knee": 0.85
+ },
+ {
+  "recoil": false,
+  "ap": -0.6,
+  "ay": 0.0,
+  "fell": false,
+  "t_fall": null,
+  "drift": 0.194,
+  "dyaw": 11.4,
+  "knee": 0.97
+ },
+ {
+  "recoil": false,
+  "ap": -0.6,
+  "ay": 0.5,
+  "fell": false,
+  "t_fall": null,
+  "drift": 0.276,
+  "dyaw": -1.1,
+  "knee": 0.88
+ },
+ {
+  "recoil": false,
+  "ap": -0.3,
+  "ay": -0.5,
+  "fell": false,
+  "t_fall": null,
+  "drift": 0.216,
+  "dyaw": 9.3,
+  "knee": 0.97
+ },
+ {
+  "recoil": false,
+  "ap": -0.3,
+  "ay": 0.0,
+  "fell": false,
+  "t_fall": null,
+  "drift": 0.194,
+  "dyaw": 12.0,
+  "knee": 0.98
+ },
+ {
+  "recoil": false,
+  "ap": -0.3,
+  "ay": 0.5,
+  "fell": false,
+  "t_fall": null,
+  "drift": 0.252,
+  "dyaw": -2.0,
+  "knee": 0.9
+ },
+ {
+  "recoil": false,
+  "ap": 0.0,
+  "ay": -0.5,
+  "fell": false,
+  "t_fall": null,
+  "drift": 0.177,
+  "dyaw": -3.4,
+  "knee": 0.98
+ },
+ {
+  "recoil": false,
+  "ap": 0.0,
+  "ay": 0.0,
+  "fell": false,
+  "t_fall": null,
+  "drift": 0.176,
+  "dyaw": 6.6,
+  "knee": 0.98
+ },
+ {
+  "recoil": false,
+  "ap": 0.0,
+  "ay": 0.5,
+  "fell": false,
+  "t_fall": null,
+  "drift": 0.2,
+  "dyaw": -0.7,
+  "knee": 0.97
+ },
+ {
+  "recoil": false,
+  "ap": 0.3,
+  "ay": -0.5,
+  "fell": false,
+  "t_fall": null,
+  "drift": 0.152,
+  "dyaw": -0.3,
+  "knee": 0.98
+ },
+ {
+  "recoil": false,
+  "ap": 0.3,
+  "ay": 0.0,
+  "fell": false,
+  "t_fall": null,
+  "drift": 0.113,
+  "dyaw": 15.4,
+  "knee": 0.99
+ },
+ {
+  "recoil": false,
+  "ap": 0.3,
+  "ay": 0.5,
+  "fell": false,
+  "t_fall": null,
+  "drift": 0.208,
+  "dyaw": 10.9,
+  "knee": 0.97
+ },
+ {
+  "recoil": false,
+  "ap": 0.5,
+  "ay": -0.5,
+  "fell": false,
+  "t_fall": null,
+  "drift": 0.119,
+  "dyaw": 10.1,
+  "knee": 0.98
+ },
+ {
+  "recoil": false,
+  "ap": 0.5,
+  "ay": 0.0,
+  "fell": false,
+  "t_fall": null,
+  "drift": 0.136,
+  "dyaw": 10.6,
+  "knee": 0.99
+ },
+ {
+  "recoil": false,
+  "ap": 0.5,
+  "ay": 0.5,
+  "fell": false,
+  "t_fall": null,
+  "drift": 0.139,
+  "dyaw": 2.3,
+  "knee": 0.99
+ },
+ {
+  "recoil": true,
+  "ap": -0.6,
+  "ay": -0.5,
+  "fell": false,
+  "t_fall": null,
+  "drift": 0.292,
+  "dyaw": -2.6,
+  "knee": 0.96
+ },
+ {
+  "recoil": true,
+  "ap": -0.6,
+  "ay": 0.0,
+  "fell": false,
+  "t_fall": null,
+  "drift": 0.171,
+  "dyaw": 11.5,
+  "knee": 0.98
+ },
+ {
+  "recoil": true,
+  "ap": -0.6,
+  "ay": 0.5,
+  "fell": false,
+  "t_fall": null,
+  "drift": 0.268,
+  "dyaw": 13.9,
+  "knee": 0.89
+ },
+ {
+  "recoil": true,
+  "ap": -0.3,
+  "ay": -0.5,
+  "fell": false,
+  "t_fall": null,
+  "drift": 0.491,
+  "dyaw": 4.9,
+  "knee": 0.94
+ },
+ {
+  "recoil": true,
+  "ap": -0.3,
+  "ay": 0.0,
+  "fell": false,
+  "t_fall": null,
+  "drift": 0.189,
+  "dyaw": 10.8,
+  "knee": 0.98
+ },
+ {
+  "recoil": true,
+  "ap": -0.3,
+  "ay": 0.5,
+  "fell": false,
+  "t_fall": null,
+  "drift": 0.252,
+  "dyaw": 0.3,
+  "knee": 0.94
+ },
+ {
+  "recoil": true,
+  "ap": 0.0,
+  "ay": -0.5,
+  "fell": false,
+  "t_fall": null,
+  "drift": 0.219,
+  "dyaw": -4.8,
+  "knee": 0.97
+ },
+ {
+  "recoil": true,
+  "ap": 0.0,
+  "ay": 0.0,
+  "fell": false,
+  "t_fall": null,
+  "drift": 0.135,
+  "dyaw": 6.6,
+  "knee": 0.98
+ },
+ {
+  "recoil": true,
+  "ap": 0.0,
+  "ay": 0.5,
+  "fell": false,
+  "t_fall": null,
+  "drift": 0.226,
+  "dyaw": -6.1,
+  "knee": 0.92
+ },
+ {
+  "recoil": true,
+  "ap": 0.3,
+  "ay": -0.5,
+  "fell": false,
+  "t_fall": null,
+  "drift": 0.161,
+  "dyaw": 2.1,
+  "knee": 0.98
+ },
+ {
+  "recoil": true,
+  "ap": 0.3,
+  "ay": 0.0,
+  "fell": false,
+  "t_fall": null,
+  "drift": 0.11,
+  "dyaw": 14.6,
+  "knee": 0.99
+ },
+ {
+  "recoil": true,
+  "ap": 0.3,
+  "ay": 0.5,
+  "fell": false,
+  "t_fall": null,
+  "drift": 0.192,
+  "dyaw": 8.3,
+  "knee": 0.97
+ },
+ {
+  "recoil": true,
+  "ap": 0.5,
+  "ay": -0.5,
+  "fell": false,
+  "t_fall": null,
+  "drift": 0.104,
+  "dyaw": -1.5,
+  "knee": 0.99
+ },
+ {
+  "recoil": true,
+  "ap": 0.5,
+  "ay": 0.0,
+  "fell": false,
+  "t_fall": null,
+  "drift": 0.128,
+  "dyaw": 12.6,
+  "knee": 0.99
+ },
+ {
+  "recoil": true,
+  "ap": 0.5,
+  "ay": 0.5,
+  "fell": false,
+  "t_fall": null,
+  "drift": 0.15,
+  "dyaw": 0.5,
+  "knee": 0.99
+ }
+]

@@ -1361,13 +1361,21 @@ class StairPolicyRouter:
                     cmd_tgt[0] = door_cap
                     if self._cmd_vel[0] > door_cap:
                         self._cmd_vel[0] = max(door_cap, self._cmd_vel[0] - 4.5 * sim_dt)
+            if self.router_cfg.get("kneel_zero_twist", False) and not self.rifle_slung and \
+                    self._stance_height_target <= float(self.router_cfg.get("kneel_max_height_m", 0.45)):
+                # v2: the one-knee kneel is trained as a static stance (zero twist); never feed it turn/creep commands
+                cmd_tgt[:] = 0.0
             idle_hold = self.router_cfg.get("idle_hold", None)
             if idle_hold:
                 # v2: with no move/turn input, hold the pose where the player let go (closed-loop velocity
                 # commands only -- no external forces). Not while kneeling (trained with zero velocity) or slung.
                 k_max = float(self.router_cfg.get("kneel_max_height_m", 0.45))
                 turning = abs(float(cmd_tgt[2])) >= 1e-3
-                idle = (float(np.max(np.abs(cmd_tgt[:2]))) < 1e-3 and not self.rifle_slung
+                if turning and not bool(idle_hold.get("hold_pos_while_turning", True)):
+                    turning_blocks = True
+                else:
+                    turning_blocks = False
+                idle = (not turning_blocks and float(np.max(np.abs(cmd_tgt[:2]))) < 1e-3 and not self.rifle_slung
                         and self._stance_height_target > k_max and not in_jump_seq
                         and (self._offhand is None or not self._offhand.is_active))
                 p_xy = mj_data.xpos[self._pelvis_id][:2]
@@ -1392,6 +1400,16 @@ class StairPolicyRouter:
                         anchor = self._idle_anchor = (anchor[0], anchor[1], yaw_now)
                     if anchor is not None:
                         ex, ey = anchor[0] - float(p_xy[0]), anchor[1] - float(p_xy[1])
+                        leash = idle_hold.get("leash_m", None)
+                        dist = math.hypot(ex, ey)
+                        if leash is not None and dist > float(leash):
+                            # the policy is not following: drag the anchor along (bounded correction command)
+                            f = float(leash) / dist
+                            ex, ey = ex * f, ey * f
+                            anchor = self._idle_anchor = (float(p_xy[0]) + ex, float(p_xy[1]) + ey, anchor[2])
+                        dead = float(idle_hold.get("deadband_m", 0.0))
+                        if math.hypot(ex, ey) < dead:
+                            ex = ey = 0.0
                         c, s = math.cos(yaw_now), math.sin(yaw_now)
                         bx, by = c * ex + s * ey, -s * ex + c * ey
                         e_yaw = math.atan2(math.sin(anchor[2] - yaw_now), math.cos(anchor[2] - yaw_now))
@@ -1402,6 +1420,12 @@ class StairPolicyRouter:
                         w_max = float(idle_hold.get("max_wz", 0.5))
                         if not turning:
                             cmd_tgt[2] = float(np.clip(float(idle_hold.get("kp_yaw", 1.5)) * e_yaw, -w_max, w_max))
+            yaw_bias = self.router_cfg.get("yaw_cmd_trim", None)
+            if yaw_bias is not None and not self.rifle_slung and \
+                    self._stance_height_target > float(self.router_cfg.get("kneel_max_height_m", 0.45)):
+                # v2: cancel the deployment-sim yaw-rate bias of the checkpoint at walk/idle speeds
+                # (sprint has its own `sprint_yaw_trim`; config-driven, default off)
+                cmd_tgt[2] += float(yaw_bias) * max(0.0, 1.0 - max(0.0, float(cmd_tgt[0]) - 1.5) / 2.0)
             turn_k = self.router_cfg.get("sprint_turn_slowdown", None)
             if turn_k is not None and cmd_tgt[0] > 2.0 and not self.rifle_slung:
                 # v2: hard crosshair turns at full sprint -> shed speed like a human (config-driven, default off);

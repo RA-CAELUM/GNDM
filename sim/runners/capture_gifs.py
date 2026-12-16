@@ -52,11 +52,21 @@ if str(REPO_ROOT) not in sys.path:
 
 DEFAULT_OUT_DIR = REPO_ROOT / "docs" / "assets" / "gifs"
 DEFAULT_POLICY_CONFIG = REPO_ROOT / "sim" / "configs" / "gndm_unified_policy_config.yaml"
-PROGRESSION_CSV = REPO_ROOT / "training" / "logs" / "soldier_kick_progression.csv"
+# Tracked copy of the per-iteration kick training metrics (`just export-soldier-kick` writes
+# training/logs/soldier_kick_progression_<run>.csv, which is git-ignored; copy/merge it here to refresh)
+PROGRESSION_CSV = REPO_ROOT / "docs" / "assets" / "gifs" / "data" / "soldier_kick_progression.csv"
 PROGRESSION_ONNX_DIR = REPO_ROOT / "training" / "logs" / "rsl_rl" / "gndm_g1_soldier_kick" / "progression_onnx"
 DEFAULT_PROGRESSION_ITERS = (0, 100, 200, 1700, 2899)
 STAGE1_LAST_ITER = 1700  # stage 1 (GNDM-Soldier-Kick-G1-v0) -> stage 2 robust fine-tune boundary
 
+# Keyframe PNGs kept in the repo (all keyframe metadata still goes into capture_manifest.json)
+KEEP_KEYFRAME_PNGS = {
+    "hand_01_first_contact", "hand_02_peak_contact", "hand_03_door_open",
+    "kick_02_peak_contact", "kick_03_door_open",
+    "combat_start_tracer", "combat_finish_end",
+    "progression_iter_0000_peak", "progression_iter_0200_peak", "progression_iter_1700_peak",
+    "progression_iter_2899_peak",
+}
 GIF_NAMES = (
     "training_progression.gif",
     "obstacle_course_full.gif",
@@ -121,7 +131,7 @@ def encode_gif(frames: list[np.ndarray], out_path: Path, *, frame_ms: int) -> di
             "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", f"{fps:.6f}", "-i", "-",
             "-filter_complex",
             "[0:v]split[a][b];[a]palettegen=max_colors=256:stats_mode=full[p];"
-            "[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle",
+            "[b][p]paletteuse=dither=none:diff_mode=rectangle",
             "-loop", "0", str(out_path),
         ]
         proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
@@ -386,7 +396,7 @@ class CourseCapture:
         ]
         img = draw_overlay(img, f"General Soldier Policy  t={t:5.1f}s", lines,
                            footer=f"live MuJoCo rollout (sim/runners/run_soldier_course.py --no-band), "
-                                  f"{self.course_stride * self.dt / 0.050:.0f}x speed",
+                                  f"{self.course_stride * self.dt / 0.100:.0f}x speed",
                            badge="ZERO CHEAT FORCES", badge_rgb=(30, 130, 60))
         if st not in self.stage_first_frame:
             self.stage_first_frame[st] = len(self.clips["course"])
@@ -534,7 +544,7 @@ def run_course_job(args) -> int:
     kf_dir: Path = args.keyframes_dir
     cap = CourseCapture(out_dir, kf_dir, course_w=args.course_width, course_h=args.course_height,
                         close_w=args.width, close_h=args.height, course_stride=args.course_stride,
-                        combat_stride=6)
+                        combat_stride=10)
     t0 = time.time()
     exit_code, summary = run_course(scene="combat_obstacle_course", with_band=False, max_steps=args.max_steps,
                                     policy_config=args.policy_config, seed=args.seed, quiet=args.quiet,
@@ -548,8 +558,8 @@ def run_course_job(args) -> int:
               "(use --allow-incomplete for debugging)", flush=True)
         return exit_code
 
-    clip_files = {"course": ("obstacle_course_full.gif", 50), "hand": ("hand_door_push.gif", 40),
-                  "kick": ("foot_door_kick.gif", 40), "combat": ("combat_operations.gif", 30)}
+    clip_files = {"course": ("obstacle_course_full.gif", 100), "hand": ("hand_door_push.gif", 40),
+                  "kick": ("foot_door_kick.gif", 40), "combat": ("combat_operations.gif", 50)}
     gif_info = {}
     for clip, (fname, ms) in clip_files.items():
         frames = cap.clips[clip]
@@ -557,7 +567,7 @@ def run_course_job(args) -> int:
             print(f"[capture_gifs] WARNING: no frames captured for {fname}", flush=True)
             continue
         if clip == "course" and frames:
-            frames = frames + [frames[-1]] * 30  # hold the final frame (~1.5 s) before looping
+            frames = frames + [frames[-1]] * 15  # hold the final frame (~1.5 s) before looping
         gif_info[fname] = encode_gif(frames, out_dir / fname, frame_ms=ms)
         print(f"[capture_gifs] wrote {fname}: {gif_info[fname]}", flush=True)
     for old in kf_dir.glob("*.png"):  # drop stale course keyframes from earlier captures
@@ -567,7 +577,8 @@ def run_course_job(args) -> int:
     for name, meta in sorted(cap.keyframes.items()):
         frames = cap.clips[meta["clip"]]
         if 0 <= meta["idx"] < len(frames):
-            kf_written[name] = {**meta, "png": save_png(frames[meta["idx"]], kf_dir / f"{name}.png")}
+            png = save_png(frames[meta["idx"]], kf_dir / f"{name}.png") if (name in KEEP_KEYFRAME_PNGS or name.endswith(("_course_complete", "_engage_finish_targets", "_crate_push", "_climb_crates"))) else None
+            kf_written[name] = {**meta, "png": png}
     manifest = {
         "rollout": {k: summary.get(k) for k in (
             "completed", "exit_code", "exit_reason", "fell", "duration_s", "max_abs_qfrc_applied",
@@ -620,16 +631,18 @@ def run_progression_worker(args) -> int:
     soldier = GeneralSoldierPolicy(m, router, rt["offhand"], rt["bullets"], sim_dt=dt, log=lambda _m: None)
     probe = ContactProbe(tel)
     kdoor = tel.doors["door_kick_01"]
-    rend = SceneRenderer(m, args.width, args.height, None)
+    render = not args.no_render
+    rend = SceneRenderer(m, args.width, args.height, None) if render else None
     cam = free_camera([27.62, -0.22, 0.6], pos=[25.55, -1.85, 1.45])
     stand_h = float(router.router_cfg.get("stand_height_m", 0.74))
     decim = max(1, int(round(0.02 / dt)))
-    fine_every = max(1, int(round(0.01 / dt)))    # 10 ms render cadence (0.25x slow motion at 40 ms/frame)
-    normal_every = max(1, int(round(0.04 / dt)))  # 40 ms = real time at 40 ms/frame
+    fine_every = max(1, int(round(0.02 / dt)))    # 20 ms render cadence (0.4x slow motion at 50 ms/frame)
+    normal_every = max(1, int(round(0.05 / dt)))  # 50 ms = real time at 50 ms/frame
 
     router.set_rifle_slung(True)
     phase, t, t_ready, t_kick, t_fell = "sling", 0.0, None, None, None
     frames, f_series, ang_series, t_series, steps_series = [], [], [], [], []
+    contact_times: list[float] = []
     peak_f, kicked_ok = 0.0, False
     step = 0
     max_steps = int(12.0 / dt)
@@ -643,11 +656,13 @@ def run_progression_worker(args) -> int:
         t = step * dt
         if phase == "sling" and router.general_mode_ready:
             phase, t_ready = "stand", t
-        elif phase == "stand" and t - t_ready > 0.8:
+        elif phase == "stand" and t - t_ready > float(args.stand_s):
             p = d.xpos[soldier.pelvis_id]
             face_x = soldier._kickplate_face_x(d)
             sc = soldier.cfg
-            tgt = np.array([face_x + sc.kick_target_depth_m, p[1] + sc.kick_target_lat_m, sc.kick_target_z_m])
+            # identical to GeneralSoldierPolicy KICK_SETTLE: latch-side door point inside the trained lateral band
+            tgt_y = float(np.clip(sc.kick_door_point_y, p[1] - 0.26, p[1] - 0.06))
+            tgt = np.array([face_x + sc.kick_target_depth_m, tgt_y, sc.kick_target_z_m])
             tgt[0] = float(np.clip(tgt[0], p[0] + 0.50, p[0] + 0.75))
             floor_z = float(d.xpos[soldier.map.kick_door_bid][2])
             if not router.start_kick(tgt + np.array([0.0, 0.0, floor_z]), floor_z=floor_z):
@@ -659,24 +674,28 @@ def run_progression_worker(args) -> int:
         fk = sum(fn for _p, _f, fn in kc)
         peak_f = max(peak_f, fk)
         ang = math.degrees(abs(float(d.qpos[kdoor.qpos_adr])))
-        if phase == "kick" and t - t_kick > 3.0:
+        if phase == "kick" and t - t_kick > 2.4:
             break
         if t_fell is not None and t - t_fell > 1.2:
             break
-        if (phase == "kick" or (phase == "stand" and t - t_ready > 0.35)) and step % fine_every == 0:
+        # record from 0.45 s before the kick trigger (the end of the stand) until the end of the trial
+        in_window = phase == "kick" or (phase == "stand" and t - t_ready > float(args.stand_s) - 0.45)
+        if fk > 0.0:
+            contact_times.append(t)
+        if render and in_window and (step % fine_every == 0 or step % normal_every == 0):
             frames.append(rend.render(d, cam, arrows=[(kc, (1.0, 0.35, 0.05, 1.0))]))
             f_series.append(fk)
             ang_series.append(ang)
             t_series.append(t)
             steps_series.append(step)
-    # Keep real-time frames (every 40 ms) except around robot<->door contacts, where every 10 ms frame is kept
-    # (0.25x slow motion) from 0.3 s before to 0.5 s after each contact.
+    # Keep real-time frames (every 50 ms) except around robot<->door contacts, where every 20 ms frame is kept
+    # (0.4x slow motion) from 0.3 s before to 0.5 s after each contact.
     t_arr, f_arr = np.asarray(t_series), np.asarray(f_series)
-    t_contact = t_arr[f_arr > 0.0]
+    t_contact = np.asarray(contact_times)  # every physics step with robot<->door contact
     keep, slow_flags = [], []
     for i, (ti, si) in enumerate(zip(t_arr, steps_series)):
         slow = bool(t_contact.size) and bool(np.any((ti >= t_contact - 0.3) & (ti <= t_contact + 0.5)))
-        if slow or si % normal_every == 0:
+        if (slow and si % fine_every == 0) or si % normal_every == 0:
             keep.append(i)
             slow_flags.append(slow)
     frames = [frames[i] for i in keep]
@@ -684,7 +703,8 @@ def run_progression_worker(args) -> int:
     ang_series = [ang_series[i] for i in keep]
     t_series = [t_series[i] for i in keep]
     kicked_ok = bool(kdoor.max_abs_angle_rad >= 0.35)
-    rend.close()
+    if rend is not None:
+        rend.close()
     meta = {
         "iteration": it,
         "onnx": str(onnx_path.relative_to(REPO_ROOT)),
@@ -696,11 +716,16 @@ def run_progression_worker(args) -> int:
         "max_abs_qfrc_applied": float(tel.max_abs_qfrc_applied),
         "max_abs_xfrc_applied": float(tel.max_abs_xfrc_applied),
         "n_frames": len(frames),
+        "stand_s": float(args.stand_s),
     }
     try:
         sim.close()
     except Exception:
         pass
+    if not render:
+        np.savez_compressed(args.worker_out, meta=json.dumps(meta))
+        print(f"[capture_gifs] progression trial iter={it} stand={args.stand_s}: {meta}", flush=True)
+        return 0
     np.savez_compressed(args.worker_out, frames=np.stack(frames), force=np.array(f_series), ang=np.array(ang_series),
                         t=np.array(t_series), slow=np.array(slow_flags, dtype=bool),
                         meta=json.dumps(meta))
@@ -775,27 +800,52 @@ def run_progression_job(args) -> int:
     csv_data = _load_progression_csv()
     tmpdir = Path(tempfile.mkdtemp(prefix="gndm_prog_frames_"))
     results = []
+    stands = [float(x) for x in args.prog_trial_stands]
+    if args.prog_shown_stand not in stands:
+        stands.append(float(args.prog_shown_stand))
     for it in iters:  # strictly sequential: one simulation per subprocess
-        out = tmpdir / f"iter_{it}.npz"
-        cmd = [sys.executable, str(Path(__file__).resolve()), "--progression-worker", str(it), "--worker-out", str(out),
-               "--width", str(args.prog_render_width), "--height", str(args.height),
-               "--policy-config", str(args.policy_config)]
-        res = subprocess.run(cmd, cwd=str(REPO_ROOT), env=os.environ.copy(), capture_output=True, text=True)
-        if res.returncode != 0 or not out.exists():
-            print(res.stdout[-3000:], res.stderr[-3000:], flush=True)
-            raise RuntimeError(f"progression worker failed for iter {it}")
-        z = np.load(out, allow_pickle=False)
-        results.append((it, z["frames"], z["force"], z["ang"], z["slow"], json.loads(str(z["meta"]))))
-        print(f"[capture_gifs] iter {it}: {results[-1][-1]}", flush=True)
+        trials, shown = [], None
+        for stand in stands:
+            out = tmpdir / f"iter_{it}_{stand:.2f}.npz"
+            is_shown = abs(stand - args.prog_shown_stand) < 1e-9
+            cmd = [sys.executable, str(Path(__file__).resolve()), "--progression-worker", str(it), "--worker-out",
+                   str(out), "--width", str(args.prog_render_width), "--height", str(args.height),
+                   "--policy-config", str(args.policy_config), "--stand-s", str(stand)]
+            if not is_shown:
+                cmd.append("--no-render")
+            res = subprocess.run(cmd, cwd=str(REPO_ROOT), env=os.environ.copy(), capture_output=True, text=True)
+            if res.returncode != 0 or not out.exists():
+                print(res.stdout[-3000:], res.stderr[-3000:], flush=True)
+                raise RuntimeError(f"progression worker failed for iter {it} stand {stand}")
+            z = np.load(out, allow_pickle=False)
+            meta = json.loads(str(z["meta"]))
+            trials.append(meta)
+            if is_shown:
+                shown = (z["frames"], z["force"], z["ang"], z["slow"], meta)
+        assert shown is not None
+        summary = {
+            "trials": len(trials),
+            "latch_defeated": int(sum(1 for m in trials if m["breached"])),
+            "falls": int(sum(1 for m in trials if m["fell"])),
+            "mean_max_door_deg": round(float(np.mean([m["door_max_angle_deg"] for m in trials])), 1),
+            "mean_peak_foot_force_n": round(float(np.mean([m["foot_door_max_force_n"] for m in trials])), 1),
+            "per_trial": [{k: m[k] for k in ("stand_s", "foot_door_max_force_n", "door_max_angle_deg", "breached",
+                                             "fell")} for m in trials],
+        }
+        shown[4]["protocol"] = summary
+        results.append((it, *shown))
+        print(f"[capture_gifs] iter {it}: shown={ {k: shown[4][k] for k in ('foot_door_max_force_n', 'door_max_angle_deg', 'breached')} } "
+              f"protocol={ {k: v for k, v in summary.items() if k != 'per_trial'} }", flush=True)
 
     frames_out, kf = [], {}
     panel_w = args.prog_panel_width
     for it, frames, force, ang, slow, meta in results:
         panel = _curve_panel(csv_data, it, panel_w, frames.shape[1])
+        pr = meta["protocol"]
         if meta["fell"]:
             badge, col = "FELL", (190, 40, 40)
         elif meta["breached"]:
-            badge, col = "BREACHED (>20 deg)", (30, 130, 60)
+            badge, col = "LATCH DEFEATED (>20 deg)", (30, 130, 60)
         else:
             badge, col = "NO BREACH", (170, 120, 20)
         peak_i = int(np.argmax(force)) if len(force) else 0
@@ -805,21 +855,24 @@ def run_progression_job(args) -> int:
                 f"checkpoint: model_{it}.pt -> ONNX ({'stage 1' if it <= STAGE1_LAST_ITER else 'stage 2 robust'})",
                 f"robot<->door force {force[i]:6.1f} N | door {ang[i]:5.1f} deg",
                 f"peak foot force {meta['foot_door_max_force_n']:.0f} N | max door {meta['door_max_angle_deg']:.0f} deg",
+                f"{pr['trials']}-trial protocol: latch defeated {pr['latch_defeated']}/{pr['trials']}, "
+                f"mean max door {pr['mean_max_door_deg']:.0f} deg",
             ]
-            speed = "0.25x slow motion (contact)" if slow[i] else "real time"
+            speed = "0.4x slow motion (contact)" if slow[i] else "real time"
             img = draw_overlay(fr, f"KICK training progression: iter {it}", lines,
                                footer=f"MuJoCo deployment stack, identical stance per checkpoint | {speed}",
                                badge=badge if (last or i > len(frames) * 0.6) else None, badge_rgb=col)
             frames_out.append(np.concatenate([img, panel], axis=1))
             if i == peak_i:
                 kf[f"progression_iter_{it:04d}_peak"] = len(frames_out) - 1
-        frames_out.extend([frames_out[-1]] * 12)  # hold the outcome ~0.5 s
+        frames_out.extend([frames_out[-1]] * 10)  # hold the outcome ~0.5 s
         kf[f"progression_iter_{it:04d}_end"] = len(frames_out) - 1
-    info = encode_gif(frames_out, args.out_dir / "training_progression.gif", frame_ms=40)
+    info = encode_gif(frames_out, args.out_dir / "training_progression.gif", frame_ms=50)
     print(f"[capture_gifs] wrote training_progression.gif: {info}", flush=True)
     for old in args.keyframes_dir.glob("progression_*.png"):
         old.unlink()
-    kf_written = {k: save_png(frames_out[i], args.keyframes_dir / f"{k}.png") for k, i in kf.items()}
+    kf_written = {k: save_png(frames_out[i], args.keyframes_dir / f"{k}.png") for k, i in kf.items()
+                  if k in KEEP_KEYFRAME_PNGS}
     _merge_manifest(args.out_dir, {"training_progression": {
         "gif": info, "checkpoints": [r[-1] for r in results], "keyframes": kf_written,
         "curves": str(PROGRESSION_CSV.relative_to(REPO_ROOT))}})
@@ -851,17 +904,24 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--max-steps", type=int, default=36000, help="Course rollout physics step budget (dt = 5 ms)")
     ap.add_argument("--width", type=int, default=640, help="Close-up GIF width")
     ap.add_argument("--height", type=int, default=360, help="Close-up GIF height")
-    ap.add_argument("--course-width", type=int, default=520)
-    ap.add_argument("--course-height", type=int, default=292)
-    ap.add_argument("--course-stride", type=int, default=70, help="Physics steps per course-GIF frame (70 = 0.35 s)")
+    ap.add_argument("--course-width", type=int, default=448)
+    ap.add_argument("--course-height", type=int, default=252)
+    ap.add_argument("--course-stride", type=int, default=140, help="Physics steps per course-GIF frame (140 = 0.7 s at 100 ms/frame = 7x)")
     ap.add_argument("--progression-iters", type=int, nargs="+", default=list(DEFAULT_PROGRESSION_ITERS))
-    ap.add_argument("--prog-render-width", type=int, default=520)
-    ap.add_argument("--prog-panel-width", type=int, default=340)
+    ap.add_argument("--prog-trial-stands", type=float, nargs="+", default=[0.4, 0.8, 1.2, 1.6, 2.0],
+                    help="Kick-progression protocol: stand durations (s) before triggering the kick, one trial each; "
+                         "the same fixed set is used for every checkpoint")
+    ap.add_argument("--prog-shown-stand", type=float, default=1.2,
+                    help="Which protocol trial is rendered into the GIF (same for every checkpoint)")
+    ap.add_argument("--prog-render-width", type=int, default=440)
+    ap.add_argument("--prog-panel-width", type=int, default=300)
     ap.add_argument("--allow-incomplete", action="store_true", help="DEBUG: write GIFs even if the course run failed")
     ap.add_argument("--quiet", action="store_true")
     # internal
     ap.add_argument("--progression-worker", type=int, default=None, help=argparse.SUPPRESS)
     ap.add_argument("--worker-out", type=Path, default=None, help=argparse.SUPPRESS)
+    ap.add_argument("--stand-s", type=float, default=1.2, help=argparse.SUPPRESS)
+    ap.add_argument("--no-render", action="store_true", help=argparse.SUPPRESS)
     return ap
 
 

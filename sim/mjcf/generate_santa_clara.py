@@ -378,6 +378,12 @@ class MeshAcc:
         self.tri(a, b, c)
         self.tri(a, c, d)
 
+    def index_vertices(self) -> None:
+        """Reuse exact vertex matches within a decorative material batch."""
+        indices = {v: i for i, v in enumerate(dict.fromkeys(self.v))}
+        self.f = [tuple(indices[self.v[i]] for i in face) for face in self.f]
+        self.v = list(indices)
+
     def flat(self, poly: list[Vec2], z: float, up: bool = True) -> None:
         if poly_area(poly) < 0:
             poly = poly[::-1]
@@ -423,6 +429,7 @@ class SiegeBuilder(ArenaBuilder):
         self.counts: dict[str, int] = {}
         self.reserved: list[tuple[list[Vec2], float]] = []   # (convex poly, margin) keep-out for columns/desks
         self.column_pts: list[Vec2] = []
+        self.studio_sets: list[tuple[Vec2, float, float]] = []
         vis = self.root.find("visual")
         vis.find("map").attrib.update(znear="0.0005", zfar="8")   # relative to extent (~320 m)
         vis.find("global").set("elevation", "-35")
@@ -1092,13 +1099,127 @@ def _P(lst) -> list[Vec2]:
     return [(float(p[0]), float(p[1])) for p in lst]
 
 
+def add_prnv_sign(b, body, center, edge, height):
+    """NVIDIA eye mark and two lines of raised lettering on the trellis fascia."""
+    alphabet = {
+        "P": "1e11111e101010", "R": "1e11111e141211", "N": "11191515131111",
+        "V": "111111110a0a04", "E": "1f10101e10101f", "O": "0e11111111110e",
+        "L": "1010101010101f", "S": "0f10100e01011e", "U": "1111111111110e",
+        "B": "1e11111e11111e", "I": "0e04040404040e", "C": "0f10101010100f",
+        "F": "1f10101e101010", "D": "1e11111111111e", "A": "0e11111f111111",
+    }
+    u = _unit(_sub(edge[1], edge[0]))
+    outward = _mul(_left(u), -1)
+    middle = _lerp(*edge, .5)
+    origin = _sub(middle, center)
+    top = min(height(p) for p in edge) - .48
+    face, lettering, emblem = MeshAcc(), MeshAcc(), MeshAcc()
+
+    def plate(acc, points, depth, thickness):
+        def pt(p, d):
+            return (*_add(origin, _add(_mul(u, p[0]), _mul(outward, d))), top + p[1])
+        front = [pt(p, depth + thickness) for p in points]
+        rear = [pt(p, depth) for p in points]
+        acc.quad(*front)
+        acc.quad(*reversed(rear))
+        for i in range(4):
+            acc.quad(rear[i-1], rear[i], front[i], front[i-1])
+
+    def rect(acc, x, z, w, h, d, t):
+        plate(acc, [(x,z), (x+w,z), (x+w,z+h), (x,z+h)], d, t)
+
+    rect(face, -9, -4.45, 18, 4.45, -.14, .36)
+    for x in (-8., 0., 8.):
+        rect(face, x-.09, -.1, .18, height(_add(middle, _mul(u, x))) - top + .1, -.14, .18)
+    # Sampled SVG contours from https://github.com/simple-icons/simple-icons/blob/develop/icons/nvidia.svg
+    # Keep the mark self-contained so scene generation needs no SVG parser or network.
+    eye = (
+        [
+            (8.948, 8.798), (8.948, 7.368), (9.001, 7.364), (9.054, 7.361), (9.107, 7.358),
+            (9.16, 7.356), (9.213, 7.354), (9.266, 7.352), (9.319, 7.351), (9.372, 7.35),
+            (10.777, 7.459), (12.041, 7.825), (13.15, 8.363), (14.089, 8.991), (14.845, 9.624),
+            (15.402, 10.179), (15.747, 10.574), (15.865, 10.724), (15.74, 10.889), (15.385, 11.326),
+            (14.83, 11.942), (14.106, 12.649), (13.242, 13.357), (12.269, 13.973), (11.217, 14.41),
+            (10.115, 14.575), (9.966, 14.572), (9.818, 14.563), (9.672, 14.549), (9.526, 14.529),
+            (9.381, 14.503), (9.238, 14.471), (9.097, 14.433), (8.957, 14.39), (8.957, 10.044),
+            (9.476, 10.137), (9.903, 10.28), (10.258, 10.477), (10.562, 10.733), (10.838, 11.052),
+            (11.106, 11.438), (11.387, 11.895), (11.704, 12.429), (13.744, 10.715), (13.675, 10.631),
+            (13.472, 10.41), (13.14, 10.097), (12.684, 9.739), (12.112, 9.381), (11.427, 9.068),
+            (10.636, 8.847), (9.744, 8.763), (9.644, 8.762), (9.545, 8.762), (9.445, 8.764),
+            (9.345, 8.767), (9.246, 8.773), (9.146, 8.779), (9.047, 8.788),
+        ],
+        [
+            (8.948, 4.063), (8.948, 6.201), (9.372, 6.174), (11.324, 6.313), (13.079, 6.794),
+            (14.618, 7.507), (15.921, 8.34), (16.968, 9.181), (17.741, 9.92), (18.218, 10.444),
+            (18.382, 10.644), (18.198, 10.857), (17.678, 11.42), (16.867, 12.215), (15.811, 13.126),
+            (14.555, 14.037), (13.147, 14.832), (11.63, 15.395), (10.052, 15.608), (9.914, 15.606),
+            (9.776, 15.602), (9.638, 15.594), (9.501, 15.583), (9.365, 15.569), (9.229, 15.552),
+            (9.093, 15.533), (8.957, 15.511), (8.957, 16.836), (9.07, 16.849), (9.184, 16.86),
+            (9.298, 16.871), (9.412, 16.88), (9.526, 16.888), (9.64, 16.893), (9.754, 16.897),
+            (9.867, 16.898), (11.302, 16.806), (12.645, 16.545), (13.91, 16.132), (15.107, 15.588),
+            (16.249, 14.933), (17.348, 14.185), (18.414, 13.364), (19.46, 12.49), (19.693, 12.652),
+            (20.025, 12.85), (20.423, 13.073), (20.851, 13.309), (21.276, 13.546), (21.663, 13.772),
+            (21.98, 13.975), (22.19, 14.142), (21.05, 14.947), (19.654, 15.696), (18.074, 16.373),
+            (16.381, 16.962), (14.649, 17.448), (12.95, 17.814), (11.355, 18.045), (9.937, 18.126),
+            (9.812, 18.125), (9.689, 18.123), (9.566, 18.118), (9.445, 18.113), (9.325, 18.105),
+            (9.205, 18.096), (9.085, 18.085), (8.966, 18.073), (8.966, 19.937), (24.0, 19.937),
+            (24.0, 4.063),
+        ],
+        [
+            (8.948, 14.389), (8.948, 15.52), (7.697, 15.141), (6.675, 14.547), (5.862, 13.821),
+            (5.24, 13.045), (4.789, 12.299), (4.491, 11.665), (4.326, 11.225), (4.275, 11.06),
+            (4.356, 10.976), (4.595, 10.751), (4.985, 10.428), (5.518, 10.048), (6.188, 9.653),
+            (6.988, 9.286), (7.91, 8.986), (8.948, 8.798), (8.948, 10.035), (8.94, 10.035),
+            (8.384, 10.035), (7.869, 10.151), (7.405, 10.347), (7.002, 10.588), (6.671, 10.837),
+            (6.422, 11.059), (6.265, 11.219), (6.21, 11.28), (6.243, 11.385), (6.348, 11.668),
+            (6.534, 12.08), (6.807, 12.573), (7.178, 13.099), (7.652, 13.61), (8.24, 14.056),
+            (8.949, 14.39),
+        ],
+        [
+            (2.456, 10.9), (2.557, 10.762), (2.862, 10.395), (3.369, 9.871), (4.08, 9.26),
+            (4.994, 8.633), (6.111, 8.061), (7.432, 7.615), (8.956, 7.367), (8.956, 6.201),
+            (7.192, 6.504), (5.53, 7.061), (4.012, 7.781), (2.677, 8.573), (1.567, 9.347),
+            (0.724, 10.012), (0.188, 10.478), (0.0, 10.653), (0.114, 10.946), (0.47, 11.725),
+            (1.091, 12.838), (2.0, 14.131), (3.217, 15.454), (4.766, 16.653), (6.669, 17.577),
+            (8.948, 18.073), (8.948, 16.836), (7.279, 16.409), (5.892, 15.655), (4.767, 14.694),
+            (3.887, 13.643), (3.234, 12.62), (2.79, 11.743), (2.536, 11.13),
+        ],
+    )
+    for contour in eye:
+        outline = [(-6.98 + x*.155, -1.64 + (12-y)*.155) for x, y in contour]
+        emblem.extrude(outline, .221, .285)
+        emblem.flat(outline, .221, up=False)
+    emblem.v = [(*_add(origin, _add(_mul(u, x), _mul(outward, depth))), top + z)
+                for x, z, depth in emblem.v]
+    for text, size, left, baseline in (("PRNV", .345, -2.72, -2.87),
+                                       ("PEOPLES REPUBLIC OF NVIDIA", .104, -8.06, -3.99)):
+        for i, char in enumerate(text):
+            if char == " ":
+                continue
+            for row, bits in enumerate(bytes.fromhex(alphabet[char])):
+                for k in range(5):
+                    if bits & (16 >> k):
+                        rect(lettering, left+(i*6+k)*size, baseline+(6-row)*size,
+                             size, size, .222, .036)
+    for name, acc, rgb, glow in (("back", face, ".045 .065 .076", ".05"),
+                                 ("eye", emblem, ".463 .725 0", ".23"),
+                                 ("type", lettering, ".97 .98 .94", ".65")):
+        mat = "prnv_" + name
+        ET.SubElement(b.asset, "material", name=mat, rgba=rgb+" 1", emission=glow)
+        acc.index_vertices()
+        b.emit_mesh(mat, acc, mat, parent=body)
+
+
 def make_height_fn(outline: list[Vec2], z_low: float, z_peak: float, hills: list[tuple[Vec2, float, float]],
                    ramp: float):
     """Undulating roof: z_low at the outline rising to z_peak (max over hills), ESTIMATED shape."""
     def raw(p: Vec2) -> float:
         h = 0.0
         for c, amp, sig in hills:
-            h = max(h, amp * math.exp(-_dot(_sub(p, c), _sub(p, c)) / (2 * sig * sig)))
+            # Six planar slopes meet at each crown, aligned with the triangular roof modules.
+            delta = _sub(p, c)
+            run = max(abs(_dot(delta, bearing_vec(a))) for a in (0, 60, 120))
+            h = max(h, amp * max(0., 1 - run / (2.3 * sig)))
         d = signed_inside_dist(p, outline)
         return h * smoothstep(d / ramp) if d > 0 else 0.0
 
@@ -1176,6 +1297,570 @@ def add_tree_crown(b: SiegeBuilder, p: Vec2, z: float, tree: int, name: str) -> 
                       name=name if layer == 0 else f"park_foliage_{tree}_{layer - 1}",
                       pos=_fmt((*p, z)), euler=_fmt((0, 0, tree * 2.39996)),
                       material=f"mat_nv_{material}", mass="0", contype="0", conaffinity="0")
+
+
+def add_city(b, context, batch, bar, tuft, sapling):
+    """Scenic office fronts and a fictional low-rise skyline. All geometry is decorative."""
+    rng = random.Random(7482)
+    for name, rgba, glow in (
+        ("ridge", ".47 .56 .60 1", .29), ("hills", ".38 .48 .46 1", .26),
+        ("bay", ".15 .24 .31 1", .19), ("sky", ".29 .42 .49 1", .25),
+        ("amber", ".89 .71 .46 1", .36), ("brick", ".58 .38 .29 1", .1),
+        ("render", ".76 .73 .66 1", .16), ("window", ".44 .62 .72 .21", .22),
+    ):
+        ET.SubElement(b.asset, "material", name="city_" + name, rgba=rgba, emission=str(glow))
+
+    def edges(poly):
+        return zip(poly, poly[1:] + poly[:1])
+
+    def panel(mat, a, c, low, high):
+        batch(mat).quad((*a, low), (*c, low), (*c, high), (*a, high))
+
+    # Two desaturated, irregular ridgelines soften the edge of the ground plane.
+    terrain = random.Random(187)
+    for name, radius, height in (("city_ridge", 910, 46), ("city_hills", 770, 22)):
+        rim = []
+        for k in range(180):
+            angle = k * math.pi / 90
+            h = height * (1 + .31 * math.sin(7 * angle) + .17 * math.sin(13 * angle)
+                          + terrain.uniform(-.12, .12))
+            rim.append((*_mul(bearing_vec(2 * k), radius + terrain.uniform(-7, 7)), h))
+        for a, c in edges(rim):
+            batch(name).quad((*_mul(a[:2], .81), -3), (*_mul(c[:2], .81), -3), c, a)
+
+    def office(poly, skin):
+        # Continuous spandrels frame recessed, furnished display bays on the first floor.
+        for level in range(3):
+            z = level * 4
+            batch(skin).extrude(poly, z, z + .32)
+            batch(skin).extrude(poly, z + 3.3, z + 4, top=False)
+        batch("photo_slate").extrude(poly, 12., 12.32)
+        for a, c in edges(poly):
+            length = _norm(_sub(c, a))
+            u = _unit(_sub(c, a))
+            normal = _left(u)
+
+            def at(x, depth=0):
+                return _add(a, _add(_mul(u, x), _mul(normal, depth)))
+
+            if length > 12:
+                batch("photo_silver").strip([at(0, -1.48), at(length, -1.48)], 2.92, .055)
+                batch("mat_nv_grass2").strip([at(1, -4.7), at(length - 1, -4.7)], 3.3, .041)
+                for t in range(5, int(length) - 2, 11):
+                    sapling(at(t, -4.7), .05, 1.28 + .32 * math.sin(t))
+            n = max(1, round(length / 6.4))
+            w = length / n
+            for i in range(n):
+                x = (i + .5) * w
+                left, right = at(i * w), at((i + 1) * w)
+                display = (n >= 4 and i % 3 == 1 and i < n - 1 and
+                           all(point_in_poly(at(x + k, 4), poly) for k in (-w / 2, 0, w / 2)))
+                for level in range(3):
+                    z = level * 4
+                    mat = rng.choice(("city_bay", "city_sky", "city_bay", "city_sky", "city_amber"))
+                    if display and not level:
+                        mat = "city_window"
+                    panel(mat, left, right, z + .32, z + 3.3)
+                    if w > 2:
+                        if level and (level + i) % 3:
+                            panel("photo_silver", at(i * w, -.015), at((i + 1) * w, -.015),
+                                  z + 2.95 - .4 * (i % 2), z + 3.3)
+                        panel("photo_steel", at(x - .05, -.03), at(x + .05, -.03), z + .32, z + 3.3)
+                if w > 2:
+                    bar(skin, at(i * w, -.05), at(i * w + .29, -.05), .24, 0, 12.2)
+                if not display:
+                    continue
+                b._count("scenic_rooms")
+                rear_l, rear_r = at(i * w, 4), at((i + 1) * w, 4)
+                panel("city_render", rear_l, rear_r, .32, 3.3)
+                panel("photo_silver", left, rear_l, .32, 3.3)
+                panel("photo_silver", rear_r, right, .32, 3.3)
+                batch("photo_carpet").flat([left, right, rear_r, rear_l], .33)
+                batch("city_render").flat([left, right, rear_r, rear_l], 3.3, up=False)
+
+                def furnishing(mat, dx, d, width, depth, base, height):
+                    bar(mat, at(x + dx - width / 2, d), at(x + dx + width / 2, d),
+                        depth, .33 + base, .33 + base + height)
+
+                furnishing("finish_warm", 0, 2, 3.6, .23, 2.81, .12)
+                # A potted plant, skirting and timber ceiling battens frame the glazing.
+                furnishing("finish_oak", 0, 3.95, w - .05, .09, 0, .16)
+                for dx in (-1.8, -.92, 0, .92, 1.8):
+                    furnishing("finish_oak", dx, 2, .08, 3.93, 2.90, .07)
+                px = w / 2 - .45
+                furnishing("photo_silver", px, .72, .55, .55, 0, .57)
+                for j in range(5):
+                    tuft(at(x + px + .14 * math.sin(3*j), .72 + .15 * math.cos(3*j)),
+                         .98, .21, .5 + .32 * math.cos(j), "mat_nv_crown" if j % 2 else "mat_nv_sage")
+                if rng.random() < .5:
+                    # Lounge with abstract wall art, sofa, cushions and a low table.
+                    furnishing("finish_felt", 0, 2.89, 3.2, .97, 0, .43)
+                    furnishing("city_brick", 0, 3.24, 3.2, .29, .43, .61)
+                    for dx in (-1.34, 1.34):
+                        furnishing("city_amber", dx, 2.84, .45, .56, .43, .37)
+                    furnishing("finish_oak", 0, 1.37, 1.74, .71, .32, .11)
+                    furnishing("photo_slate", 0, 1.37, .69, .33, 0, .32)
+                    for j in range(3):
+                        furnishing(("photo_pearl", "city_brick", "photo_steel")[j],
+                                   -.3 + j*.05, 1.36, .47, .28, .43 + j*.045, .044)
+                    for j, mat in enumerate(("city_bay", "city_amber", "city_brick")):
+                        furnishing(mat, j - 1, 3.91, .88, .08, 1.24, 1.19)
+                else:
+                    for dx in (-1.33, 1.33):
+                        furnishing("finish_oak", dx, 1.79, 2.21, .86, .7, .09)
+                        furnishing("photo_slate", dx, 1.79, .62, .63, 0, .7)
+                        furnishing("mat_nv_mullion", dx, 1.69, .95, .12, .79, .64)
+                        furnishing("city_sky", dx, 1.61, .84, .04, .91, .47)
+                        for j in range(4):
+                            furnishing("photo_silver", dx - .12 + .03 * j, 1.58,
+                                       .4 + .06*j, .018, 1.24 - .07*j, .026)
+                        furnishing("finish_felt", dx, 2.61, .56, .51, 0, 1.1)
+                    furnishing("city_amber", 0, 3.91, 3.8, .11, 1.18, 1.23)
+
+    garage = context["garages"]["nvidia_multistorey_garage_east"]
+    reserved = [_P(context["nvidia_site_landuse"]["polygon_ccw_m"])]
+    for nb in [*context["nearby_buildings"].values(), garage]:
+        poly = _P(nb["polygon_ccw_m"])
+        reserved.append(poly)
+        kind = nb.get("tags", {}).get("building")
+        if kind == "roof":
+            for p in poly:
+                bar("photo_steel", p, _add(p, (.24, 0)), .24, 0, 5.5)
+        elif nb is garage or kind == "data_center":
+            for a, c in edges(poly):
+                u = _unit(_sub(c, a))
+                offset = _mul(_left(u), -.09)
+                for z in ([1, 4, 7, 10, 13] if nb is garage else [8.5]):
+                    panel("city_bay", _add(a, offset), _add(c, offset), z, z + 1.53)
+                for j in range(1, int(_norm(_sub(c, a))), 6):
+                    p = _add(a, _mul(u, j))
+                    bar("photo_silver", p, _add(p, _mul(u, .34)), .4, 0, 15 if nb is garage else 11)
+        else:
+            office(poly, rng.choice(("city_render", "photo_silver", "city_brick")))
+
+    # Fill distant empty lots with fictional blocks, leaving clearance around existing features.
+    streets = [(p, q) for ways in context["roads_centerlines"]["by_name"].values()
+               for way in ways for line in [_P(way["polyline_m"])] for p, q in zip(line, line[1:])]
+    for i in range(-7, 8):
+        for j in range(-8, 9):
+            center = (i * 76 + rng.uniform(-5, 5), j * 66 + rng.uniform(-5, 5))
+            if not 215 < _norm(center) < 555:
+                continue
+            w, d = rng.uniform(16, 27), rng.uniform(11, 19)
+            radius = math.hypot(w, d)
+            if any(signed_inside_dist(center, poly) > -radius - 8 for poly in reserved):
+                continue
+            if any(dist_to_segment(center, a, c) < radius + 12 for a, c in streets):
+                continue
+            b._count("skyline_blocks")
+            poly = [_add(center, p) for p in [(-w, -d), (w, -d), (w, d), (-w, d)]]
+            bar("mat_nv_grass2", _add(center, (-w-4, 0)), _add(center, (w+4, 0)),
+                2*d + 10, .001, .028)
+            batch("photo_silver").strip(poly, 3.5, .035, closed=True)
+            height = 4 * rng.choice([2, 2, 3, 3, 4, 5, 7])
+            skin = rng.choice(("city_render", "photo_silver", "city_brick", "photo_steel"))
+            batch(skin).extrude(poly, 0, height)
+            batch("photo_slate").extrude(poly, height, height + .38)
+            bar(skin, center, _add(center, (w * .58, 0)), 7, height + .38, height + 2.2)
+            for a, c in edges(poly):
+                u = _unit(_sub(c, a))
+                delta = _mul(_left(u), -.07)
+                for z in range(0, height, 4):
+                    panel(rng.choice(("city_bay", "city_sky")), _add(a, delta), _add(c, delta),
+                          z + .94, z + 3.27)
+                for k in range(2, int(_norm(_sub(c, a))), 5):
+                    p = _add(_add(a, _mul(u, k)), _mul(delta, 2))
+                    panel(skin, p, _add(p, _mul(u, .46)), 0, height)
+            for t in (-.76, 0, .76):
+                sapling(_add(center, (t * w, -d - 4)), .02, rng.uniform(1.4, 2.1))
+
+
+def add_streets(b, context, batch, bar, tuft, sapling):
+    """Fictional street furniture and parked cars for the photographic backdrop."""
+    rng = random.Random(7382)
+
+    def lamp(p, inward):
+        a = _add(p, _mul(inward, -.08))
+        c = _add(p, _mul(inward, .08))
+        tip = _add(p, _mul(inward, 1.6))
+        bar("mat_nv_pdu", a, c, .16, .04, 6.45)
+        bar("photo_steel", a, tip, .16, 6.33, 6.48)
+        bar("finish_warm", _add(p, inward), tip, .32, 6.25, 6.33)
+
+    def parked(x, y, direction):
+        paint = rng.choice(("photo_silver", "photo_pearl", "photo_slate", "photo_rust",
+                            "mat_nv_pdu", "mat_nv_column", "mat_nv_water"))
+        # Bevelled body sections taper to a painted crown above smoked glazing.
+        tall = rng.random() < .35
+        roof = 1.66 if tall else 1.41
+        back = -1.66 if tall else -1.09
+
+        def xy(s, t):
+            return x + direction * s, y + direction * t
+
+        def section(l, r, half, z, bevel):
+            return [(*xy(s, t), z) for s, t in (
+                (l + bevel, -half), (r - bevel, -half), (r, bevel - half),
+                (r, half - bevel), (r - bevel, half), (l + bevel, half),
+                (l, half - bevel), (l, bevel - half))]
+
+        base = section(-2.17, 2.19, .86, .22, .21)
+        belt = section(-2.24, 2.23, .91, .77, .18)
+        sill = section(-1.94, 1.38, .85, .93, .14)
+        crown = section(back, .59, .71, roof, .14)
+        for lower, upper, mat in ((base, belt, paint), (belt, sill, paint),
+                                  (sill, crown, "mat_nv_solar")):
+            for k in range(8):
+                batch(mat).quad(lower[k - 1], lower[k], upper[k], upper[k - 1])
+        batch(paint).flat([v[:2] for v in crown], roof)
+        for sign in (-1, 1):
+            bar("finish_warm", xy(2.235, sign * .32), xy(2.235, sign * .69), .04, .62, .76)
+            bar("photo_rust", xy(-2.24, sign * .32), xy(-2.24, sign * .69), .04, .61, .78)
+            for s in (-1.41, 1.41):
+                ring = [(*xy(s + .33 * math.cos(i * math.pi / 4), sign * .925),
+                         .35 + .33 * math.sin(i * math.pi / 4)) for i in range(8)]
+                if sign > 0:
+                    ring.reverse()
+                def _wheel_inner(v):
+                    return v[0], v[1] - direction * sign * .2, v[2]
+
+                hub = (*xy(s, sign * .93), .35)
+                for i in range(8):
+                    batch("mat_nv_monitor").tri(hub, ring[i - 1], ring[i])
+                    batch("mat_nv_monitor").quad(ring[i], ring[i - 1],
+                        _wheel_inner(ring[i - 1]), _wheel_inner(ring[i]))
+
+    # Reserve every tenth bay for a planted bulb-out.
+    lot = _P(context["surface_parking_west_strip"]["polygon_ccw_m"])
+    edge = min(p[0] for p in lot)
+    bar("mat_nv_path", (edge - 1.15, -213), (edge - 1.15, 185), 2.25, .02, .13)
+    for i in range(140):
+        y = -210 + i * 2.8
+        batch("photo_pearl").strip([(edge + .15, y), (edge + 5.3, y)], .09, .047)
+        x = edge + 2.7
+        if i % 10 == 0:
+            bar("mat_nv_grass", (x - 2.44, y + 1.4), (x + 2.44, y + 1.4), 2.54, .02, .18)
+            sapling((x, y + 1.4), .18, rng.uniform(1.12, 1.54))
+            lamp((x + 2, y + 1.4), (1., 0.))
+        elif rng.random() < .46:
+            parked(x, y + 1.4 + rng.uniform(-.14, .14), rng.choice((-1, 1)))
+
+    # Landscaped parking courts between the office façades and boulevard.
+    for y0, rows in ((-139, 30), (67, 23)):
+        end = y0 + 2.85 * rows
+        bar("mat_nv_road", (179, y0), (179, end), 18, .005, .032)
+        for x in (173, 185):
+            for k in range(rows):
+                y = y0 + k * 2.85
+                batch("photo_pearl").strip([(x-2.6, y), (x+2.6, y)], .1, .047)
+                if k % 8 == 0:
+                    bar("mat_nv_grass", (x-2.6, y+1.42), (x+2.6, y+1.42), 2.7, .04, .18)
+                    sapling((x, y+1.42), .18, 1.58)
+                elif rng.random() < .51:
+                    parked(x, y+1.42, 1 if x > 179 else -1)
+        bar("mat_nv_grass2", (165, y0), (165, end), 9.2, .01, .05)
+        for y in range(y0+4, int(end), 8):
+            sapling((164, y), .05, rng.uniform(1.44, 2.3))
+            for j in range(15):
+                tuft((rng.uniform(161, 169), y + rng.uniform(-3, 3)), .34, .7,
+                     rng.uniform(.32, .82), "mat_nv_straw" if j % 3 else "mat_nv_sage")
+
+    # Outer sidewalks follow each carriageway. Leave the intersections clear.
+    for way in context["roads_centerlines"]["by_name"]["San Tomas Expressway"]:
+        pts = _P(way["polyline_m"])
+        for a, c in zip(pts, pts[1:]):
+            d = _norm(_sub(c, a))
+            if d < 12 or min(a[1], c[1]) < -240 or max(a[1], c[1]) > 275:
+                continue
+            u = _unit(_sub(c, a))
+            out = _mul(_left(u), -1)
+
+            def point(s, t):
+                return _add(a, _add(_mul(u, s), _mul(out, t)))
+
+            bar("mat_nv_path", point(0, 8.56), point(d, 8.56), 2.7, .02, .135)
+            bar("photo_silver", point(0, 7.29), point(d, 7.29), .16, .13, .18)
+            bar("mat_nv_grass2", point(0, 11.55), point(d, 11.55), 3.24, .02, .08)
+            for s in range(7, int(d) - 5, 14):
+                sapling(point(s, 11.6), .08, rng.uniform(1.12, 1.8))
+                if (s - 7) % 42 == 0:
+                    lamp(point(s - 3, 7.68), _mul(out, -1))
+            for j in range(int(d / 1.5)):
+                tuft(point(rng.uniform(0, d), rng.uniform(10.4, 12.6)), .21, .53,
+                     rng.uniform(.28, .62), "mat_nv_straw" if j % 3 else "mat_nv_sage")
+
+
+
+
+def add_photo_details(b: SiegeBuilder, buildings, context) -> None:
+    """Decorative layers inferred from the street, bridge and café reference views."""
+    for name, rgb, emission in (
+        ("pearl", ".76 .75 .71", .22), ("silver", ".63 .66 .68", .20),
+        ("bronze", ".42 .28 .18", .12), ("slate", ".23 .30 .37", .12),
+        ("steel", ".44 .49 .52", .14), ("carpet", ".25 .26 .26", .12),
+        ("rust", ".55 .16 .095", .15),
+    ):
+        ET.SubElement(b.asset, "material", name="photo_" + name, rgba=rgb + " 1", emission=str(emission))
+    b.asset.find("texture[@name='tex_concrete']").attrib.update(
+        rgb1=".62 .62 .61", rgb2=".61 .61 .60", mark="random", random=".18", markrgb=".53 .53 .51")
+    batches = {}
+    rng = random.Random(348)
+
+    def batch(mat):
+        if mat not in batches:
+            batches[mat] = MeshAcc()
+        return batches[mat]
+
+    def bar(mat, a, c, width, lo, hi):
+        side = _mul(_left(_unit(_sub(c, a))), width / 2)
+        poly = [_sub(a, side), _sub(c, side), _add(c, side), _add(a, side)]
+        batch(mat).extrude(poly, lo, hi)
+        batch(mat).flat(poly, lo, up=False)
+
+    def tuft(p, z, radius, height, mat):
+        # Irregular rings keep the planted verge and balcony foliage from looking uniform.
+        acc = batch(mat)
+        base = (*p, z - height * .64)
+        top = (*p, z + height)
+        ring = [(*_add(p, _mul(bearing_vec(-45 * i), radius * rng.uniform(.76, 1.15))),
+                 z + height * rng.uniform(-.17, .28)) for i in range(8)]
+        for i in range(8):
+            acc.tri(base, ring[i], ring[i - 1])
+            acc.tri(top, ring[i - 1], ring[i])
+
+    def sapling(p, z, scale):
+        bar("mat_nv_trunk", _add(p, (-.08, 0)), _add(p, (.08, 0)), .15, z, z + 2.4 * scale)
+        for j in range(7):
+            q = _add(p, _mul(bearing_vec(j * 137.5), .78 * scale))
+            tuft(q, z + scale * (2.15 + .15 * j), scale * .98, scale * 1.12,
+                 ("mat_nv_crown", "mat_nv_sage", "mat_nv_new_leaves")[j % 3])
+
+    # Glazed clerestory above alternating pale folded screens on street-facing bays.
+    for g in b.worldbody.findall("geom"):
+        name = g.get("name", "")
+        if not name.startswith(("endeavor_transom_", "voyager_transom_")):
+            continue
+        x, y, _ = map(float, g.get("pos").split())
+        half = float(g.get("size").split()[0])
+        yaw = float(g.get("euler").split()[-1])
+        u = (math.cos(yaw), math.sin(yaw))
+        outward = _mul(_left(u), -1)
+        if half < 16 or (y > 0 and outward[1] < -.35) or (y < 0 and outward[1] > .35):
+            continue
+
+        def at(t, d):
+            return _add((x, y), _add(_mul(u, t), _mul(outward, d)))
+
+        n = max(2, round(half / 10))
+        for i in range(n):
+            left = -half + i * 2 * half / n
+            right = left + 2 * half / n
+            # Projected lower spandrel and recessed metal shadow line.
+            bar("photo_slate", at(left, .19), at(right, .19), .18, 4.25, 4.67)
+            bar("photo_steel", at(left, .30), at(right, .30), .08, 4.18, 4.26)
+            # Keep selected bays glazed. The opaque pleats use a fine metal panel grid.
+            if i % 4 != 2:
+                def panel(s, t):
+                    offset = .23 + 1.15 * t + .45 * (1 - abs(2 * s - 1))
+                    return (*at(left + (right - left) * s, offset), 4.65 + 4.32 * t)
+
+                for col in range(10):
+                    for row in range(4):
+                        a, c = col / 10, (col + 1) / 10
+                        lo, hi = row / 4, (row + 1) / 4
+                        mat = "photo_pearl" if (col < 5) == (i % 2 == 0) else "photo_silver"
+                        batch(mat).quad(panel(a, lo), panel(c - .002, lo),
+                                        panel(c - .002, hi - .007), panel(a, hi - .005))
+                for j in range(2):
+                    a, c = panel(j / 2, 1), panel((j + 1) / 2, 1)
+                    bar("photo_steel", a[:2], c[:2], .15, 8.95, 9.06)
+            # Planter boxes and groups of crowns behind the upper glass.
+            z = VOY_L2 if y > 0 else END_L2
+            mid = (left + right) / 2
+            bar("photo_slate", at(mid - 2.8, -.86), at(mid + 2.8, -.86), 1.16, z, z + .75)
+            for t in (-1.65, .2, 1.84):
+                sapling(at(mid + t, -.86), z + .75, rng.uniform(.96, 1.16))
+            bar("mat_nv_grass", at(left, 4.25), at(right, 4.25), 3.1, .011, .043)
+            bar("mat_nv_path", at(left, 5.88), at(right, 5.88), .17, .011, .111)
+            for t in (-4., 4.):
+                sapling(at(mid + t, 4.1), .02, rng.uniform(1.18, 1.48))
+            for j in range(25):
+                q = at(rng.uniform(left, right), rng.uniform(3., 5.55))
+                tuft(q, .16, rng.uniform(.22, .55), rng.uniform(.14, .48),
+                     "mat_nv_sage" if j % 3 else "mat_nv_crown")
+
+    # Approach paving, dark parapets with a continuous bright metal coping.
+    path = _P(buildings["endeavor"]["entrances"][1]["polyline_m"])
+    for a, c in zip(path, path[1:]):
+        u = _unit(_sub(c, a))
+        for sign in (-1, 1):
+            shift = _mul(_left(u), 1.9 * sign)
+            p, q = _add(a, shift), _add(c, shift)
+            bar("photo_slate", p, q, .135, 6.59, 7.70)
+            bar("finish_porcelain", p, q, .16, 7.70, 7.74)
+        count = round(_norm(_sub(c, a)) / .65)
+        for j in range(count):
+            p, q = _lerp(a, c, j / count), _lerp(a, c, (j + .98) / count)
+            offset = _mul(_left(u), 1.82)
+            batch("photo_steel").quad(*[(*pt, 6.623) for pt in
+                                        (_sub(p, offset), _sub(q, offset), _add(q, offset), _add(p, offset))])
+
+    roads = context["roads_centerlines"]["by_name"]
+    for way in roads["San Tomas Expressway"]:
+        pts = _P(way["polyline_m"])
+        lanes = int(way["lanes"] or 2)
+        for a, c in zip(pts, pts[1:]):
+            length = _norm(_sub(c, a))
+            if length < 1 or abs(a[1]) > 300:
+                continue
+            u = _unit(_sub(c, a))
+            side = _left(u)
+            for lane in range(lanes + 1):
+                shift = _mul(side, (lane - lanes / 2) * 3.6)
+                p, q = _add(a, shift), _add(c, shift)
+                if lane in (0, lanes):
+                    batch("photo_pearl").strip([p, q], .13, .038)
+                else:
+                    for j in range(0, int(length), 9):
+                        batch("photo_pearl").strip([_add(p, _mul(u, j)),
+                            _add(p, _mul(u, min(length, j + 3)))], .13, .041)
+
+    # Graded turf shoulders and rushes alongside the existing creek water ribbon.
+    for way in roads["San Tomas Aquino Creek"]:
+        line = _P(way["polyline_m"])
+        for a, c in zip(line, line[1:]):
+            length = _norm(_sub(c, a))
+            if length < .1 or min(a[1], c[1]) > 300 or max(a[1], c[1]) < -300:
+                continue
+            axis = _unit(_sub(c, a))
+            for sign in (-1, 1):
+                side = _mul(_left(axis), sign)
+                for d0, d1, z0, z1 in ((4.4, 8.8, .024, .79), (8.8, 12., .79, .025)):
+                    quad = [(*_add(pt, _mul(side, dist)), z) for pt, dist, z in
+                            ((a, d0, z0), (c, d0, z0), (c, d1, z1), (a, d1, z1))]
+                    batch("mat_nv_grass2").quad(*(quad if sign == 1 else reversed(quad)))
+                for j in range(int(length * 1.3)):
+                    dist = rng.uniform(4.65, 8.75)
+                    q = _add(_lerp(a, c, rng.random()), _mul(side, dist))
+                    tuft(q, .03 + (dist - 4.4) * .17, .5, rng.uniform(.29, .75),
+                         "mat_nv_straw" if j % 5 == 0 else "mat_nv_sage")
+
+    # Wine-coloured trailing foliage around the timber pavilion frames.
+    for g in b.worldbody.findall("geom"):
+        if not g.get("name", "").startswith("gallery_basket_") or "_kick_" not in g.get("name"):
+            continue
+        x, y, _ = map(float, g.get("pos").split())
+        yaw = float(g.get("euler").split()[-1])
+        u = math.cos(yaw), math.sin(yaw)
+        for j in range(6):
+            q = _add((x, y), _add(_mul(_left(u), .58), _mul(u, rng.uniform(-.52, .52))))
+            tuft(q, 5.12 + .21 * math.sin(x) + rng.uniform(-.17, .2), .28, .29,
+                 "photo_rust" if j % 3 else "mat_nv_crown")
+
+    # Atrium café islands. Alternate slat directions across the folded roof petals.
+    def round_piece(mat, p, radius, z0, z1, count=12):
+        ring = [_add(p, _mul(bearing_vec(i * 360 / count), radius)) for i in range(count)]
+        batch(mat).extrude(ring, z0, z1)
+        batch(mat).flat(ring, z0, up=False)
+
+    for side in (-1, 1):
+        center = (12.1 + side * 9.4, 58.43 + side * 5.425)
+        u = (math.cos(.523), math.sin(.523))
+        v = _left(u)
+
+        def cafe(x, y):
+            return _add(center, _add(_mul(u, x), _mul(v, y)))
+
+        # Silver joints around the charcoal carpet insets and across the tiled apron.
+        for y in (-2.53, 2.53):
+            batch("photo_silver").strip([cafe(-7.25, y), cafe(7.25, y)], .038, .013)
+        for i in range(13):
+            x = (i - 6) * 1.21
+            batch("photo_steel").strip([cafe(x, -4.75), cafe(x, -2.53)], .015, .012)
+        for y in (-3.64, -4.75):
+            batch("photo_steel").strip([cafe(-7.26, y), cafe(7.26, y)], .015, .012)
+
+        for bay in (-1, 1):
+            cx = 3.6 * bay
+            bar("photo_carpet", cafe(cx - 3.5, 0), cafe(cx + 3.5, 0), 4.82, -.015, .013)
+            for sign in (-1, 1):
+                x = cx + sign * 3.34
+                bar("finish_walnut", cafe(x, -1.6), cafe(x, 1.6), .38, .01, .49)
+                for j in range(14):
+                    tuft(cafe(x, -1.3 + j * .2), .56, .24, rng.uniform(.19, .47),
+                         "mat_nv_new_leaves" if j % 3 else "mat_nv_sage")
+            for x in (-3.36, 3.36):
+                for y in (-2.4, 2.4):
+                    bar("mat_nv_mullion", cafe(cx + x - .055, y), cafe(cx + x + .055, y), .11, .01, 3.18)
+            for wing in (-1, 1):
+                for j in range(28):
+                    def slat(f, k):
+                        if wing == bay:
+                            f, k = k / 28, f * 28
+                        return (*cafe(cx + wing * 3.6 * f, -2.65 + k * 5.3 / 28), 3.69 - .55 * f)
+                    quad = [slat(0, j), slat(1, j), slat(1, j + .75), slat(0, j + .75)]
+                    acc = batch("finish_oak" if j % 4 else "photo_bronze")
+                    acc.quad(*quad)
+                    acc.quad(*reversed(quad))
+                bar("mat_nv_mullion", cafe(cx + wing * 3.54, -2.68), cafe(cx + wing * 3.54, 2.68),
+                    .14, 3.06, 3.21)
+            bar("mat_nv_mullion", cafe(cx, -2.65), cafe(cx, 2.65), .13, 3.61, 3.725)
+            for y in (-2.4, 2.4):
+                bar("mat_nv_mullion", cafe(cx - 3.55, y), cafe(cx + 3.55, y), .11, 3.06, 3.17)
+                bar("finish_warm", cafe(cx - 2.72, y), cafe(cx + 2.72, y), .045, 3.035, 3.06)
+            for dx in (-1.66, 1.66):
+                x = cx + dx
+                # Suspended copper shades, opal diffusers and planted centerpieces.
+                p = cafe(x, 0)
+                bar("mat_nv_mullion", cafe(x, -2.45), cafe(x, 2.45), .055, 3.15, 3.43)
+                bar("mat_nv_mullion", cafe(x - .012, 0), cafe(x + .012, 0), .024, 2.28, 3.18)
+                round_piece("photo_bronze", p, .26, 2.17, 2.32)
+                round_piece("finish_warm", p, .24, 2.135, 2.17)
+                bar("finish_porcelain", cafe(x - .78, 0), cafe(x + .78, 0), 1., .73, .79)
+                round_piece("finish_clay", p, .096, .79, .93, 8)
+                tuft(p, .96, .14, .19, "finish_fern")
+                for sign in (-1, 1):
+                    bar("mat_nv_mullion", cafe(x + .6 * sign, -.4), cafe(x + .6 * sign, .4), .055, 0, .73)
+                    for y in (-.96, .96):
+                        p = x + sign * .45
+                        bar("photo_slate", cafe(p - .24, y * .29), cafe(p + .24, y * .29), .32, .79, .796)
+                        if sign * y > 0:
+                            round_piece("finish_porcelain", cafe(p, y * .29), .115, .796, .812)
+                            round_piece("photo_bronze", cafe(p + .18, y * .22), .041, .796, .89, 8)
+                        bar("finish_felt", cafe(p - .24, y), cafe(p + .24, y), .48, .42, .49)
+                        bar("finish_oak", cafe(p - .23, y * 1.22), cafe(p + .23, y * 1.22), .06, .48, .86)
+                        bar("mat_nv_mullion", cafe(p - .04, y), cafe(p + .04, y), .08, 0, .42)
+                        round_piece("finish_graphite", cafe(p, y), .21, .014, .046, 8)
+
+        def curve(t):
+            return cafe(t * 6, -6.0 + .92 * math.sin(t * 3.2))
+
+        for k in range(48):
+            a, c = curve(k / 24 - 1), curve((k + 1) / 24 - 1)
+            bar("finish_walnut", a, c, .24, .01, 1.05)
+            normal = _mul(_left(_unit(_sub(c, a))), -1)
+            off = _mul(normal, .36)
+            bar("finish_oak", _add(a, off), _add(c, off), .56, .06, .46)
+            bar("finish_maple", a, c, .27, 1.05, 1.08)
+            inset = _mul(normal, .125)
+            bar("finish_clay" if k // 8 % 2 else "finish_felt",
+                _add(a, inset), _add(c, inset), .08, .49, .91)
+            trim = _mul(normal, .645)
+            bar("finish_warm", _add(a, trim), _add(c, trim), .02, .09, .115)
+            if k % 8 == 4:
+                # Small pedestal tables with a movable stool opposite the banquette.
+                p = _add(a, _mul(normal, 1.02))
+                q = _add(a, _mul(normal, 1.79))
+                for pt, z, radius, mat in ((p, .74, .38, "finish_maple"), (q, .44, .235, "finish_felt")):
+                    round_piece("finish_graphite", pt, .21, .012, .048)
+                    round_piece("mat_nv_mullion", pt, .042, .048, z, 6)
+                    round_piece(mat, pt, radius, z, z + .052)
+
+    add_city(b, context, batch, bar, tuft, sapling)
+    add_streets(b, context, batch, bar, tuft, sapling)
+    for mat, acc in batches.items():
+        acc.index_vertices()
+        b.emit_mesh("reference_" + mat, acc, mat)
 
 
 def add_exterior_finishes(b: SiegeBuilder) -> None:
@@ -1590,6 +2275,41 @@ def add_interior_finishes(b: SiegeBuilder) -> None:
                     fronds(x + .25 * j - .375, rng.uniform(-.24, .16), .05, rng.uniform(.29, .54))
         elif name.startswith("lounge_planter_"):
             lounge += 1
+            # Fictional open-front rooms around the existing upstairs and downstairs lounges.
+            # Alternate planted panels, reading shelves and acoustic felt artwork.
+            tone = ("oak", "felt", "clay")[lounge % 3]
+            box("graphite", 0, 0, 2.98, 4.64, 5.58, .14)
+            box("ceiling", 0, 0, 2.93, 4.49, 5.39, .05)
+            for sy in (-1, 1):
+                box("warm", 0, 1.57*sy, 2.90, 3.66, .095, .03)
+                box("walnut", 0, 2.7*sy, .02, 4.54, .105, 1.15)
+                box(tone, 0, 2.7*sy, 1.17, 4.54, .105, .22)
+                for k in range(16):
+                    box("maple", -2.17 + k*.29, 2.7*sy, 1.39, .084, .15, 1.59)
+                box("graphite", 2.18, 2.65*sy, .02, .13, .19, 2.96)
+            box(tone, -2.18, 0, .02, .16, 5.42, 2.96)
+            for k in range(7):
+                box("oak", -2.06, (k-3)*.72, .27, .11, .67, 2.41)
+            box("graphite", -1.99, 0, 1.32, .08, 2.81, 1.25)
+            if lounge % 3 == 0:
+                for row in range(3):
+                    z = 1.34 + row*.395
+                    box("maple", -1.88, 0, z, .25, 2.8, .04)
+                    for j in range(20):
+                        color = ("clay", "felt", "porcelain", "oak", "ivy")[(j*3+row)%5]
+                        box(color, -1.91, (j-9.5)*.132, z+.04, .17, .122, .25+.03*(j%3))
+            elif lounge % 3 == 2:
+                for j in range(19):
+                    color = ("clay", "porcelain", "maple", "felt")[j//5]
+                    box(color, -1.93, (j-9)*.14, 1.93+.24*math.sin(.52*j), .09, .125,
+                        .26+.23*math.cos(.64*j))
+            else:
+                for k in range(13):
+                    box(("fern", "moss", "ivy")[k%3], -1.93, (k-6)*.2, 1.41, .07, .19, .98)
+                    for j in range(4):
+                        fronds(-1.88, (k-6)*.2, 1.46+j*.22, .17)
+            box("warm", -1.89, 0, 2.56, .11, 2.75, .035)
+            b._count("lounge_rooms")
             # The rug stays within the reserved lounge footprint, with a bound edge.
             box("graphite", 0, 0, .013, 4.25, 5.16, .008)
             box("wool", 0, 0, .021, 4.15, 5.06, .009)
@@ -1615,6 +2335,12 @@ def add_interior_finishes(b: SiegeBuilder) -> None:
                 round_piece("graphite", tx, ty, .31, .029, .36)
                 round_piece("graphite", tx, ty, .656, .282, .047)
                 round_piece("oak", tx, ty, .703, .27, .022)
+                round_piece("porcelain", tx-.14, ty, .725, .085, .014)
+                round_piece("clay", tx-.14, ty, .739, .056, .102)
+                round_piece("walnut", tx-.14, ty, .841, .047, .002)
+                box("felt", tx+.075, ty, .725, .17, .23, .025)
+                box("porcelain", tx+.075, ty, .75, .16, .22, .019)
+                box("clay", tx+.075, ty, .769, .17, .23, .006)
         elif name.startswith("dining_table_"):
             # The original solid box keeps its contact envelope. Split the visible
             # trestles on either side of any structural column crossing the table.
@@ -1731,11 +2457,201 @@ def add_interior_finishes(b: SiegeBuilder) -> None:
         for y in (-1, 1):
             box("graphite", 0, y * math.dist(a, c) / 4, 2.66, .05, math.dist(a, c) / 2, .045)
 
+        # Freestanding furniture inside the existing meeting room. All accessories
+        # share the finish meshes so adding place settings creates no new bodies.
+        end = float(first.get("size").split()[0]) - .46
+        theme = ("felt", "clay", "ivy")[(i // 4) % 3]
+        box("walnut", -end, 0, .025, .68, 3.48, .81)
+        box("maple", -end, 0, .835, .73, 3.55, .055)
+        for k in range(5):
+            y = (k-2)*.68
+            box("oak", -end+.35, y, .10, .026, .655, .68)
+            box("graphite", -end+.38, y, .61, .045, .19, .025)
+        for y in (-1.35, 1.35):
+            round_piece("porcelain", -end, y, .89, .175, .24)
+            fronds(-end, y, 1.13, .29)
+        # Presentation panel with a small abstract skyline and a timber surround.
+        box("graphite", -end, 0, .89, .1, .15, .39)
+        box("graphite", -end, 0, 1.23, .105, 2.05, 1.17)
+        box(theme, -end+.06, 0, 1.28, .018, 1.95, 1.06)
+        if (i//4) % 3 == 0:
+            # A presentation slide with a title, short lines of text and a colour swatch.
+            box("daylight", -end+.075, .35, 1.96, .012, .87, .066)
+            for j in range(5):
+                box("porcelain", -end+.075, .385+.035*j, 1.83-j*.085, .012, .8-.07*j, .026)
+            for j in range(4):
+                box(("clay", "maple", "fern", "moss")[j], -end+.075, -.32-j*.16, 1.43,
+                    .012, .142, .61)
+        else:
+            for j in range(11):
+                height = .18 + .39 * (.5 + .5 * math.sin(j*2.4 + i))
+                box("porcelain", -end+.075, -.8+j*.16, 1.43, .012, .116, height)
+        box("warm", -end+.075, 0, 2.16, .015, 1.73, .029)
+        if (i//4) % 3 == 1:
+            # Pinboard with framed prints and material samples.
+            box("graphite", end, 0, .03, .14, 3.16, 2.3)
+            box("maple", end-.08, 0, .09, .05, 3.04, 2.18)
+            for col in range(4):
+                y = (col-1.5)*.72
+                box("porcelain", end-.12, y, 1.18, .025, .62, .87)
+                for j in range(5):
+                    box(("clay", "felt", "fern", "oak")[(j+col)%4],
+                        end-.14, y+(j-2)*.103, 1.32, .02, .1, .32+.16*math.sin(j+col))
+                for row in range(2):
+                    box(("felt", "porcelain", "clay")[(row+col)%3],
+                        end-.12, y, .34+.37*row, .028, .51, .29)
+            box("oak", end-.24, 0, .18, .43, 3.22, .065)
+        else:
+            # Reference library with alternating stacks, ceramics and trailing leaves.
+            box("walnut", end+.22, 0, .03, .055, 3.2, 2.25)
+            for y in (-1.59, 0, 1.59):
+                box("oak", end, y, .03, .48, .04, 2.25)
+            for tier in range(5):
+                z = .045 + tier*.54
+                box("maple", end, 0, z, .49, 3.2, .044)
+                if tier == 4:
+                    break
+                sign = -1 if tier % 2 else 1
+                for k in range(9):
+                    box(("felt", "clay", "porcelain", "ivy", "graphite")[(k+tier+i) % 5],
+                        end, sign*(.15+k*.104), z+.044, .33, .096, .29+.045*(k % 4))
+                if tier % 2:
+                    for k in range(3):
+                        box(("felt", "porcelain", "clay")[k], end, -.81*sign + .03*k,
+                            z+.044+k*.07, .33, .55, .069)
+                else:
+                    round_piece("clay", end, -.83*sign, z+.044, .14, .16)
+                    fronds(end, -.83*sign, z+.204, .145)
+        for sign in (-1, 1):
+            for j in range(3):
+                x = (j-1)*1.15
+                box(theme, x, .34*sign, .775, .56, .33, .013)
+                if (i//4 + j + sign) % 2:
+                    box("graphite", x, .34*sign, .788, .42, .26, .019)
+                    box("graphite", x, .211*sign, .804, .42, .022, .27)
+                    box("felt", x, .225*sign, .82, .394, .008, .232)
+                    for k in range(4):
+                        box("daylight", x-.045, .232*sign, .98-k*.029, .24-.028*k, .005, .008)
+                else:
+                    box("porcelain", x, .34*sign, .788, .29, .216, .018)
+                    box("graphite", x+.18, .34*sign, .788, .012, .193, .012)
+                round_piece("porcelain", x+.41, .36*sign, .775, .056, .116)
+                round_piece("walnut", x+.41, .36*sign, .891, .047, .002)
+        for k in range(13):
+            box("maple", (k-6)*.38, 0, 2.69, .094, math.dist(a, c)-.16, .105)
+
+    # Paired, open-front studio sets. Keep all of the scenic walls, furnishings
+    # and lighting in the existing non-contact finish batches.
+    for index, (origin, yaw, floor) in enumerate(b.studio_sets):
+        axis = math.cos(yaw), math.sin(yaw)
+        normal = _left(axis)
+        height = 3.28 if floor else 3.76
+        box("graphite", 0, 0, height, 10.64, 6.22, .16)
+        box("ceiling", 0, 0, height-.06, 10.4, 6.03, .06)
+        box("oak", 0, -2.95, .02, 10.44, .15, height)
+        box("maple", 0, 3.02, height-.27, 10.57, .18, .29)
+        for x in (-5.15, 0., 5.15):
+            box("porcelain", x, -.62, .02, .15, 4.7, height)
+            box("graphite", x, 2.96, .02, .16, .16, height)
+            for k in range(5):
+                box("oak", x, 1.8+k*.23, .02, .12, .085, height)
+        for bay, cx in enumerate((-2.57, 2.57)):
+            theme = (2*index + bay) % 3
+            palette = (("felt", "clay", "ivy"), ("ivy", "walnut", "felt"),
+                       ("clay", "felt", "oak"))[(index//3) % 3]
+            accent = palette[theme]
+            # Stagger the timber screens and inset planters along the shared frontage.
+            side = -1 if bay == 0 else 1
+            if (index//3 + bay) % 2:
+                side = -side
+            sx = cx + side*1.82
+            box("graphite", sx, 2.79, .04, 1.37, .49, .57)
+            box("oak", sx, 2.79, .61, 1.41, .51, .07)
+            for k in range(6):
+                fronds(sx-.51+k*.204, 2.8, .68, .23)
+            if (index+bay) % 3:
+                for k in range(7):
+                    box("maple", sx-.6+k*.2, 2.58, .68, .073, .105, height-.68)
+            else:
+                box(accent, sx, 2.8, height-.92, 1.37, .19, .65)
+                for k in range(5):
+                    box("warm", sx-.43+.21*k, 2.91, height-.75, .055, .045, .16+.055*k)
+            # Give the exterior of the back wall its own relief and lighting.
+            box(accent, cx, -3.04, .26, 4.79, .07, height-.52)
+            box("warm", cx, -3.1, height-.38, 4.37, .05, .048)
+            for k in range(12):
+                box("maple", cx-2.2+k*.4, -3.11, .34, .075, .09, height-.84)
+            box("wool", cx, 0, .014, 4.94, 5.74, .012)
+            box(accent, cx, -2.85, .04, 4.94, .08, height-.15)
+            box(accent, cx, 3.13, height-.25, 4.99, .04, .23)
+            for sx in (-1, 1):
+                box("warm", cx+sx*1.62, 0, height-.1, .085, 5.2, .045)
+            for j in range(9):
+                box("maple", cx+(j-4)*.51, -2.73, .12, .065, .12, height-.22)
+            # Built-in storage and worktop.
+            box("walnut", cx, -2.31, .04, 4.44, .82, .84)
+            box("porcelain", cx, -2.31, .88, 4.56, .92, .075)
+            for j in range(6):
+                x = cx+(j-2.5)*.73
+                box("oak", x, -1.88, .12, .71, .055, .72)
+                box("graphite", x, -1.84, .71, .26, .036, .036)
+            if theme == 0:
+                # Reading room with three bookcase bays and a bench.
+                for row in range(4):
+                    z = .96 + row*.45
+                    box("maple", cx, -2.46, z, 4.36, .49, .045)
+                    for j in range(24):
+                        x = cx+(j-11.5)*.169
+                        color = ("clay", "porcelain", "graphite", "ivy", "felt")[(j+row)%5]
+                        box(color, x, -2.45, z+.046, .147, .35, .29+.05*(j%3))
+                for j in range(4):
+                    box("maple", cx+(j-1.5)*1.43, -2.45, .96, .06, .5, 1.84)
+                box("oak", cx, -.79, .04, 3.62, .83, .38)
+                for j in (-1, 0, 1):
+                    upholstered("felt", cx+j*1.19, -.79, .42, 1.17, .82, .16)
+                    upholstered("felt", cx+j*1.19, -1.12, .56, 1.17, .19, .64, -.06)
+                for sx in (-1, 1):
+                    round_piece("graphite", cx+sx, .48, .03, .075, .57)
+                    round_piece("oak", cx+sx, .48, .60, .48, .06)
+            elif theme == 1:
+                # Tea kitchen with wall cabinets, espresso machine and serving island.
+                for j in range(4):
+                    box("ceiling", cx+(j-1.5)*1.06, -2.46, 1.92, 1.035, .49, .84)
+                box("warm", cx, -2.33, 1.89, 4.18, .10, .03)
+                box("graphite", cx+.88, -2.36, .96, .78, .55, .63)
+                box("porcelain", cx+.88, -2.05, 1.39, .8, .13, .17)
+                for j in range(4):
+                    round_piece("clay", cx-1.56+j*.3, -2.31, .96, .102, .29)
+                box("clay", cx, .28, .04, 3.2, .88, .93)
+                box("maple", cx, .28, .97, 3.48, 1.18, .085)
+                for j in (-1, 0, 1):
+                    round_piece("graphite", cx+j, 1.43, .03, .082, .62)
+                    round_piece("felt", cx+j, 1.43, .65, .31, .11)
+                    round_piece("porcelain", cx+j, .54, 1.055, .074, .13)
+                    round_piece("graphite", cx+j, .28, 2.18, .022, height-2.24)
+                    round_piece("clay", cx+j, .28, 2.13, .245, .15)
+                    round_piece("warm", cx+j, .28, 2.1, .21, .03)
+            else:
+                # Design studio with framed material samples and a communal drawing bench.
+                for j in (-1, 0, 1):
+                    x = cx+j*1.38
+                    box("porcelain", x, -2.58, 1.14, 1.22, .13, 1.58)
+                    for k in range(7):
+                        color = ("clay", "maple", "felt", "moss")[(k+j)%4]
+                        box(color, x+(k-3)*.139, -2.49, 1.42, .128, .055, .72+.34*math.sin(k+j))
+                    box("graphite", cx+j, .1, .03, .11, 1.22, .74)
+                box("oak", cx, .1, .77, 3.85, 1.52, .084)
+                for j in (-1, 0, 1):
+                    box("porcelain", cx+j, .13, .855, .83, 1.02, .02)
+                    for k in range(4):
+                        box(("clay","felt","moss","oak")[k], cx+j-.24+k*.16, .21, .88, .145, .44, .015)
+                for sx in (-1, 1):
+                    round_piece("clay", cx+sx*1.56, -2.26, .96, .22, .25)
+                    fronds(cx+sx*1.56, -2.26, 1.21, .32)
+
     for (color, group), acc in batches.items():
         # Share identical vertices within a finish to keep the inline MJCF compact.
-        indices = {v: i for i, v in enumerate(dict.fromkeys(acc.v))}
-        acc.f = [tuple(indices[acc.v[i]] for i in face) for face in acc.f]
-        acc.v = list(indices)
+        acc.index_vertices()
         b.emit_mesh(f"interior_{color}_{group}", acc, "finish_" + color, group=group)
         if color == "wool":
             # The combined rugs span several levels, so project the weave on world XY.
@@ -2348,8 +3264,7 @@ def generate_siege_of_santa_clara(out_path: Path, seed: int = 42) -> dict:
             ctx.extrude(poly, 5.5, 6.2)
         elif tags.get("telecom") == "data_center" or tags.get("building") == "data_center":
             ctx_dc.extrude(poly, 0.0, 11.0)
-        else:
-            ctx.extrude(poly, 0.0, 12.0)
+        # Office façades and recessed display bays are generated together in add_city.
     ctx.extrude(_P(C["garages"]["nvidia_multistorey_garage_east"]["polygon_ccw_m"]), 0.0, 15.0)
     b.emit_mesh("context_buildings", ctx, "mat_nv_context")
     b.emit_mesh("context_datacenters", ctx_dc, "mat_nv_context_dc")
@@ -2678,6 +3593,25 @@ def generate_siege_of_santa_clara(out_path: Path, seed: int = 42) -> dict:
     def cb(i: float, j: float) -> Vec2:
         return _add(v0, _add(_mul(_sub(v1, v0), i / n), _mul(_sub(v2, v0), j / n)))
 
+    # Interpolate a shared height at each triangle corner. The alternating perimeter
+    # ridges and central crown keep each solar bank planar across its entire width.
+    def fold(p):
+        a, d, r = _sub(v1, v0), _sub(v2, v0), _sub(p, v0)
+        x = n * _cross(r, d) / _cross(a, d)
+        y = n * _cross(a, r) / _cross(a, d)
+        i, j = math.floor(x), math.floor(y)
+        x, y = x-i, y-j
+
+        def rise(i, j):
+            triple = sorted((i, j, n-i-j))
+            if triple[0] > 0:
+                return (6.8 if (i, j) == (2, 2) else 4.25) if triple[2] == 2 else .12
+            return 3.65 if triple[2] == 4 else .15
+
+        if x + y <= 1:
+            return (1-x-y)*rise(i,j) + x*rise(i+1,j) + y*rise(i,j+1)
+        return (x+y-1)*rise(i+1,j+1) + (1-y)*rise(i+1,j) + (1-x)*rise(i,j+1)
+
     joints = [cb(i / 4, j / 4) for i in range(4 * n + 1) for j in range(4 * n + 1 - i)]
     for k, base in enumerate(col_pts):
         out_dir = _unit(_sub(base, can_c))
@@ -2694,12 +3628,18 @@ def generate_siege_of_santa_clara(out_path: Path, seed: int = 42) -> dict:
         # Splayed braces terminate at actual truss joints. Undo the column tilt
         # to express their tips in the moving column's local frame.
         top = _add(mid, _mul(out_dir, 0.5 * Lc * math.sin(cant)))
+        # Extend the decorative mast to the underside of the folded bank.
+        mast = Lc / 2
+        ET.SubElement(body, "geom", name=f"canopy_cap_{k}", type="cylinder",
+                      fromto=_fmt((0, 0, mast-.24, 0, 0, mast+fold(top)+.15)),
+                      size=_fmt((COLUMN_R,)), material="mat_nv_column", mass="0",
+                      contype="0", conaffinity="0")
         for arm in range(6):
             aim = _add(top, _mul(bearing_vec(arm * 60), 7.5))
             tip = min(joints, key=lambda p: _norm(_sub(p, aim)))
             delta = _sub(tip, mid)
             radial = _dot(delta, out_dir)
-            dz = canopy_z - 0.28 - (0.02 + dip + 0.5 * h)
+            dz = canopy_z + fold(tip) - 0.28 - (0.02 + dip + 0.5 * h)
             xy = _add(delta, _mul(out_dir, radial * (math.cos(cant) - 1) - dz * math.sin(cant)))
             z = radial * math.sin(cant) + dz * math.cos(cant)
             ET.SubElement(body, "geom", name=f"canopy_arm_{k}_{arm}", type="cylinder",
@@ -2761,6 +3701,12 @@ def generate_siege_of_santa_clara(out_path: Path, seed: int = 42) -> dict:
                                     (x + width, 25), (x - width, 25)], local)
                 if len(foot) >= 3 and abs(poly_area(foot)) > 0.03:
                     beam(mesh, foot, bottom, height)
+        for acc in (lattice, panels):
+            acc.v = [(x, y, z + fold(_add(c, (x, y)))) for x, y, z in acc.v]
+            acc.index_vertices()
+        if t_i == 3:
+            edge = max(zip(cp, cp[1:] + cp[:1]), key=lambda ab: ab[0][0]+ab[1][0])
+            add_prnv_sign(b, body, c, edge, fold)
         b.emit_mesh(f"canopy_lattice_{t_i}", lattice, "mat_nv_trellis", parent=body)
         b.emit_mesh(f"canopy_pv_{t_i}", panels, "mat_nv_solar", parent=body)
         b._count("tile")
@@ -2849,7 +3795,7 @@ def generate_siege_of_santa_clara(out_path: Path, seed: int = 42) -> dict:
         if b.is_free(p, 4.0):
             b.add_dining(p, _yaw(_left(sw)), rows=4)
 
-    def place_static(wall, center, band, n_target, fn, z0, spacing=11, extra=2.5) -> int:
+    def place_static(wall, center, band, n_target, fn, z0, spacing=11, extra=2.5, column_clearance=3.0) -> int:
         cands = []
         for gx in range(-96, 97, spacing):
             for gy in range(-96, 97, spacing):
@@ -2862,7 +3808,7 @@ def generate_siege_of_santa_clara(out_path: Path, seed: int = 42) -> dict:
         for p in cands:
             if placed >= n_target:
                 break
-            if not b.is_free(p, extra) or b.near_column(p, 3.0):
+            if not b.is_free(p, extra) or b.near_column(p, column_clearance):
                 continue
             e, _ = locate_on_poly(wall, p)
             u = _unit(_sub(wall[(e + 1) % len(wall)], wall[e]))
@@ -2886,8 +3832,24 @@ def generate_siege_of_santa_clara(out_path: Path, seed: int = 42) -> dict:
     place_desks(voy_wall, voy_c, 24, 0.0, (10.0, 38.0), "voyager_l1")
     place_desks(voy_wall, voy_c, 8, VOY_L2, (4.0, 13.0), "voyager_l2")
 
+    # Dress remaining space after the physical scene is complete. Each pair fits a
+    # 6.25 m radius. Use a separate RNG so new scenery never reshuffles existing rooms.
+    rng = random.Random(45231)
+
+    def studio(p, yaw, z0):
+        b.studio_sets.append((p, yaw, z0))
+        b.reserve_rect(p, (math.cos(yaw), math.sin(yaw)), 5.35, 3.18, margin=1.0)
+
+    for wall, center, level, depth in ((end_wall, end_c, END_L2, ring_depth),
+                                        (voy_wall, voy_c, VOY_L2, voy_ring_depth)):
+        for floor, band, count in ((level, (6.5, depth-6.5), 5), (0., (8., 44.), 10)):
+            placed = place_static(wall, center, band, count, studio, floor, spacing=7,
+                                  extra=6.25, column_clearance=6.9)
+            b._count("studio_rooms", 2 * placed)
+
     add_interior_finishes(b)
     add_exterior_finishes(b)
+    add_photo_details(b, B, C)
     b.write(out_path)
     hdr = out_path.read_text()
     out_path.write_text(hdr.replace("generate_scenes.py", "generate_santa_clara.py", 1))

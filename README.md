@@ -241,7 +241,7 @@ The **General Soldier Policy** (`policies/general_soldier.py`) is an autonomous,
 1. **Engage start targets**: two steel plates at 6 m, shot with the M4A1.
 2. **Hand-pushed door** `door_hand_01`: one-handed palm push on the push plate, then walk through.
 3. **Hurdle**: sling the rifle (COMBAT → GENERAL) and step over the barrier.
-4. **Movable crate**: a two-handed physical shove clears the lane (≈3 m displacement).
+4. **Movable crate**: a two-handed physical shove clears the lane (≈1.8 m displacement in the canonical run).
 5. **2-tier crate climb**: up 0.38 m and 0.76 m tiers, then step down.
 6. **Foot-kicked door** `door_kick_01`: the door is latched by a spring-loaded bolt (detent). The KICK skill strikes the steel kickplate, the impact drives the bolt past its catch, and the door swings open.
 7. **Ramp ascent** to the elevated finish deck, then **engage the three finish targets**.
@@ -251,36 +251,54 @@ The **General Soldier Policy** (`policies/general_soldier.py`) is an autonomous,
 - **`--no-band`**: the GR00T virtual elastic support band is disabled for every autonomous or evaluation run.
 - **Real colliders on the limbs**: primitive palm/knuckle collision geoms on `left/right_wrist_yaw_link` and toe/instep kick colliders on `left/right_ankle_roll_link` are injected at compose time (`thirdparty/` stays untouched). Door push plates, handles and kickplates are collidable (`contype=1 conaffinity=1`).
 - **Kick-door detent**: `door_kick_01` is held shut only by MuJoCo joint and contact physics (sliding latch bolt + catch, hinge limits). Light contact leaves it shut; only a genuine foot impact breaches it.
-- **Telemetry proof**: `mj_contactForce` is logged between hand/foot geoms and door/crate geoms, along with hinge angles, waypoints and fall state. The canonical run below (seed 0, 124 s simulated) gives:
+- **Telemetry proof**: `mj_contactForce` is logged between hand/foot geoms and door/crate geoms, along with hinge angles, waypoints and fall state. The canonical run below (seed 0, 135 s simulated, default `gndm_unified_policy_config.yaml`) gives:
 
   | Metric | Value |
   |---|---|
   | `max_abs_qfrc_applied` / `max_abs_xfrc_applied` | **0.0 / 0.0** |
-  | Hand ↔ `door_hand_01` peak contact force | 89 N, door opened to 100° |
-  | Foot ↔ `door_kick_01` peak contact force | 293 N, door breached to 104° |
-  | Movable crate displacement | 2.95 m |
+  | Hand ↔ `door_hand_01` peak contact force (hand geoms only) | 88 N, door opened to 1.75 rad (100°) |
+  | Foot ↔ `door_kick_01` peak contact force | 326 N, door breached to 1.82 rad (104°) |
+  | Movable crate displacement / peak hand↔crate force | 1.83 m / 175 N |
   | Targets hit | 10 / 10 shots |
   | Waypoints / falls | 7 / 7, no fall |
 
-### Process GIFs
-Every frame below is rendered offscreen (EGL, `mujoco.Renderer`) from the live physics state of a real rollout. Nothing is staged, teleported or re-posed. HUD numbers come from the same `MjData`. Contact arrows/dots are visual-only markers drawn at the real MuJoCo contact points, with length proportional to the `mj_contactForce` magnitude. Provenance for each GIF (rollout exit code, telemetry, per-frame force and door-angle series, keyframe list) is written to the [capture manifest](docs/assets/gifs/capture_manifest.json). Verification keyframes are saved in the [keyframes folder](docs/assets/gifs/keyframes/).
+  **Robustness:** with seeded start-pose jitter (`--spawn-jitter 0.15 --seed N`), 25 of 26 runs complete without a fall or stall (96 %: builder seeds 1–22 plus independent auditor seeds 37–40). The single failure (seed 14) is a fall on the crate-climb sprint. An independent audit monitor re-ran seeds 0, 14, 22 and 37–40. It found zero cheat-force steps and no object-state writes in every run. In every run that reached the kick door, the first contact came from the right foot during `KICK`.
 
-**1. Development / training progression: physical KICK skill.** Intermediate RSL-RL checkpoints (iterations 0, 100, 200, 1700 = end of stage 1, and 2899 = final stage 2) are converted to ONNX by `training/scripts/export_kick_progression_onnx.py`. The converter reproduces the shipped `policy.onnx` bit-for-bit for iteration 2899. Each checkpoint is then rolled out in the *same* MuJoCo deployment stack, from the same stance in front of `door_kick_01`. The right-hand panel plots the real per-iteration training curves (`training/logs/soldier_kick_progression.csv`), with a red cursor at the checkpoint's iteration:
-- Iterations 0 and 100 never strike the kickplate: 0 N foot force, door stays shut.
-- Iteration 200 already breaches the door (240 N foot strike).
-- The final iteration 2899 breaches it with a 201 N strike, from the stance the executive uses on the course.
+### Process GIFs
+Every frame below is rendered offscreen (EGL, `mujoco.Renderer`) from the live physics state of a real rollout. Nothing is staged, teleported or re-posed. HUD numbers come from the same `MjData`. Contact arrows/dots are visual-only markers drawn at the real MuJoCo contact points, with length proportional to the `mj_contactForce` magnitude. The GIF HUDs sum the force over *all* robot↔door contacts (palm, fingers, forearm), so their numbers can be slightly higher than the hand-geom-only telemetry in the table above. Provenance for each GIF (rollout exit code, telemetry, per-frame force and door-angle series, keyframe list) is written to the [capture manifest](docs/assets/gifs/capture_manifest.json). Verification keyframes are saved in the [keyframes folder](docs/assets/gifs/keyframes/).
+
+**1. Development / training progression: physical KICK skill.** Intermediate RSL-RL checkpoints (iterations 0, 100, 200, 1700 = end of stage 1, and 2899 = final stage 2) are converted to ONNX by `training/scripts/export_kick_progression_onnx.py`. For iteration 2899 the converter reproduces the shipped `policy.onnx` weights: every initializer tensor matches with max |diff| ≤ 1e-6. The files differ only in ONNX metadata: `training_iteration` is added and `run_path` holds the full checkpoint path.
+
+Each checkpoint goes through the same fixed protocol in the *same* MuJoCo deployment stack:
+- Spawn at the executive's `KICK_SETTLE` stance in front of `door_kick_01`.
+- Sling the rifle, then stand for 0.4 / 0.8 / 1.2 / 1.6 / 2.0 s (5 trials; the athletic policy creeps slightly while standing, so the strike distance varies).
+- Trigger the kick with the executive's target formula.
+
+The GIF shows the 1.2 s trial for every checkpoint. The HUD also reports the 5-trial summary. The green **"LATCH DEFEATED (>20 deg)"** badge means only that the door swung past 20°, the threshold the course executive uses to count a breach. It does *not* by itself mean a full breach or a foot strike: check the foot-force and max-angle lines. The right-hand panel plots the real per-iteration training curves from the tracked [training-metrics CSV](docs/assets/gifs/data/soldier_kick_progression.csv) (a copy of the git-ignored `training/logs` export), with a red cursor at the checkpoint's iteration.
+
+| Iteration | 5-trial protocol: latch defeated / mean max door / mean peak foot force | Shown 1.2 s trial |
+|---|---|---|
+| 0 | 0/5, 1°, 0 N | the arms flail into the door, the foot never reaches the plate |
+| 100 | 0/5, 2°, 0 N | the leg lifts but misses the plate |
+| 200 | 2/5, 17°, **0 N** | 37° opening, caused by the **arm/hand bumping the door, not a kick** (0 N foot force) |
+| 1700 (end of stage 1, the checkpoint stage 2 resumes from) | 2/5, 23°, 66 N | toe strike, 201 N, 79°. This checkpoint is **weak**: in 3 of 5 trials the door is barely cracked (0–12°) |
+| 2899 (final, stage 2 robust) | **5/5**, 50°, 158 N | toe strike, 372 N, 104°. Every trial defeats the latch, but most only to 31–45° from a standing start |
+
+The 1.2 s trial shown in the GIF is the same for every checkpoint. It was picked after a short 3-run probe on iteration 2899 (0.3 s: 32°, 1.5 s: 89°, 2.5 s: 0°), not after these results. It turned out to be the *best* of the five for iterations 200, 1700 and 2899, so read the 5-trial column as the representative result. Per-trial numbers are in `capture_manifest.json`.
+
+The deployment rollouts do **not** improve monotonically with training iteration. Stage 1 optimised toe reach (the toe-target distance converges by about iteration 300), not strike power or robustness. Stage 2 (robust fine-tune, entered from locomotion as on the course) is what produces reliable door defeats. Its course kick (326 N, 1.82 rad / 104°) comes from walking into the stance, which this standing protocol does not replicate.
 
 <p align="center"><img src="docs/assets/gifs/training_progression.gif" alt="KICK skill training progression" width="100%"></p>
 
-**2. Full autonomous obstacle course.** One complete `run_soldier_course.py --no-band` rollout, played at 7× speed with a tracking camera. Stages, door angles, crate displacement, hits and the zero cheat-force counters update live.
+**2. Full autonomous obstacle course.** One complete `run_soldier_course.py --no-band` rollout (seed 0, 135 s simulated, default config), played at 7× speed with a tracking camera. Stages, door angles, crate displacement, hits and the zero cheat-force counters update live.
 
 <p align="center"><img src="docs/assets/gifs/obstacle_course_full.gif" alt="General Soldier Policy completing the combat obstacle course" width="100%"></p>
 
-**3. Physical hand door push.** The left palm makes contact with the push plate of `door_hand_01`. Magenta markers show the real contact forces, up to ≈95 N summed over contacts. The light door swings ahead of the hand and is pushed again as the robot follows it through. Playback runs at real time, with 0.25× slow motion around each contact window.
+**3. Physical hand door push.** The left palm makes contact with the push plate of `door_hand_01`. Magenta markers show the real contact forces, up to ≈64 N summed over contacts. Contact is impulsive: 11 of 343 frames show contact, and between pushes the light door swings ahead of the hand, which pushes it again as the robot follows it through to about 100°. Playback runs at real time, with 0.25× slow motion around each contact window.
 
 <p align="center"><img src="docs/assets/gifs/hand_door_push.gif" alt="Left palm physically pushing door_hand_01 open" width="80%"></p>
 
-**4. Physical foot door kick.** The KICK skill chambers and strikes the steel kickplate of `door_kick_01` with the right toe. Orange markers show 293 N at impact. The latch bolt is driven off its catch and the door breaches open (0.2° → 92°), then the robot walks through. 0.25× slow motion around the strike.
+**4. Physical foot door kick.** The KICK skill chambers and strikes the steel kickplate of `door_kick_01` with the right toe. Orange markers show 326 N at impact. The latch bolt is driven off its catch and the door breaches open (0.6° → 104°), then the robot walks through. 0.25× slow motion around the strike.
 
 <p align="center"><img src="docs/assets/gifs/foot_door_kick.gif" alt="Right foot physically kicking door_kick_01 open" width="80%"></p>
 
@@ -299,9 +317,11 @@ just soldier-course --telemetry-out /workspace/soldier_course_telemetry.json
 just warmstart-soldier-kick training/logs/rsl_rl/gndm_g1_athletic/<run>/model_<N>.pt
 just train-soldier-kick                                   # stage 1: GNDM-Soldier-Kick-G1-v0
 just train-soldier-kick-robust <stage1_run> model_1700.pt # stage 2: GNDM-Soldier-Kick-Robust-G1-v0
-just export-soldier-kick training/logs/rsl_rl/gndm_g1_soldier_kick/<run>   # -> policies/checkpoints/gndm_soldier_kick/policy.onnx (+ CSV)
+just export-soldier-kick training/logs/rsl_rl/gndm_g1_soldier_kick/<run>   # -> policies/checkpoints/gndm_soldier_kick/policy.onnx
+#   + training/logs/soldier_kick_progression_<run>.csv (git-ignored). The GIF reads the tracked copy, so refresh it with:
+#   cp training/logs/soldier_kick_progression_<run>.csv docs/assets/gifs/data/soldier_kick_progression.csv
 
-# Re-capture all 5 GIFs + keyframes + manifest (sequential EGL rollouts, ~5 min)
+# Re-capture all 5 GIFs + keyframes + manifest (sequential EGL rollouts, ~15 min)
 just export-kick-progression 0 100 200 1700 2899          # intermediate checkpoints -> ONNX (training progression)
 just capture-gifs                                         # = MUJOCO_GL=egl python sim/runners/capture_gifs.py
 just capture-gifs --only course                           # only the 4 course GIFs (one rollout)
@@ -314,6 +334,18 @@ just test-e2e                # = MUJOCO_GL=egl python tests/run_e2e.py --tier al
 just test-e2e 4              # real-world scenarios only: full course, physical doors, GIFs/README, R5 immutability
 ```
 The 4-tier suite (`tests/`, see `TEST_INFRA.md`) runs the course end to end, probes the doors with independent physical strikers, audits the code for cheat-force writes, validates the GIFs and this README, and checks that `thirdparty/` and `.venv_sim` are unmodified.
+
+> **Note:** a headless `just paintball-rifle` (or `paintball-sim`) run *without* an external GR00T deploy/controller goes limp by design. That workflow expects the GR00T deploy and keyboard controller running in tmux, and base_sim auto-resets the fallen robot. For a self-contained headless run, use `just paintball-unified`, which drives the robot with the GNDM ONNX policies, or `just soldier-course`.
+
+### Skylight Court
+
+Run `just view-scene skylight` for a fictional three-storey multiplayer hall. Each floor has 24 furnished rooms around a continuous gallery. Four ramps connect each pair of levels. The coloured panels identify wings and the illuminated bars indicate the floor.
+
+| Atrium | Gallery | Lounge |
+|---|---|---|
+| ![Atrium](docs/assets/skylight/atrium.png) | ![Gallery](docs/assets/skylight/gallery.png) | ![Lounge](docs/assets/skylight/room.png) |
+
+Regenerate with `python3 sim/mjcf/generate_skylight.py`. Run `python3 -m unittest tests.test_skylight` to check floor support, openings, headroom and 512 stationary capsule proxies. This physics check does not measure network or full robot throughput. Decorative geometry is in viewer group 2.
 
 ### Siege of Santa Clara (NVIDIA HQ Campus Map + Levolution)
 A siege map of NVIDIA's Santa Clara HQ (Endeavor + Voyager). The exterior is built from the researched spec in `sim/mjcf/data/nvidia_hq_exterior_spec.{json,md}` (OSM extract `osm_nvidia_hq.json`, local ENU metres). The interiors are **INFERRED**, because no floor plans are public. Both buildings get a data center, which is a gameplay invention: no public source places a data center in either one. `sim/mjcf/generate_santa_clara.py` reads the campus footprints from the spec and writes `sim/mjcf/scenes/siege_of_santa_clara.xml`.
@@ -336,6 +368,22 @@ Map data © OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/
 | ![Split-level garden](docs/assets/siege_of_santa_clara/22_beds.png) | ![Stairs and elevated walks](docs/assets/siege_of_santa_clara/23_terraces.png) | ![Across the timber decks](docs/assets/siege_of_santa_clara/24_across.png) |
 | **Upper lounge** | **Recessed café** | **Cantilevered balcony** |
 | ![Timber alcoves and planters](docs/assets/siege_of_santa_clara/25_upper.png) | ![Upholstered café seating](docs/assets/siege_of_santa_clara/26_seating.png) | ![Balcony above the café](docs/assets/siege_of_santa_clara/27_balc.png) |
+| **Curved café seating** | **Folded timber shades** | **Planted pavilions** |
+| ![Curved café seating](docs/assets/siege_of_santa_clara/photo_angle.png) | ![Folded timber shades](docs/assets/siege_of_santa_clara/photo_high.png) | ![Planted pavilions](docs/assets/siege_of_santa_clara/photo_park.png) |
+| **Bridge paving and parapets** | **Folded façade screens** | **Planted creek banks** |
+| ![Bridge paving and parapets](docs/assets/siege_of_santa_clara/photo_cross.png) | ![Folded façade screens](docs/assets/siege_of_santa_clara/photo_avenue.png) | ![Planted creek banks](docs/assets/siege_of_santa_clara/photo_creek.png) |
+| **Campus and skyline** | **Office district** | **Landscaped boulevard** |
+| ![Campus and skyline](docs/assets/siege_of_santa_clara/city_overview.png) | ![Office district](docs/assets/siege_of_santa_clara/city_town.png) | ![Landscaped boulevard](docs/assets/siege_of_santa_clara/city_verge.png) |
+| **Folded solar canopy** | **PRNV lettering** | **Triangular ridges** |
+| ![Folded solar canopy](docs/assets/siege_of_santa_clara/prnv_edge.png) | ![PRNV lettering](docs/assets/siege_of_santa_clara/prnv_logo.png) | ![Triangular ridges](docs/assets/siege_of_santa_clara/prnv_high.png) |
+| **Plant wall lounge** | **Reading lounge** | **Acoustic panels** |
+| ![Plant wall lounge](docs/assets/siege_of_santa_clara/prnv_booth0.png) | ![Reading lounge](docs/assets/siege_of_santa_clara/prnv_booth11.png) | ![Acoustic panels](docs/assets/siege_of_santa_clara/prnv_booth1.png) |
+| **Tea kitchen and reading room** | **Reading room and design studio** | **Studio and kitchenette** |
+| ![Tea kitchen and reading room](docs/assets/siege_of_santa_clara/studio_0.png) | ![Reading room and design studio](docs/assets/siege_of_santa_clara/studio_4.png) | ![Studio and kitchenette](docs/assets/siege_of_santa_clara/studio_17.png) |
+| **Endeavor library shelves** | **Voyager presentation suite** | **Voyager material samples** |
+| ![Endeavor library shelves](docs/assets/siege_of_santa_clara/meeting_12.png) | ![Voyager presentation suite](docs/assets/siege_of_santa_clara/meeting_15.png) | ![Voyager material samples](docs/assets/siege_of_santa_clara/meeting_16.png) |
+| **Office window** | **Lounge window** | **Café place settings** |
+| ![Office window](docs/assets/siege_of_santa_clara/city_office.png) | ![Lounge window](docs/assets/siege_of_santa_clara/city_lounge.png) | ![Café place settings](docs/assets/siege_of_santa_clara/city_close.png) |
 | **Endeavor data center (cutaway)** | **Voyager data center (cutaway)** | **Levolution: canopy collapse / aftermath** |
 | ![edc](docs/assets/siege_of_santa_clara/05_endeavor_datacenter.png) | ![vdc](docs/assets/siege_of_santa_clara/06_voyager_datacenter.png) | ![fall](docs/assets/siege_of_santa_clara/08_levolution_collapse.png) ![after](docs/assets/siege_of_santa_clara/09_levolution_aftermath.png) |
 
@@ -369,7 +417,12 @@ Map data © OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/
   - Roof heights: eave 12.0 m (Endeavor) and 11.6 m (Voyager), and the shape of the undulation.
   - Curtainwall slope of 15°, floor heights (L2 at 6.1 m in Endeavor; 5.2 / 7.8 / 10.4 m in Voyager), and context building heights.
   - Positions of the trellis columns and tree houses.
+  - The game adds a folded solar canopy with a central peak 6.8 m above the original flat panel datum. The lattice, solar strips and fictional “PRNV / PEOPLES REPUBLIC OF NVIDIA” fascia sign are visual meshes. The collision panels remain flat.
+  - The default scene includes 30 fictional pairs of rooms on the ground and upper floors of both buildings. Reading rooms, tea kitchens and design studios share timber screens and planters. Their partitions and furniture are visual only.
+  - The 28 existing lounge islands now have open-front room surrounds, timber screens, lights and planted panels, shelves or felt artwork. These invented room finishes do not add collision walls.
   - The park grade, planting beds, paved loop and elevated garden walkway are estimates inspired by [NVIDIA’s park photographs](https://nvidianews.nvidia.com/multimedia/santa-clara-headquarters). No elevation survey was available. A 1 m MuJoCo heightfield rises up to 3.23 m above the base plane. Trees follow the grade. The two open pavilions share a 4.4 m deck level. A central bridge and two raised walks connect them to planted retaining terraces. Each stair has a landing at 2.2 m. These dimensions describe the game scene.
+- **Fictional city scenery**
+  - The default build adds 81 distant buildings, two ridgelines, parked cars and landscaped sidewalks. Nearby office façades include 67 shallow, furnished window displays with workstations or lounge furniture. These decorative meshes have no collision surfaces. The rooms are invented and do not represent actual building layouts.
 - **INFERRED (gameplay):**
   - Interior layouts, doors and furniture. The visual finishes draw on [Habitat Horticulture’s Endeavor photos](https://www.habitathorticulture.com/project/nvidia-endeavor), [NVIDIA’s Voyager gallery](https://nvidianews.nvidia.com/multimedia/santa-clara-headquarters) and [One Workplace’s furniture photography](https://www.oneworkplace.com/nvidia-voyager). The living walls, café canopy, ceiling beams, meeting sets and upholstery are noncolliding visual meshes. Their placement and dimensions are inferred.
   - **Endeavor:**
@@ -394,7 +447,7 @@ Map data © OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/
 
 Damage comes only from measured sources: `BulletSystem` impacts, and `mj_contactForce` impulses against *dynamic* bodies. `qfrc_applied` and `xfrc_applied` stay `0.0`.
 
-The checked-in scene has 5,398 geoms and 201 welded bodies. The dark window grids, white trellis lattice and curved timber pavilion details are modeled after [NVIDIA’s campus photos](https://nvidianews.nvidia.com/multimedia/santa-clara-headquarters). The lattice and solar strips move with their panels. The gaps between strips are visual only. The trellis collision tiles, café stools and dining tables retain their original solid collision shapes.
+The checked-in scene has 5,446 geoms and 201 welded bodies. The 23 existing glass meeting rooms feature fictional displays, bookshelves or sample boards, timber ceiling details and tabletop accessories. These additions are visual only. The dark window grids, white trellis lattice and curved timber pavilion details are modeled after [NVIDIA’s campus photos](https://nvidianews.nvidia.com/multimedia/santa-clara-headquarters). The new café islands, curved benches, folded façade screens, bridge finishes and creek planting are visual details inferred from photographs. They add no collision geometry. The lattice and solar strips move with their panels. The gaps between strips are visual only. The trellis collision tiles, café stools and dining tables retain their original solid collision shapes.
 
 The interior and exterior gallery images above show the detailed model. The data center and collapse shots illustrate earlier simulations. Vegetation and shadows are stylized, and the photos do not establish the dimensions or exact positions of interior features.
 
@@ -416,3 +469,37 @@ just siege-santa-clara attackers             # play: attackers | plaza | endeavo
 - ROS 2 Jazzy (`rmw_cyclonedds_cpp`) is sourced automatically; run `just colcon-build` to build packages in `src/`.
 - Activate the GR00T MuJoCo sim venv with `gr00t-sim`.
 - `tmux` shortcuts: `Ctrl-b |` (vertical split), `Ctrl-b -` (horizontal split), `Ctrl-b r` (reload config), mouse scroll & pane resize enabled.
+
+## Training Complex
+
+A non-linear, three-level training and evaluation course for the General Soldier. It covers locomotion, manipulation and combat, and is scored on accuracy, speed, precision and stability. The full spec is in `.agents/teamwork/course_complex/SPEC.md`.
+
+![Training Complex top-down route](docs/assets/training_complex/top_down.png)
+
+| ![southeast](docs/assets/training_complex/persp_southeast.png) | ![northwest](docs/assets/training_complex/persp_northwest.png) | ![switchback](docs/assets/training_complex/persp_switchback.png) |
+|---|---|---|
+
+- **Levels**:
+  - Ground (z = 0), mezzanine (1.5 m), L2 deck (3 m), switchback landing (4.5 m) and L3 roof (6 m).
+  - Straight 20-step stair (0.15 m risers, 0.30 m treads), a 10+10 switchback with a 180° U-turn, a 15° ramp down, stairs down and an 8° ramp down.
+  - A 12° ramp branch offers an alternative way up to L2.
+  - Rails on every elevated edge.
+- **Route**: about 242 m through 45 ordered waypoints (`wp_00`…`wp_44`), plus the branch waypoints `wp_alt_*`. It includes 90° turns in both directions, U-turns, a 30 m sprint lane, a zig-zag slalom, a 6 m narrow beam (0.30 m, then 0.20 m wide), 7 stepping stones and a rubble patch.
+- **Manipulation**:
+  - Hand doors `door_hand_tc_g1` (ground) and `door_hand_tc_l2` (upper floor).
+  - Kick doors `door_kick_tc_g1` and `door_kick_tc_l2`.
+  - A pushable crate `movable_crate_tc_01` with a goal bay.
+- **Combat**:
+  - Six stations at 5–25 m: crouch behind low cover, standing at a window, an elevated parapet firing down, CQB in a room, firing from the stair landing, and kneeling on the roof.
+  - 17 static and 4 moving targets. The moving targets are passive spring sliders, so there are no actuators and no applied forces. Phase, amplitude and speed can be randomised per reset; `run_paintball_sim.py --mover-seed N` makes the motion reproducible for evaluation.
+- **Spawns**: `start sprint_end range killhouse yard stairs l2 l2_room landing l3 north_landing mezz ramp12 finish`.
+
+```bash
+just generate-training-complex                       # sim/mjcf/scenes/training_complex.xml + training_complex_route.json
+just check-training-complex                          # 10 s settle, floor probes, path clearance, station line of sight
+just render-training-complex                         # previews into docs/assets/training_complex/
+just view-scene training-complex                     # interactive viewer
+just paintball-unified training-complex l2           # drive the G1 from any spawn (start / l2 / l3 / landing / ...)
+```
+
+`training/gndm_train/terrains/training_complex_terrains.py` contains matching mjlab sub-terrains for RL: stairs up and down, switchback, 8/12/15° ramps, beam, stones and rubble. These are not registered with any task yet.

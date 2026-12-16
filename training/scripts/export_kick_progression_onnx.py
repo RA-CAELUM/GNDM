@@ -9,7 +9,8 @@ checkpoint's own values. That lets the MuJoCo deployment stack (`StairPolicyRout
 training iteration unchanged.
 
 Sanity check: re-exporting the final checkpoint must reproduce the shipped
-`policies/checkpoints/gndm_soldier_kick/policy.onnx` tensors bit-for-bit (verified at the end).
+`policies/checkpoints/gndm_soldier_kick/policy.onnx` weights (all initializer tensors, max |diff| <= 1e-6;
+the files differ only in metadata: `training_iteration` added, `run_path` = full checkpoint path). Verified at the end.
 
 Run in the training venv (needs torch + onnx):
     LD_LIBRARY_PATH="" /workspace/.venv_train/bin/python training/scripts/export_kick_progression_onnx.py \

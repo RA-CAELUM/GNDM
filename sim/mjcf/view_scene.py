@@ -13,11 +13,13 @@ import mujoco.viewer
 
 SCENES_DIR = Path(__file__).resolve().parent / "scenes"
 ALIASES = {
+    "skylight": SCENES_DIR / "skylight.xml",
     "flat": SCENES_DIR / "paintball_flat.xml",
     "two-level": SCENES_DIR / "paintball_two_level.xml",
     "two_level": SCENES_DIR / "paintball_two_level.xml",
     "course": SCENES_DIR / "combat_obstacle_course.xml",
     "santa-clara": SCENES_DIR / "siege_of_santa_clara.xml",
+    "training-complex": SCENES_DIR / "training_complex.xml",
 }
 
 
@@ -44,6 +46,11 @@ def main() -> None:
         viewer.cam.distance = 32.0
         viewer.cam.elevation = -32.0
         viewer.cam.azimuth = -135.0
+        if scene_path == ALIASES["skylight"]:
+            viewer.cam.lookat[:] = [0, 0, 7]
+            viewer.cam.distance = 17
+            viewer.cam.elevation = -8
+            viewer.cam.azimuth = 38
         while viewer.is_running():
             mujoco.mj_step(model, data)
             viewer.sync()

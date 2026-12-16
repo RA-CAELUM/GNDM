@@ -224,10 +224,11 @@ def main() -> None:
                 "kneel_entry_via_crouch_s": 0.8,   # K from standing: drop into the crouch first, then kneel
                 "kneel_entry_max_cmd_speed": 0.15,  # ...and only once the velocity command has slewed ~to rest
                 "sprint_turn_slowdown": 3.0,       # shed sprint speed during hard turns (m/s per rad/s of yaw rate above 0.3)
-                "sprint_yaw_trim": -0.3,           # cancel the gndm_unified_v2 (model_17400) yaw-rate bias at full sprint
+                "sprint_yaw_trim": -0.15,           # cancel the shipped checkpoint's yaw-rate bias at full sprint
+                "kneel_zero_twist": True,          # the kneel is static (trained with zero twist)
                 "kneel_aim_pitch_bias_rad": -0.12,  # level the barrel in the upright one-knee kneel (matches standing)
                 # no move input -> closed-loop hold of position/heading via velocity commands (policy creeps otherwise)
-                "idle_hold": {"kp_pos": 2.0, "kp_yaw": 1.5, "max_v": 0.35, "max_wz": 0.5},
+                "idle_hold": {"kp_pos": 2.0, "kp_yaw": 1.5, "max_v": 0.35, "max_wz": 0.5, "leash_m": 0.25, "deadband_m": 0.03, "hold_pos_while_turning": False},
             }
         )
         cfg["policy"]["sprint_lin_vel_x"] = 4.0

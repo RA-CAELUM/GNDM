@@ -372,7 +372,7 @@ train-paintball-v2 *args:
     fi
 
 # Export a v2 checkpoint (`.../model_<iter>.pt` or a run dir / .onnx) to policies/checkpoints/gndm_unified_v2/ + v2 YAML
-export-paintball-v2-policy ckpt sprint="3.5":
+export-paintball-v2-policy ckpt sprint="4.0":
     @if [ -f /.dockerenv ]; then \
         set -e; src="{{ckpt}}"; \
         if [ "${src##*.}" = "pt" ]; then \
@@ -461,4 +461,28 @@ siege-santa-clara spawn="attackers":
         fi; \
     else \
         ./scripts/dev.sh exec just siege-santa-clara {{spawn}}; \
+    fi
+
+# Generate the multi-level "Training Complex" (3 floors, stairs/switchback/ramps, doors, crate, 6 firing stations, sprint/zig-zag/beam/stones)
+generate-training-complex *args:
+    @if [ -f /.dockerenv ]; then \
+        /workspace/thirdparty/GR00T-WholeBodyControl/.venv_sim/bin/python /workspace/sim/mjcf/generate_training_complex.py {{args}}; \
+    else \
+        ./scripts/dev.sh exec just generate-training-complex {{args}}; \
+    fi
+
+# Geometry checks for the Training Complex (10 s settle, waypoint floors, path clearance, station line-of-sight, movers)
+check-training-complex:
+    @if [ -f /.dockerenv ]; then \
+        LD_LIBRARY_PATH="" /workspace/thirdparty/GR00T-WholeBodyControl/.venv_sim/bin/python /workspace/sim/mjcf/check_training_complex.py; \
+    else \
+        ./scripts/dev.sh exec just check-training-complex; \
+    fi
+
+# Render Training Complex previews (top-down route overlay + perspectives) into docs/assets/training_complex/
+render-training-complex *views:
+    @if [ -f /.dockerenv ]; then \
+        LD_LIBRARY_PATH="" MUJOCO_GL=egl /workspace/thirdparty/GR00T-WholeBodyControl/.venv_sim/bin/python /workspace/sim/mjcf/render_training_complex.py {{views}}; \
+    else \
+        ./scripts/dev.sh exec just render-training-complex {{views}}; \
     fi

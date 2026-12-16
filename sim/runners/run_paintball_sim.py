@@ -74,6 +74,8 @@ SCENE_FILES = {
     "combat_obstacle_course": SCENES_DIR / "combat_obstacle_course.xml",
     "santa-clara": SCENES_DIR / "siege_of_santa_clara.xml",
     "siege_of_santa_clara": SCENES_DIR / "siege_of_santa_clara.xml",
+    "training-complex": SCENES_DIR / "training_complex.xml",
+    "training_complex": SCENES_DIR / "training_complex.xml",
 }
 
 # Spawn presets: (x, y, floor_z, yaw_rad) — pelvis starts at floor_z + 0.90 m
@@ -773,6 +775,8 @@ def create_paintball_runtime(
         scene_key = "course"
     elif scene in ("santa-clara", "siege_of_santa_clara"):
         scene_key = "santa-clara"
+    elif scene in ("training-complex", "training_complex"):
+        scene_key = "training-complex"
     else:
         scene_key = "flat"
 
@@ -1051,7 +1055,8 @@ def main() -> None:
     parser.add_argument(
         "--scene",
         default="flat",
-        choices=["flat", "two-level", "two_level", "course", "combat_obstacle_course", "santa-clara", "siege_of_santa_clara"],
+        choices=["flat", "two-level", "two_level", "course", "combat_obstacle_course", "santa-clara", "siege_of_santa_clara",
+                 "training-complex", "training_complex"],
         help="Which paintball arena to load (default: flat)",
     )
     parser.add_argument(
@@ -1102,6 +1107,12 @@ def main() -> None:
         type=int,
         default=0,
         help="If > 0 in --headless mode, run exact N physics steps and exit cleanly",
+    )
+    parser.add_argument(
+        "--mover-seed",
+        type=int,
+        default=None,
+        help="Training Complex: randomise moving-target phase/amplitude/speed with this seed (initial slider state only)",
     )
     parser.add_argument(
         "--telemetry-out",
@@ -1184,6 +1195,14 @@ def main() -> None:
     bullets = rt["bullets"]
     lidar_3d = rt["lidar_3d"]
     telemetry = rt["telemetry"]
+
+    if args.mover_seed is not None and sim_env is not None:
+        from sim.training_complex_movers import randomize_moving_targets
+
+        for rec in randomize_moving_targets(sim_env.mj_model, sim_env.mj_data, seed=args.mover_seed):
+            print(f"[MOVERS] {rec['joint']}: amp={rec['amp_m']:.2f} m peak={rec['peak_speed_mps']:.2f} m/s "
+                  f"T={rec['period_s']:.1f} s phase={rec['phase_rad']:.2f}")
+        mujoco.mj_forward(sim_env.mj_model, sim_env.mj_data)
 
     print("=" * 68)
     print(" GNDM Paintball Arena + GR00T GEAR-SONIC MuJoCo Simulator")

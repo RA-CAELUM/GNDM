@@ -491,9 +491,13 @@ def track_lin_vel_adaptive(
     std: float = 0.45,
     std_per_mps: float = 0.10,
     command_name: str = "twist",
+    std_idle: float | None = None,
+    idle_deadband: float = 0.05,
     asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG,
 ) -> torch.Tensor:
-    """Linear-velocity tracking whose tolerance widens with commanded speed (sprints up to ~4 m/s)."""
+    """Linear-velocity tracking whose tolerance widens with commanded speed (sprints up to ~4 m/s).
+
+    std_idle: tighter tolerance when the commanded vx/vy is ~0 (standing still / kneeling must not creep)."""
     asset: Entity = env.scene[asset_cfg.name]
     command = env.command_manager.get_command(command_name)
     assert command is not None
@@ -501,6 +505,8 @@ def track_lin_vel_adaptive(
     xy_error = torch.sum(torch.square(command[:, :2] - actual[:, :2]), dim=1)
     z_error = torch.square(actual[:, 2])
     s = std + std_per_mps * torch.norm(command[:, :2], dim=1)
+    if std_idle is not None:
+        s = torch.where(torch.norm(command[:, :2], dim=1) < idle_deadband, torch.full_like(s, std_idle), s)
     return torch.exp(-(xy_error + z_error) / (s * s))
 
 
@@ -548,9 +554,12 @@ def still_when_commanded(
     yaw_deadband: float = 0.05,
     kneel_scale: float = 2.0,
     yaw_weight: float = 0.6,
+    l1: bool = False,
     asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG,
 ) -> torch.Tensor:
     """Penalty (positive value, use a negative weight) on base creep / spin when the command asks to stay put.
+
+    l1=True adds |v| / |wz| terms (strong gradient for the slow 0.1-0.2 m/s creep that an L2 term ignores).
 
     * linear part: |v_xy|^2 on envs whose commanded vx/vy is ~0 (idle, static crouch, turn-in-place, kneel)
     * yaw part: wz^2 on envs whose commanded yaw rate is also ~0
@@ -564,7 +573,51 @@ def still_when_commanded(
     lin_idle = torch.norm(cmd[:, :2], dim=1) < lin_deadband
     yaw_idle = lin_idle & (torch.abs(cmd[:, 2]) < yaw_deadband)
     pen = lin_idle.float() * torch.sum(torch.square(v[:, :2]), dim=1) + yaw_weight * yaw_idle.float() * torch.square(w[:, 2])
+    if l1:
+        pen = pen + lin_idle.float() * torch.norm(v[:, :2], dim=1) + yaw_weight * yaw_idle.float() * torch.abs(w[:, 2])
     term = env.command_manager.get_term(command_name)
     if isinstance(term, RifleAimStanceCommand):
         pen = pen * torch.where(term.is_kneel, kneel_scale, 1.0)
     return torch.clamp(pen, max=4.0)
+
+
+def idle_feet_planted(
+    env: ManagerBasedRlEnv,
+    command_name: str = "rifle_aim",
+    twist_command_name: str = "twist",
+    sensor_name: str = "feet_ground_contact",
+    deadband: float = 0.05,
+) -> torch.Tensor:
+    """Penalty (use a negative weight): number of feet in the air while commanded to stand still (stand / crouch,
+    xy AND yaw command ~0). Stepping in place is what makes an idle robot creep and pivot."""
+    cmd = env.command_manager.get_command(twist_command_name)
+    assert cmd is not None
+    idle = (torch.norm(cmd[:, :2], dim=1) < deadband) & (torch.abs(cmd[:, 2]) < deadband)
+    term = env.command_manager.get_term(command_name)
+    if isinstance(term, RifleAimStanceCommand):
+        idle = idle & (~term.is_kneel)
+    if sensor_name not in env.scene.sensors:
+        return torch.zeros(env.num_envs, device=env.device)
+    s = env.scene[sensor_name]
+    found = s.data.found
+    if found is None:
+        return torch.zeros(env.num_envs, device=env.device)
+    f = (found.reshape(env.num_envs, -1) > 0).float()
+    airborne = f.shape[1] - f.sum(dim=1)
+    return idle.float() * airborne
+
+
+def idle_yaw_hold(
+    env: ManagerBasedRlEnv,
+    twist_command_name: str = "twist",
+    std: float = 0.12,
+    deadband: float = 0.05,
+    asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG,
+) -> torch.Tensor:
+    """Bonus exp(-wz^2/std^2) on envs whose whole twist command is ~0 (idle / static crouch / kneel)."""
+    asset: Entity = env.scene[asset_cfg.name]
+    cmd = env.command_manager.get_command(twist_command_name)
+    assert cmd is not None
+    idle = (torch.norm(cmd[:, :2], dim=1) < deadband) & (torch.abs(cmd[:, 2]) < deadband)
+    wz = asset.data.root_link_ang_vel_b[:, 2]
+    return idle.float() * torch.exp(-torch.square(wz) / (std * std))
