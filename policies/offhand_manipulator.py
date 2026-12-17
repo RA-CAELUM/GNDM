@@ -266,6 +266,32 @@ class OffhandManipulator:
         self._jacr = np.zeros((3, mj_model.nv), dtype=np.float64)
         self._palm_local = np.array([0.125, -0.008, 0.0], dtype=np.float64)
         self._right_palm_local = np.array([0.125, 0.008, 0.0], dtype=np.float64)
+        # Palm-push geometry (wrist_yaw_link frame): fingers run along +x, the left palm faces -y and the right
+        # palm faces +y. Pushes put this palm-face point (on the palm collider face) on the surface with the palm
+        # normal along the push direction and the fingers pointing up/outward -- a flat-palm push, not a
+        # knuckles-first "punch" along the forearm axis.
+        self._palm_face_local = {
+            "left": np.array([0.110, -0.026, 0.0], dtype=np.float64),
+            "right": np.array([0.110, 0.026, 0.0], dtype=np.float64),
+        }
+        self._palm_normal_sign = {"left": -1.0, "right": 1.0}
+        self.palm_push_finger_out_rad: float = 0.35  # fingers tilted outward from vertical (natural push)
+        self.palm_push_rot_weight: float = 0.30
+        self.crate_push_max_s: float = 2.0
+        # Legacy crate push (pre palm-IK: 3-D position IK, 55 % blend, 1 s pulses) for A/B comparison
+        self.legacy_crate_push: bool = True  # held palm push stalls the posture-v3 GENERAL policy; pulsed push is reliable
+        self.legacy_crate_palm_orient: bool = False  # palm-orienting IK in the pulsed push makes the robot bounce off the crate
+        self.crate_push_finger_out_rad: float = 1.0  # orientation vs position weight in the 6-D IK [m/rad]
+        self._last_push_dir_xy = np.array([1.0, 0.0], dtype=np.float64)
+        # Visual hand sets injected by the arena composer: grip (curled) vs open palm (hidden by default)
+        self._hand_geoms: dict[str, dict[str, list[int]]] = {"left": {"hgrip": [], "hopen": []}, "right": {"hgrip": [], "hopen": []}}
+        for gid in range(mj_model.ngeom):
+            gname = mujoco.mj_id2name(mj_model, mujoco.mjtObj.mjOBJ_GEOM, gid) or ""
+            for side in ("left", "right"):
+                for tag in ("hgrip", "hopen"):
+                    if gname.startswith(f"{side}_{tag}_"):
+                        self._hand_geoms[side][tag].append(gid)
+        self._hand_open = {"left": False, "right": False}
 
         # Live state machine: GRIPPED | REACHING | ACTUATING | FREE_REACH | PUSHING_CRATE | RETURNING
         self.mode: str = "GRIPPED"
@@ -606,6 +632,10 @@ class OffhandManipulator:
                 cur_q = float(mj_data.qpos[door.qpos_adr])
                 if abs(cur_q) >= 0.55:
                     continue  # already open!
+                if door.handle_pos_site >= 0 or door.handle_neg_site >= 0:
+                    sid_z = door.handle_pos_site if door.handle_pos_site >= 0 else door.handle_neg_site
+                    if abs(float(mj_data.site_xpos[sid_z][2]) - float(pel_pos[2])) > 1.0:
+                        continue  # door on another floor (multi-level maps): handle not at hand height
                 hsite = door.handle_neg_site if door.handle_neg_site >= 0 else door.handle_pos_site
                 best_d = 999.0
                 for sid in (door.handle_pos_site, door.handle_neg_site):
@@ -822,6 +852,7 @@ class OffhandManipulator:
         # Push normal follows the active swing direction (away from G1)
         push_n = self._door_push_sign * R_d[:2, 1]
         push_n /= max(float(np.linalg.norm(push_n)), 1e-6)
+        self._last_push_dir_xy = push_n.copy()
 
         push_z = float(np.clip(raw_z, pel_pos[2] + 0.12, pel_pos[2] + 0.34))
         p_panel_l = p_hinge + leaf_dir * r_push_l + push_n * penetration_m
@@ -900,7 +931,112 @@ class OffhandManipulator:
         self._right_q_target = np.clip(cand, q_cur - 0.30, q_cur + 0.30)
         return err_norm
 
+    def _set_hand_open(self, side: str, want_open: bool) -> None:
+        """Swap the visual hand set (curled grip <-> open palm); visual only, colliders are unchanged."""
+        if self._hand_open[side] == want_open or not self._hand_geoms[side]["hopen"]:
+            return
+        self._hand_open[side] = want_open
+        for gid in self._hand_geoms[side]["hgrip"]:
+            self.mj_model.geom_rgba[gid, 3] = 0.0 if want_open else 1.0
+        for gid in self._hand_geoms[side]["hopen"]:
+            self.mj_model.geom_rgba[gid, 3] = 1.0 if want_open else 0.0
+
+    def _palm_push_ik(
+        self,
+        mj_data: mujoco.MjData,
+        side: str,
+        contact_w: np.ndarray,
+        push_dir_xy: np.ndarray,
+        dt: float,
+        *,
+        gain: float = 10.0,
+        damping: float = 0.14,
+        max_qdot: float = 2.5,
+    ) -> float:
+        """6-D damped least-squares IK on one 7-DOF arm PD target for a flat-palm push.
+
+        Position: the palm-face point onto `contact_w`. Orientation: the palm normal along the (horizontal)
+        push direction and the fingers up, tilted outward, orthogonal to the push. Returns position error [m].
+        """
+        left = side == "left"
+        bid = self._lhand_body_id if left else self._rhand_body_id
+        qadr = self._qpos_adr if left else self._rqpos_adr
+        dadr = self._dof_adr if left else self._rdof_adr
+        if bid < 0:
+            return 0.0
+        R = mj_data.xmat[bid].reshape(3, 3)
+        p = mj_data.xpos[bid] + R @ self._palm_face_local[side]
+        err_p = contact_w - p
+        ep = float(np.linalg.norm(err_p))
+        if ep > 0.24:
+            err_p = err_p * (0.24 / ep)
+
+        push = np.array([push_dir_xy[0], push_dir_xy[1], 0.0], dtype=np.float64)
+        push /= max(float(np.linalg.norm(push)), 1e-6)
+        if self._pelvis_body_id >= 0:
+            lat = mj_data.xmat[self._pelvis_body_id].reshape(3, 3)[:, 1].copy()
+        else:
+            lat = np.array([-push[1], push[0], 0.0])
+        out_lat = lat if left else -lat
+        # Fingers up (tilted outward) at chest height; the lower the contact is below the shoulder, the more
+        # the fingers turn outward (pushing a waist-high crate like a car: palms flat, fingers out).
+        a = self.palm_push_finger_out_rad
+        sh_id = self._lsh_body_id if left else self._rsh_body_id
+        if sh_id >= 0:
+            drop = float(mj_data.xpos[sh_id][2] - contact_w[2])
+            a = float(np.clip(a + 1.6 * (drop - 0.25), a, 1.15))
+        f = math.cos(a) * np.array([0.0, 0.0, 1.0]) + math.sin(a) * out_lat
+        f -= float(np.dot(f, push)) * push
+        f /= max(float(np.linalg.norm(f)), 1e-6)
+        R_des = np.empty((3, 3), dtype=np.float64)
+        R_des[:, 0] = f
+        R_des[:, 1] = self._palm_normal_sign[side] * push  # palm normal = sign * y_wrist  ->  y_wrist
+        R_des[:, 2] = np.cross(R_des[:, 0], R_des[:, 1])
+        err_r = 0.5 * sum(np.cross(R[:, i], R_des[:, i]) for i in range(3))
+        er = float(np.linalg.norm(err_r))
+        if er > 0.6:
+            err_r = err_r * (0.6 / er)
+
+        w = self.palm_push_rot_weight
+        mujoco.mj_jac(self.mj_model, mj_data, self._jacp, self._jacr, p, bid)
+        J = np.vstack([self._jacp[:, dadr], w * self._jacr[:, dadr]])  # (6, 7)
+        e = np.concatenate([err_p, w * err_r])
+        JJt = J @ J.T + (damping * damping) * np.eye(6, dtype=np.float64)
+        J_pinv = J.T @ np.linalg.solve(JJt, np.eye(6, dtype=np.float64))
+        q_cur = mj_data.qpos[qadr]
+        q_null = _LEFT_ARM_NULLSPACE_Q7 if left else _RIGHT_ARM_NULLSPACE_Q7
+        null_proj = np.eye(7, dtype=np.float64) - J_pinv @ J
+        dq_null = np.array([1.0, 1.0, 1.0, 1.0, 0.0, 0.0, 0.0], dtype=np.float64) * (q_null - q_cur)
+        q_dot = np.clip(gain * (J_pinv @ e) + null_proj @ dq_null, -max_qdot, max_qdot)
+
+        if left:
+            lo = self._q_low + 0.05
+            lo[1] = max(lo[1], 0.18 if self._dual_arm_active else 0.05)
+            cand = np.clip(self._left_q_target + q_dot * dt, lo, self._q_high - 0.05)
+            self._left_q_target = np.clip(cand, q_cur - 0.30, q_cur + 0.30)
+        else:
+            hi = self._rq_high - 0.05
+            hi[1] = min(hi[1], -0.18)  # keep right_shoulder_roll from adducting into the torso
+            cand = np.clip(self._right_q_target + q_dot * dt, self._rq_low + 0.05, hi)
+            self._right_q_target = np.clip(cand, q_cur - 0.30, q_cur + 0.30)
+        return float(np.linalg.norm(contact_w - p))
+
     def step_upper_override(
+        self,
+        mj_data: mujoco.MjData,
+        upper_target_17: np.ndarray,
+        sim_dt: float,
+        *,
+        rifle_slung: bool = False,
+    ) -> tuple[np.ndarray, bool]:
+        """Arm override (see `_step_upper_override_impl`) + open-palm / grip hand visuals per mode."""
+        out = self._step_upper_override_impl(mj_data, upper_target_17, sim_dt, rifle_slung=rifle_slung)
+        pushing = self.mode in ("REACHING", "ACTUATING", "PUSHING_CRATE", "FREE_REACH")
+        self._set_hand_open("left", pushing)
+        self._set_hand_open("right", pushing and self._dual_arm_active)
+        return out
+
+    def _step_upper_override_impl(
         self,
         mj_data: mujoco.MjData,
         upper_target_17: np.ndarray,
@@ -943,13 +1079,18 @@ class OffhandManipulator:
                 fwd = R_p[:, 0]
                 face_center_xy, push_dir_xy, lat_xy, face_dist = self._crate_near_face(mj_data, crate, pel_pos)
                 facing = float(np.dot(fwd[:2] / max(float(np.linalg.norm(fwd[:2])), 1e-6), push_dir_xy))
-                if face_dist > 1.10 or facing < 0.25:
+                # Let go while the body re-aligns (planted palms + a turn command tip the robot over)
+                if face_dist > 1.10 or facing < (0.60 if (self._mode_timer > 0.5 and not self.legacy_crate_push) else 0.25):
                     self.mode = "GRIPPED"
                     self._active_crate = None
                     self._dual_arm_active = False
                     return upper_target_17, True
                 c_pos = mj_data.xpos[crate.body_id]
-                push_z = float(np.clip(c_pos[2] + 0.28, pel_pos[2] - 0.06, pel_pos[2] + 0.06))
+                # Palms on the upper front face (just under the top edge), not at hip height
+                if self.legacy_crate_push:
+                    push_z = float(np.clip(c_pos[2] + 0.28, pel_pos[2] - 0.06, pel_pos[2] + 0.06))
+                else:
+                    push_z = float(np.clip(c_pos[2] + crate.half_z - 0.05, pel_pos[2] - 0.06, pel_pos[2] + 0.12))
                 # Pre-position palms symmetrically ahead of torso and press squarely into crate front face
                 pen = 0.030 + 0.035 * min(1.0, self._mode_timer / 0.40)
                 lat_offset = float(np.dot(pel_pos[:2] - face_center_xy, lat_xy))
@@ -960,12 +1101,38 @@ class OffhandManipulator:
                 r_raw = np.array([contact_center_xy[0], contact_center_xy[1], push_z], dtype=np.float64) - lat_w * 0.17
                 l_tgt = self._clamp_arm_reach(mj_data, l_raw, max_reach_m=0.54, sh_body_id=self._lsh_body_id)
                 r_tgt = self._clamp_arm_reach(mj_data, r_raw, max_reach_m=0.54, sh_body_id=self._rsh_body_id)
-                self._solve_ik_step(mj_data, l_tgt, sim_dt, gain=9.5, max_qdot=2.2)
-                self._solve_right_ik_step(mj_data, r_tgt, sim_dt, gain=9.5, max_qdot=2.2)
-                out[3:10] = 0.55 * self._left_q_target + 0.45 * out[3:10]
-                out[10:17] = 0.55 * self._right_q_target + 0.45 * out[10:17]
-                if self._mode_timer > 1.0:
-                    self._door_cooldown[crate.name] = self._sim_time + 1.4
+                if self.legacy_crate_push:
+                    if self.legacy_crate_palm_orient:
+                        fo0 = self.palm_push_finger_out_rad
+                        self.palm_push_finger_out_rad = self.crate_push_finger_out_rad
+                        self._palm_push_ik(mj_data, "left", l_tgt, push_dir_xy, sim_dt, gain=9.5, max_qdot=2.2)
+                        self._palm_push_ik(mj_data, "right", r_tgt, push_dir_xy, sim_dt, gain=9.5, max_qdot=2.2)
+                        self.palm_push_finger_out_rad = fo0
+                    else:
+                        self._solve_ik_step(mj_data, l_tgt, sim_dt, gain=9.5, max_qdot=2.2)
+                        self._solve_right_ik_step(mj_data, r_tgt, sim_dt, gain=9.5, max_qdot=2.2)
+                    out[3:10] = 0.55 * self._left_q_target + 0.45 * out[3:10]
+                    out[10:17] = 0.55 * self._right_q_target + 0.45 * out[10:17]
+                    if self._mode_timer > 1.0:
+                        self._door_cooldown[crate.name] = self._sim_time + 1.4
+                        self.mode = "GRIPPED"
+                        self._active_crate = None
+                        self._dual_arm_active = False
+                        self._mode_timer = 0.0
+                    return out, True
+                fo0 = self.palm_push_finger_out_rad
+                self.palm_push_finger_out_rad = self.crate_push_finger_out_rad  # low push: fingers out, palms flat
+                self._palm_push_ik(mj_data, "left", l_tgt, push_dir_xy, sim_dt, gain=9.5, max_qdot=2.2)
+                self._palm_push_ik(mj_data, "right", r_tgt, push_dir_xy, sim_dt, gain=9.5, max_qdot=2.2)
+                self.palm_push_finger_out_rad = fo0
+                # Shoulder/elbow: 55 % IK over the locomotion policy's own arm output (it balances with them);
+                # wrists (roll/pitch/yaw): full IK -- they set the palm orientation and barely move the CoM.
+                bl = np.array([0.55] * 4 + [1.0] * 3, dtype=np.float64)
+                out[3:10] = bl * self._left_q_target + (1.0 - bl) * out[3:10]
+                out[10:17] = bl * self._right_q_target + (1.0 - bl) * out[10:17]
+                # Held pushes with short re-squaring gaps (lets the body re-align; no rapid jab cycle)
+                if self._mode_timer > self.crate_push_max_s:
+                    self._door_cooldown[crate.name] = self._sim_time + 0.35
                     self.mode = "GRIPPED"
                     self._active_crate = None
                     self._dual_arm_active = False
@@ -988,9 +1155,10 @@ class OffhandManipulator:
                     l_tgt, r_tgt = self._compute_door_push_targets(
                         mj_data, self._active_door, self._active_handle_site, penetration_m=0.02
                     )
-                    dist = self._solve_ik_step(mj_data, l_tgt, sim_dt, gain=9.5, max_qdot=2.4)
+                    pdir = self._last_push_dir_xy
+                    dist = self._palm_push_ik(mj_data, "left", l_tgt, pdir, sim_dt, gain=9.5, max_qdot=2.4)
                     if rifle_slung:
-                        self._solve_right_ik_step(mj_data, r_tgt, sim_dt, gain=9.5, max_qdot=2.4)
+                        self._palm_push_ik(mj_data, "right", r_tgt, pdir, sim_dt, gain=9.5, max_qdot=2.4)
                         out[3:10] = self._left_q_target
                         out[10:17] = self._right_q_target
                     else:
@@ -1019,9 +1187,10 @@ class OffhandManipulator:
                     l_tgt, r_tgt = self._compute_door_push_targets(
                         mj_data, door, self._active_handle_site, penetration_m=pen
                     )
-                    self._solve_ik_step(mj_data, l_tgt, sim_dt, gain=10.0, max_qdot=2.5)
+                    pdir = self._last_push_dir_xy
+                    self._palm_push_ik(mj_data, "left", l_tgt, pdir, sim_dt, gain=10.0, max_qdot=2.5)
                     if rifle_slung:
-                        self._solve_right_ik_step(mj_data, r_tgt, sim_dt, gain=10.0, max_qdot=2.5)
+                        self._palm_push_ik(mj_data, "right", r_tgt, pdir, sim_dt, gain=10.0, max_qdot=2.5)
                         out[3:10] = self._left_q_target
                         out[10:17] = self._right_q_target
                     else:

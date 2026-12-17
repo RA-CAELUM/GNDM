@@ -305,3 +305,88 @@ def gndm_athletic_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
         params={"sensor_name": "shin_obstacle_contact"},
     )
     return cfg
+
+
+def gndm_athletic_stairs_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
+    """`GNDM-Athletic-Stairs-G1-v1`: GENERAL (rifle-slung) fine-tune for the Training Complex flights.
+
+    Deployment showed the v0 athletic policy veering right on flights (it can hold a full +0.65 rad/s left command
+    at ~0 yaw rate on stairs while turning normally on flat ground) and scraping the walled side of the S2A switchback.
+    v0 saw stairs on only ~13 % of its terrain and never a walled flight. This keeps the v0 parkour mix but makes
+    ~60 % of it the course-matched flights (straight up / down, walled switchback with landing U-turn, ramps), and
+    weights yaw-rate tracking more so commanded turns are followed while climbing.
+    """
+    from gndm_train.terrains.training_complex_terrains import (
+        TcRampTerrainCfg,
+        TcStraightStairsTerrainCfg,
+        TcSwitchbackStairsTerrainCfg,
+    )
+
+    cfg = gndm_athletic_env_cfg(play=play)
+    if cfg.scene.terrain is not None and cfg.scene.terrain.terrain_generator is not None:
+        gen = cfg.scene.terrain.terrain_generator
+        sub = gen.sub_terrains
+        keep = {k: sub[k] for k in ("hurdle_course", "climb_boxes", "flat", "linear_stairs_up") if k in sub}
+        sub.clear()
+        sub["tc_stairs_up"] = TcStraightStairsTerrainCfg(proportion=0.20, num_steps=20)
+        sub["tc_stairs_down"] = TcStraightStairsTerrainCfg(proportion=0.12, num_steps=10, descend=True)
+        sub["tc_switchback"] = TcSwitchbackStairsTerrainCfg(proportion=0.22)
+        sub["tc_ramp_up"] = TcRampTerrainCfg(proportion=0.04, mode="up")
+        sub["tc_ramp_down"] = TcRampTerrainCfg(proportion=0.03, mode="down")
+        for k, prop in (("linear_stairs_up", 0.06), ("hurdle_course", 0.12), ("climb_boxes", 0.12), ("flat", 0.09)):
+            if k in keep:
+                keep[k].proportion = prop
+                sub[k] = keep[k]
+        gen.size = (12.0, 12.0)
+        for c in sub.values():
+            c.size = gen.size
+        gen.num_cols = len(sub)
+
+    cfg.rewards["track_angular_velocity"].weight = 5.5
+    cfg.rewards["yaw_rate_error_l2"].weight = -0.8
+    return cfg
+
+
+def gndm_athletic_stairs_v2_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
+    """`GNDM-Athletic-Stairs-G1-v2`: v1 + yaw tracking on the PELVIS and a waist-twist penalty.
+
+    Deployment (S2A switchback) showed v0/v1 satisfying the torso yaw-rate command by twisting the waist up to +0.9 rad
+    while the pelvis (legs) turned the other way and walked into the flank of the next flight.
+    """
+    from gndm_train.mdp.gait_rewards import waist_yaw_while_moving
+
+    cfg = gndm_athletic_stairs_env_cfg(play=play)
+    cfg.rewards["track_angular_velocity"].params["body_name"] = "pelvis"
+    cfg.rewards["yaw_rate_error_l2"].params["body_name"] = "pelvis"
+    cfg.rewards["yaw_rate_error_l2"].weight = -1.2
+    cfg.rewards["waist_yaw_while_moving"] = RewardTermCfg(func=waist_yaw_while_moving, weight=-2.0)
+    return cfg
+
+
+def gndm_athletic_posture_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
+    """`GNDM-Athletic-Posture-G1-v3`: stairs v2 + firm posture ("floppy" fix).
+
+    Course video: with the rifle slung the robot walks knock-kneed, crouched, torso pitching, arms flung out sideways
+    (torso tilt RMS 15-30 deg over the course). v0-v2 posture terms are tiny next to velocity tracking (8.0) and the
+    parkour bonuses (20+): pose 0.14, upper-body pose 0.45, action rate -0.045. This raises them and adds an arm
+    swing band and a frontal-plane leg posture penalty. Arms stay free (not tucked) for balance and manipulation.
+    """
+    from gndm_train.mdp.gait_rewards import arm_swing_band, leg_frontal_posture
+
+    cfg = gndm_athletic_stairs_v2_env_cfg(play=play)
+    cfg.rewards["upright"].weight = 2.0
+    cfg.rewards["pose"].weight = 0.35
+    cfg.rewards["upper_body_natural_pose"].weight = 1.2
+    cfg.rewards["action_rate_l2"].weight = -0.10
+    cfg.rewards["body_ang_vel"].weight = -0.25
+    cfg.rewards["angular_momentum"].weight = -0.05
+    cfg.rewards["arm_swing_band"] = RewardTermCfg(func=arm_swing_band, weight=-3.0, params={"band": 0.40})
+    cfg.rewards["leg_frontal_posture"] = RewardTermCfg(func=leg_frontal_posture, weight=-0.8)
+    return cfg
+
+
+def gndm_athletic_rifle_col_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
+    """`GNDM-Athletic-RifleCol-G1-v4`: posture v3 + collision proxies on the back-slung M4A1 + world-contact penalty."""
+    from gndm_train.tasks.rifle_collision_cfg import add_rifle_collision
+
+    return add_rifle_collision(gndm_athletic_posture_env_cfg(play=play), slung=True)

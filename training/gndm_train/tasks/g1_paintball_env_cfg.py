@@ -43,6 +43,7 @@ from gndm_train.mdp import (
     still_when_commanded,
     idle_feet_planted,
     idle_yaw_hold,
+    turn_place_pelvis_yaw_track,
     RifleAimStanceCommandCfg,
     action_rate_l2_jump_masked,
     aim_pitch_yaw_command,
@@ -467,7 +468,7 @@ def gndm_paintball_decoupled_v2_env_cfg(play: bool = False) -> ManagerBasedRlEnv
     aim.aim_pitch_range = (-0.64, 0.50)
     aim.aim_yaw_range = (-0.55, 0.55)
     aim.aim_extreme_prob = 0.35
-    aim.turn_in_place_prob = 0.35
+    aim.turn_in_place_prob = 0.45
     aim.aim_extreme_prob_static = 0.6
     aim.mode_heading_jitter_crouch_run = 0.75
     aim.mode_heading_jitter_sprint = 0.35
@@ -496,11 +497,15 @@ def gndm_paintball_decoupled_v2_env_cfg(play: bool = False) -> ManagerBasedRlEnv
     cfg.rewards["still_when_commanded"] = RewardTermCfg(
         func=still_when_commanded,
         weight=-5.0,
-        params={"command_name": "rifle_aim", "twist_command_name": "twist", "kneel_scale": 2.5, "l1": True},
+        params={"command_name": "rifle_aim", "twist_command_name": "twist", "kneel_scale": 4.0, "l1": True},
     )
     cfg.rewards["idle_yaw_hold"] = RewardTermCfg(func=idle_yaw_hold, weight=2.0, params={"twist_command_name": "twist"})
     cfg.rewards["idle_feet_planted"] = RewardTermCfg(
         func=idle_feet_planted, weight=-1.0, params={"command_name": "rifle_aim", "twist_command_name": "twist"}
+    )
+    # Fix round 2: turn-in-place under saturated aim must pivot the base, not just the waist
+    cfg.rewards["turn_place_pelvis_yaw_track"] = RewardTermCfg(
+        func=turn_place_pelvis_yaw_track, weight=3.0, params={"command_name": "rifle_aim", "twist_command_name": "twist"}
     )
     cfg.rewards["track_stance_height"].params.update({"kneel_threshold": 0.45, "kneel_pelvis_height": 0.43, "std": 0.06})
     cfg.rewards["track_stance_height"].weight = 3.0
@@ -524,6 +529,76 @@ def gndm_paintball_decoupled_v2_env_cfg(play: bool = False) -> ManagerBasedRlEnv
         params={**pose_cfg.params, "stance_command_name": "rifle_aim", "stand_min_height": 0.70},
     )
     return cfg
+
+
+def gndm_paintball_decoupled_v3_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
+    """v3 COMBAT policy: v2 + distinct GAITS (walk / run / tactical shooting walk, phase-clock contact schedule) +
+    terrain-adaptive FIRING STANCES (still aiming on the course-matched stairs / switchback / slopes) + precision.
+
+    Observation = v2's 292-D + gait clock (5-D: one-hot walk/run/tactical, sin/cos phase) = 297-D (warm start: the
+    new first-layer columns are zero, so the warm-started policy starts out exactly as v2).
+    """
+    import copy
+
+    from gndm_train.mdp.gait_command import GaitClockCommandCfg, gait_clock_obs
+    from gndm_train.mdp.gait_rewards import (
+        aim_platform_precision,
+        aim_stance_width,
+        aim_support_centering,
+        gait_contact_schedule,
+        tactical_walk_smoothness,
+    )
+    from gndm_train.terrains.training_complex_terrains import (
+        TcRampTerrainCfg,
+        TcStraightStairsTerrainCfg,
+        TcSwitchbackStairsTerrainCfg,
+    )
+
+    cfg = gndm_paintball_decoupled_v2_env_cfg(play=play)
+
+    # Terrain: v2 mix + the Training Complex flights / switchback / ramps (firing stances on stairs & inclines)
+    if cfg.scene.terrain is not None and cfg.scene.terrain.terrain_generator is not None:
+        gen = copy.deepcopy(cfg.scene.terrain.terrain_generator)
+        cfg.scene.terrain.terrain_generator = gen
+        sub = gen.sub_terrains
+        for c in sub.values():
+            c.proportion *= 0.70
+        sub["tc_stairs_up"] = TcStraightStairsTerrainCfg(proportion=0.08, num_steps=20)
+        sub["tc_stairs_down"] = TcStraightStairsTerrainCfg(proportion=0.06, num_steps=10, descend=True)
+        sub["tc_switchback"] = TcSwitchbackStairsTerrainCfg(proportion=0.06)
+        sub["tc_ramp_up"] = TcRampTerrainCfg(proportion=0.05, mode="up")
+        sub["tc_ramp_down"] = TcRampTerrainCfg(proportion=0.05, mode="down")
+        gen.size = (12.0, 12.0)
+        for c in sub.values():
+            c.size = gen.size
+        gen.num_cols = len(sub)
+
+    cfg.commands["gait"] = GaitClockCommandCfg(resampling_time_range=(4.0, 8.0))
+    gait_obs = {"gait_clock": ObservationTermCfg(func=gait_clock_obs, params={"command_name": "gait"})}
+    cfg.observations["actor"].terms.update(gait_obs)
+    cfg.observations["critic"].terms.update(gait_obs)
+
+    # Gaits
+    cfg.rewards["gait_contact_schedule"] = RewardTermCfg(func=gait_contact_schedule, weight=1.2)
+    cfg.rewards["tactical_walk_smoothness"] = RewardTermCfg(func=tactical_walk_smoothness, weight=-2.0)
+    # The generic air-time term rewards long swings at every speed: the clock now sets step timing
+    cfg.rewards["air_time"].weight = 0.30
+    # Firing stances / precision (still aiming: stand, crouch, kneel; on flat, stairs and slopes)
+    cfg.rewards["aim_platform_precision"] = RewardTermCfg(func=aim_platform_precision, weight=2.0)
+    cfg.rewards["aim_support_centering"] = RewardTermCfg(func=aim_support_centering, weight=1.0)
+    cfg.rewards["aim_stance_width"] = RewardTermCfg(func=aim_stance_width, weight=0.5)
+    cfg.rewards["rifle_barrel_stability"].weight = -0.25
+    # Stability
+    cfg.rewards["upright"].weight = 0.85
+    return cfg
+
+
+def gndm_paintball_decoupled_v4_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
+    """v4 COMBAT: v3 + M4A1 collision proxies on the in-hand rifle (muzzle can no longer pass through walls / door
+    frames) and a rifle-world contact penalty. Same 297-D observation as v3 (resumes from v3 directly)."""
+    from gndm_train.tasks.rifle_collision_cfg import add_rifle_collision
+
+    return add_rifle_collision(gndm_paintball_decoupled_v3_env_cfg(play=play), slung=False)
 
 
 def gndm_paintball_rough_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
@@ -586,6 +661,17 @@ def register_gndm_tasks() -> None:
     if _TASKS_REGISTERED:
         return
 
+    # Env cfg factories share (and edit in place) module-level terrain-generator objects, so a task built later would
+    # silently change the terrain of every task registered before it. Snapshot each cfg when it is registered.
+    import copy as _copy
+
+    _register = globals()["register_mjlab_task"]
+
+    def register_mjlab_task(**kw):
+        kw["env_cfg"] = _copy.deepcopy(kw["env_cfg"])
+        kw["play_env_cfg"] = _copy.deepcopy(kw["play_env_cfg"])
+        return _register(**kw)
+
     register_mjlab_task(
         task_id="GNDM-Paintball-Decoupled-G1-v0",
         env_cfg=gndm_paintball_decoupled_env_cfg(play=False),
@@ -639,6 +725,93 @@ def register_gndm_tasks() -> None:
         runner_cls=VelocityOnPolicyRunner,
     )
 
+    v3_rl_cfg = gndm_paintball_ppo_runner_cfg("gndm_g1_paintball_decoupled_v3")
+    v3_rl_cfg.algorithm.entropy_coef = 0.004
+    v3_rl_cfg.algorithm.learning_rate = 3.0e-4
+    v3_rl_cfg.save_interval = 200
+    v3_rl_cfg.max_iterations = 4_000
+    register_mjlab_task(
+        task_id="GNDM-Paintball-Decoupled-G1-v3",
+        env_cfg=gndm_paintball_decoupled_v3_env_cfg(play=False),
+        play_env_cfg=gndm_paintball_decoupled_v3_env_cfg(play=True),
+        rl_cfg=v3_rl_cfg,
+        runner_cls=VelocityOnPolicyRunner,
+    )
+
+    v4_rl_cfg = gndm_paintball_ppo_runner_cfg("gndm_g1_paintball_decoupled_v3")
+    v4_rl_cfg.algorithm.entropy_coef = 0.004
+    v4_rl_cfg.algorithm.learning_rate = 3.0e-4
+    v4_rl_cfg.save_interval = 200
+    v4_rl_cfg.max_iterations = 2_000
+    register_mjlab_task(
+        task_id="GNDM-Paintball-Decoupled-G1-v4",
+        env_cfg=gndm_paintball_decoupled_v4_env_cfg(play=False),
+        play_env_cfg=gndm_paintball_decoupled_v4_env_cfg(play=True),
+        rl_cfg=v4_rl_cfg,
+        runner_cls=VelocityOnPolicyRunner,
+    )
+
+    # GENERAL athletic v1: stair / switchback fine-tune of the deployed v0 athletic policy (warm start)
+    from gndm_train.tasks.g1_athletic_env_cfg import gndm_athletic_stairs_env_cfg
+
+    athletic_stairs_rl_cfg = gndm_paintball_ppo_runner_cfg("gndm_g1_athletic_stairs")
+    athletic_stairs_rl_cfg.algorithm.entropy_coef = 0.003
+    athletic_stairs_rl_cfg.algorithm.learning_rate = 3e-4
+    athletic_stairs_rl_cfg.save_interval = 200
+    athletic_stairs_rl_cfg.max_iterations = 3_000
+    register_mjlab_task(
+        task_id="GNDM-Athletic-Stairs-G1-v1",
+        env_cfg=gndm_athletic_stairs_env_cfg(play=False),
+        play_env_cfg=gndm_athletic_stairs_env_cfg(play=True),
+        rl_cfg=athletic_stairs_rl_cfg,
+        runner_cls=VelocityOnPolicyRunner,
+    )
+
+    from gndm_train.tasks.g1_athletic_env_cfg import gndm_athletic_stairs_v2_env_cfg
+
+    athletic_stairs_v2_rl_cfg = gndm_paintball_ppo_runner_cfg("gndm_g1_athletic_stairs")
+    athletic_stairs_v2_rl_cfg.algorithm.entropy_coef = 0.003
+    athletic_stairs_v2_rl_cfg.algorithm.learning_rate = 3e-4
+    athletic_stairs_v2_rl_cfg.save_interval = 200
+    athletic_stairs_v2_rl_cfg.max_iterations = 2_000
+    register_mjlab_task(
+        task_id="GNDM-Athletic-Stairs-G1-v2",
+        env_cfg=gndm_athletic_stairs_v2_env_cfg(play=False),
+        play_env_cfg=gndm_athletic_stairs_v2_env_cfg(play=True),
+        rl_cfg=athletic_stairs_v2_rl_cfg,
+        runner_cls=VelocityOnPolicyRunner,
+    )
+
+    from gndm_train.tasks.g1_athletic_env_cfg import gndm_athletic_posture_env_cfg
+
+    athletic_posture_rl_cfg = gndm_paintball_ppo_runner_cfg("gndm_g1_athletic_stairs")
+    athletic_posture_rl_cfg.algorithm.entropy_coef = 0.003
+    athletic_posture_rl_cfg.algorithm.learning_rate = 3e-4
+    athletic_posture_rl_cfg.save_interval = 200
+    athletic_posture_rl_cfg.max_iterations = 2_000
+    register_mjlab_task(
+        task_id="GNDM-Athletic-Posture-G1-v3",
+        env_cfg=gndm_athletic_posture_env_cfg(play=False),
+        play_env_cfg=gndm_athletic_posture_env_cfg(play=True),
+        rl_cfg=athletic_posture_rl_cfg,
+        runner_cls=VelocityOnPolicyRunner,
+    )
+
+    from gndm_train.tasks.g1_athletic_env_cfg import gndm_athletic_rifle_col_env_cfg
+
+    athletic_rc_rl_cfg = gndm_paintball_ppo_runner_cfg("gndm_g1_athletic_stairs")
+    athletic_rc_rl_cfg.algorithm.entropy_coef = 0.003
+    athletic_rc_rl_cfg.algorithm.learning_rate = 3e-4
+    athletic_rc_rl_cfg.save_interval = 200
+    athletic_rc_rl_cfg.max_iterations = 1_500
+    register_mjlab_task(
+        task_id="GNDM-Athletic-RifleCol-G1-v4",
+        env_cfg=gndm_athletic_rifle_col_env_cfg(play=False),
+        play_env_cfg=gndm_athletic_rifle_col_env_cfg(play=True),
+        rl_cfg=athletic_rc_rl_cfg,
+        runner_cls=VelocityOnPolicyRunner,
+    )
+
     # General Soldier physical foot-kick breaching skill (29-DOF, warm-started from GENERAL athletic)
     from gndm_train.tasks.g1_soldier_kick_env_cfg import gndm_soldier_kick_env_cfg
 
@@ -667,4 +840,23 @@ def register_gndm_tasks() -> None:
         rl_cfg=kick_robust_rl_cfg,
         runner_cls=VelocityOnPolicyRunner,
     )
+    # GET-UP fall-recovery skill (29-DOF, same actuators as GENERAL/KICK; trained from scratch, no assist forces)
+    from gndm_train.tasks.g1_getup_env_cfg import gndm_getup_env_cfg
+
+    getup_rl_cfg = gndm_paintball_ppo_runner_cfg("gndm_g1_getup")
+    getup_rl_cfg.algorithm.entropy_coef = 0.005
+    getup_rl_cfg.algorithm.learning_rate = 5.0e-4
+    getup_rl_cfg.save_interval = 200
+    getup_rl_cfg.max_iterations = 4_000
+    register_mjlab_task(
+        task_id="GNDM-GetUp-G1-v0",
+        env_cfg=gndm_getup_env_cfg(play=False),
+        play_env_cfg=gndm_getup_env_cfg(play=True),
+        rl_cfg=getup_rl_cfg,
+        runner_cls=VelocityOnPolicyRunner,
+    )
+    # Robustness + skills queue (training cases 1-15): COMBAT v5/v6, GENERAL v5, GetUp v1, PalmPush v0, Kick v2
+    from gndm_train.tasks.g1_robust_env_cfg import register_robust_tasks
+
+    register_robust_tasks(register_mjlab_task, gndm_paintball_ppo_runner_cfg, VelocityOnPolicyRunner)
     _TASKS_REGISTERED = True

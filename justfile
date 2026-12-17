@@ -486,3 +486,40 @@ render-training-complex *views:
     else \
         ./scripts/dev.sh exec just render-training-complex {{views}}; \
     fi
+
+# ---------------------------------------------------------------------------
+# Multi-machine training (docs/MULTI_MACHINE.md)
+# ---------------------------------------------------------------------------
+
+# Select this checkout's machine profile (configs/machines/<name>.env), or show the active one
+machine name="":
+    @if [ -n "{{name}}" ]; then \
+        test -f configs/machines/{{name}}.env || { echo "unknown profile {{name}}"; ls configs/machines/*.env; exit 1; }; \
+        echo "{{name}}" > .gndm_machine; \
+    fi; \
+    bash -c 'source scripts/machine_env.sh && echo "machine=$GNDM_MACHINE role=$GNDM_ROLE num_envs=$NUM_ENVS max_concurrent=$MAX_CONCURRENT_TRAININGS"'
+
+# Queue training stages: just train-queue 'TASK|EXP|RESUME_GLOB|RUN|ITERS' ['STAGE' ...]  (see scripts/train_queue.sh)
+[positional-arguments]
+train-queue +stages:
+    @if [ -f /.dockerenv ]; then \
+        bash /workspace/scripts/train_queue.sh "$@"; \
+    else \
+        ./scripts/dev.sh exec bash /workspace/scripts/train_queue.sh "$@"; \
+    fi
+
+# Pull / push git-ignored artifacts over SSH: just sync pull user@host:/path/GNDM policies
+sync direction remote *what:
+    @bash scripts/sync_artifacts.sh {{direction}} {{remote}} {{what}}
+
+# Re-download motion datasets (LAFAN1 -> G1)
+fetch-datasets:
+    @bash scripts/fetch_datasets.sh
+
+# Check local policies against policies/registry.yaml (optionally one stack)
+registry-verify stack="":
+    @if [ -f /.dockerenv ]; then \
+        /workspace/.venv_train/bin/python /workspace/scripts/policy_registry.py verify {{ if stack != "" { "--stack " + stack } else { "" } }}; \
+    else \
+        ./scripts/dev.sh exec /workspace/.venv_train/bin/python /workspace/scripts/policy_registry.py verify {{ if stack != "" { "--stack " + stack } else { "" } }}; \
+    fi

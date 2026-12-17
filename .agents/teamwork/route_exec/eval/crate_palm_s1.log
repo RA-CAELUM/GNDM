@@ -1,0 +1,44 @@
+[run_training_complex] spawn jitter dx=+0.001 dy=+0.045 dyaw=-0.036 (seed 1)
+1797520220.539458 [0]     python: selected interface "lo" is not multicast-capable: disabling multicast
+[ChannelFactory] create domain error. msg: Occurred upon initialisation of a cyclonedds.domain.Domain
+Note: Channel factory initialization attempt: channel factory init error.
+[StairRouter] Loaded onnxruntime policy: gndm_unified_v4/policy.onnx (obs_dim=297, act_dim=12)
+[StairRouter] Loaded 29-DOF General/Athletic policy: gndm_athletic_v6/policy.onnx (obs_dim=286, act_dim=29)
+[StairRouter] Loaded 29-DOF PalmPush skill: policies/checkpoints/gndm_palm_push_v0/policy.onnx (obs_dim=293)
+[StairRouter] Loaded 29-DOF General Soldier KICK skill: gndm_soldier_kick/policy.onnx (obs_dim=104, act_dim=29)
+[StairRouter] Loaded 29-DOF GET-UP skill: gndm_getup/policy.onnx
+[RouteSoldier t=   0.00s] -> [00] settle (settle, COMBAT)
+[run_training_complex] dt=0.005 config=cfg_v4_athv6_palm.yaml kick=True athletic=True sprint_vx=3.5 tasks=64
+[RouteSoldier t=   1.22s] -> [01] hand door door_hand_tc_g1 (hand_door, COMBAT)
+  [dbg t=   2.00] hand door door_hand_tc_g1    pel=(32.68,3.13,0.74) yaw=-2.98 up=0.99 cmd=(+0.65,+0.00,+0.03) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=+0.03
+  [dbg t=   4.00] hand door door_hand_tc_g1    pel=(32.23,3.16,0.74) yaw=-2.89 up=0.99 cmd=(+0.65,+0.00,-0.06) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.01
+  [dbg t=   6.00] hand door door_hand_tc_g1    pel=(31.56,3.09,0.74) yaw=-2.97 up=0.99 cmd=(+0.65,+0.00,-0.06) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.02
+[Offhand:Auto-door] Left hand engaging physical push -> door_hand_tc_g1 (dist=1.45m, target=+95deg)
+  [dbg t=   8.00] hand door door_hand_tc_g1    pel=(30.64,3.09,0.73) yaw=-3.02 up=0.98 cmd=(+0.65,+0.00,+0.01) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=ACTUATING waist_yaw=-0.04
+  [dbg t=  10.00] hand door door_hand_tc_g1    pel=(29.61,3.18,0.73) yaw=-2.88 up=0.98 cmd=(+0.65,+0.00,-0.02) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=RETURNING waist_yaw=-0.01
+[Offhand] Left hand returned to M4A1 C-clamp handguard (seating)
+  [dbg t=  12.00] hand door door_hand_tc_g1    pel=(28.87,3.22,0.74) yaw=-2.83 up=0.98 cmd=(+0.65,+0.00,-0.00) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=+0.01
+[RouteSoldier t=  12.78s]    through door_hand_tc_g1 (|q| max 1.83 rad)
+[RouteSoldier t=  12.78s] -> [02] sling (COMBAT->GENERAL) (mode, GENERAL)
+[StairRouter] Switching mode -> GENERAL (Rifle Slung -> 29-DOF Parkour & 2-Handed)
+[RouteSoldier t=  13.58s] -> [03] wp_10->wp_11 (leg, GENERAL)
+  [dbg t=  14.00] wp_10->wp_11                 pel=(28.23,3.27,0.72) yaw=-2.95 up=1.00 cmd=(+0.57,+0.00,+0.45) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.05
+[Offhand:2-Hand] Engaging physical crate push -> movable_crate_tc_01
+  [dbg t=  16.00] wp_10->wp_11                 pel=(27.90,3.21,0.69) yaw=-2.97 up=0.99 cmd=(+0.59,+0.00,+0.07) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=PUSHING_CRATE waist_yaw=-0.00
+[RouteSoldier t=  16.58s] -> [04] crate push movable_crate_tc_01 (crate, GENERAL)
+  [dbg t=  18.00] crate push movable_crate_tc_01 pel=(27.14,2.99,0.63) yaw=-2.96 up=0.99 cmd=(+0.57,+0.00,-0.45) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.04
+  [dbg t=  20.00] crate push movable_crate_tc_01 pel=(25.74,2.89,0.62) yaw=+3.07 up=0.99 cmd=(+0.59,+0.00,-0.05) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=+0.05
+  [dbg t=  22.00] crate push movable_crate_tc_01 pel=(24.30,2.94,0.63) yaw=+3.12 up=0.99 cmd=(+0.59,+0.00,-0.45) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=+0.03
+[RouteSoldier t=  22.68s]    crate at (23.12,2.96), +0.12 m to goal -> release
+  [dbg t=  24.00] crate push movable_crate_tc_01 pel=(23.80,2.99,0.72) yaw=-3.13 up=0.99 cmd=(+0.00,+0.00,-0.03) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.08
+[RouteSoldier t=  24.32s]    crate final error 0.59 m
+[RouteSoldier t=  24.32s] -> [05] draw (GENERAL->COMBAT) (mode, COMBAT)
+[StairRouter] Switching mode -> COMBAT (Drawing M4A1 -> Shooting/Aiming)
+  [dbg t=  26.00] draw (GENERAL->COMBAT)       pel=(23.85,2.98,0.74) yaw=+3.05 up=0.99 cmd=(+0.00,+0.00,+0.00) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.02
+[Offhand] Left palm seated on handguard after 0.97s -> C-clamp weld engaged
+[RouteSoldier t=  26.34s] -> [06] wp_11->wp_12 (leg, COMBAT)
+  [dbg t=  28.00] wp_11->wp_12                 pel=(23.91,2.97,0.74) yaw=+2.68 up=0.98 cmd=(+0.00,+0.00,-1.00) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.00
+  [dbg t=  30.00] wp_11->wp_12                 pel=(23.92,2.97,0.74) yaw=+2.34 up=0.98 cmd=(+0.00,+0.00,-1.00) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=+0.01
+  [dbg t=  32.00] wp_11->wp_12                 pel=(23.83,3.39,0.73) yaw=+1.72 up=0.98 cmd=(+0.82,+0.00,-0.58) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.00
+  [dbg t=  34.00] wp_11->wp_12                 pel=(24.10,4.43,0.74) yaw=+1.62 up=0.98 cmd=(+0.94,+0.00,+0.00) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.02
+[run_training_complex] RESULT {"completed": false, "exit_reason": "step budget exhausted", "seed": 1, "mover_seed": null, "score": 0.0, "raw_score": 0.0, "blocks": {"accuracy": 0.0, "speed": 0.0, "precision": 0.0, "stability": 0.0, "manipulation": 0.0}, "route_fraction": 0.0, "last_waypoint": null, "sim_time_s": 35.0, "course_time": null, "sprint_time_30m": null, "hit_rate": null, "plates_hit": "0/21", "stations": {}, "doors": {"door_hand_tc_g1": 1.83, "door_kick_tc_g1": 0.0, "door_hand_tc_l2": 0.0, "door_kick_tc_l2": 0.0}, "crate_err_m": 0.578, "fell": false, "falls": 0, "falls_recovered": 0, "min_pelvis_height_m": 0.612, "torso_tilt_rms_deg": 10.310028008637797, "max_abs_qfrc_applied": 0.0, "max_abs_xfrc_applied": 0.0, "stations_skipped": ["c1", "c2", "c3", "c4", "c5", "c6"], "wall_time_s": 23.1}

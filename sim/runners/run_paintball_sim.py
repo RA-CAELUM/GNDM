@@ -110,6 +110,7 @@ def _euler_xyz_to_quat(rx: float, ry: float, rz: float) -> tuple[float, float, f
 
 def _extract_posed_inspire_hand_geoms(
     pose_yaml_path: Path,
+    open_hand: bool = False,
 ) -> dict[str, list[dict[str, object]]]:
     """Compute posed 5-finger Inspire hand mesh transforms relative to wrist_yaw_link frames.
 
@@ -201,6 +202,14 @@ def _extract_posed_inspire_hand_geoms(
             if jid >= 0:
                 d.qpos[m.jnt_qposadr[jid]] = float(angle)
 
+    if open_hand:
+        # Open palm (pushing doors/crates): straight fingers, thumb resting beside the index
+        for j in range(m.njnt):
+            jn = mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_JOINT, j) or ""
+            if jn.startswith(("L_", "R_")) and m.jnt_type[j] == mujoco.mjtJoint.mjJNT_HINGE:
+                lo, hi = m.jnt_range[j]
+                d.qpos[m.jnt_qposadr[j]] = float(np.clip(0.10 if "thumb_proximal_yaw" in jn else 0.04, lo, hi))
+
     mujoco.mj_forward(m, d)
 
     result: dict[str, list[dict[str, object]]] = {
@@ -289,6 +298,8 @@ def _attach_rifle_and_inspire_hands(
         )
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     inspire_geoms = _extract_posed_inspire_hand_geoms(pose_yaml_path)
+    # Second, hidden open-palm hand set: OffhandManipulator swaps it in (alpha) while pushing doors/crates
+    inspire_open = _extract_posed_inspire_hand_geoms(pose_yaml_path, open_hand=True)
 
     # Register Inspire hand STL meshes and M4A1 OBJ meshes in <asset>
     added_meshes: set[str] = set()
@@ -331,17 +342,23 @@ def _attach_rifle_and_inspire_hands(
 
     # Inject pre-posed 5-finger Inspire hand visual meshes onto both wrist_yaw_links
     # (keep heavy visual STL meshes non-colliding; add lightweight primitive palm/knuckle colliders below)
-    for wrist_name, geom_list in inspire_geoms.items():
+    for wrist_name, geom_list, tag, alpha_scale in (
+        *((w, gl, "hgrip", 1.0) for w, gl in inspire_geoms.items()),
+        *((w, gl, "hopen", 0.0) for w, gl in inspire_open.items()),
+    ):
         wbody = wrist_bodies.get(wrist_name)
         if wbody is None:
             continue
-        for spec in geom_list:
+        side = wrist_name.split("_", 1)[0]
+        for gi, spec in enumerate(geom_list):
             px, py, pz = spec["pos"]  # type: ignore[misc]
             qw, qx, qy, qz = spec["quat"]  # type: ignore[misc]
             r, g, b, a = spec["rgba"]  # type: ignore[misc]
+            a = float(a) * alpha_scale
             ET.SubElement(
                 wbody,
                 "geom",
+                name=f"{side}_{tag}_{gi}",
                 type="mesh",
                 mesh=str(spec["mesh_name"]),
                 pos=f"{px:.6f} {py:.6f} {pz:.6f}",
@@ -574,8 +591,13 @@ def compose_g1_arena_xml(
     rifle_mass: float | None = None,
     foregrip_lock: bool | None = None,
     rifle_cfg: dict[str, Any] | None = None,
+    rifle_collision: bool = False,
 ) -> Path:
-    """Merge the paintball arena MJCF and G1 robot MJCF into a standalone XML file."""
+    """Merge the paintball arena MJCF and G1 robot MJCF into a standalone XML file.
+
+    rifle_collision: add the M4A1 capsule collision proxies (`sim/rifle_collision.py`) to the in-hand rifle (active)
+    and the slung rifle (inactive until slung), excluded against every robot body.
+    """
     cfg = rifle_cfg if rifle_cfg is not None else load_rifle_config()
     eff_mass = float(cfg["physics"]["mass_kg"]) if rifle_mass is None else float(rifle_mass)
     hw_cfg = cfg["physics"]["handguard_weld"]
@@ -690,6 +712,20 @@ def compose_g1_arena_xml(
     contact_el = merged.find("contact")
     if contact_el is None:
         contact_el = ET.SubElement(merged, "contact")
+    if with_rifle and rifle_collision:
+        from sim.rifle_collision import xml_proxy_geoms
+
+        pelvis_el = next((b for b in merged.iter("body") if b.get("name") == "pelvis"), None)
+        robot_names = [b.get("name") for b in pelvis_el.iter("body")] if pelvis_el is not None else []
+        for rname, slung in (("m4a1_rifle", False), ("m4a1_rifle_slung", True)):
+            rb = next((b for b in merged.iter("body") if b.get("name") == rname), None)
+            if rb is None:
+                continue
+            for attrs in xml_proxy_geoms(slung=slung, active=not slung):
+                ET.SubElement(rb, "geom", **attrs)
+            for other in robot_names:
+                if other and other != rname:
+                    ET.SubElement(contact_el, "exclude", body1=rname, body2=other)
     for side in ("left", "right"):
         ET.SubElement(
             contact_el,
@@ -765,6 +801,7 @@ def create_paintball_runtime(
     camera: str = "third-person",
     cam_dist: float = 2.65,
     enable_telemetry: bool = False,
+    rifle_collision: bool = False,
 ) -> dict[str, Any]:
     """Build and wire the unified MuJoCo simulation + policy/offhand/telemetry runtime."""
     global _CHANNEL_INITIALIZED
@@ -807,6 +844,7 @@ def create_paintball_runtime(
         rifle_mass=eff_mass,
         foregrip_lock=eff_lock,
         rifle_cfg=rifle_cfg,
+        rifle_collision=rifle_collision,
     )
 
     sim_cfg = SimLoopConfig()

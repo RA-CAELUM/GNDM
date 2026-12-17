@@ -1,0 +1,209 @@
+Round 3 (2026-12-17 ~12:50 UTC) -- cfg_v4_athv5 (COMBAT v4 + GENERAL athletic_robust_v5), --rifle-collision
+v4_athv5_rc c1    s0: 4/5 err 0.75  | s1: 5/5 err 0.78     (= round 2; COMBAT unchanged)
+v4_athv5_rc crate s0: 0.312 m       | s1: 0.404 m          (round 2: 0.859 / 0.811)  -> clear gain
+v4_athv5_rc s2a   s0: 5 tasks, wp_31->32, 1 fall rec | s1: 8 tasks, stuck flight wp_32->33, 1 fall rec
+                  (round 2: s0 reached C5 (7 tasks), s1 same) -> no gain on the S2A flight
+Kick door g1 (kick_seg.sh, spawn 23.3,7.16, wp_13): FAILS for athv3/athv5, with/without rifle collision.
+  Cause: GENERAL policy, on zero command after the slow creep, drifts forward + spins ~-0.6 rad (right)
+  within 1 s; in-place turn commands (0.45 rad/s) produce ~no rotation; back-up (-0.4) produces ~no motion.
+  The left arm swings out and its fingers touch the panel -> unlatched before kick.
+  Fix in training: GNDM-Athletic-Turn-G1-v6 (pivot 12% + creep-turn 10% command samples).
+  Route side: ALIGN6 pivot phase added, gated by route_executive.kick_pivot_realign (default off).
+
+COMBAT v5_robust (cfg_v5_athv5, rc): REGRESSION -- c1 0/5 (both seeds), crate seg stuck at hand door (cmd vx 0.65, no motion),
+  tilt 18-19 deg (v4: 9-15). Intermediate ckpts 28400/28800/29600 (v5ck/): c1 3/5, 3/5, 2/5, tilt 14.2-15.4 -> gradual degradation.
+  Training tracking also worse (error_vel_xy 1.6-1.8 vs v4 0.6-0.8). Attributed to full-strength pushes (140 N shoves every 3-8 s,
+  +-0.8 rad/s yaw kicks every 3-6 s). -> NOT deployed. v6_aim_cqb (built on v5) stopped + moved to worker_loco/discarded/.
+Bug found: register_robust_tasks evaluated fn(play=False) then fn(play=True) before the snapshot; the play factory rebuilt the
+  shared robot entity actuators, so hardware-DR motor delay (0-3 steps) was silently 0 in ALL robust runs (COMBAT v5, athletic v5,
+  athletic v6 turn). Fixed (deepcopy per call). pd-gain / effort-limit DR events were unaffected.
+Note: v4 trained with athletic actuator cfg via the old leak (hip_roll effort 88); v5+ uses paintball cfg (139 = deployment MJCF).
+Relaunched COMBAT queue: v5b_gentle (from v4, push_scale 0.45 incl. angular, interval 5-10 s, delay active) -> getup_terrain_v1
+  -> kick_v4_uneven -> v6_aim_cqb (from v5b).
+
+GENERAL athletic_turn_v6 (cfg_v4_athv6, rc): c1 4/5,5/5 (COMBAT); crate 0.253/0.317 m (v5 0.31/0.40) but slower (crate push
+  task not finished in budget); s2a same as v5 (falls 1/1, stuck on flight). Slow creep tracking worse (cmd 0.15 m/s -> ~0.08).
+  v6 DOES pivot in place (yaw +0.46 rad in 1 s at 0.45 rad/s cmd); v5 could not.
+Kick door g1, root cause chain: at the end of the slow stance creep the GENERAL policy rises out of its creep crouch
+  (pelvis 0.72 -> 0.81) and lurches ~0.28 m forward while yawing ~-0.4..-0.6; the swung-out left arm then reaches the panel.
+  (No external contact: probe kick_contact_probe.py shows only torso<->left shoulder self-contact before the hand hits.)
+Route changes (all config-gated, defaults unchanged; 143 tests OK):
+  kick_pivot_realign (ALIGN6 pivot; back straight in ALIGN5; pivot when lateral is near; ease back -0.15 if at/over stance)
+  kick_creep_stop_early_m (end creep early so the stop lurch lands on the stance; ex accept widened by the same)
+  kick_settle_mx (residual settle command; tried 0.05: no help -> leave 0)
+Kick seg results (athv6, rc, 16000 steps):
+  pivot only            : s0 ok s1 ok | s2 FAIL | s3 ok s4 ok   (variant c)   ; pivot-when-near: s2,s5,s6 FAIL, s0 ok
+  pivot + stop_early .25: s0 ok s1 ok s2 ok s6 ok | s5 two kicks no breach (budget)  -> cfg_v4_athv6_piv3.yaml  BEST
+Full course v11 running: cfg_v4_athv6_piv3 + rifle collision, recorded training_complex_run_v11.mp4.
+
+FULL COURSE v11 (cfg_v4_athv6_piv3 + rc, seed 0): 38.6 % route (v10 29.5 %), raw score 47.4 (cap 40), 0 falls, tilt 12.2,
+  C1 4/5, hand door g1 OK, crate 0.49 m, KICK DOOR g1 BREACHED (2 kicks), station C2 0/3, then stalled wp_17->wp_18.
+  Video: route_exec/training_complex_run_v11.mp4
+wp_17->wp_18 stall = COMBAT v3/v4/v5b(28800) all stand perfectly still 0.4 m before the 0.15 m beam platform
+  (cmd 0.35 m/s reaches the policy, terrain label FLAT, no contacts, gait clock not the cause). v1 COMBAT walks it.
+  GENERAL (route_executive.general_seg_types [step_up, beam]) gets partly up but drifts/stalls -> not a fix (kept, off).
+  Fix in training: PlatformBeamTerrainCfg (0.08->0.20 m step, beam 0.60->0.20 m, wide->narrow) added at 12 % to
+  COMBAT v6 (queued after v5b / getup / kick). Smoke-tested OK.
+
+COMBAT v5b_gentle (cfg_v5b_athv6_piv3, rc): c1 4/5,4/5 (s1 did not leave station area in budget); crate 0.70/1.12 m
+  (v4 same GENERAL: 0.25/0.32); s2a same (stuck on flight, 1 recovered fall); tilt slightly lower (13.9-17.8).
+  -> healthy (no v5-style freeze) but not better than v4 on the course. Deployed COMBAT stays v4.
+  v6 (beam + CQB) trains from v5b (has the motor-delay / gain DR that v4 lacks).
+
+PalmPush v0 (gndm_g1_palm_push, 3000 it from athletic_turn_v6 +7 obs): training rewards rose (crate_progress 0 -> 0.37,
+  palm_contact 0 -> 0.36, palm_facing 0.03 -> 0.87, finger -0.04). Exported policies/checkpoints/gndm_palm_push_v0/.
+Router integration (stair_policy_router.py): optional `palm_push_checkpoint_path`; `set_palm_push_crate(bid)`; while slung
+  + crate set -> 293-D obs (athletic 286 + crate 7, crate yaw folded mod pi), offhand scripted crate push suppressed, open
+  hand visuals. Route: route_executive.crate_palm_skill (default off) sets the crate during PUSH only.
+  cfg: route_exec/cfg_v4_athv6_palm.yaml. 143 tests OK.
+Deployment test (crate seg, 2 seeds): crate moved fast (push ~6 s, +0.11 m along-track at release), final err 0.58 m
+  (scripted push 0.25-0.32), 0 falls. BUT crate contact is mostly right hip / knee (crate_touch_probe.py: hip 7-12 %,
+  knee 8 %, palm 0.5-1 % of steps) -> v0 learned to shove with the body.
+PalmPush v1 queued (15:17 UTC, 1500 it from v0): body_crate_contact sensor (pelvis/torso/hips/knees/upper arms) at -3,
+  palm_contact 3, standoff -2, vx 0.15-0.60. (First launch mis-resumed from the warm-start dir via the glob; stopped at
+  it 42 and relaunched with a dated glob.)
+
+GetUp terrain v1 (getup_terrain_v1, 2500 it from getup_v0, stairs/switchback/ramps, relative-height rewards, hardware DR):
+  S2A flight fall (same fall at t=41.4 s in all runs), 3 seeds: v0 recovers 3/3 (3.7 s), v1 recovers 0/3 (two runs end
+  "did not get back up within 25 s", tilt 49 / 103 deg). Same obs/action interface (99 -> 29). Training stand_still
+  reward lower than v0 (3.88 vs 4.62). -> NOT deployed; keep gndm_getup (v0). Exported anyway to
+  policies/checkpoints/gndm_getup_terrain_v1/ for reference.
+Kick v4_uneven: first attempt OOM (launched beside palm_push_v1); re-queued to start after palm_push_v1.
+
+PalmPush v1 (1500 it from v0, body-contact penalty): training palm_contact 0.36 -> 0.77 (w3), body_contact ~ -0.25 (w-3),
+  progress kept. Course crate (cfg_v4_athv6_palm1, 2 seeds): body contact GONE, but only right_hand_fingers_col touches
+  (~20 % of push steps), palm_col 0 %; crate drifts laterally, final err 0.90 / 0.95 m. -> NOT deployed (scripted
+  push stays: 0.25-0.32 m). Hand colliders train == deploy (checked). Remaining gap: course crate is on damped
+  slide joints (damping 8.5, friction 0.14, no rotation) vs a free body in training; next: model the course crate
+  (slide joints + damping) and add a lateral-drift penalty on the crate.
+Kick v4_uneven: OOM again at 16:09 (right after palm_push_v1 exit); re-queued to start after COMBAT v6.
+
+COMBAT v6_aim_cqb (from v5b, + platform_beam 12 % + CQB + aim/recoil): exported policies/checkpoints/gndm_unified_v6/.
+  Beam step (spawn 16.5,10.6 -> wp_18): STILL frozen at y~10.75 (cmd 0.41 reaches the policy). Beam terrain did not fix it.
+  Router height scan at the frozen pose (scan_probe.py): flat 0.73 everywhere, platform (+0.15 m) only in the last two
+  forward columns; router scan settings identical between the v1 config (walks it) and the v3+ configs. Root cause
+  still open -> next: replay the policy in its own training env on platform_beam (play mode) to see whether it climbs
+  there at all, and compare the router scan offset convention with the training height_scan term.
+Kick v4_uneven: training (started 16:52 after v6). v6 segment eval running.
+COMBAT v6 segments (cfg_v6_athv6_piv3, rc): c1 0/5, 1/5; crate seg stuck at the hand door (both seeds, like v5);
+  s2a falls 1/1, 2/1, tilt 25-28 deg. -> REGRESSION, NOT deployed. v5b (its base) was healthy, so v6's additions
+  (aim resample 1.0-2.5 s, aim_extreme 0.5, recoil bursts every 0.6-1.8 s, crouch-run 0.65, CQB 0.14, beam 0.12)
+  degraded deployment; candidates in order: recoil bursts / extreme aim (most aggressive perturbations).
+  Deployed COMBAT stays v4.
+
+KICK v4_uneven (gndm_soldier_kick_v4, cfg_v4_athv6_piv3_k4, rc, 16000 steps): door breached s0, s6 only (2/5),
+  vs deployed kick (athv6piv_f) 4-5/5 -> NOT deployed; kick stays gndm_soldier_kick.
+
+BEAM FREEZE ROOT CAUSE (narrowed): not perception, not the beam.
+  - scan at the frozen pose (16.55,10.53) is flat 0.73 for BOTH lidar_rgbd_fused and pure raycast (cfg_v4_athv6_raycast):
+    the platform is > 0.8 m away; behaviour identical with either source.
+  - contact probe t=5-9 s: zero robot contacts (only the crate on the floor elsewhere).
+  - spawned 1 m back on open floor (16.5,9.5): walks 0.25 m then stands still again, cmd stays (+0.41, 0, ~0).
+  => COMBAT v3+ stands still under a steady low forward command (~0.4 m/s) at stand height 0.74 on flat ground.
+     A low-speed deadband, not the terrain. Next: sweep cmd vx at this spot; train COMBAT with more low-vx commands.
+
+QUEUED: COMBAT v6a_terrain (v5b + v6 terrain mix only, no recoil bursts / extreme aim) -> isolates v6 regression.
+        PalmPush v2 (course-like crate: 4-20 kg, friction .03-.3, viscous xy drag 3-25, rot damping 40,
+        lateral-drift penalty). The course crate is 6 kg on slide joints, damping 8.5: ~2 N at 0.2 m/s vs 30-150 N
+        for the v0/v1 crate, so v1 flicked it with the fingers.
+
+BEAM FREEZE ROOT CAUSE FOUND: COMBAT v3+ low-speed deadband. step_up legs were hard-coded 0.35 m/s, beam 0.30,
+  stones 0.30; COMBAT v4 stands still at those commands on flat ground. New RouteSoldierConfig.v_step_up (default 0.35).
+  v_step_up 0.6 / 0.9: climbs the platform (pel z .74 -> .89). v_beam 0.5 / 0.7: crosses the beam (wp_18 -> wp_19).
+  cfg_v4_athv6_slowfix.yaml (v_step_up .6, v_beam .5, v_stones .5) from wp_17: reaches wp_22 (platform, beam,
+  stones, ...), then GENERAL climbs the wp_22->wp_23 flight to z 3.7, yaw drifts off (-1.8 -> -2.3 rad against wz +1)
+  and it falls off the flight. (The base-sim harness then mj_resetData's when pelvis z < 0.2: that's the jump back to spawn.)
+  Full course v12 (slowfix) running.
+
+FULL COURSE v12 (cfg_v4_athv6_slowfix + rc, seed 0): 50.0 % route (v11 38.6 %), score 39.2, last wp_22.
+  C1 4/5, hand door OK, crate 0.49 m (log; RESULT says 3.6 because the harness mj_resetData after the fall resets
+  the crate too), kick door breached, C2 0/3, platform + beam + stones now passed (stall/recovery on wp_20->21),
+  then fell off the GENERAL stair flight wp_22->wp_23 (lat -0.56 stall near the top, z 2.98). NEW BEST config.
+
+COMBAT v6a_terrain (v5b + v6 terrains only; cfg_v6a_athv6_piv3, rc): c1 5/5, 5/5 (err 0.7 deg; better than v4)
+  but crate seg stuck at the hand door both seeds; s2a falls 1/1 both, tilt 26.7 / 17.9; beam still frozen at default speeds.
+  Debug: at the door it stands still under cmd (+0.64, 0, -0.45) (walk + saturated turn) for ~12 s, again after the door.
+  => v5+ lineage does not walk while turning hard (v4 does). Not deployed. v6b (queued after PalmPush v2) adds
+     pivot / creep / slow-walk-and-turn commands (slow_wz 0.5) to fix exactly this.
+
+PalmPush v2 (course-like light damped crate + drift penalty; training palm_contact .93 (w3 => ~31 %), finger -.05,
+  body -.30, drift -.11). Course crate (cfg_v4_athv6_palm2, rc): s0 right fingers 3.8 %, right hip 2.9 %, knee 2.5 %,
+  palms 1 %; s1 right fingers 14 %, right knee 7 %, palm 2.8 %, crate err 0.88 m. => same as v1, NOT deployed.
+  The crate dynamics were not the gap. Remaining suspects: (a) the route executive's steering during PUSH vs the
+  straight vx 0.15-0.6 commands of training, (b) approach geometry (training starts 1.0-1.35 m behind a square crate;
+  the course hands over at an arbitrary offset / yaw). Next step: replay the policy in its own training env (play) to
+  confirm it palm-pushes there, then log the deploy crate obs vs the training distribution.
+  Play check (palm_play_eval.py, 64 envs, own training env): palm contact 13 % of steps, fingers 1.6 %, body 3.7 % ->
+  the policy DOES palm-push in training; it's a deploy-side gap. Crate obs matches (pelvis frame, folded yaw, velocity).
+  Deploy push commands were (+0.55, 0, -0.45..-0.59): wz 3-4x the training range (+-0.15), and at 0.55 m/s the 6 kg
+  crate reaches the goal in 4 s and glides past (0.11 m at release -> 0.88 final).
+  Added crate_palm_turn_max .15 / v_max .40 / v_min .15 / taper (active only with crate_palm_skill). Result: s0 1.13 m,
+  s1 0.66 m; contacts still right fingers / right hip / knee; pelvis crouches to 0.67 and the approach is ~0.2 rad
+  off-square, so the right side leads into the crate. Not deployed (scripted push 0.49 m stays).
+  Next PalmPush stage idea: train with approach yaw 0.2-0.4 rad off-square + lateral offset, and an episode start
+  already close to the crate (the course hand-over happens ~0.5 m from it, training starts 1.0-1.35 m away).
+
+COMBAT v6b_slow (v6a + pivot/creep/slow-walk-and-turn cmds; cfg_v6b_athv6_piv3, rc): c1 5/5, 5/5 (err .74/.65),
+  hand door now PASSED (crate seg reaches the push; crate err 3.35 / 1.40 in the 7000-step budget), s2a falls 1/1
+  both (tilt 18.7 / 21.2), crate seg tilt 9.6-9.8 (v4 ~13). Beam at default 0.35 m/s still stalls.
+  Full course v13 (cfg_v6b_athv6_slowfix) running.
+FULL COURSE v13 (COMBAT v6b + slowfix): 40.9 % route (v12 v4: 50 %), score 36.6. c1 5/5, c2 0/3, both g1 doors OK,
+  crate 0.66 m, but 30 m sprint 38.7 s (v12 11.1 s; speed block .09) and it stalls ON the platform at the beam
+  entrance (wp_18->wp_19, z .88, 4 recoveries). -> NOT deployed; COMBAT stays v4. v6b improves aim / doors / tilt
+  but lost sprint speed and still won't walk slowly on the narrow beam.
+
+PalmPush v3 (v2 + off-square approach yaw +-.45, closer / lateral crate, wz +-.3; training palm .91 finger -.05
+  body -.30): course s0 palm leads (right palm 1.9 %, fingers 1.7 %, hip .6 %) but contact is rare and the crate never
+  reached the bay in 9000 steps; s1 fell (harness reset -> crate (0,0)). NOT deployed; scripted push stays.
+
+MOTION PRIOR (user OK'd open-source data): datasets/lafan1_g1 = LAFAN1 retargeted to G1 by Unitree (HF
+  lvhaidong/LAFAN1_Retargeting_Dataset, 40 clips, 30 FPS; retarget BSD-3, mocap CC BY-NC-ND -> non-commercial).
+  training/gndm_train/mdp/amp_style.py: AMP as a self-contained class reward term (online LSGAN discriminator with
+  gradient penalty, trained inside the term; features = legs+waist q, qd, projected gravity, root lin/ang vel in
+  body frame; arms and pelvis height excluded). Expert: walk/run/sprint, 220k pairs at 50 Hz (mean vx .55 m/s).
+  GNDM-Athletic-Style-G1-v7 = athletic v6 turn + amp_style (w 3.0), resumed from athletic_turn_v6 (20:06 UTC).
+Athletic v7 style (trained 20:06-20:42): amp_style reward 0.03 -> ~1.2 (stable), tracking lin 1.84 / ang 1.62
+  (v6 1.80 / 1.65), fell_over 1.87 (v6 1.55). Exported gndm_athletic_v7; full course v14 (cfg_v4_athv7_slowfix,
+  recorded) running.
+COMBAT v6c_style queued/running (20:43): v6a + pivot .04 / creep .04 / slow .08 (slow_wz .5) + amp_style on the
+  12 leg joints (w 2). From v5b_gentle.
+FULL COURSE v14 (COMBAT v4 + athletic v7 style, slowfix, recorded training_complex_run_v14_athv7.mp4): crate 0.29 m
+  (best so far; v12 0.49), C1 4/5, hand door OK, sprint 11.1 s, 0 falls, but KICK alignment timed out: v7 stands
+  still under the 0.29 m/s stance creep (~100 s at (20.96, 7.19)). Same low-speed deadband; the mocap clips average
+  0.55 m/s. Route 29.5 %. New RouteSoldierConfig kick_creep_v_frac / kick_creep_mx_min (defaults .30 / .20);
+  testing v7 kick seg at .45 and .60.
+Kick seg athletic v7 (rc, 16000 steps): creep .45: 3/3 breached (1-2 kicks); creep .60: 3/3 breached, FIRST kick each,
+  0 falls (athletic v6 piv3 needed 2-3 kicks). -> cfg_v4_athv7_k60.yaml. Full course v15 running (recorded).
+FULL COURSE v15 (COMBAT v4 + athletic v7 style, slowfix + kick creep .60; training_complex_run_v15.mp4): NEW BEST.
+  50 % route (= v12) with crate 0.29 m (v12 .49), kick door breached at t=200 s, C1 4/5, C2 1/3 (first C2 hits),
+  plates 5/21, sprint 11.1 s. Ends on the wp_22->wp_23 GENERAL flight: stall at the top landing (lat -0.74),
+  fall #1 RECOVERED by get-up, fall #2 at z 3.05 not recovered. Deployed best: cfg_v4_athv7_k60.yaml.
+  Next: the top of the wp_22->wp_23 flight (lateral drift / landing turn).
+wp_22->wp_23 flight (1.7 m wide, rail posts at the top at x 28.1-28.15): GENERAL drifts 0.5-0.6 m right while
+  climbing (yaw -1.8 vs -1.57 despite saturated wz +1), reaches the top (z ~3.6) and stalls on the right post.
+  v_stairs .40 / .75: same. COMBAT on the flight (stairs_general false): stalls at the first steps. New option
+  flight_vy_gain (strafe back to the line, GENERAL stairs only, default off): vy +.25 saturated, ignored too.
+  => athletic ignores yaw-rate / lateral commands on stairs. Queued athletic v8 (from v7): heading-command envs .6,
+  heading stiffness .8, track_angular_velocity weight x1.4.
+
+STRAFING (user: robot can't strafe; slalom is turn-point-walk; strafing and aiming should support each other).
+  Route: _track_line always sent vy = 0 (every leg is turn + walk). Probe (strafe_probe.py, standing start, 0.5 m/s
+  lateral for 4 s, wz 0): COMBAT v4 left .33 m / right .17 m (target 2 m), yaw drift -6/+81 deg; aim yaw .5:
+  .52 / .03 m; v6b .32 / .14 m and spins 304 deg. Root cause (shared with the low-speed deadband): xy tracking
+  std .45 + .1/mps pays 37 % of full reward for standing still under a 0.5 m/s strafe; vy rarely sampled.
+  Route: new strafe mode (strafe_seg_types, e.g. [zigzag]): hold the heading at segment-group entry and translate
+  with vx / vy (cfg_v4_athv7_k60_strafe.yaml). With v4: holds yaw .5, vy cmd .45 m/s -> does not move (as predicted).
+  Training: TurnInPlaceVelocityCommand rel_strafe_envs (|vy| .25-.6, vx -.3..+.3, heading HELD via heading control;
+  aim command samples independently); tactical_rewards.track_lin_vel_y (std .15, only where |vy_cmd| >= .1).
+  GNDM-Paintball-Decoupled-G1-v7 = v6c + strafe .18 + track_lin_vel std .20 + .15/mps + lateral term (w 2.5),
+  2000 it from v6c. Queue: v6c -> v7 strafe -> athletic v8 heading.
+COMBAT v6c_style (v6a + slow .08 + leg AMP): strafe probe left .87 m / right .18 m (of 2 m), yaw drift 27 deg.
+  Full course v16 (cfg_v6c_athv7_k60): crate 0.15 m (best), C1 5/5, kick breached, but sprint 31.4 s (v4 11.1) and
+  stalls at the platform step-up (wp_17->18): 38.6 %. NOT deployed. Sprint loss is common to the v5b lineage (v6b, v6c).
+  -> COMBAT v7 strafe RESTARTED from v4_riflecol (deployed, good sprint) at 21:27 (the v6c-based start was stopped at
+  ~it 130, moved to worker_loco/discarded/). track_lateral_velocity rising (.17 -> .22 in the first iterations).
+COMBAT v7_strafe_v4 (from v4_riflecol, 2000 it; exported gndm_unified_v7). Strafe probe (0.5 m/s x 4 s = 2 m target,
+  wz 0 open loop): aim 0: left 1.53 m, right 0.52 m (v4 .33 / .17); aim yaw .5: left 1.83 m, right 0.19 m (v4 .52 / .03).
+  Yaw drift still 14-70 deg (the probe sends wz = 0 with no heading feedback; the route's strafe mode closes the
+  heading loop). Left strafe now works; RIGHT strafe still weak (rifle side?) -> next stage: symmetric strafe
+  curriculum / heavier weight on right-strafe envs. Course / slalom evals deferred (user: let the laptop cool).

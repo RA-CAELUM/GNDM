@@ -88,6 +88,7 @@ class RouteSoldierConfig:
     v_stairs: float = 0.55
     v_ramp_down: float = 0.55
     v_beam: float = 0.30
+    v_step_up: float = 0.35
     v_stones: float = 0.30
     v_rubble: float = 0.50
     v_general: float = 0.50
@@ -95,6 +96,16 @@ class RouteSoldierConfig:
     a_decel: float = 0.8               # [m/s^2] planned deceleration before turns / stops
     line_gain: float = 1.4
     max_heading_corr: float = 0.45
+    flight_lat_bias: dict = field(default_factory=lambda: {"s2a_step": 0.3})  # +n = left of travel (S2A: south, rail side)
+    flight_handover_back_m: float = 0.25  # switchback: hand GENERAL->COMBAT this far before the via point
+    sling_twist_comp_rad: float = 0.3     # the sling animation yaws the robot ~0.3 rad right: pre-turn left
+    stair_runup_m: dict = field(default_factory=lambda: {"s1_step": 0.9})  # straight run-up before a flight
+    strafe_seg_types: tuple = ()       # COMBAT legs driven by strafing (hold the heading at segment-group entry and
+    strafe_v_max: float = 0.6          # translate with vx / vy) instead of turn-point-walk, e.g. ("zigzag",)
+    strafe_vy_frac: float = 0.9        # use at most this fraction of the router's lateral limit
+    flight_vy_gain: float = 0.0        # GENERAL on stair flights: strafe back to the line (vy = -gain * lat), since the
+    flight_vy_max: float = 0.25        # athletic policy barely yaws on stairs and drifts into the handrail posts
+    stairs_general: bool = True        # climb / descend stair flights in GENERAL (rifle slung, athletic policy)
     turn_gain: float = 1.6
     min_turn: float = 0.45             # normalised; RL legs have a yaw-rate deadband
     turn_in_place_rad: float = 0.70    # COMBAT stops translating above this heading error
@@ -129,9 +140,24 @@ class RouteSoldierConfig:
     kick_accept_ey_m: tuple[float, float] = (-0.26, 0.25)
     kick_accept_yaw_rad: float = 0.35
     kick_creep_yaw_bias: float = 0.15
+    kick_settle_mx: float = 0.0  # residual forward command while settling/pivoting at the kick stance (avoid the
+    #                               GENERAL policy's walk->stand squaring lurch); 0 = full stop
+    kick_creep_v_frac: float = 0.30   # stance creep speed as a fraction of the router's max vx
+    kick_creep_mx_min: float = 0.20   # floor on the creep forward command (style-prior GENERAL v7 stands still at ~0.3)
+    kick_creep_stop_early_m: float = 0.0  # end the stance creep this much short (GENERAL stop lurch lands on the stance)
+    kick_pivot_realign: bool = False
+    crate_palm_skill: bool = False  # push crates with the router's learned PalmPush policy (if loaded) during PUSH
+    general_seg_types: tuple = ()  # segment types run slung in GENERAL (e.g. ("step_up", "beam")); consecutive ones share
+    #                                one sling / draw  # in-place pivot when only the yaw is off (needs a GENERAL policy that pivots)
     max_kick_realigns: int = 10
     # crate
     crate_stop_early_m: float = 0.12
+    # learned palm push (crate_palm_skill): keep commands inside the PalmPush training range and taper the speed,
+    # the light course crate glides ~0.3-0.8 m after release at full push speed
+    crate_palm_turn_max: float = 0.15
+    crate_palm_v_max: float = 0.40
+    crate_palm_v_min: float = 0.15
+    crate_palm_taper: float = 0.5      # v = taper * remaining [m/s], clipped to [v_min, v_max]
     task_timeout_s: float = 90.0
 
 
@@ -179,6 +205,7 @@ class RouteSoldierPolicy:
         self.wp_tag: dict[str, str] = {w["name"]: w.get("tag", "") for w in route["waypoints"] + route.get("alt_waypoints", [])}
         self.pelvis_id = mujoco.mj_name2id(mj_model, mujoco.mjtObj.mjOBJ_BODY, "pelvis")
         self.robot_bodies = robot_body_ids(mj_model)
+        self._start_wp = start_wp
         self._discover()
 
         pc = router.pol_cfg
@@ -188,10 +215,6 @@ class RouteSoldierPolicy:
         self.general_sprint_vx = float(gen_lim.get("sprint_lin_vel_x", self.sprint_vx))
         self.stand_h = float(self.cfg.stand_height or router.router_cfg.get("stand_height_m", 0.74))
 
-        self.tasks: list[Task] = self._compile_plan()
-        self.task_idx = 0
-        if start_wp:
-            self._jump_to_wp(start_wp)
 
         self.t = 0.0
         self._tick = 0
@@ -270,6 +293,13 @@ class RouteSoldierPolicy:
             if pts:
                 pts.sort(key=lambda p: p[2])
                 self.flights[prefix] = (pts[0], pts[-1])
+        # plan compiled once the flight centre lines are known (stair legs are aligned to them)
+        self.tasks: list[Task] = self._compile_plan()
+        self.task_idx = 0
+        self._down = False
+        self.falls = 0
+        if self._start_wp:
+            self._jump_to_wp(self._start_wp)
 
     # ------------------------------------------------------------------
     # Plan compilation (route JSON -> task list)
@@ -341,6 +371,56 @@ class RouteSoldierPolicy:
             nb = wps[i + 2] if i + 2 < len(wps) else None
             if nb is not None and self._seg_type(b, nb) in ("stairs_up", "stairs_down", "beam", "stones"):
                 stop = True
+            if seg in ("stairs_up", "stairs_down") and self.cfg.stairs_general:
+                # long flights: the COMBAT legs drift left and slide back when they pause on a flight; the GENERAL
+                # athletic policy (trained on stairs) climbs with the rifle slung, then the rifle is drawn again
+                pts_ = self._leg_points(a, b, seg)
+                switchback = len(pts_) > 2
+                fl = self._flight_at(a, seg)
+                runup = float(self.cfg.stair_runup_m.get(fl[0], 0.0)) if fl else 0.0
+                if runup > 0.0 and T and T[-1].kind == "leg" and T[-1].args.get("b") == a:
+                    # stop `runup` m short of the foot ON the flight axis, so the slung climb starts square & centred
+                    pr = np.array([*(pts_[0][:2] - fl[2] * runup), pts_[0][2]])
+                    prev = T[-1]
+                    prev_pts = prev.args.get("pts") or self._leg_points(prev.args["a"], a, prev.args["seg"])
+                    prev.args["pts"] = [*prev_pts[:-1], pr]
+                    prev.args["stop"] = True
+                    pts_ = [pr, *pts_]
+                yaw_in = math.atan2(pts_[1][1] - pts_[0][1], pts_[1][0] - pts_[0][0])
+                T.append(Task("align", {"yaw": yaw_in + self.cfg.sling_twist_comp_rad}, f"face flight {a}->{b}", "COMBAT"))
+                T.append(Task("mode", {"want": "GENERAL"}, "sling (stairs)", "GENERAL"))
+                if switchback:
+                    # switchback: climb the flight slung, draw at its top, then make the landing turn in COMBAT
+                    # (the athletic policy can only arc and cannot hold a hairpin on a small landing)
+                    f_dir = (pts_[1][:2] - pts_[0][:2]) / max(float(np.linalg.norm(pts_[1][:2] - pts_[0][:2])), 1e-6)
+                    lip = np.array([*(pts_[1][:2] - f_dir * float(self.cfg.flight_handover_back_m)), pts_[1][2]])
+                    T.append(Task("leg", {"a": a, "b": b, "seg": seg, "stop": False, "pts": [pts_[0], lip]},
+                                  f"{a}->{b} (flight)", "GENERAL"))
+                    T.append(Task("mode", {"want": "COMBAT"}, "draw (top of flight)", "COMBAT"))
+                    T.append(Task("leg", {"a": a, "b": b, "seg": "landing", "stop": stop, "pts": pts_[1:]},
+                                  f"{a}->{b} (landing)", "COMBAT"))
+                else:
+                    T.append(Task("leg", {"a": a, "b": b, "seg": seg, "stop": stop, "pts": pts_}, f"{a}->{b}", "GENERAL"))
+                    T.append(Task("mode", {"want": "COMBAT"}, "draw (after stairs)", "COMBAT"))
+                if nxt_station:
+                    sid = tb.split("_", 1)[1].split(":")[0]
+                    T.append(Task("station", {"sid": sid, "wp": b}, f"station {sid.upper()}", "COMBAT"))
+                i += 1
+                continue
+            if seg in self.cfg.general_seg_types:
+                gsegs = tuple(self.cfg.general_seg_types)
+                prev_g = bool(T) and T[-1].kind == "leg" and T[-1].mode == "GENERAL" and T[-1].args.get("seg") in gsegs
+                if not prev_g:
+                    T.append(Task("mode", {"want": "GENERAL"}, f"sling ({seg})", "GENERAL"))
+                T.append(Task("leg", {"a": a, "b": b, "seg": seg, "stop": stop}, f"{a}->{b}", "GENERAL"))
+                nseg = self._seg_type(b, wps[i + 2]) if i + 2 < len(wps) else None
+                if nseg not in gsegs:
+                    T.append(Task("mode", {"want": "COMBAT"}, f"draw (after {seg})", "COMBAT"))
+                if nxt_station:
+                    sid = tb.split("_", 1)[1].split(":")[0]
+                    T.append(Task("station", {"sid": sid, "wp": b}, f"station {sid.upper()}", "COMBAT"))
+                i += 1
+                continue
             T.append(Task("leg", {"a": a, "b": b, "seg": seg, "stop": stop}, f"{a}->{b}", mode))
             if nxt_station:
                 sid = tb.split("_", 1)[1].split(":")[0]
@@ -377,13 +457,32 @@ class RouteSoldierPolicy:
         self._mx = self._my = self._turn = 0.0
         self._sprint = False
 
-    def _face(self, yaw: float, yaw_des: float, *, max_rate: float = 1.0) -> float:
+    def _face(self, yaw: float, yaw_des: float, *, max_rate: float = 1.0, floor_above: float = 0.05) -> float:
         err = _wrap(yaw_des - yaw)
         cmd = self.cfg.turn_gain * err
-        if abs(err) > 0.05:
+        if abs(err) > floor_above:
             cmd = math.copysign(max(abs(cmd), self.cfg.min_turn), cmd)
         self._turn = float(np.clip(cmd, -max_rate, max_rate))
         return err
+
+    def _strafe_line(self, yaw: float, u: np.ndarray, n: np.ndarray, rem: float, lat: float, v_max: float, *,
+                     stop: bool) -> tuple[float, float, float]:
+        """Translate along the line with vx / vy while holding the heading the robot had on entering the strafe
+        segments (rifle stays on the course direction / targets; no turn-point-walk through the slalom)."""
+        c = self.cfg
+        if getattr(self, "_strafe_hdg", None) is None:
+            self._strafe_hdg = yaw
+        hdg_err = self._face(yaw, self._strafe_hdg)
+        v = v_max if not stop else min(v_max, 0.12 + math.sqrt(max(0.0, 2.0 * c.a_decel * max(rem - 0.05, 0.0))))
+        v_w = v * u - float(np.clip(c.line_gain * lat, -0.4, 0.4)) * n   # along the line + back onto it
+        cy, sy = math.cos(yaw), math.sin(yaw)
+        vx, vy = cy * v_w[0] + sy * v_w[1], -sy * v_w[0] + cy * v_w[1]
+        vy_lim = c.strafe_vy_frac * float(self.router.pol_cfg.get("max_lin_vel_y", 0.5))
+        k = min(1.0, vy_lim / max(abs(vy), 1e-6), self.max_vx / max(abs(vx), 1e-6))
+        vx, vy = vx * k, vy * k
+        self._set_speed(vx)
+        self._my = float(np.clip(vy / float(self.router.pol_cfg.get("max_lin_vel_y", 0.5)), -1.0, 1.0))
+        return rem, lat, hdg_err
 
     def _set_speed(self, v: float, *, allow_sprint: bool = False) -> None:
         """Convert a forward speed [m/s] to the router's normalised move_x (+ sprint flag)."""
@@ -446,7 +545,7 @@ class RouteSoldierPolicy:
         return {
             "sprint": c.v_sprint, "zigzag": c.v_zigzag, "door_approach": c.v_door, "stairs_up": c.v_stairs,
             "stairs_down": c.v_stairs, "ramp_down": c.v_ramp_down, "ramp_up": c.v_stairs, "beam": c.v_beam,
-            "stones": c.v_stones, "rubble": c.v_rubble, "step_up": 0.35, "general": c.v_general,
+            "stones": c.v_stones, "rubble": c.v_rubble, "step_up": c.v_step_up, "general": c.v_general,
         }.get(seg, c.v_flat)
 
     def _terrain_for(self, seg: str) -> str:
@@ -470,7 +569,24 @@ class RouteSoldierPolicy:
         corr = float(np.clip(-c.line_gain * lat, -c.max_heading_corr, c.max_heading_corr))
         if rem < 0.4:
             corr *= max(0.0, rem / 0.4)
-        yaw_err = self._face(yaw, heading + corr)
+        seg_now = self.cur_leg[2] if self.cur_leg is not None else None
+        if c.strafe_seg_types and seg_now in c.strafe_seg_types and not self.general:
+            return self._strafe_line(yaw, u, n, rem, lat, min(v_max, c.strafe_v_max), stop=stop)
+        self._strafe_hdg = None
+        on_stairs = self.cur_leg is not None and self.cur_leg[2] in ("stairs_up", "stairs_down")
+        if on_stairs:
+            # stairs: PI heading control. The legged policies have a strong left-yaw bias on flights (a -0.5 turn
+            # command still drifts left ~+0.4 rad/s); a bang-bang P loop oscillated +-0.5 rad and fell. The integral
+            # term learns the bias; the robot keeps stepping (turning in place on a flight made it slip back).
+            err_s = _wrap(heading + corr - yaw)
+            key = (self.cur_leg, id(b))
+            if getattr(self, "_stair_i_key", None) != key:
+                self._stair_i_key, self._stair_i = key, 0.0
+            self._stair_i = float(np.clip(self._stair_i + err_s * 0.02, -0.8, 0.8))
+            self._turn = float(np.clip(1.2 * err_s + 1.0 * self._stair_i, -1.0, 1.0))
+            yaw_err = err_s
+        else:
+            yaw_err = self._face(yaw, heading + corr)
         if stop:
             v = min(v_max, 0.12 + math.sqrt(max(0.0, 2.0 * c.a_decel * max(rem - 0.05, 0.0))))
         else:
@@ -485,6 +601,8 @@ class RouteSoldierPolicy:
             v = max(v, 0.22) if rem > 0.1 else v
         elif abs(yaw_err) > c.turn_in_place_rad:
             v = 0.0
+        if on_stairs:
+            v = max(v, 0.25 if abs(yaw_err) < 0.9 else 0.0)  # keep stepping while correcting heading
         self._my = 0.0
         self._set_speed(v, allow_sprint=allow_sprint and abs(yaw_err) < 0.25)
         return rem, lat, yaw_err
@@ -500,6 +618,21 @@ class RouteSoldierPolicy:
         h1 = math.atan2(self.wp[b][1] - a[1], self.wp[b][0] - a[0])
         h2 = math.atan2(c[1] - self.wp[b][1], c[0] - self.wp[b][0])
         return _wrap(h2 - h1)
+
+    def _flight_at(self, a: str, seg: str):
+        """(prefix, start_xyz, unit_dir_xy) of the flight whose foot (stairs_up) / head (stairs_down) is at wp `a`."""
+        pa = self.wp[a]
+        for prefix, (lo, hi) in self.flights.items():
+            start, end = (lo, hi) if seg == "stairs_up" else (hi, lo)
+            ax = end[:2] - start[:2]
+            Lf = float(np.linalg.norm(ax))
+            if Lf < 1e-6:
+                continue
+            u = ax / Lf
+            n = np.array([-u[1], u[0]])
+            if float(np.linalg.norm(pa[:2] - (start[:2] - u * 0.5))) < 1.6 and abs(float((pa[:2] - start[:2]) @ n)) < 0.3:
+                return prefix, start, u
+        return None
 
     def _leg_points(self, a: str, b: str, seg: str) -> list[np.ndarray]:
         """Waypoint polyline for a leg (adds a flight-centreline via point where the straight leg would leave it)."""
@@ -517,9 +650,12 @@ class RouteSoldierPolicy:
                 # leg starts at this flight's foot?
                 if float(np.linalg.norm(pa[:2] - (start[:2] - u * 0.5))) < 1.6 and abs(float((pa[:2] - start[:2]) @ n)) < 0.3:
                     lat_b = float((pb[:2] - start[:2]) @ n)
+                    # keep off the flight's walled side (the athletic policy's balance arm scrapes the wall)
+                    off = n * float(self.cfg.flight_lat_bias.get(prefix, 0.0))
                     if abs(lat_b) > 0.15:
-                        via = np.array([*(end[:2] + u * 0.45), pb[2]])
-                        pts = [pa, via, pb]
+                        via = np.array([*(end[:2] + u * 0.45 + off), pb[2]])
+                        pa0 = np.array([*(pa[:2] + off), pa[2]])
+                        pts = [pa0, via, pb]
                     break
         return pts
 
@@ -527,7 +663,8 @@ class RouteSoldierPolicy:
         a, b, seg, stop = task.args["a"], task.args["b"], task.args["seg"], task.args.get("stop", False)
         sv = self._sv
         if "pts" not in sv:
-            sv["pts"] = self._leg_points(a, b, seg)
+            sv["pts"] = [np.array(q, dtype=np.float64) for q in task.args["pts"]] if task.args.get("pts") \
+                else self._leg_points(a, b, seg)
             sv["k"] = 0
             sv["rec"] = 0
             p, _ = self._pose(d)
@@ -559,6 +696,8 @@ class RouteSoldierPolicy:
             math.atan2(pts[k + 2][1] - pb[1], pts[k + 2][0] - pb[0]) - math.atan2(pb[1] - pa[1], pb[0] - pa[0]))
         rem, lat, yerr = self._track_line(d, pa, pb, self._leg_speed(seg), stop=(stop and last),
                                           next_turn=next_turn, allow_sprint=(seg == "sprint"))
+        if self.cfg.flight_vy_gain > 0.0 and seg in ("stairs_up", "stairs_down") and self.general:
+            self._my = float(np.clip(-self.cfg.flight_vy_gain * lat, -self.cfg.flight_vy_max, self.cfg.flight_vy_max))
         tol = self.cfg.stop_tol_m if (stop and last) else self.cfg.pass_tol_m
         if rem <= tol:
             if not last:
@@ -987,12 +1126,26 @@ class RouteSoldierPolicy:
             return False
         if ph == "ALIGN5":  # short back-up while re-squaring
             self._stop()
-            if self.t - sv.get("t5", self.t) > 1.0:
+            if self.t - sv.get("t5", self.t) > 1.0 and not cfg.kick_pivot_realign:  # pivot mode: back straight, square later
                 self._turn = float(np.clip(3.0 * _wrap(cfg.kick_creep_yaw_bias - yaw), -1.0, 1.0))
             self._mx = -0.40
             back = sv.get("back5", 0.9)
             if self.t - sv.get("t5", self.t) > 1.5 + 3.0 * back or pa_ < goal[0] - back:
                 sv["ph"] = "ALIGN1"
+            return False
+        if ph == "ALIGN6":  # pivot in place onto the door heading (lateral stance already fine)
+            self._stop()
+            self._mx = cfg.kick_settle_mx
+            err = _wrap(cfg.kick_creep_yaw_bias - yaw)
+            w = float(np.clip(2.5 * err, -0.7, 0.7))
+            if abs(w) < 0.35:
+                w = math.copysign(0.35, err)
+            self._turn = w
+            if pa_ > goal[0] - 0.05:  # drifting onto the door while turning: ease back so the hands stay clear
+                self._mx = -0.15
+            if abs(err) < 0.12 or self.t - sv.get("t6", self.t) > 4.0:
+                sv["ph"] = "ALIGN2"
+                sv["t_stop"] = self.t
             return False
         if ph == "ALIGN0":  # car-like walk to the entry point on the strike line
             if abs(pl_ - goal[1]) < 0.30 and pa_ < goal[0] - 0.30 and abs(yaw) < 0.8:
@@ -1014,26 +1167,33 @@ class RouteSoldierPolicy:
             line_l = goal[1] + sv.get("line_off", 0.0)
             a_w = self._from_door(np.array([entry[0] - 0.6, line_l]), c, u, n)
             b_w = self._from_door(np.array([goal[0], line_l]), c, u, n)
-            rem, _lat, _ = self._track_line(d, a_w, b_w, 0.30 * self.max_vx, stop=True)
-            if rem > 0.05:
+            rem, _lat, _ = self._track_line(d, a_w, b_w, cfg.kick_creep_v_frac * self.max_vx, stop=True)
+            if rem > 0.05 + cfg.kick_creep_stop_early_m:
                 if rem < 0.45:
                     des = float(np.clip(0.8 * (line_l - pl_), -0.15, 0.15)) + cfg.kick_creep_yaw_bias
                     self._turn = float(np.clip(3.0 * _wrap(des - yaw), -1.0, 1.0))
-                self._mx = max(self._mx, 0.20)
+                self._mx = max(self._mx, cfg.kick_creep_mx_min)
                 return False
             sv["ph"] = "ALIGN2"
             sv["t_stop"] = self.t
             return False
         if ph == "ALIGN2":  # stand, settle, verify stance
             self._stop()
+            self._mx = cfg.kick_settle_mx
             if self.t - sv["t_stop"] < 0.5:
                 return False
             ex, ey = float(goal[0] - pa_), float(goal[1] - pl_)
             lat_ok = cfg.kick_accept_ey_m[0] <= ey <= cfg.kick_accept_ey_m[1]
+            lat_near = cfg.kick_accept_ey_m[0] - 0.15 <= ey <= cfg.kick_accept_ey_m[1] + 0.15
             if not lat_ok:
                 sv["line_off"] = float(np.clip(sv.get("line_off", 0.0) + 0.7 * ey, -0.35, 0.35))
-            lat_near = cfg.kick_accept_ey_m[0] - 0.15 <= ey <= cfg.kick_accept_ey_m[1] + 0.15
             nre = sv.get("realigns", 0)
+            if cfg.kick_pivot_realign and lat_near and abs(yaw) > cfg.kick_accept_yaw_rad and sv.get("n6", 0) < 4:
+                sv["n6"] = sv.get("n6", 0) + 1
+                sv["ph"] = "ALIGN6"
+                sv["t6"] = self.t
+                self.log(f"[RouteSoldier t={self.t:7.2f}s]    {door} stance yaw off (ey={ey:+.2f} yaw={yaw:+.2f}) -> pivot")
+                return False
             if lat_near and (not lat_ok or abs(yaw) > cfg.kick_accept_yaw_rad) and nre < cfg.max_kick_realigns \
                     and sv.get("n5", 0) < 3:
                 sv["n5"] = sv.get("n5", 0) + 1
@@ -1048,7 +1208,7 @@ class RouteSoldierPolicy:
                 sv["ph"] = "ALIGN3"
                 self.log(f"[RouteSoldier t={self.t:7.2f}s]    {door} stance off (ex={ex:+.2f} ey={ey:+.2f} yaw={yaw:+.2f}) -> back off")
                 return False
-            if ex > 0.12 and nre < cfg.max_kick_realigns:
+            if ex > 0.12 + cfg.kick_creep_stop_early_m and nre < cfg.max_kick_realigns:
                 sv["realigns"] = nre + 1
                 sv["ph"] = "ALIGN1"
                 return False
@@ -1140,6 +1300,8 @@ class RouteSoldierPolicy:
         half_u = float(np.sum(np.abs(np.array([u[0], u[1]])) * ci["half"][:2]))
         self.cur_leg = None
         ph = sv.setdefault("ph", "PUSH")
+        if cfg.crate_palm_skill and hasattr(self.router, "set_palm_push_crate"):
+            self.router.set_palm_push_crate(ci["bid"] if ph == "PUSH" else None)
         if ph == "PUSH":
             if sv.get("t_first") is None:
                 sv["t_first"] = self.t
@@ -1147,8 +1309,15 @@ class RouteSoldierPolicy:
             # push line through the crate centre along the goal direction (follows lateral crate drift)
             a_w = cpos - u * 3.0
             b_w = goal + u * 0.5
-            self._track_line(d, a_w, b_w, cfg.v_general, stop=False)
-            self._mx = max(self._mx, 0.30)
+            if cfg.crate_palm_skill:
+                v = float(np.clip(cfg.crate_palm_taper * remaining, cfg.crate_palm_v_min, cfg.crate_palm_v_max))
+                self._track_line(d, a_w, b_w, v, stop=False)
+                self._mx = float(np.clip(self._mx, v * 0.5, v))
+                self._my = 0.0
+                self._turn = float(np.clip(self._turn, -cfg.crate_palm_turn_max, cfg.crate_palm_turn_max))
+            else:
+                self._track_line(d, a_w, b_w, cfg.v_general, stop=False)
+                self._mx = max(self._mx, 0.30)
             if remaining <= cfg.crate_stop_early_m:
                 sv["ph"] = "HOLD"
                 sv["t_hold"] = self.t
@@ -1220,6 +1389,33 @@ class RouteSoldierPolicy:
         self.task_idx += 1
         self._start_task()
 
+    def _resume_after_getup(self) -> None:
+        """Back on its feet (rifle slung): redo the interrupted task, re-drawing the rifle first if it needs COMBAT."""
+        if self.task_idx >= len(self.tasks):
+            return
+        t = self.tasks[self.task_idx]
+        if t.kind == "leg" and t.args.get("seg") in ("stairs_up", "stairs_down") and self._d is not None:
+            # still near the foot of the flight: square up again (align + sling) instead of climbing from a skew
+            pts = t.args.get("pts") or self._leg_points(t.args["a"], t.args["b"], t.args["seg"])
+            p, _ = self._pose(self._d)
+            ab = pts[1][:2] - pts[0][:2]
+            along = float((p[:2] - pts[0][:2]) @ ab) / max(float(np.linalg.norm(ab)), 1e-6)
+            k = self.task_idx
+            while k > 0 and self.tasks[k - 1].kind in ("mode", "align") and self.tasks[k - 1].kind != "leg":
+                k -= 1
+                if self.tasks[k].kind == "align":
+                    break
+            if along < 1.2 and self.tasks[k].kind == "align":
+                # walk back onto the approach point first (getting up leaves the robot off the centre line)
+                if k > 0 and self.tasks[k - 1].kind == "leg":
+                    k -= 1
+                self.task_idx = k
+                t = self.tasks[k]
+        self.log(f"[RouteSoldier t={self.t:7.2f}s]    stood back up -> restarting '{t.label}'")
+        if t.mode == "COMBAT" and not (t.kind == "mode" and t.args.get("want") == "COMBAT"):
+            self.tasks.insert(self.task_idx, Task("mode", {"want": "COMBAT"}, "draw (after get-up)", "COMBAT"))
+        self._start_task()
+
     def _task_fail(self, reason: str, *, blocking: bool = True) -> None:
         self.log(f"[RouteSoldier t={self.t:7.2f}s] TASK FAILED: {reason}")
         if blocking and not self.continue_on_fail:
@@ -1243,6 +1439,20 @@ class RouteSoldierPolicy:
             self._stop()
             self._push_commands()
             return
+        if getattr(self.router, "is_getup_mode", False):
+            # fell: the router's GET-UP skill owns the robot. Freeze the task clock, then restart the task.
+            self.task_t0 += self.dt
+            if not self._down:
+                self._down = True
+                self.falls += 1
+                self.log(f"[RouteSoldier t={self.t:7.2f}s]    FELL during '{self.stage}' -> get-up skill")
+            if self._tick % self.decim == 0:
+                self._stop()
+                self._push_commands()
+            return
+        if self._down:
+            self._down = False
+            self._resume_after_getup()
         if self._tick % self.decim != 0:
             return
         try:
@@ -1285,6 +1495,8 @@ class RouteSoldierPolicy:
             self.done = True
             return
         task = self.tasks[self.task_idx]
+        if task.kind != "crate" and getattr(self.router, "_palm_crate_bid", None) is not None:
+            self.router.set_palm_push_crate(None)
         if task.kind not in ("station",):
             self._stance = self.stand_h
             self._aim_yaw *= 0.92
@@ -1295,6 +1507,22 @@ class RouteSoldierPolicy:
         if task.kind == "settle":
             self._stop()
             if self._stage_time() > task.args["dur"]:
+                self._finish_task()
+            return
+        if task.kind == "align":
+            # square up to a heading on the spot (COMBAT legs can pivot; GENERAL can only arc) before a stair flight
+            p_, yaw_ = self._pose(d)
+            err_ = self._face(yaw_, task.args["yaw"], max_rate=0.8)
+            self._mx = self._my = 0.0
+            self._sprint = False
+            # settle: the error must stay small for 0.5 s (a pivot overshoots once it stops turning)
+            if abs(err_) >= 0.08:
+                self._sv["ok_since"] = None
+            elif self._sv.get("ok_since") is None:
+                self._sv["ok_since"] = self.t
+            if (self._sv.get("ok_since") is not None and self.t - self._sv["ok_since"] > 0.5) \
+                    or self._stage_time() > 10.0:
+                self._stop()
                 self._finish_task()
             return
         if task.kind == "leg":
@@ -1345,7 +1573,7 @@ class RouteSoldierPolicy:
         return (f"  [dbg t={self.t:7.2f}] {self.stage:<28} pel=({p[0]:.2f},{p[1]:.2f},{p[2]:.2f}) yaw={yaw:+.2f} "
                 f"up={R[2, 2]:.2f} cmd=({self._mx:+.2f},{self._my:+.2f},{self._turn:+.2f}{',S' if self._sprint else ''}) "
                 f"h={self._stance:.2f} aim=({self._aim_pitch:+.2f},{self._aim_yaw:+.2f}) {self.router.status_summary()} "
-                f"off={self.offhand.mode}")
+                f"off={self.offhand.mode} waist_yaw={float(d.qpos[self.router._qpos_adr[12]]):+.2f}")
 
     def summary(self) -> dict[str, Any]:
         shots = [{k: v for k, v in s.items() if not k.startswith("_")} for s in self.shots]

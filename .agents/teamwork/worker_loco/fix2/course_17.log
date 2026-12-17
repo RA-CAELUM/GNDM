@@ -1,0 +1,11 @@
+[run_soldier_course] spawn jitter: dx=+0.104 m dy=-0.102 m dyaw=+0.017 rad (seed 17)
+1797481605.239746 [0]     python: selected interface "lo" is not multicast-capable: disabling multicast
+[ChannelFactory] create domain error. msg: Occurred upon initialisation of a cyclonedds.domain.Domain
+Note: Channel factory initialization attempt: channel factory init error.
+[StairRouter] Loaded onnxruntime policy: r12_22299/policy.onnx (obs_dim=292, act_dim=12)
+[StairRouter] Loaded 29-DOF General/Athletic policy: gndm_athletic/policy.onnx (obs_dim=286, act_dim=29)
+[StairRouter] Loaded 29-DOF General Soldier KICK skill: gndm_soldier_kick/policy.onnx (obs_dim=104, act_dim=29)
+[run_soldier_course] scene=combat_obstacle_course.xml dt=0.005 band=OFF kick_skill=True athletic=True max_steps=60000
+[GeneralSoldier t=  1.22s] -> ENGAGE_START_TARGETS (2 plates)
+[GeneralSoldier t= 46.22s] FAILED: stage ENGAGE_START_TARGETS stalled (> 45 s)
+[run_soldier_course] RESULT {"completed": false, "exit_reason": "stage ENGAGE_START_TARGETS stalled (> 45 s)", "fell": false, "min_pelvis_z_m": 0.7012584261200443, "max_abs_qfrc_applied": 0.0, "max_abs_xfrc_applied": 0.0, "hand_door_max_force_n": 0.0, "hand_door_max_angle_rad": 0.0, "foot_door_max_force_n": 0.0, "foot_door_max_angle_rad": 0.0, "hand_crate_max_force_n": 0.0, "max_robot_object_penetration_m": 0.0, "max_arm_object_penetration_m": 0.0, "crate_max_displacement_m": 0.0, "shots_fired": 0, "targets_hit": 0, "waypoints_reached": ["wp_start"], "duration_s": 46.22000000000519, "wall_time_s": 15.66}

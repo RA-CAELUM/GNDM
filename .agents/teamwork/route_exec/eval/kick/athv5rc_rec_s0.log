@@ -1,0 +1,157 @@
+[run_training_complex] spawn jitter dx=+0.014 dy=-0.023 dyaw=-0.046 (seed 0)
+1797510784.099541 [0]     python: selected interface "lo" is not multicast-capable: disabling multicast
+[ChannelFactory] create domain error. msg: Occurred upon initialisation of a cyclonedds.domain.Domain
+Note: Channel factory initialization attempt: channel factory init error.
+[StairRouter] Loaded onnxruntime policy: gndm_unified_v4/policy.onnx (obs_dim=297, act_dim=12)
+[StairRouter] Loaded 29-DOF General/Athletic policy: gndm_athletic_v5/policy.onnx (obs_dim=286, act_dim=29)
+[StairRouter] Loaded 29-DOF General Soldier KICK skill: gndm_soldier_kick/policy.onnx (obs_dim=104, act_dim=29)
+[StairRouter] Loaded 29-DOF GET-UP skill: gndm_getup/policy.onnx
+[RouteSoldier t=   0.00s] -> [00] settle (settle, COMBAT)
+[run_training_complex] dt=0.005 config=cfg_v4_athv5.yaml kick=True athletic=True sprint_vx=3.5 tasks=57
+libEGL warning: pci id for fd 14: 10de:2d58, driver (null)
+
+pci id for fd 15: 10de:2d58, driver (null)
+pci id for fd 16: 10de:2d58, driver (null)
+libEGL warning: egl: failed to create dri2 screen
+libEGL warning: pci id for fd 14: 10de:2d58, driver (null)
+
+pci id for fd 15: 10de:2d58, driver (null)
+pci id for fd 16: 10de:2d58, driver (null)
+libEGL warning: egl: failed to create dri2 screen
+libEGL warning: pci id for fd 14: 10de:2d58, driver (null)
+
+amdgpu: os_same_file_description couldn't determine if two DRM fds reference the same file description.
+If they do, bad things may happen!
+  [dbg t=   0.25] settle                       pel=(23.36,7.12,0.72) yaw=-3.05 up=0.99 cmd=(+0.00,+0.00,+0.00) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.07
+  [dbg t=   0.50] settle                       pel=(23.36,7.16,0.75) yaw=-2.97 up=0.99 cmd=(+0.00,+0.00,+0.00) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=+0.03
+  [dbg t=   0.75] settle                       pel=(23.37,7.17,0.73) yaw=-2.90 up=0.99 cmd=(+0.00,+0.00,+0.00) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=+0.03
+  [dbg t=   1.00] settle                       pel=(23.40,7.16,0.73) yaw=-2.92 up=0.98 cmd=(+0.00,+0.00,+0.00) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=+0.01
+[RouteSoldier t=   1.22s] -> [01] kick prep door_kick_tc_g1 (kick_prep, COMBAT)
+  [dbg t=   1.25] kick prep door_kick_tc_g1    pel=(23.40,7.17,0.73) yaw=-2.93 up=0.99 cmd=(+0.30,-0.60,-0.45) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.00
+  [dbg t=   1.50] kick prep door_kick_tc_g1    pel=(23.38,7.18,0.73) yaw=-2.96 up=0.98 cmd=(+0.30,-0.60,-0.45) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=+0.02
+  [dbg t=   1.75] kick prep door_kick_tc_g1    pel=(23.35,7.19,0.73) yaw=-2.98 up=0.98 cmd=(+0.30,-0.60,-0.45) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=+0.02
+  [dbg t=   2.00] kick prep door_kick_tc_g1    pel=(23.33,7.20,0.72) yaw=-2.99 up=0.98 cmd=(+0.30,-0.56,-0.45) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=+0.02
+  [dbg t=   2.25] kick prep door_kick_tc_g1    pel=(23.31,7.21,0.74) yaw=-3.04 up=0.98 cmd=(+0.30,-0.38,-0.45) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=+0.04
+  [dbg t=   2.50] kick prep door_kick_tc_g1    pel=(23.29,7.22,0.74) yaw=-3.07 up=0.98 cmd=(+0.30,-0.20,-0.45) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=+0.01
+  [dbg t=   2.75] kick prep door_kick_tc_g1    pel=(23.27,7.24,0.74) yaw=-3.10 up=0.98 cmd=(+0.30,-0.05,-0.06) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.00
+  [dbg t=   3.00] kick prep door_kick_tc_g1    pel=(23.25,7.24,0.74) yaw=-3.11 up=0.98 cmd=(+0.30,-0.02,-0.04) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.01
+  [dbg t=   3.25] kick prep door_kick_tc_g1    pel=(23.24,7.23,0.74) yaw=-3.11 up=0.99 cmd=(+0.30,-0.06,-0.05) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.02
+  [dbg t=   3.50] kick prep door_kick_tc_g1    pel=(23.23,7.22,0.75) yaw=-3.11 up=0.99 cmd=(+0.30,-0.08,-0.06) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=+0.00
+  [dbg t=   3.75] kick prep door_kick_tc_g1    pel=(23.21,7.21,0.75) yaw=-3.09 up=0.99 cmd=(+0.30,-0.15,-0.45) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=+0.01
+  [dbg t=   4.00] kick prep door_kick_tc_g1    pel=(23.18,7.21,0.74) yaw=-3.09 up=0.99 cmd=(+0.30,-0.14,-0.08) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=+0.02
+  [dbg t=   4.25] kick prep door_kick_tc_g1    pel=(23.16,7.22,0.74) yaw=-3.07 up=0.98 cmd=(+0.30,-0.18,-0.45) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=+0.03
+  [dbg t=   4.50] kick prep door_kick_tc_g1    pel=(23.16,7.24,0.73) yaw=-3.09 up=0.98 cmd=(+0.30,-0.09,-0.08) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=+0.03
+  [dbg t=   4.75] kick prep door_kick_tc_g1    pel=(23.17,7.23,0.73) yaw=-3.13 up=0.98 cmd=(+0.30,+0.03,-0.02) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.01
+  [dbg t=   5.00] kick prep door_kick_tc_g1    pel=(23.17,7.23,0.73) yaw=-3.14 up=0.98 cmd=(+0.30,+0.06,-0.00) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.02
+  [dbg t=   5.25] kick prep door_kick_tc_g1    pel=(23.18,7.22,0.73) yaw=-3.14 up=0.99 cmd=(+0.30,+0.03,-0.01) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.01
+  [dbg t=   5.50] kick prep door_kick_tc_g1    pel=(23.18,7.21,0.73) yaw=-3.14 up=0.98 cmd=(+0.30,+0.03,-0.01) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.00
+  [dbg t=   5.75] kick prep door_kick_tc_g1    pel=(23.18,7.21,0.73) yaw=-3.13 up=0.98 cmd=(+0.30,-0.01,-0.02) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.00
+  [dbg t=   6.00] kick prep door_kick_tc_g1    pel=(23.18,7.21,0.73) yaw=-3.13 up=0.99 cmd=(+0.30,-0.00,-0.02) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.00
+  [dbg t=   6.25] kick prep door_kick_tc_g1    pel=(23.18,7.21,0.73) yaw=-3.14 up=0.98 cmd=(+0.30,+0.03,-0.01) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.00
+  [dbg t=   6.50] kick prep door_kick_tc_g1    pel=(23.18,7.22,0.73) yaw=-3.13 up=0.98 cmd=(+0.30,+0.01,-0.01) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.01
+  [dbg t=   6.75] kick prep door_kick_tc_g1    pel=(23.18,7.21,0.73) yaw=-3.14 up=0.99 cmd=(+0.30,+0.04,-0.00) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.00
+  [dbg t=   7.00] kick prep door_kick_tc_g1    pel=(23.18,7.21,0.73) yaw=-3.14 up=0.98 cmd=(+0.30,+0.04,-0.00) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.00
+  [dbg t=   7.25] kick prep door_kick_tc_g1    pel=(23.18,7.21,0.73) yaw=-3.14 up=0.99 cmd=(+0.30,+0.03,-0.01) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.00
+  [dbg t=   7.50] kick prep door_kick_tc_g1    pel=(23.18,7.21,0.73) yaw=+3.13 up=0.99 cmd=(+0.30,+0.06,+0.01) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.00
+  [dbg t=   7.75] kick prep door_kick_tc_g1    pel=(23.18,7.21,0.73) yaw=+3.14 up=0.98 cmd=(+0.30,+0.04,+0.00) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.00
+  [dbg t=   8.00] kick prep door_kick_tc_g1    pel=(23.18,7.21,0.73) yaw=+3.14 up=0.99 cmd=(+0.30,+0.05,+0.01) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.00
+  [dbg t=   8.25] kick prep door_kick_tc_g1    pel=(23.18,7.21,0.73) yaw=+3.13 up=0.98 cmd=(+0.30,+0.07,+0.02) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.00
+  [dbg t=   8.50] kick prep door_kick_tc_g1    pel=(23.18,7.21,0.73) yaw=+3.14 up=0.98 cmd=(+0.30,+0.05,+0.00) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.01
+  [dbg t=   8.75] kick prep door_kick_tc_g1    pel=(23.18,7.21,0.73) yaw=+3.13 up=0.99 cmd=(+0.30,+0.07,+0.02) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.00
+  [dbg t=   9.00] kick prep door_kick_tc_g1    pel=(23.18,7.21,0.73) yaw=+3.13 up=0.98 cmd=(+0.30,+0.07,+0.01) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.00
+  [dbg t=   9.25] kick prep door_kick_tc_g1    pel=(23.18,7.21,0.73) yaw=+3.14 up=0.99 cmd=(+0.30,+0.06,+0.01) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.01
+  [dbg t=   9.50] kick prep door_kick_tc_g1    pel=(23.18,7.21,0.73) yaw=+3.13 up=0.99 cmd=(+0.30,+0.09,+0.02) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.00
+  [dbg t=   9.75] kick prep door_kick_tc_g1    pel=(23.18,7.21,0.73) yaw=+3.13 up=0.98 cmd=(+0.30,+0.07,+0.01) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.00
+  [dbg t=  10.00] kick prep door_kick_tc_g1    pel=(23.18,7.21,0.73) yaw=+3.13 up=0.99 cmd=(+0.30,+0.08,+0.02) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.01
+  [dbg t=  10.25] kick prep door_kick_tc_g1    pel=(23.18,7.21,0.73) yaw=+3.13 up=0.99 cmd=(+0.30,+0.09,+0.03) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.00
+  [dbg t=  10.50] kick prep door_kick_tc_g1    pel=(23.18,7.21,0.73) yaw=+3.13 up=0.99 cmd=(+0.30,+0.07,+0.01) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.01
+  [dbg t=  10.75] kick prep door_kick_tc_g1    pel=(23.18,7.21,0.73) yaw=+3.12 up=0.99 cmd=(+0.30,+0.09,+0.03) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.01
+  [dbg t=  11.00] kick prep door_kick_tc_g1    pel=(23.18,7.21,0.73) yaw=+3.13 up=0.98 cmd=(+0.30,+0.09,+0.02) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.01
+  [dbg t=  11.25] kick prep door_kick_tc_g1    pel=(23.18,7.21,0.73) yaw=+3.13 up=0.99 cmd=(+0.30,+0.08,+0.02) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.01
+  [dbg t=  11.50] kick prep door_kick_tc_g1    pel=(23.18,7.21,0.73) yaw=+3.12 up=0.99 cmd=(+0.30,+0.10,+0.03) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.01
+  [dbg t=  11.75] kick prep door_kick_tc_g1    pel=(23.18,7.21,0.73) yaw=+3.13 up=0.98 cmd=(+0.30,+0.08,+0.02) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.01
+  [dbg t=  12.00] kick prep door_kick_tc_g1    pel=(23.18,7.21,0.73) yaw=+3.13 up=0.99 cmd=(+0.30,+0.09,+0.02) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.01
+  [dbg t=  12.25] kick prep door_kick_tc_g1    pel=(23.18,7.21,0.73) yaw=+3.12 up=0.99 cmd=(+0.30,+0.11,+0.03) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.01
+  [dbg t=  12.50] kick prep door_kick_tc_g1    pel=(23.18,7.21,0.73) yaw=+3.13 up=0.99 cmd=(+0.30,+0.08,+0.02) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.01
+  [dbg t=  12.75] kick prep door_kick_tc_g1    pel=(23.18,7.21,0.73) yaw=+3.12 up=0.99 cmd=(+0.30,+0.10,+0.03) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.01
+  [dbg t=  13.00] kick prep door_kick_tc_g1    pel=(23.18,7.21,0.73) yaw=+3.13 up=0.99 cmd=(+0.30,+0.10,+0.03) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.01
+[RouteSoldier t=  13.22s] -> [02] sling (COMBAT->GENERAL) (mode, GENERAL)
+  [dbg t=  13.25] sling (COMBAT->GENERAL)      pel=(23.18,7.21,0.73) yaw=+3.13 up=0.99 cmd=(+0.00,+0.00,+0.00) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.01
+  [dbg t=  13.50] sling (COMBAT->GENERAL)      pel=(23.19,7.21,0.73) yaw=+3.13 up=0.99 cmd=(+0.00,+0.00,+0.00) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.00
+[StairRouter] Switching mode -> GENERAL (Rifle Slung -> 29-DOF Parkour & 2-Handed)
+  [dbg t=  13.75] sling (COMBAT->GENERAL)      pel=(23.23,7.21,0.72) yaw=+3.11 up=1.00 cmd=(+0.00,+0.00,+0.00) h=0.74 aim=(+0.00,+0.00) SLINGING M4A1... off=GRIPPED waist_yaw=-0.09
+  [dbg t=  14.00] sling (COMBAT->GENERAL)      pel=(23.21,7.21,0.72) yaw=+2.98 up=1.00 cmd=(+0.00,+0.00,+0.00) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.19
+[RouteSoldier t=  14.02s] -> [03] kick door door_kick_tc_g1 (kick_door, GENERAL)
+  [dbg t=  14.25] kick door door_kick_tc_g1    pel=(23.22,7.20,0.73) yaw=+2.97 up=1.00 cmd=(+0.29,+0.00,+0.45) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.11
+  [dbg t=  14.50] kick door door_kick_tc_g1    pel=(23.22,7.16,0.73) yaw=+3.06 up=1.00 cmd=(+0.30,+0.00,+0.45) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.04
+  [dbg t=  14.75] kick door door_kick_tc_g1    pel=(23.20,7.14,0.74) yaw=+3.06 up=1.00 cmd=(+0.30,+0.00,+0.02) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.10
+  [dbg t=  15.00] kick door door_kick_tc_g1    pel=(23.17,7.14,0.73) yaw=+3.05 up=1.00 cmd=(+0.30,+0.00,+0.03) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.10
+  [dbg t=  15.25] kick door door_kick_tc_g1    pel=(23.11,7.15,0.72) yaw=+3.04 up=1.00 cmd=(+0.30,+0.00,+0.07) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.13
+  [dbg t=  15.50] kick door door_kick_tc_g1    pel=(23.07,7.17,0.72) yaw=+3.06 up=0.99 cmd=(+0.30,+0.00,+0.45) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.11
+  [dbg t=  15.75] kick door door_kick_tc_g1    pel=(23.02,7.16,0.72) yaw=+3.11 up=1.00 cmd=(+0.30,+0.00,-0.01) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.06
+  [dbg t=  16.00] kick door door_kick_tc_g1    pel=(22.96,7.14,0.72) yaw=+3.09 up=1.00 cmd=(+0.30,+0.00,-0.02) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.14
+  [dbg t=  16.25] kick door door_kick_tc_g1    pel=(22.92,7.12,0.72) yaw=+3.07 up=1.00 cmd=(+0.30,+0.00,-0.03) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.14
+  [dbg t=  16.50] kick door door_kick_tc_g1    pel=(22.88,7.11,0.72) yaw=+3.06 up=1.00 cmd=(+0.30,+0.00,-0.04) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.12
+  [dbg t=  16.75] kick door door_kick_tc_g1    pel=(22.87,7.11,0.72) yaw=+3.05 up=0.99 cmd=(+0.30,+0.00,-0.03) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.11
+  [dbg t=  17.00] kick door door_kick_tc_g1    pel=(22.84,7.11,0.72) yaw=+3.05 up=0.99 cmd=(+0.30,+0.00,-0.04) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.10
+  [dbg t=  17.25] kick door door_kick_tc_g1    pel=(22.81,7.10,0.72) yaw=+3.03 up=0.99 cmd=(+0.30,+0.00,-0.02) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.12
+  [dbg t=  17.50] kick door door_kick_tc_g1    pel=(22.75,7.09,0.72) yaw=+3.01 up=1.00 cmd=(+0.30,+0.00,-0.01) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.14
+  [dbg t=  17.75] kick door door_kick_tc_g1    pel=(22.70,7.08,0.72) yaw=+3.00 up=1.00 cmd=(+0.30,+0.00,-0.01) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.13
+  [dbg t=  18.00] kick door door_kick_tc_g1    pel=(22.66,7.06,0.72) yaw=+2.97 up=1.00 cmd=(+0.30,+0.00,-0.01) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.13
+  [dbg t=  18.25] kick door door_kick_tc_g1    pel=(22.62,7.05,0.72) yaw=+2.96 up=1.00 cmd=(+0.30,+0.00,-0.00) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.12
+  [dbg t=  18.50] kick door door_kick_tc_g1    pel=(22.59,7.05,0.72) yaw=+2.94 up=1.00 cmd=(+0.30,+0.00,-0.00) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.11
+  [dbg t=  18.75] kick door door_kick_tc_g1    pel=(22.54,7.04,0.72) yaw=+2.93 up=1.00 cmd=(+0.30,+0.00,+0.00) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.12
+  [dbg t=  19.00] kick door door_kick_tc_g1    pel=(22.49,7.03,0.72) yaw=+2.92 up=1.00 cmd=(+0.30,+0.00,+0.00) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.11
+  [dbg t=  19.25] kick door door_kick_tc_g1    pel=(22.45,7.02,0.72) yaw=+2.90 up=1.00 cmd=(+0.30,+0.00,+0.01) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.12
+  [dbg t=  19.50] kick door door_kick_tc_g1    pel=(22.40,7.02,0.72) yaw=+2.89 up=1.00 cmd=(+0.30,+0.00,+0.02) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.12
+  [dbg t=  19.75] kick door door_kick_tc_g1    pel=(22.36,7.01,0.72) yaw=+2.87 up=1.00 cmd=(+0.30,+0.00,+0.02) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.12
+  [dbg t=  20.00] kick door door_kick_tc_g1    pel=(22.31,7.00,0.72) yaw=+2.86 up=1.00 cmd=(+0.30,+0.00,+0.03) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.12
+  [dbg t=  20.25] kick door door_kick_tc_g1    pel=(22.27,7.00,0.72) yaw=+2.86 up=1.00 cmd=(+0.30,+0.00,+0.03) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.12
+  [dbg t=  20.50] kick door door_kick_tc_g1    pel=(22.23,7.00,0.72) yaw=+2.85 up=1.00 cmd=(+0.30,+0.00,+0.03) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.13
+  [dbg t=  20.75] kick door door_kick_tc_g1    pel=(22.18,6.99,0.72) yaw=+2.84 up=1.00 cmd=(+0.30,+0.00,+0.04) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.13
+  [dbg t=  21.00] kick door door_kick_tc_g1    pel=(22.14,6.99,0.72) yaw=+2.84 up=1.00 cmd=(+0.30,+0.00,+0.03) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.12
+  [dbg t=  21.25] kick door door_kick_tc_g1    pel=(22.09,6.98,0.72) yaw=+2.82 up=1.00 cmd=(+0.30,+0.00,+0.04) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.13
+  [dbg t=  21.50] kick door door_kick_tc_g1    pel=(22.05,6.98,0.72) yaw=+2.82 up=1.00 cmd=(+0.30,+0.00,+0.05) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.12
+  [dbg t=  21.75] kick door door_kick_tc_g1    pel=(22.00,6.98,0.72) yaw=+2.81 up=1.00 cmd=(+0.30,+0.00,+0.05) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.13
+  [dbg t=  22.00] kick door door_kick_tc_g1    pel=(21.96,6.97,0.72) yaw=+2.80 up=1.00 cmd=(+0.30,+0.00,+0.06) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.13
+  [dbg t=  22.25] kick door door_kick_tc_g1    pel=(21.92,6.97,0.72) yaw=+2.80 up=1.00 cmd=(+0.30,+0.00,+0.05) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.12
+  [dbg t=  22.50] kick door door_kick_tc_g1    pel=(21.88,6.96,0.72) yaw=+2.79 up=1.00 cmd=(+0.30,+0.00,+0.05) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.12
+  [dbg t=  22.75] kick door door_kick_tc_g1    pel=(21.83,6.96,0.72) yaw=+2.79 up=1.00 cmd=(+0.30,+0.00,+0.06) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.12
+  [dbg t=  23.00] kick door door_kick_tc_g1    pel=(21.78,6.96,0.72) yaw=+2.79 up=1.00 cmd=(+0.30,+0.00,+0.05) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.11
+  [dbg t=  23.25] kick door door_kick_tc_g1    pel=(21.74,6.96,0.72) yaw=+2.78 up=1.00 cmd=(+0.30,+0.00,+0.06) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.11
+  [dbg t=  23.50] kick door door_kick_tc_g1    pel=(21.70,6.96,0.72) yaw=+2.78 up=1.00 cmd=(+0.30,+0.00,+0.05) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.11
+  [dbg t=  23.75] kick door door_kick_tc_g1    pel=(21.65,6.96,0.72) yaw=+2.78 up=1.00 cmd=(+0.30,+0.00,+0.05) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.12
+  [dbg t=  24.00] kick door door_kick_tc_g1    pel=(21.60,6.96,0.72) yaw=+2.78 up=1.00 cmd=(+0.30,+0.00,+0.06) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.10
+  [dbg t=  24.25] kick door door_kick_tc_g1    pel=(21.56,6.96,0.72) yaw=+2.78 up=1.00 cmd=(+0.30,+0.00,+0.06) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.12
+  [dbg t=  24.50] kick door door_kick_tc_g1    pel=(21.51,6.96,0.72) yaw=+2.78 up=1.00 cmd=(+0.30,+0.00,+0.06) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.13
+  [dbg t=  24.75] kick door door_kick_tc_g1    pel=(21.47,6.96,0.72) yaw=+2.78 up=1.00 cmd=(+0.30,+0.00,+0.06) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.12
+  [dbg t=  25.00] kick door door_kick_tc_g1    pel=(21.44,6.95,0.72) yaw=+2.78 up=1.00 cmd=(+0.30,+0.00,+0.05) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.13
+  [dbg t=  25.25] kick door door_kick_tc_g1    pel=(21.39,6.95,0.72) yaw=+2.77 up=1.00 cmd=(+0.30,+0.00,+0.06) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.13
+  [dbg t=  25.50] kick door door_kick_tc_g1    pel=(21.34,6.95,0.72) yaw=+2.76 up=1.00 cmd=(+0.30,+0.00,+0.07) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.13
+  [dbg t=  25.75] kick door door_kick_tc_g1    pel=(21.30,6.95,0.72) yaw=+2.76 up=1.00 cmd=(+0.30,+0.00,+0.08) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.13
+  [dbg t=  26.00] kick door door_kick_tc_g1    pel=(21.25,6.95,0.72) yaw=+2.76 up=1.00 cmd=(+0.30,+0.00,+0.08) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.12
+  [dbg t=  26.25] kick door door_kick_tc_g1    pel=(21.21,6.95,0.72) yaw=+2.76 up=1.00 cmd=(+0.30,+0.00,+0.08) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.13
+  [dbg t=  26.50] kick door door_kick_tc_g1    pel=(21.17,6.95,0.72) yaw=+2.76 up=1.00 cmd=(+0.30,+0.00,+0.08) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.13
+  [dbg t=  26.75] kick door door_kick_tc_g1    pel=(21.12,6.95,0.72) yaw=+2.76 up=1.00 cmd=(+0.30,+0.00,+0.07) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.12
+  [dbg t=  27.00] kick door door_kick_tc_g1    pel=(21.08,6.94,0.72) yaw=+2.76 up=1.00 cmd=(+0.30,+0.00,+0.05) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.11
+  [dbg t=  27.25] kick door door_kick_tc_g1    pel=(21.03,6.94,0.72) yaw=+2.85 up=1.00 cmd=(+0.30,+0.00,+0.93) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.10
+  [dbg t=  27.50] kick door door_kick_tc_g1    pel=(20.96,6.93,0.72) yaw=+3.00 up=0.99 cmd=(+0.29,+0.00,+0.45) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.07
+  [dbg t=  27.75] kick door door_kick_tc_g1    pel=(20.90,6.91,0.71) yaw=+3.05 up=1.00 cmd=(+0.29,+0.00,+0.27) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.12
+  [dbg t=  28.00] kick door door_kick_tc_g1    pel=(20.86,6.90,0.72) yaw=+3.09 up=0.99 cmd=(+0.29,+0.00,+0.15) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.13
+  [dbg t=  28.25] kick door door_kick_tc_g1    pel=(20.81,6.87,0.72) yaw=+3.14 up=1.00 cmd=(+0.29,+0.00,+0.03) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.14
+  [dbg t=  28.50] kick door door_kick_tc_g1    pel=(20.67,6.89,0.76) yaw=+3.09 up=0.98 cmd=(+0.00,+0.00,+0.00) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.18
+  [dbg t=  28.75] kick door door_kick_tc_g1    pel=(20.59,6.89,0.75) yaw=+2.86 up=0.99 cmd=(+0.00,+0.00,+0.00) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=+0.11
+[RouteSoldier t=  29.00s]    door_kick_tc_g1 stance slightly off (ey=-0.30 yaw=-0.50) -> re-square
+  [dbg t=  29.00] kick door door_kick_tc_g1    pel=(20.57,6.89,0.73) yaw=+2.64 up=1.00 cmd=(+0.00,+0.00,+0.00) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.00
+  [dbg t=  29.25] kick door door_kick_tc_g1    pel=(20.57,6.89,0.77) yaw=+2.38 up=0.98 cmd=(-0.40,+0.00,+0.00) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.16
+  [dbg t=  29.50] kick door door_kick_tc_g1    pel=(20.54,6.91,0.74) yaw=+2.42 up=0.99 cmd=(-0.40,+0.00,+0.00) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.24
+  [dbg t=  29.75] kick door door_kick_tc_g1    pel=(20.51,6.91,0.75) yaw=+2.40 up=0.99 cmd=(-0.40,+0.00,+0.00) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.09
+  [dbg t=  30.00] kick door door_kick_tc_g1    pel=(20.52,6.89,0.72) yaw=+2.36 up=1.00 cmd=(-0.40,+0.00,+0.00) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=+0.00
+  [dbg t=  30.25] kick door door_kick_tc_g1    pel=(20.55,6.88,0.71) yaw=+2.42 up=1.00 cmd=(-0.40,+0.00,+1.00) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.00
+  [dbg t=  30.50] kick door door_kick_tc_g1    pel=(20.51,6.85,0.73) yaw=+2.44 up=1.00 cmd=(-0.40,+0.00,+1.00) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.04
+  [dbg t=  30.75] kick door door_kick_tc_g1    pel=(20.42,6.88,0.82) yaw=+2.34 up=1.00 cmd=(-0.40,+0.00,+1.00) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=+0.04
+  [dbg t=  31.00] kick door door_kick_tc_g1    pel=(20.35,6.93,0.77) yaw=+2.30 up=1.00 cmd=(-0.40,+0.00,+1.00) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=+0.06
+  [dbg t=  31.25] kick door door_kick_tc_g1    pel=(20.30,6.94,0.80) yaw=+2.46 up=1.00 cmd=(-0.40,+0.00,+1.00) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.03
+[RouteSoldier t=  31.36s] TASK FAILED: door_kick_tc_g1: unlatched by incidental contact before any kick (|q|=0.35)
+[run_training_complex] recorded 971 frames -> MP4
+[run_training_complex] RESULT {"completed": false, "exit_reason": "door_kick_tc_g1: unlatched by incidental contact before any kick (|q|=0.35)", "seed": 0, "mover_seed": null, "score": 0.0, "raw_score": 0.0, "blocks": {"accuracy": 0.0, "speed": 0.0, "precision": 0.0, "stability": 0.0, "manipulation": 0.0}, "route_fraction": 0.0, "last_waypoint": null, "sim_time_s": 31.36, "course_time": null, "sprint_time_30m": null, "hit_rate": null, "plates_hit": "0/21", "stations": {}, "doors": {"door_hand_tc_g1": 0.0, "door_kick_tc_g1": 0.36, "door_hand_tc_l2": 0.0, "door_kick_tc_l2": 0.0}, "crate_err_m": 3.6, "fell": false, "falls": 0, "falls_recovered": 0, "min_pelvis_height_m": 0.706, "torso_tilt_rms_deg": 9.14134966589135, "max_abs_qfrc_applied": 0.0, "max_abs_xfrc_applied": 0.0, "stations_skipped": ["c1", "c2", "c3", "c4", "c5", "c6"], "wall_time_s": 35.1}

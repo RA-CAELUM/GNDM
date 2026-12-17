@@ -1,0 +1,67 @@
+[run_training_complex] spawn jitter dx=-0.024 dy=-0.020 dyaw=+0.031 (seed 2)
+1797540691.910276 [0]     python: selected interface "lo" is not multicast-capable: disabling multicast
+[ChannelFactory] create domain error. msg: Occurred upon initialisation of a cyclonedds.domain.Domain
+Note: Channel factory initialization attempt: channel factory init error.
+[StairRouter] Loaded onnxruntime policy: gndm_unified_v4/policy.onnx (obs_dim=297, act_dim=12)
+[StairRouter] Loaded 29-DOF General/Athletic policy: gndm_athletic_v7/policy.onnx (obs_dim=286, act_dim=29)
+[StairRouter] Loaded 29-DOF General Soldier KICK skill: gndm_soldier_kick/policy.onnx (obs_dim=104, act_dim=29)
+[StairRouter] Loaded 29-DOF GET-UP skill: gndm_getup/policy.onnx
+[RouteSoldier t=   0.00s] -> [00] settle (settle, COMBAT)
+[run_training_complex] dt=0.005 config=cfg_v4_athv7_k60.yaml kick=True athletic=True sprint_vx=3.5 tasks=57
+[RouteSoldier t=   1.22s] -> [01] kick prep door_kick_tc_g1 (kick_prep, COMBAT)
+  [dbg t=   2.00] kick prep door_kick_tc_g1    pel=(23.29,7.20,0.72) yaw=-2.91 up=0.98 cmd=(+0.30,-0.60,-0.45) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=+0.02
+  [dbg t=   4.00] kick prep door_kick_tc_g1    pel=(23.09,7.25,0.74) yaw=-3.10 up=0.99 cmd=(+0.30,-0.02,-0.06) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=+0.00
+  [dbg t=   6.00] kick prep door_kick_tc_g1    pel=(23.06,7.26,0.74) yaw=-3.10 up=0.98 cmd=(+0.30,-0.03,-0.07) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=+0.01
+  [dbg t=   8.00] kick prep door_kick_tc_g1    pel=(23.06,7.26,0.74) yaw=-3.09 up=0.98 cmd=(+0.30,-0.04,-0.08) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=+0.00
+  [dbg t=  10.00] kick prep door_kick_tc_g1    pel=(23.06,7.26,0.74) yaw=-3.10 up=0.98 cmd=(+0.30,-0.04,-0.07) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=+0.00
+  [dbg t=  12.00] kick prep door_kick_tc_g1    pel=(23.06,7.25,0.74) yaw=-3.10 up=0.99 cmd=(+0.30,-0.03,-0.07) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=+0.00
+[RouteSoldier t=  13.22s] -> [02] sling (COMBAT->GENERAL) (mode, GENERAL)
+[StairRouter] Switching mode -> GENERAL (Rifle Slung -> 29-DOF Parkour & 2-Handed)
+  [dbg t=  14.00] sling (COMBAT->GENERAL)      pel=(23.13,7.24,0.73) yaw=+3.00 up=1.00 cmd=(+0.00,+0.00,+0.00) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.11
+[RouteSoldier t=  14.02s] -> [03] kick door door_kick_tc_g1 (kick_door, GENERAL)
+  [dbg t=  16.00] kick door door_kick_tc_g1    pel=(22.78,7.25,0.73) yaw=-3.09 up=0.99 cmd=(+0.60,+0.00,+0.04) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.05
+  [dbg t=  18.00] kick door door_kick_tc_g1    pel=(22.19,7.25,0.72) yaw=-3.08 up=0.99 cmd=(+0.60,+0.00,+0.04) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.01
+  [dbg t=  20.00] kick door door_kick_tc_g1    pel=(21.60,7.25,0.73) yaw=-3.08 up=0.99 cmd=(+0.60,+0.00,+0.05) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.01
+  [dbg t=  22.00] kick door door_kick_tc_g1    pel=(21.01,7.24,0.73) yaw=-3.02 up=0.99 cmd=(+0.60,+0.00,+0.22) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.02
+[StairRouter] KICK skill engaged (29-DOF physical foot breach)
+[RouteSoldier t=  22.94s]    KICK #1 door_kick_tc_g1 target=(19.91,7.35,0.30) rel_a=0.75
+  [dbg t=  24.00] kick door door_kick_tc_g1    pel=(20.48,7.21,0.71) yaw=-2.84 up=0.98 cmd=(+0.00,+0.00,+0.00) h=0.74 aim=(+0.00,+0.00) KICK 29-DOF (phase 0.71) off=GRIPPED waist_yaw=-1.04
+[StairRouter] KICK skill complete -> GENERAL
+[RouteSoldier t=  25.50s]    door_kick_tc_g1 breached |q|=1.00 rad
+  [dbg t=  26.00] kick door door_kick_tc_g1    pel=(20.51,7.27,0.73) yaw=+3.11 up=0.99 cmd=(+0.46,+0.00,+0.66) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.05
+  [dbg t=  28.00] kick door door_kick_tc_g1    pel=(20.11,7.20,0.74) yaw=-2.87 up=0.99 cmd=(+0.55,+0.00,+0.03) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.08
+  [dbg t=  30.00] kick door door_kick_tc_g1    pel=(19.61,7.11,0.73) yaw=-2.97 up=0.99 cmd=(+0.55,+0.00,-0.03) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.05
+  [dbg t=  32.00] kick door door_kick_tc_g1    pel=(19.13,7.06,0.73) yaw=-3.05 up=0.99 cmd=(+0.55,+0.00,-0.00) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.01
+  [dbg t=  34.00] kick door door_kick_tc_g1    pel=(18.62,7.07,0.73) yaw=-3.07 up=0.99 cmd=(+0.55,+0.00,+0.01) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.03
+[RouteSoldier t=  34.26s]    through door_kick_tc_g1 |q|=1.79 rad
+[RouteSoldier t=  34.26s] -> [04] draw (GENERAL->COMBAT) (mode, COMBAT)
+[StairRouter] Switching mode -> COMBAT (Drawing M4A1 -> Shooting/Aiming)
+  [dbg t=  36.00] draw (GENERAL->COMBAT)       pel=(18.58,7.09,0.74) yaw=-3.10 up=0.99 cmd=(+0.00,+0.00,+0.00) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.03
+[Offhand] Left palm seated on handguard after 1.50s -> C-clamp weld engaged
+[RouteSoldier t=  36.66s] -> [05] wp_14->wp_15 (leg, COMBAT)
+  [dbg t=  38.00] wp_14->wp_15                 pel=(18.30,6.92,0.74) yaw=-2.44 up=0.98 cmd=(+0.93,+0.00,+0.45) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.04
+  [dbg t=  40.00] wp_14->wp_15                 pel=(17.61,6.26,0.74) yaw=-2.11 up=0.99 cmd=(+0.94,+0.00,-0.45) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.01
+  [dbg t=  42.00] wp_14->wp_15                 pel=(16.93,5.46,0.73) yaw=-2.07 up=0.98 cmd=(+0.94,+0.00,-0.45) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.02
+  [dbg t=  44.00] wp_14->wp_15                 pel=(16.20,4.58,0.74) yaw=-2.05 up=0.98 cmd=(+0.94,+0.00,-0.45) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.01
+  [dbg t=  46.00] wp_14->wp_15                 pel=(15.49,3.71,0.73) yaw=-2.03 up=0.98 cmd=(+0.94,+0.00,-0.45) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.02
+  [dbg t=  48.00] wp_14->wp_15                 pel=(14.76,2.82,0.73) yaw=-2.05 up=0.98 cmd=(+0.94,+0.00,-0.45) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.01
+  [dbg t=  50.00] wp_14->wp_15                 pel=(14.05,1.96,0.73) yaw=-2.04 up=0.98 cmd=(+0.94,+0.00,-0.45) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.01
+  [dbg t=  52.00] wp_14->wp_15                 pel=(13.35,1.07,0.74) yaw=-2.06 up=0.98 cmd=(+0.94,+0.00,-0.08) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.00
+  [dbg t=  54.00] wp_14->wp_15                 pel=(12.61,0.18,0.74) yaw=-2.04 up=0.98 cmd=(+0.94,+0.00,-0.08) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.01
+  [dbg t=  56.00] wp_14->wp_15                 pel=(11.89,-0.69,0.73) yaw=-2.02 up=0.98 cmd=(+0.94,+0.00,-0.45) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.00
+[RouteSoldier t=  57.42s] -> [06] station C2 (station, COMBAT)
+  [dbg t=  58.00] station C2                   pel=(11.26,-1.45,0.75) yaw=-2.36 up=0.99 cmd=(-0.09,+0.25,-1.00) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=+0.01
+  [dbg t=  60.00] station C2                   pel=(11.28,-1.49,0.74) yaw=-2.82 up=0.99 cmd=(-0.16,+0.08,-0.51) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=+0.02
+  [dbg t=  62.00] station C2                   pel=(11.29,-1.49,0.74) yaw=-2.87 up=0.99 cmd=(-0.16,+0.06,-0.45) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=+0.02
+  [dbg t=  64.00] station C2                   pel=(11.28,-1.50,0.74) yaw=-2.84 up=0.99 cmd=(+0.00,+0.00,+0.00) h=0.74 aim=(+0.00,+0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=+0.01
+  [dbg t=  66.00] station C2                   pel=(11.28,-1.49,0.74) yaw=-2.92 up=0.99 cmd=(+0.00,+0.00,-0.21) h=0.74 aim=(-0.39,-0.51) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.47
+  [dbg t=  68.00] station C2                   pel=(11.28,-1.47,0.74) yaw=-2.97 up=1.00 cmd=(+0.00,+0.00,-0.16) h=0.74 aim=(-0.55,-0.47) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.45
+  [dbg t=  70.00] station C2                   pel=(11.30,-1.47,0.74) yaw=-3.02 up=1.00 cmd=(+0.00,+0.00,-0.11) h=0.74 aim=(-0.58,-0.40) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.38
+[RouteSoldier t=  71.76s] FIRE C2 #1 at target_plate_c2_02 (err 0.46 deg, tol 0.66)
+  [dbg t=  72.00] station C2                   pel=(11.29,-1.46,0.74) yaw=+3.13 up=1.00 cmd=(+0.00,+0.00,+0.11) h=0.74 aim=(-0.52,-0.22) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.31
+  [dbg t=  74.00] station C2                   pel=(11.30,-1.47,0.74) yaw=-3.08 up=1.00 cmd=(+0.00,+0.00,+0.00) h=0.74 aim=(-0.62,-0.24) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.29
+  [dbg t=  76.00] station C2                   pel=(11.30,-1.47,0.74) yaw=-3.07 up=1.00 cmd=(+0.00,+0.00,+0.00) h=0.74 aim=(-0.62,-0.25) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.29
+  [dbg t=  78.00] station C2                   pel=(11.30,-1.47,0.74) yaw=-3.08 up=1.00 cmd=(+0.00,+0.00,+0.00) h=0.74 aim=(-0.30,-0.13) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=-0.24
+[RouteSoldier t=  78.28s] -> [07] wp_15->wp_16 (leg, COMBAT)
+  [dbg t=  80.00] wp_15->wp_16                 pel=(11.30,-1.49,0.74) yaw=+2.91 up=0.98 cmd=(+0.00,+0.00,-1.00) h=0.74 aim=(-0.00,-0.00) COMBAT_ONNX (STAIR 100%) off=GRIPPED waist_yaw=+0.02
+[run_training_complex] RESULT {"completed": false, "exit_reason": "step budget exhausted", "seed": 2, "mover_seed": null, "score": 17.38, "raw_score": 17.38, "blocks": {"accuracy": 0.514, "speed": 0.0, "precision": 0.301, "stability": 0.0, "manipulation": 0.0}, "route_fraction": 0.0, "last_waypoint": null, "sim_time_s": 80.0, "course_time": null, "sprint_time_30m": null, "hit_rate": 1.0, "plates_hit": "1/21", "stations": {"c2": "1/3"}, "doors": {"door_hand_tc_g1": 0.0, "door_kick_tc_g1": 1.81, "door_hand_tc_l2": 0.0, "door_kick_tc_l2": 0.0}, "crate_err_m": 3.6, "fell": false, "falls": 0, "falls_recovered": 0, "min_pelvis_height_m": 0.688, "torso_tilt_rms_deg": 10.90573100022221, "max_abs_qfrc_applied": 0.0, "max_abs_xfrc_applied": 0.0, "stations_skipped": ["c1", "c3", "c4", "c5", "c6"], "wall_time_s": 37.1}

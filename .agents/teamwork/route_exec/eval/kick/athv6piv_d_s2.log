@@ -1,0 +1,20 @@
+[run_training_complex] spawn jitter dx=-0.024 dy=-0.020 dyaw=+0.031 (seed 2)
+1797515092.907925 [0]     python: selected interface "lo" is not multicast-capable: disabling multicast
+[ChannelFactory] create domain error. msg: Occurred upon initialisation of a cyclonedds.domain.Domain
+Note: Channel factory initialization attempt: channel factory init error.
+[StairRouter] Loaded onnxruntime policy: gndm_unified_v4/policy.onnx (obs_dim=297, act_dim=12)
+[StairRouter] Loaded 29-DOF General/Athletic policy: gndm_athletic_v6/policy.onnx (obs_dim=286, act_dim=29)
+[StairRouter] Loaded 29-DOF General Soldier KICK skill: gndm_soldier_kick/policy.onnx (obs_dim=104, act_dim=29)
+[StairRouter] Loaded 29-DOF GET-UP skill: gndm_getup/policy.onnx
+[RouteSoldier t=   0.00s] -> [00] settle (settle, COMBAT)
+[run_training_complex] dt=0.005 config=cfg_v4_athv6_piv.yaml kick=True athletic=True sprint_vx=3.5 tasks=57
+[RouteSoldier t=   1.22s] -> [01] kick prep door_kick_tc_g1 (kick_prep, COMBAT)
+[RouteSoldier t=  13.22s] -> [02] sling (COMBAT->GENERAL) (mode, GENERAL)
+[StairRouter] Switching mode -> GENERAL (Rifle Slung -> 29-DOF Parkour & 2-Handed)
+[RouteSoldier t=  14.02s] -> [03] kick door door_kick_tc_g1 (kick_door, GENERAL)
+[RouteSoldier t=  43.78s]    door_kick_tc_g1 stance yaw off (ey=+0.27 yaw=-0.42) -> pivot
+[RouteSoldier t=  48.28s]    door_kick_tc_g1 stance yaw off (ey=-0.01 yaw=-0.61) -> pivot
+[RouteSoldier t=  52.78s]    door_kick_tc_g1 stance yaw off (ey=+0.05 yaw=-0.49) -> pivot
+[RouteSoldier t=  57.28s]    door_kick_tc_g1 stance yaw off (ey=-0.08 yaw=-0.71) -> pivot
+[RouteSoldier t=  58.60s] TASK FAILED: door_kick_tc_g1: unlatched by incidental contact before any kick (|q|=0.35)
+[run_training_complex] RESULT {"completed": false, "exit_reason": "door_kick_tc_g1: unlatched by incidental contact before any kick (|q|=0.35)", "seed": 2, "mover_seed": null, "score": 0.0, "raw_score": 0.0, "blocks": {"accuracy": 0.0, "speed": 0.0, "precision": 0.0, "stability": 0.0, "manipulation": 0.0}, "route_fraction": 0.0, "last_waypoint": null, "sim_time_s": 58.6, "course_time": null, "sprint_time_30m": null, "hit_rate": null, "plates_hit": "0/21", "stations": {}, "doors": {"door_hand_tc_g1": 0.0, "door_kick_tc_g1": 0.35, "door_hand_tc_l2": 0.0, "door_kick_tc_l2": 0.0}, "crate_err_m": 3.6, "fell": false, "falls": 0, "falls_recovered": 0, "min_pelvis_height_m": 0.698, "torso_tilt_rms_deg": 7.203542123613887, "max_abs_qfrc_applied": 0.0, "max_abs_xfrc_applied": 0.0, "stations_skipped": ["c1", "c2", "c3", "c4", "c5", "c6"], "wall_time_s": 25.1}

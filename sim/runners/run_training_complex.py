@@ -39,6 +39,7 @@ if str(REPO_ROOT) not in sys.path:
 from policies.route_soldier import (  # noqa: E402
     DEFAULT_ROUTE_JSON,
     STATION_COVER_TOP_M,
+    RouteSoldierConfig,
     RouteSoldierPolicy,
     floor_z_below,
     robot_body_ids,
@@ -170,6 +171,9 @@ class CourseMetrics:
         self.min_pel_rel_nokneel = float("inf")
         self.fell = False
         self.fall_reason = ""
+        self.down = False
+        self.down_t = 0.0
+        self.fall_events: list[dict[str, Any]] = []
         self.tilt: list[float] = []
         self.yaw_rate: list[float] = []
         self.roll_rate: list[float] = []
@@ -337,11 +341,28 @@ class CourseMetrics:
         Rt = d.xmat[self.torso].reshape(3, 3)
         tilt = math.degrees(math.acos(float(np.clip(Rt[2, 2], -1.0, 1.0))))
         self.tilt.append(tilt)
-        if not self.fell:
-            if (rel < (KNEEL_FALL_PELVIS_REL_M if kneel_cmd else FALL_PELVIS_REL_M)) or tilt > FALL_TILT_DEG:
-                self.fell = True
-                self.fall_reason = (f"pelvis {rel:.2f} m above local floor z={fz:.2f} / torso tilt {tilt:.0f} deg "
-                                    f"during '{sol.stage}' at ({p[0]:.2f},{p[1]:.2f},{p[2]:.2f})")
+        if (rel < (KNEEL_FALL_PELVIS_REL_M if kneel_cmd else FALL_PELVIS_REL_M)) or tilt > FALL_TILT_DEG:
+            reason = (f"pelvis {rel:.2f} m above local floor z={fz:.2f} / torso tilt {tilt:.0f} deg "
+                      f"during '{sol.stage}' at ({p[0]:.2f},{p[1]:.2f},{p[2]:.2f})")
+            if not self.fell:  # a fall is never forgiven: `fell` stays true even if the robot gets back up
+                self.fell, self.fall_reason = True, reason
+            if getattr(self.router, "getup_policy", None) is None and not self.down:
+                self.down, self.down_t = True, 0.0
+                self.fall_events.append({"t": round(sol.t, 2), "reason": reason})
+        # fall events are counted by the router's fall detector (the floor-relative height flickers on flights)
+        nf = int(getattr(self.router, "falls_detected", 0))
+        while len(self.fall_events) < nf:
+            self.fall_events.append({"t": round(sol.t, 2), "reason": f"torso tilt {tilt:.0f} deg during '{sol.stage}' "
+                                     f"at ({p[0]:.2f},{p[1]:.2f},{p[2]:.2f})"})
+            self.down, self.down_t = True, 0.0
+            self.fell = True
+            self.fall_reason = self.fall_reason or self.fall_events[-1]["reason"]
+        if self.down:
+            self.down_t += self.dt * self.decim
+            if int(getattr(self.router, "getups_completed", 0)) >= len(self.fall_events) \
+                    and not getattr(self.router, "is_getup_mode", False):
+                self.down = False
+                self.fall_events[-1]["recovered_after_s"] = round(self.down_t, 2)
         w = d.qvel[3:6]
         self.yaw_rate.append(float(w[2]))
         self.roll_rate.append(float(w[0]))
@@ -723,7 +744,9 @@ class CourseMetrics:
         arm = self._arm_spectral()
         stab = {
             "fell": self.fell,
-            "falls": int(self.fell),
+            "falls": len(self.fall_events),
+            "fall_events": self.fall_events,
+            "falls_recovered": sum(1 for e in self.fall_events if "recovered_after_s" in e),
             "fall_reason": self.fall_reason,
             "min_pelvis_height_m": None if self.min_pel_rel == float("inf") else round(self.min_pel_rel, 3),
             "min_pelvis_height_excl_kneel_m": None if self.min_pel_rel_nokneel == float("inf") else round(self.min_pel_rel_nokneel, 3),
@@ -845,6 +868,73 @@ def composite_score(mt: dict[str, Any], *, completed: bool, fell: bool, cheat: b
                       "no_fall": st_fall, "tilt": round(st_tilt, 3), "spikes": round(st_spk, 3), "rail": round(st_rail, 3)}}
 
 
+class _Recorder:
+    """Offscreen chase-camera MP4 of a live rollout (mujoco.Renderer -> ffmpeg libx264). Rendering only reads state."""
+
+    def __init__(self, args, m, bullets, soldier, metrics) -> None:
+        import subprocess
+
+        from sim.runners.capture_gifs import SceneRenderer
+
+        w, h = (int(v) for v in str(args.record_size).lower().split("x"))
+        self.w, self.h = w, h
+        self.r = SceneRenderer(m, w, h, bullets)
+        self.soldier, self.metrics, self.bullets = soldier, metrics, bullets
+        dt = float(m.opt.timestep)
+        self.every = max(1, int(round(float(args.record_speed) / (int(args.record_fps) * dt))))
+        self.speed = float(args.record_speed)
+        out = Path(args.record)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        self.proc = subprocess.Popen(
+            ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}",
+             "-r", str(int(args.record_fps)), "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "23",
+             "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(out)],
+            stdin=subprocess.PIPE,
+        )
+        self.look = None
+        self.az = None
+        self.frames = 0
+
+    def _frame(self, d, banner: str | None = None) -> None:
+        from sim.runners.capture_gifs import draw_overlay, free_camera
+
+        pid = self.soldier.pelvis_id
+        p = d.xpos[pid].copy()
+        R = d.xmat[pid].reshape(3, 3)
+        yaw = math.degrees(math.atan2(float(R[1, 0]), float(R[0, 0])))
+        target = np.array([p[0], p[1], p[2] + 0.1])
+        self.look = target if self.look is None else self.look + 0.12 * (target - self.look)
+        az_t = yaw + 30.0  # chase view: azimuth is the viewing direction (look along the heading, from behind-right)
+        if self.az is None:
+            self.az = az_t
+        self.az += 0.04 * ((az_t - self.az + 180.0) % 360.0 - 180.0)
+        cam = free_camera(self.look, azimuth=self.az, elevation=-22.0, distance=4.2)
+        img = self.r.render(d, cam)
+        t = float(d.time)
+        ti = self.soldier.task_idx
+        cur = self.soldier.tasks[ti].label if ti < len(self.soldier.tasks) else "finish"
+        shots = getattr(self.bullets, "shots_fired", 0)
+        hits = getattr(self.bullets, "hits", 0)
+        lines = [f"t = {t:6.1f} s   ({self.speed:g}x speed)", f"task: {cur}",
+                 f"mode: {self.soldier.router.status_summary()}"[:70], f"shots {shots}  hits {hits}"]
+        img = draw_overlay(img, "GNDM Training Complex - G1 general soldier", lines,
+                           footer="zero qfrc_applied / xfrc_applied", badge=banner)
+        self.proc.stdin.write(np.ascontiguousarray(img[:, :, :3]).tobytes())
+        self.frames += 1
+
+    def step(self, d, steps: int) -> None:
+        if steps % self.every == 0:
+            self._frame(d)
+
+    def close(self, d, steps: int, reason: str) -> None:
+        for _ in range(int(2.5 * 30)):  # hold the final frame with the outcome
+            self._frame(d, banner=reason[:60])
+        self.proc.stdin.close()
+        self.proc.wait()
+        self.r.close()
+        print(f"[run_training_complex] recorded {self.frames} frames -> MP4", flush=True)
+
+
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description="RouteSoldier on the Training Complex (zero cheat forces) + SPEC metrics.")
     ap.add_argument("--seed", type=int, default=0, help="Seed for projectile spread and spawn jitter")
@@ -858,12 +948,24 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--route", type=Path, default=DEFAULT_ROUTE_JSON)
     ap.add_argument("--telemetry-out", type=Path, default=None, help="Write the full metric JSON here")
     ap.add_argument("--spawn", default="start", help="Spawn site (spawn_<name>); non-start spawns need --start-wp")
+    ap.add_argument("--spawn-pose", default=None,
+                    help="SEGMENT EVAL: override the spawn pose as 'x,y,z,yaw' (z = floor height)")
     ap.add_argument("--start-wp", default=None,
                     help="SEGMENT EVAL: begin the plan at the first task starting at this waypoint (never 'completed')")
     ap.add_argument("--continue-on-fail", action="store_true",
                     help="Keep going after a failed task where possible (failure is still reported; never 'completed')")
+    ap.add_argument("--rifle-collision", action="store_true",
+                    help="Give the M4A1 capsule collision proxies (sim/rifle_collision.py); default: visual-only rifle")
+    ap.add_argument("--no-recover-falls", dest="recover_falls", action="store_false",
+                    help="End the run at the first fall (default: the router's get-up skill stands the robot back up "
+                         "and the run continues; falls are still counted and the run never scores as fall-free)")
+    ap.add_argument("--getup-timeout", type=float, default=25.0, help="End the run if the robot is down this long")
     ap.add_argument("--debug-every", type=float, default=0.0, help="Print executive state every N sim seconds")
     ap.add_argument("--quiet", action="store_true")
+    ap.add_argument("--record", type=Path, default=None, help="Write an MP4 (H.264) of the run here (chase camera + HUD)")
+    ap.add_argument("--record-fps", type=int, default=30)
+    ap.add_argument("--record-speed", type=float, default=2.0, help="Playback speed-up (sim seconds per video second)")
+    ap.add_argument("--record-size", default="960x540")
     return ap
 
 
@@ -875,6 +977,8 @@ def run(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
     log = (lambda _m: None) if args.quiet else (lambda s: print(s, flush=True))
     route = json.loads(Path(args.route).read_text(encoding="utf-8"))
     sx, sy, sz, syaw = _resolve_spawn("training-complex", SCENE_FILES["training-complex"], args.spawn)
+    if args.spawn_pose:
+        sx, sy, sz, syaw = (float(v) for v in args.spawn_pose.split(","))
     jitter = float(np.clip(args.spawn_jitter, 0.0, 0.25))
     dx = dy = dyaw = 0.0
     if jitter > 0.0:
@@ -882,7 +986,8 @@ def run(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
         log(f"[run_training_complex] spawn jitter dx={dx:+.3f} dy={dy:+.3f} dyaw={dyaw:+.3f} (seed {args.seed})")
     rt = create_paintball_runtime(scene="training-complex", spawn=args.spawn,
                                   spawn_override=(sx + dx, sy + dy, sz, syaw + dyaw), no_band=True, with_rifle=True,
-                                  headless=True, stair_config=args.policy_config, enable_telemetry=True)
+                                  headless=True, stair_config=args.policy_config, enable_telemetry=True,
+                                  rifle_collision=args.rifle_collision)
     sim_env, router, offhand, bullets, tel = rt["sim_env"], rt["stair_router"], rt["offhand"], rt["bullets"], rt["telemetry"]
     m, d = sim_env.mj_model, sim_env.mj_data
     movers = []
@@ -892,12 +997,17 @@ def run(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
         movers = randomize_moving_targets(m, d, seed=args.mover_seed)
         mujoco.mj_forward(m, d)
     dt = float(m.opt.timestep)
+    import yaml as _yaml
+
+    exec_kw = (_yaml.safe_load(Path(args.policy_config).read_text(encoding="utf-8")) or {}).get("route_executive") or {}
     soldier = RouteSoldierPolicy(m, router, offhand, bullets, sim_dt=dt, route=route, log=log,
-                                 start_wp=args.start_wp, continue_on_fail=args.continue_on_fail)
+                                 start_wp=args.start_wp, continue_on_fail=args.continue_on_fail,
+                                 cfg=RouteSoldierConfig(**exec_kw) if exec_kw else None)
     metrics = CourseMetrics(m, route, soldier, router, offhand, tel, (sx + dx, sy + dy))
     log(f"[run_training_complex] dt={dt} config={Path(args.policy_config).name} kick={router.has_kick_skill} "
         f"athletic={router.athletic_policy is not None} sprint_vx={soldier.sprint_vx} tasks={len(soldier.tasks)}")
     dbg = max(1, int(round(args.debug_every / dt))) if args.debug_every > 0 else 0
+    rec = _Recorder(args, m, bullets, soldier, metrics) if args.record else None
     exit_code, reason = EXIT_INCOMPLETE, "step budget exhausted"
     t_wall = time.time()
     steps = 0
@@ -905,13 +1015,19 @@ def run(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
         soldier.step(d)
         sim_env.sim_step()
         metrics.step(d)
+        if rec is not None:
+            rec.step(d, steps)
         if dbg and steps % dbg == 0:
             log(soldier.debug_line(d))
         if tel.max_abs_qfrc_applied > 0.0 or tel.max_abs_xfrc_applied > 0.0:
             exit_code, reason = EXIT_CHEAT, "cheat external force detected"
             break
-        if metrics.fell:
+        if metrics.fell and not args.recover_falls:
             exit_code, reason = EXIT_FELL, f"robot fell: {metrics.fall_reason}"
+            break
+        if metrics.down and metrics.down_t > args.getup_timeout:
+            exit_code, reason = EXIT_FELL, (f"robot fell and did not get back up within {args.getup_timeout:.0f} s: "
+                                            f"{metrics.fall_events[-1]['reason']}")
             break
         if soldier.failed:
             exit_code, reason = EXIT_STALL, soldier.fail_reason
@@ -923,6 +1039,8 @@ def run(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
                 metrics.step(d)
             exit_code, reason = EXIT_OK, "route complete"
             break
+    if rec is not None:
+        rec.close(d, steps, reason)
     wall = time.time() - t_wall
     mt = metrics.finalize(d)
     names = [w["name"] for w in route["waypoints"]]
@@ -989,7 +1107,7 @@ def main() -> int:
         "stations": {k: v["plates_hit"] for k, v in mt["accuracy"]["stations"].items() if v["reached"]},
         "doors": {k: round(v["door_max_angle_rad"], 2) for k, v in mt["manipulation"]["doors"].items()},
         "crate_err_m": (mt["manipulation"]["crate"] or {}).get("crate_final_err_m"),
-        "fell": mt["stability"]["fell"], "min_pelvis_height_m": mt["stability"]["min_pelvis_height_m"],
+        "fell": mt["stability"]["fell"], "falls": mt["stability"]["falls"], "falls_recovered": mt["stability"]["falls_recovered"], "min_pelvis_height_m": mt["stability"]["min_pelvis_height_m"],
         "torso_tilt_rms_deg": mt["stability"]["torso_tilt_rms_deg"],
         "max_abs_qfrc_applied": mt["integrity"]["max_abs_qfrc_applied"],
         "max_abs_xfrc_applied": mt["integrity"]["max_abs_xfrc_applied"],

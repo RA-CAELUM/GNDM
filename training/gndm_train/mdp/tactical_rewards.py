@@ -621,3 +621,42 @@ def idle_yaw_hold(
     idle = (torch.norm(cmd[:, :2], dim=1) < deadband) & (torch.abs(cmd[:, 2]) < deadband)
     wz = asset.data.root_link_ang_vel_b[:, 2]
     return idle.float() * torch.exp(-torch.square(wz) / (std * std))
+
+
+def turn_place_pelvis_yaw_track(
+    env: ManagerBasedRlEnv,
+    command_name: str = "rifle_aim",
+    twist_command_name: str = "twist",
+    std: float = 0.25,
+    asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG,
+) -> torch.Tensor:
+    """Turn-in-place envs: reward the PELVIS (feet/base) yaw rate tracking the command.
+
+    `track_yaw_velocity` is 70% torso-weighted, so under saturated aim yaw the policy could satisfy it partly by
+    waist twist while the base barely pivots (deployment: +-0.5 rad/s turn command -> ~0 rad/s heading change).
+    """
+    asset: Entity = env.scene[asset_cfg.name]
+    cmd = env.command_manager.get_command(twist_command_name)
+    assert cmd is not None
+    term = env.command_manager.get_term(command_name)
+    assert isinstance(term, RifleAimStanceCommand)
+    wz = asset.data.root_link_ang_vel_b[:, 2]
+    r = torch.exp(-torch.square(cmd[:, 2] - wz) / (std * std))
+    return term.is_turn_place.float() * r
+
+
+def track_lin_vel_y(
+    env: ManagerBasedRlEnv,
+    std: float = 0.15,
+    min_cmd: float = 0.1,
+    command_name: str = "twist",
+    asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG,
+) -> torch.Tensor:
+    """Tight lateral-velocity tracking, only where a lateral command is given (|vy_cmd| >= min_cmd): the shared xy
+    tracking tolerance (std .45 + .1/mps) paid 37 % of full reward for standing still under a 0.5 m/s strafe."""
+    asset: Entity = env.scene[asset_cfg.name]
+    command = env.command_manager.get_command(command_name)
+    assert command is not None
+    err = torch.square(command[:, 1] - asset.data.root_link_lin_vel_b[:, 1])
+    active = (torch.abs(command[:, 1]) >= min_cmd).float()
+    return active * torch.exp(-err / (std * std))

@@ -1,0 +1,76 @@
+# Policy registry (managed by scripts/policy_registry.py). ONNX files are git-ignored: fetch them with
+# scripts/sync_artifacts.sh pull <remote> policies, then scripts/policy_registry.py verify.
+# Stacks are immutable: publish a new one instead of editing.
+policies:
+  gndm_unified_v4:
+    path: policies/checkpoints/gndm_unified_v4/policy.onnx
+    sha256: 91103805860c0bb487dca834f1eab7a48db672ba701b0ab6724f600aa36b417d
+    role: combat
+    obs_dim: 297
+    act_dim: 12
+    source_run: gndm_g1_paintball_decoupled_v3/2026-12-17_09-59-54_v4_riflecol
+    host: rtx5070_laptop
+    registered: '2026-12-17'
+    notes: deployed COMBAT (12-DOF legs); good sprint; slow / lateral deadband
+  gndm_unified_v7:
+    path: policies/checkpoints/gndm_unified_v7/policy.onnx
+    sha256: 606fdf2222e3145c0cd93b4f2388b022c545ee05ef83363478960cdf3f52e4be
+    role: combat
+    obs_dim: 297
+    act_dim: 12
+    source_run: gndm_g1_paintball_decoupled_v3/2026-12-17_21-27-17_v7_strafe_v4
+    host: rtx5070_laptop
+    registered: '2026-12-17'
+    notes: 'candidate: strafe-aim (left 1.5-1.8 m / right 0.2-0.5 m of 2 m); not course-evaluated yet'
+  gndm_athletic_v7:
+    path: policies/checkpoints/gndm_athletic_v7/policy.onnx
+    sha256: 74475a2e3db8633bd80acec929bed852512871769cb6b42491f1ee563f39fffe
+    role: general
+    obs_dim: 286
+    act_dim: 29
+    source_run: gndm_g1_athletic_stairs/2026-12-17_20-06-47_athletic_style_v7
+    host: rtx5070_laptop
+    registered: '2026-12-17'
+    notes: 'deployed GENERAL (29-DOF): AMP LAFAN1 style prior'
+  gndm_soldier_kick:
+    path: policies/checkpoints/gndm_soldier_kick/policy.onnx
+    sha256: 0412f3f88fba19fba7db0869c69ef837a09176b25fce64a0ecb73bc79116c1ed
+    role: kick
+    obs_dim: 104
+    act_dim: 29
+    source_run: null
+    host: rtx5070_laptop
+    registered: '2026-12-17'
+    notes: deployed KICK skill
+  gndm_getup:
+    path: policies/checkpoints/gndm_getup/policy.onnx
+    sha256: 12570eaa9fe0d96629dc34c0f23fabaea6f5d4e6e40e2f8ec4ae660865eae367
+    role: getup
+    obs_dim: 99
+    act_dim: 29
+    source_run: null
+    host: rtx5070_laptop
+    registered: '2026-12-17'
+    notes: deployed GET-UP skill
+  gndm_athletic_v8:
+    path: policies/checkpoints/gndm_athletic_v8/policy.onnx
+    sha256: 5b671779ef5477acb0601f2737e164c2883698da2d0724392112f5176807ad40
+    role: general
+    obs_dim: 286
+    act_dim: 29
+    source_run: training/logs/rsl_rl/gndm_g1_athletic_stairs/2026-12-17_22-18-08_athletic_heading_v8/model_24489.pt
+    host: ''
+    registered: '2026-12-17'
+    notes: candidate; heading/stair-flight drift fix; untested on course
+stacks:
+  soldier-2026-12-17:
+    config: sim/configs/stacks/soldier_2026-12-17.yaml
+    config_sha256: 57c0e5dbc1f4f6d5d6093e30ffc03e8787f65fb7b1bcf10b97711d80e55b0736
+    policies:
+      combat: gndm_unified_v4
+      general: gndm_athletic_v7
+      kick: gndm_soldier_kick
+      getup: gndm_getup
+    published: '2026-12-17'
+    host: rtx5070_laptop
+    notes: 'full course v15: 50 % route, crate 0.29 m, kick first try'

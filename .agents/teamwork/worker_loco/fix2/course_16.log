@@ -1,0 +1,51 @@
+[run_soldier_course] spawn jitter: dx=+0.020 m dy=-0.021 m dyaw=-0.122 rad (seed 16)
+1797481537.367548 [0]     python: selected interface "lo" is not multicast-capable: disabling multicast
+[ChannelFactory] create domain error. msg: Occurred upon initialisation of a cyclonedds.domain.Domain
+Note: Channel factory initialization attempt: channel factory init error.
+[StairRouter] Loaded onnxruntime policy: r12_22299/policy.onnx (obs_dim=292, act_dim=12)
+[StairRouter] Loaded 29-DOF General/Athletic policy: gndm_athletic/policy.onnx (obs_dim=286, act_dim=29)
+[StairRouter] Loaded 29-DOF General Soldier KICK skill: gndm_soldier_kick/policy.onnx (obs_dim=104, act_dim=29)
+[run_soldier_course] scene=combat_obstacle_course.xml dt=0.005 band=OFF kick_skill=True athletic=True max_steps=60000
+[GeneralSoldier t=  1.22s] -> ENGAGE_START_TARGETS (2 plates)
+[GeneralSoldier t=  2.04s] FIRE #1 at target_plate_start_01 (aim err yaw=-0.84 deg pitch=+1.34 deg)
+[GeneralSoldier t= 43.90s] -> ADVANCE_TO_HAND_DOOR
+[GeneralSoldier t= 50.40s] -> BREACH_HAND_DOOR (COMBAT one-hand physical push)
+[Offhand:Auto-door] Left hand engaging physical push -> door_hand_01 (dist=1.45m, target=+95deg)
+[Offhand] Left hand returned to M4A1 C-clamp handguard (seating)
+[Offhand] Left palm seated on handguard after 1.03s -> C-clamp weld engaged
+[GeneralSoldier t= 55.98s] -> ADVANCE_TO_OBSTACLES (door_hand |q|=1.57 rad)
+[GeneralSoldier t= 58.48s] -> SLING_RIFLE (COMBAT -> GENERAL)
+[StairRouter] Switching mode -> GENERAL (Rifle Slung -> 29-DOF Parkour & 2-Handed)
+[StairRouter] Switching mode -> GENERAL (Rifle Slung -> 29-DOF Parkour & 2-Handed)
+[GeneralSoldier t= 59.28s] -> HURDLE
+[GeneralSoldier t= 63.84s] -> CRATE_APPROACH (flank movable crate)
+[StairRouter] Switching mode -> COMBAT (Drawing M4A1 -> Shooting/Aiming)
+[StairRouter] Switching mode -> COMBAT (Drawing M4A1 -> Shooting/Aiming)
+[Offhand] Left palm seated on handguard after 1.64s -> C-clamp weld engaged
+[GeneralSoldier t= 76.20s] -> CRATE_FACE
+[GeneralSoldier t= 78.02s] -> CRATE_PUSH (GENERAL two-hand physical shove out of the lane (+y))
+[StairRouter] Switching mode -> GENERAL (Rifle Slung -> 29-DOF Parkour & 2-Handed)
+[StairRouter] Switching mode -> GENERAL (Rifle Slung -> 29-DOF Parkour & 2-Handed)
+[Offhand:2-Hand] Engaging physical crate push -> movable_crate_course_01
+[Offhand:2-Hand] Engaging physical crate push -> movable_crate_course_01
+[Offhand:2-Hand] Engaging physical crate push -> movable_crate_course_01
+[GeneralSoldier t= 84.70s] -> CRATE_CLEAR (crate shoved 1.28 m (now at y=1.28))
+[StairRouter] Switching mode -> COMBAT (Drawing M4A1 -> Shooting/Aiming)
+[Offhand] Left palm seated on handguard after 2.58s -> C-clamp weld engaged
+[GeneralSoldier t= 94.46s] -> SLING_FOR_CLIMB (COMBAT -> GENERAL)
+[StairRouter] Switching mode -> GENERAL (Rifle Slung -> 29-DOF Parkour & 2-Handed)
+[StairRouter] Switching mode -> GENERAL (Rifle Slung -> 29-DOF Parkour & 2-Handed)
+[GeneralSoldier t= 95.28s] -> CLIMB_CRATES (2-tier climb + step-down (athletic RL))
+[GeneralSoldier t= 96.30s]    climb line-up y=+0.02 yaw=-0.09 (tries=0) -> sprint
+[GeneralSoldier t=102.60s] -> KICK_ALIGN (attempt 1, off the climb at (26.21,+0.32) yaw=+0.24)
+[GeneralSoldier t=117.58s] -> KICK_SETTLE (ex=-0.100 ey=-0.239 yaw=+0.136)
+[StairRouter] KICK skill engaged (29-DOF physical foot breach)
+[GeneralSoldier t=117.72s] -> KICK (target=(28.09,-0.20,0.30) rel_x=0.58)
+[StairRouter] KICK skill complete -> GENERAL
+[GeneralSoldier t=120.28s] -> ENTER_KICK_DOOR (door breached |q|=1.64 rad)
+[GeneralSoldier t=124.96s] -> ASCEND_TO_FINISH (door_kick |q|=1.46 rad)
+[GeneralSoldier t=141.08s] -> DRAW_RIFLE (GENERAL -> COMBAT)
+[StairRouter] Switching mode -> COMBAT (Drawing M4A1 -> Shooting/Aiming)
+[Offhand] Left palm seated on handguard after 2.07s -> C-clamp weld engaged
+[GeneralSoldier t=144.06s] -> ENGAGE_FINISH_TARGETS (3 plates)
+[run_soldier_course] RESULT {"completed": false, "exit_reason": "robot fell during ENGAGE_FINISH_TARGETS", "fell": true, "min_pelvis_z_m": 0.4591757943167144, "max_abs_qfrc_applied": 0.0, "max_abs_xfrc_applied": 0.0, "hand_door_max_force_n": 133.3617183151993, "hand_door_max_angle_rad": 1.7543123218671866, "foot_door_max_force_n": 252.43428724677585, "foot_door_max_angle_rad": 1.82220967578103, "hand_crate_max_force_n": 131.54340424138528, "max_robot_object_penetration_m": 0.018633631631320986, "max_arm_object_penetration_m": 0.00500312225234518, "crate_max_displacement_m": 1.7877136876921549, "shots_fired": 1, "targets_hit": 1, "waypoints_reached": ["wp_start", "wp_hand_door", "wp_after_hand_door", "wp_obstacles", "wp_kick_door", "wp_after_kick_door", "wp_finish"], "duration_s": 185.18999999990407, "wall_time_s": 63.23}

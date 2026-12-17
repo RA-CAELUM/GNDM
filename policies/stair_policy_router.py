@@ -199,6 +199,22 @@ class StairPolicyRouter:
             except Exception as exc:
                 print(f"[StairRouter] WARNING: failed to load athletic policy {athletic_ckpt}: {exc}", flush=True)
 
+        # Optional learned two-palm crate push (29-DOF, obs = athletic 286 + 7-D crate state; same joint metadata).
+        # Used while the rifle is slung and a crate target is set (`set_palm_push_crate`), instead of the scripted
+        # arm-IK crate push of the off-hand manipulator.
+        self.palm_push_policy: LoadedRLPolicy | None = None
+        self._palm_crate_bid: int | None = None
+        self._palm_active_prev = False
+        pp_path = self.cfg.get("palm_push_checkpoint_path", None)
+        if pp_path:
+            try:
+                pp = LoadedRLPolicy(_resolve_path(pp_path))
+                if pp.expected_act_dim == 29:
+                    self.palm_push_policy = pp
+                    print(f"[StairRouter] Loaded 29-DOF PalmPush skill: {pp_path} (obs_dim={pp.expected_obs_dim})", flush=True)
+            except Exception as exc:
+                print(f"[StairRouter] WARNING: failed to load palm push policy {pp_path}: {exc}", flush=True)
+
         hurdle_ckpt = _resolve_path(
             self.cfg.get("hurdle_checkpoint_path", "policies/checkpoints/gndm_hurdle/policy.onnx")
         )
@@ -238,6 +254,38 @@ class StairPolicyRouter:
                     )
             except Exception as exc:
                 print(f"[StairRouter] WARNING: failed to load kick skill {kick_ckpt}: {exc}", flush=True)
+        # GET-UP skill (29-DOF, trained from random fallen poses: `GNDM-GetUp-G1-v0`). On a detected fall it owns
+        # all 29 actuators (pure actuator PD torques; no external forces, no state writes) until the robot stands.
+        self.getup_policy: LoadedRLPolicy | None = None
+        self._getup_scale_29 = self._athletic_scale_29.copy()
+        self._getup_kps_29 = self._athletic_kps_29.copy()
+        self._getup_kds_29 = self._athletic_kds_29.copy()
+        self._getup_default_29: np.ndarray | None = None
+        getup_ckpt = _resolve_path(self.cfg.get("getup_checkpoint_path", "policies/checkpoints/gndm_getup/policy.onnx"))
+        if getup_ckpt.exists():
+            try:
+                gp = LoadedRLPolicy(getup_ckpt)
+                if gp.expected_act_dim == 29 and gp.expected_obs_dim == 99:
+                    self.getup_policy = gp
+                    sc, kp_, kd_, dp_ = self._skill_metadata(gp.meta)
+                    self._getup_scale_29 = sc if sc is not None else self._getup_scale_29
+                    self._getup_kps_29 = kp_ if kp_ is not None else self._getup_kps_29
+                    self._getup_kds_29 = kd_ if kd_ is not None else self._getup_kds_29
+                    self._getup_default_29 = dp_
+                    print(f"[StairRouter] Loaded 29-DOF GET-UP skill: {getup_ckpt.parent.name}/{getup_ckpt.name}", flush=True)
+            except Exception as exc:
+                print(f"[StairRouter] WARNING: failed to load get-up skill {getup_ckpt}: {exc}", flush=True)
+        self.auto_getup: bool = bool(self.router_cfg.get("auto_getup", True))
+        self._fall_tilt_cos: float = math.cos(math.radians(float(self.router_cfg.get("getup_fall_tilt_deg", 55.0))))
+        self._getup_mode: bool = False
+        self._getup_t: float = 0.0
+        self._getup_last_action = np.zeros(29, dtype=np.float64)
+        self._getup_target_29: np.ndarray | None = None
+        self._getup_last_infer_t: float = -1.0
+        self._fallen_t: float = 0.0
+        self._getup_ok_t: float = 0.0
+        self.falls_detected: int = 0
+        self.getups_completed: int = 0
         self._kick_mode: bool = False
         self._kick_t: float = 0.0
         self._kick_trigger_t: float = 0.4
@@ -273,6 +321,8 @@ class StairPolicyRouter:
         self._rifle_hand_bid = mujoco.mj_name2id(mj_model, mujoco.mjtObj.mjOBJ_BODY, "m4a1_rifle")
         self._rifle_slung_bid = mujoco.mj_name2id(mj_model, mujoco.mjtObj.mjOBJ_BODY, "m4a1_rifle_slung")
         self._weld_eq_id = mujoco.mj_name2id(mj_model, mujoco.mjtObj.mjOBJ_EQUALITY, "left_hand_handguard")
+        self._rifle_col_hand: list[int] = []
+        self._rifle_col_slung: list[int] = []
         self._rifle_hand_geoms: list[int] = []
         self._rifle_slung_geoms: list[int] = []
         for gid in range(mj_model.ngeom):
@@ -282,6 +332,11 @@ class StairPolicyRouter:
                 self._rifle_hand_geoms.append(gid)
             if (self._rifle_slung_bid >= 0 and bid == self._rifle_slung_bid) or gname.startswith("slung_"):
                 self._rifle_slung_geoms.append(gid)
+            # collision proxies (sim/rifle_collision.py): switched with the sling state, never made visible
+            if gname.startswith("slung_rifle_col_"):
+                self._rifle_col_slung.append(gid)
+            elif gname.startswith("rifle_col_"):
+                self._rifle_col_hand.append(gid)
         m_hand = float(mj_model.body_mass[self._rifle_hand_bid]) if self._rifle_hand_bid >= 0 else 0.0
         m_slung = float(mj_model.body_mass[self._rifle_slung_bid]) if self._rifle_slung_bid >= 0 else 0.0
         self._rifle_real_mass: float = max(m_hand, m_slung, 1.5)
@@ -452,6 +507,97 @@ class StairPolicyRouter:
         dp = _csv("default_joint_pos")
         if dp is not None and dp.shape[0] == 29:
             self._athletic_default_29 = dp
+
+    @staticmethod
+    def _skill_metadata(meta: dict[str, str]):
+        """(action_scale, kp, kd, default_pos) 29-vectors from an mjlab ONNX `custom_metadata_map` (None if absent)."""
+        def _csv(key: str) -> np.ndarray | None:
+            raw = meta.get(key)
+            if not raw:
+                return None
+            vals = [float(x.strip()) for x in raw.split(",") if x.strip()]
+            return np.asarray(vals, dtype=np.float64) if vals else None
+
+        sc = _csv("action_scale")
+        if sc is not None and sc.shape[0] != 29:
+            sc = np.full(29, float(sc[0]), dtype=np.float64)
+        kp, kd, dp = _csv("joint_stiffness"), _csv("joint_damping"), _csv("default_joint_pos")
+        return (sc, kp if kp is not None and kp.shape[0] == 29 else None,
+                kd if kd is not None and kd.shape[0] == 29 else None, dp if dp is not None and dp.shape[0] == 29 else None)
+
+    @property
+    def is_getup_mode(self) -> bool:
+        """True while the 29-DOF GET-UP skill owns all actuators (robot fell; standing itself back up)."""
+        return self._getup_mode
+
+    def _floor_below(self, mj_data: mujoco.MjData, p: np.ndarray) -> float:
+        """Height of the first non-robot surface below world point `p` (robot geoms skipped)."""
+        pnt = np.array([p[0], p[1], p[2]], dtype=np.float64)
+        for _ in range(8):
+            dist = mujoco.mj_ray(self.mj_model, mj_data, pnt, self._dir_down, None, 1, -1, self._ray_geomid)
+            if dist < 0.0 or self._ray_geomid[0] < 0:
+                return float(p[2]) - 0.74
+            z_hit = float(pnt[2]) - dist
+            if int(self.mj_model.geom_bodyid[int(self._ray_geomid[0])]) not in self._robot_bodies:
+                return z_hit
+            pnt[2] = z_hit - 0.02
+        return float(p[2]) - 0.74
+
+    def _enter_getup_locked(self, mj_data: mujoco.MjData) -> None:
+        self._getup_mode = True
+        self._getup_t = 0.0
+        self._getup_ok_t = 0.0
+        self._getup_last_action[:] = 0.0
+        self._getup_target_29 = None
+        self._getup_last_infer_t = -1.0
+        self.falls_detected += 1
+        if self._kick_mode:
+            self._kick_mode = False
+        # free both hands: the rifle goes onto the back sling at once (the get-up skill was trained hands-free)
+        self._sling_anim_rem = 0.0
+        self._desired_rifle_slung = True
+        if not self.rifle_slung or (self._weld_eq_id >= 0 and mj_data.eq_active[self._weld_eq_id]):
+            self._apply_rifle_sling_state(mj_data, True)
+        self._draw_relock_rem = 0.0
+        if self._offhand is not None:
+            self._offhand.mode = "GRIPPED"
+            self._offhand._dual_arm_active = False
+        self._cmd_vel[:] = 0.0
+        self._cmd_target[:] = 0.0
+        print(f"[StairRouter] FALL detected (#{self.falls_detected}) -> 29-DOF GET-UP skill", flush=True)
+
+    def _getup_torques_locked(self, mj_data: mujoco.MjData, sim_dt: float) -> np.ndarray:
+        self._getup_t += sim_dt
+        q = mj_data.qpos[self._qpos_adr]
+        dq = mj_data.qvel[self._qvel_adr]
+        def_g = self._getup_default_29 if self._getup_default_29 is not None else self.default_29
+        if (self._getup_t - self._getup_last_infer_t) >= self.control_dt - 1e-6 or self._getup_target_29 is None:
+            self._getup_last_infer_t = self._getup_t
+            R = mj_data.xmat[self._pelvis_id].reshape(3, 3)
+            obs = np.concatenate([
+                R.T @ mj_data.qvel[0:3], mj_data.qvel[3:6], R.T @ np.array([0.0, 0.0, -1.0]),
+                q - def_g, dq, self._getup_last_action, np.zeros(3),
+            ]).astype(np.float32)
+            act = np.clip(self.getup_policy.infer(np.clip(obs, -100.0, 100.0)), -100.0, 100.0)[:29]
+            self._getup_last_action = act.astype(np.float64)
+            self._getup_target_29 = def_g + act * self._getup_scale_29
+            # standing again? upright, pelvis at standing height above the local floor, nearly still
+            pel = mj_data.xpos[self._pelvis_id]
+            h = float(pel[2]) - self._floor_below(mj_data, pel)
+            still = float(np.linalg.norm(mj_data.qvel[0:3])) < 0.35 and float(np.linalg.norm(mj_data.qvel[3:6])) < 0.8
+            if R[2, 2] > 0.93 and h > 0.64 and still and self._getup_t > 1.0:
+                self._getup_ok_t += self.control_dt
+            else:
+                self._getup_ok_t = 0.0
+            if self._getup_ok_t >= float(self.router_cfg.get("getup_stand_hold_s", 0.6)):
+                self._getup_mode = False
+                self._fallen_t = 0.0
+                self.getups_completed += 1
+                self._athletic_last_action[:] = 0.0
+                self._last_action[:] = 0.0
+                print(f"[StairRouter] GET-UP complete after {self._getup_t:.2f}s -> GENERAL (rifle slung)", flush=True)
+        self._target_29 = self._getup_target_29.copy()
+        return self._getup_kps_29 * (self._getup_target_29 - q) - self._getup_kds_29 * dq
 
     def _parse_kick_metadata(self, meta: dict[str, str]) -> None:
         """Read the KICK skill's exact 29-DOF action_scale, PD gains and default pose from ONNX metadata."""
@@ -643,9 +789,17 @@ class StairPolicyRouter:
         """Atomically swap visual alpha, real 1.5 kg body mass, and handguard weld between hand & back mount."""
         self.rifle_slung = bool(slung)
         for gid in self._rifle_hand_geoms:
+            if gid in self._rifle_col_hand:
+                continue
             self.mj_model.geom_rgba[gid, 3] = 0.0 if slung else 1.0
         for gid in self._rifle_slung_geoms:
+            if gid in self._rifle_col_slung:
+                continue
             self.mj_model.geom_rgba[gid, 3] = 1.0 if slung else 0.0
+        for gid in self._rifle_col_hand:
+            self.mj_model.geom_contype[gid] = self.mj_model.geom_conaffinity[gid] = 0 if slung else 1
+        for gid in self._rifle_col_slung:
+            self.mj_model.geom_contype[gid] = self.mj_model.geom_conaffinity[gid] = 1 if slung else 0
 
         # Physically move the real 1.5 kg M4A1 mass between right_wrist_yaw_link and torso_link!
         # On a draw the weight stays on the back sling until the off-hand palm is seated on the handguard
@@ -878,6 +1032,7 @@ class StairPolicyRouter:
             self._cmd_target[1] = float(np.clip(move_y, -1.0, 1.0)) * max_vy
             self._cmd_target[2] = float(np.clip(turn, -1.0, 1.0)) * float(self.pol_cfg.get("max_ang_vel_z", 0.65))
             self._sprinting = bool(sprint and move_x > 0.2) and not crouch_running
+            self._crouch_running = bool(crouch_running)
 
             if stance_height is not None:
                 self._stance_height_target = float(np.clip(stance_height, 0.36, 0.78))
@@ -993,7 +1148,14 @@ class StairPolicyRouter:
         # so tall hurdles (46 cm) and vertical crate lips never suffer 2D LiDAR shadow blur!
         offhand_ik = (self._offhand is not None) and self._offhand.is_active
         if self.rifle_slung and self.athletic_policy is not None and (not offhand_ik):
-            return self._clamp_height_scan(self._compute_raycast_height_scan(mj_data))
+            hs = self._compute_raycast_height_scan(mj_data)
+            max_rise = self.router_cfg.get("athletic_scan_max_rise_m", None)
+            if max_rise is not None and hs.shape[0] == 187:
+                # cells rising more than `max_rise` above the floor under the robot are walls / the flank of a higher
+                # flight, not something to climb: show them as floor (like the full-height-wall rule above)
+                ref = float(np.median(hs.reshape(11, 17)[4:7, 7:10]))
+                hs = np.where(ref - hs > float(max_rise), ref, hs).astype(np.float32)
+            return self._clamp_height_scan(hs)
         src = self.height_scan_source
         if src == "raycast":
             self._last_sensor_coverage = 0.0
@@ -1073,6 +1235,28 @@ class StairPolicyRouter:
         ray_fill = self._compute_raycast_height_scan(mj_data, mask=missing)
         out[missing] = ray_fill[missing]
         return self._clamp_height_scan(out)
+
+    # v3 gait clock (must match training: gndm_train/mdp/gait_command.py)
+    _GAIT_FREQ_HZ = (1.8, 2.7, 1.5)   # walk, run, tactical
+
+    def _select_gait(self) -> int:
+        """0 walk | 1 run | 2 tactical shooting walk (config `tactical_gait_max_vx`, default 0.8 m/s)."""
+        vx = abs(float(self._cmd_vel[0]))
+        if getattr(self, "_sprinting", False) or getattr(self, "_crouch_running", False) or vx > 1.45:
+            return 1
+        tac_max = float(self.router_cfg.get("tactical_gait_max_vx", 0.8))
+        if (not self.rifle_slung) and self._stance_height > 0.70 and vx <= tac_max \
+                and self._terrain_label not in ("STAIRS_UP", "STAIRS_DOWN"):
+            return 2
+        return 0
+
+    def _gait_clock_obs(self) -> np.ndarray:
+        g = self._select_gait()
+        self._gait_phase = (getattr(self, "_gait_phase", 0.0) + self.control_dt * self._GAIT_FREQ_HZ[g]) % 1.0
+        self._gait_id = g
+        oh = np.zeros(3, dtype=np.float64)
+        oh[g] = 1.0
+        return np.array([*oh, math.sin(2.0 * math.pi * self._gait_phase), math.cos(2.0 * math.pi * self._gait_phase)])
 
     def _build_observation(self, mj_data: mujoco.MjData) -> np.ndarray:
         """Assemble the configured observation vector from MuJoCo state + height_scan + commands."""
@@ -1156,6 +1340,8 @@ class StairPolicyRouter:
                 b = np.array([self._lean * crouch_scale], dtype=np.float64)
             elif term == "jump_cmd":
                 b = np.array([1.0 if self._jump_active else 0.0], dtype=np.float64)
+            elif term == "gait_clock":
+                b = self._gait_clock_obs()
             else:
                 continue
             blocks.append(np.clip(b.astype(np.float32), -clip_o, clip_o))
@@ -1178,6 +1364,33 @@ class StairPolicyRouter:
             return np.concatenate(ordered)
 
         return np.concatenate([np.concatenate(frame) for frame in self._obs_history])
+
+    def set_palm_push_crate(self, body_id: int | None) -> None:
+        """Route executive: crate body to push with the learned PalmPush skill (None = off)."""
+        self._palm_crate_bid = None if body_id is None or body_id < 0 else int(body_id)
+
+    @property
+    def palm_push_active(self) -> bool:
+        return bool(self.rifle_slung and self.palm_push_policy is not None and self._palm_crate_bid is not None)
+
+    def _crate_observation(self, mj_data: mujoco.MjData) -> np.ndarray:
+        """7-D crate state, matching training `robust_terms.crate_obs`: centre in the pelvis frame (3), sin/cos of the
+        crate-vs-robot yaw, crate planar velocity in the pelvis frame (2)."""
+        bid = int(self._palm_crate_bid)
+        R = mj_data.xmat[self._pelvis_id].reshape(3, 3)
+        rel_b = R.T @ (mj_data.xpos[bid] - mj_data.xpos[self._pelvis_id])
+        Rc = mj_data.xmat[bid].reshape(3, 3)
+        dy = math.atan2(Rc[1, 0], Rc[0, 0]) - math.atan2(R[1, 0], R[0, 0])
+        dy = math.atan2(math.sin(dy), math.cos(dy))
+        # a box is 180-degree symmetric: fold into [-pi/2, pi/2] (training crates sit at ~0 relative yaw)
+        if dy > 0.5 * math.pi:
+            dy -= math.pi
+        elif dy < -0.5 * math.pi:
+            dy += math.pi
+        vel = np.zeros(6, dtype=np.float64)
+        mujoco.mj_objectVelocity(self.mj_model, mj_data, mujoco.mjtObj.mjOBJ_BODY, bid, vel, 0)
+        v_b = R.T @ vel[3:6]
+        return np.array([*rel_b, math.sin(dy), math.cos(dy), v_b[0], v_b[1]], dtype=np.float64)
 
     def _build_athletic_observation(self, mj_data: mujoco.MjData) -> np.ndarray:
         """Build 286-D observation vector for 29-DOF General Robotics & Athletic Parkour policy."""
@@ -1238,6 +1451,17 @@ class StairPolicyRouter:
             self._mj_data_ref = mj_data
             self._finish_pending_hand_mass(mj_data, sim_dt)
 
+            # 0. Fall -> 29-DOF GET-UP skill owns all actuators until the robot stands (pure actuator PD torques)
+            if self.getup_policy is not None and self.auto_getup:
+                if not self._getup_mode:
+                    gz = float(mj_data.xmat[self._pelvis_id][8])
+                    self._fallen_t = self._fallen_t + sim_dt if gz < self._fall_tilt_cos else 0.0
+                    if self._fallen_t > float(self.router_cfg.get("getup_fall_confirm_s", 0.25)):
+                        self._enter_getup_locked(mj_data)
+                if self._getup_mode:
+                    tau_g = self._getup_torques_locked(mj_data, sim_dt)
+                    return (1.0 - alpha) * sonic_torques_29 + alpha * tau_g
+
             # 1a. Physical KICK skill owns all 29 actuators (pure actuator PD torques, zero external forces)
             if self._kick_mode and self.kick_policy is not None:
                 self._kick_t += sim_dt
@@ -1258,7 +1482,14 @@ class StairPolicyRouter:
 
             # 1b. Automatic hinged-door breaching (1-arm in COMBAT, 2-arm in GENERAL) + 2-arm crate push!
             if self._offhand is not None and self._sling_anim_rem <= 0.0:
-                self._offhand.check_auto_door(mj_data, self._raw_move_x, rifle_slung=self.rifle_slung)
+                if self.palm_push_active:
+                    with self._offhand._lock:
+                        if self._offhand.mode == "PUSHING_CRATE":
+                            self._offhand.mode = "GRIPPED"
+                            self._offhand._active_crate = None
+                            self._offhand._dual_arm_active = False
+                else:
+                    self._offhand.check_auto_door(mj_data, self._raw_move_x, rifle_slung=self.rifle_slung)
 
             # 2. Handle rising-edge Space tap -> pure-RL 29-DOF Athletic Parkour (auto-slings rifle if in COMBAT!)
             if self._pending_jump_req:
@@ -1365,6 +1596,28 @@ class StairPolicyRouter:
                     self._stance_height_target <= float(self.router_cfg.get("kneel_max_height_m", 0.45)):
                 # v2: the one-knee kneel is trained as a static stance (zero twist); never feed it turn/creep commands
                 cmd_tgt[:] = 0.0
+            step_vx = self.router_cfg.get("turn_in_place_step_vx", None)
+            if step_vx is not None and not self.rifle_slung and not in_jump_seq and \
+                    self._stance_height_target > float(self.router_cfg.get("kneel_max_height_m", 0.45)) and \
+                    float(np.max(np.abs(cmd_tgt[:2]))) < 1e-3 and abs(float(cmd_tgt[2])) >= 0.15:
+                # v2: the checkpoint cannot pivot right on the spot in the deployment sim (left-yaw bias); turn with
+                # short forward steps instead (tight ~0.5 m circle). Velocity command only; config-driven, default off.
+                cmd_tgt[0] = float(step_vx) * min(1.0, abs(float(cmd_tgt[2])) / 0.5)
+            fb_k = self.router_cfg.get("turn_rate_feedback_k", None)
+            R_fb = mj_data.xmat[self._pelvis_id].reshape(3, 3)
+            yaw_fb = math.atan2(R_fb[1, 0], R_fb[0, 0])
+            prev_fb = getattr(self, "_fb_prev_yaw", None)
+            wz_raw = 0.0 if prev_fb is None else math.atan2(math.sin(yaw_fb - prev_fb), math.cos(yaw_fb - prev_fb)) / max(sim_dt, 1e-6)
+            self._fb_prev_yaw = yaw_fb
+            self._fb_wz = 0.9 * getattr(self, "_fb_wz", 0.0) + 0.1 * wz_raw
+            if fb_k is not None and not self.rifle_slung and not in_jump_seq and abs(float(cmd_tgt[2])) >= 0.15 and \
+                    self._stance_height_target > float(self.router_cfg.get("kneel_max_height_m", 0.45)) and \
+                    float(cmd_tgt[0]) < 1.5:
+                # v2: closed-loop turn rate (the checkpoint's yaw bias depends on aim direction); velocity command
+                # only, bounded by the trained yaw range. Config-driven, default off.
+                w_lim = float(self.router_cfg.get("turn_rate_feedback_max", 0.95))
+                want = float(cmd_tgt[2])
+                cmd_tgt[2] = float(np.clip(want + float(fb_k) * (want - self._fb_wz), -w_lim, w_lim))
             idle_hold = self.router_cfg.get("idle_hold", None)
             if idle_hold:
                 # v2: with no move/turn input, hold the pose where the player let go (closed-loop velocity
@@ -1490,10 +1743,19 @@ class StairPolicyRouter:
             use_athletic = self.rifle_slung and (self.athletic_policy is not None) and (not offhand_ik_active)
             if (self._sim_time - self._last_infer_time) >= self.control_dt - 1e-6:
                 self._last_infer_time = self._sim_time
+                palm = use_athletic and self.palm_push_active
+                if palm != self._palm_active_prev and self._offhand is not None:
+                    for side in ("left", "right"):
+                        self._offhand._set_hand_open(side, palm)  # open palms on the crate, grip hands otherwise
+                self._palm_active_prev = palm
                 if use_athletic:
                     assert self.athletic_policy is not None
                     obs_a = self._build_athletic_observation(mj_data)
-                    act_29 = np.clip(self.athletic_policy.infer(obs_a), -100.0, 100.0)[:29]
+                    if palm:
+                        obs_p = np.concatenate([obs_a, self._crate_observation(mj_data)])
+                        act_29 = np.clip(self.palm_push_policy.infer(obs_p), -100.0, 100.0)[:29]
+                    else:
+                        act_29 = np.clip(self.athletic_policy.infer(obs_a), -100.0, 100.0)[:29]
                     self._athletic_last_action = act_29
                     def_29 = self._athletic_default_29 if self._athletic_default_29 is not None else self.default_29
                     self._target_29 = def_29 + act_29 * self._athletic_scale_29

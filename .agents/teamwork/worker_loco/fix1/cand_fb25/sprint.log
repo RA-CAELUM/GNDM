@@ -1,0 +1,163 @@
+[StairRouter] Loaded onnxruntime policy: r12_22299/policy.onnx (obs_dim=292, act_dim=12)
+[StairRouter] Loaded 29-DOF General/Athletic policy: gndm_athletic/policy.onnx (obs_dim=286, act_dim=29)
+[StairRouter] Loaded 29-DOF General Soldier KICK skill: gndm_soldier_kick/policy.onnx (obs_dim=104, act_dim=29)
+[sprint] trial 0 yaw0=+1.80 stop        fell=False  mean=3.82 peak1s=3.85 m/s t=17.5s
+[StairRouter] Loaded onnxruntime policy: r12_22299/policy.onnx (obs_dim=292, act_dim=12)
+[StairRouter] Loaded 29-DOF General/Athletic policy: gndm_athletic/policy.onnx (obs_dim=286, act_dim=29)
+[StairRouter] Loaded 29-DOF General Soldier KICK skill: gndm_soldier_kick/policy.onnx (obs_dim=104, act_dim=29)
+[sprint] trial 1 yaw0=-0.51 turn90      fell=False  mean=3.59 peak1s=3.74 m/s t=17.5s
+[StairRouter] Loaded onnxruntime policy: r12_22299/policy.onnx (obs_dim=292, act_dim=12)
+[StairRouter] Loaded 29-DOF General/Athletic policy: gndm_athletic/policy.onnx (obs_dim=286, act_dim=29)
+[StairRouter] Loaded 29-DOF General Soldier KICK skill: gndm_soldier_kick/policy.onnx (obs_dim=104, act_dim=29)
+[sprint] trial 2 yaw0=+2.64 crouch      fell=False  mean=3.66 peak1s=3.83 m/s t=17.5s
+[StairRouter] Loaded onnxruntime policy: r12_22299/policy.onnx (obs_dim=292, act_dim=12)
+[StairRouter] Loaded 29-DOF General/Athletic policy: gndm_athletic/policy.onnx (obs_dim=286, act_dim=29)
+[StairRouter] Loaded 29-DOF General Soldier KICK skill: gndm_soldier_kick/policy.onnx (obs_dim=104, act_dim=29)
+[sprint] trial 3 yaw0=+1.49 decel_walk  fell=False  mean=3.78 peak1s=3.82 m/s t=17.5s
+[StairRouter] Loaded onnxruntime policy: r12_22299/policy.onnx (obs_dim=292, act_dim=12)
+[StairRouter] Loaded 29-DOF General/Athletic policy: gndm_athletic/policy.onnx (obs_dim=286, act_dim=29)
+[StairRouter] Loaded 29-DOF General Soldier KICK skill: gndm_soldier_kick/policy.onnx (obs_dim=104, act_dim=29)
+[sprint] trial 4 yaw0=-0.41 turn90_left fell=False  mean=3.71 peak1s=3.79 m/s t=17.5s
+[StairRouter] Loaded onnxruntime policy: r12_22299/policy.onnx (obs_dim=292, act_dim=12)
+[StairRouter] Loaded 29-DOF General/Athletic policy: gndm_athletic/policy.onnx (obs_dim=286, act_dim=29)
+[StairRouter] Loaded 29-DOF General Soldier KICK skill: gndm_soldier_kick/policy.onnx (obs_dim=104, act_dim=29)
+[sprint] trial 5 yaw0=+3.13 stop        fell=False  mean=3.75 peak1s=3.79 m/s t=17.5s
+[StairRouter] Loaded onnxruntime policy: r12_22299/policy.onnx (obs_dim=292, act_dim=12)
+[StairRouter] Loaded 29-DOF General/Athletic policy: gndm_athletic/policy.onnx (obs_dim=286, act_dim=29)
+[StairRouter] Loaded 29-DOF General Soldier KICK skill: gndm_soldier_kick/policy.onnx (obs_dim=104, act_dim=29)
+[sprint] trial 6 yaw0=-1.15 turn90      fell=False  mean=3.87 peak1s=3.90 m/s t=17.5s
+[StairRouter] Loaded onnxruntime policy: r12_22299/policy.onnx (obs_dim=292, act_dim=12)
+[StairRouter] Loaded 29-DOF General/Athletic policy: gndm_athletic/policy.onnx (obs_dim=286, act_dim=29)
+[StairRouter] Loaded 29-DOF General Soldier KICK skill: gndm_soldier_kick/policy.onnx (obs_dim=104, act_dim=29)
+[sprint] trial 7 yaw0=+1.46 crouch      fell=False  mean=3.67 peak1s=3.77 m/s t=17.5s
+[StairRouter] Loaded onnxruntime policy: r12_22299/policy.onnx (obs_dim=292, act_dim=12)
+[StairRouter] Loaded 29-DOF General/Athletic policy: gndm_athletic/policy.onnx (obs_dim=286, act_dim=29)
+[StairRouter] Loaded 29-DOF General Soldier KICK skill: gndm_soldier_kick/policy.onnx (obs_dim=104, act_dim=29)
+[sprint] trial 8 yaw0=-2.86 decel_walk  fell=False  mean=3.81 peak1s=3.85 m/s t=17.5s
+[StairRouter] Loaded onnxruntime policy: r12_22299/policy.onnx (obs_dim=292, act_dim=12)
+[StairRouter] Loaded 29-DOF General/Athletic policy: gndm_athletic/policy.onnx (obs_dim=286, act_dim=29)
+[StairRouter] Loaded 29-DOF General Soldier KICK skill: gndm_soldier_kick/policy.onnx (obs_dim=104, act_dim=29)
+[sprint] trial 9 yaw0=+0.73 turn90_left fell=False  mean=3.84 peak1s=3.87 m/s t=17.5s
+{
+  "config": ".agents/teamwork/worker_loco/fix1/r12_22299/config_fb25.yaml",
+  "backend": "mujoco",
+  "sprint": {
+    "suite": "sprint",
+    "trials": [
+      {
+        "trial": 0,
+        "start_yaw": 1.797,
+        "transition": "stop",
+        "fell": false,
+        "reason": "",
+        "sprint_mean_mps": 3.815,
+        "sprint_peak_1s_mps": 3.85,
+        "duration_s": 17.5,
+        "turn_err_deg": 0.0
+      },
+      {
+        "trial": 1,
+        "start_yaw": -0.51,
+        "transition": "turn90",
+        "fell": false,
+        "reason": "",
+        "sprint_mean_mps": 3.587,
+        "sprint_peak_1s_mps": 3.739,
+        "duration_s": 17.5,
+        "turn_err_deg": 16.5
+      },
+      {
+        "trial": 2,
+        "start_yaw": 2.636,
+        "transition": "crouch",
+        "fell": false,
+        "reason": "",
+        "sprint_mean_mps": 3.659,
+        "sprint_peak_1s_mps": 3.831,
+        "duration_s": 17.5,
+        "turn_err_deg": 0.0
+      },
+      {
+        "trial": 3,
+        "start_yaw": 1.486,
+        "transition": "decel_walk",
+        "fell": false,
+        "reason": "",
+        "sprint_mean_mps": 3.777,
+        "sprint_peak_1s_mps": 3.825,
+        "duration_s": 17.5,
+        "turn_err_deg": 0.0
+      },
+      {
+        "trial": 4,
+        "start_yaw": -0.414,
+        "transition": "turn90_left",
+        "fell": false,
+        "reason": "",
+        "sprint_mean_mps": 3.711,
+        "sprint_peak_1s_mps": 3.791,
+        "duration_s": 17.5,
+        "turn_err_deg": 22.1
+      },
+      {
+        "trial": 5,
+        "start_yaw": 3.127,
+        "transition": "stop",
+        "fell": false,
+        "reason": "",
+        "sprint_mean_mps": 3.752,
+        "sprint_peak_1s_mps": 3.789,
+        "duration_s": 17.5,
+        "turn_err_deg": 0.0
+      },
+      {
+        "trial": 6,
+        "start_yaw": -1.154,
+        "transition": "turn90",
+        "fell": false,
+        "reason": "",
+        "sprint_mean_mps": 3.872,
+        "sprint_peak_1s_mps": 3.895,
+        "duration_s": 17.5,
+        "turn_err_deg": 16.7
+      },
+      {
+        "trial": 7,
+        "start_yaw": 1.458,
+        "transition": "crouch",
+        "fell": false,
+        "reason": "",
+        "sprint_mean_mps": 3.675,
+        "sprint_peak_1s_mps": 3.767,
+        "duration_s": 17.5,
+        "turn_err_deg": 0.0
+      },
+      {
+        "trial": 8,
+        "start_yaw": -2.863,
+        "transition": "decel_walk",
+        "fell": false,
+        "reason": "",
+        "sprint_mean_mps": 3.814,
+        "sprint_peak_1s_mps": 3.847,
+        "duration_s": 17.5,
+        "turn_err_deg": 0.0
+      },
+      {
+        "trial": 9,
+        "start_yaw": 0.725,
+        "transition": "turn90_left",
+        "fell": false,
+        "reason": "",
+        "sprint_mean_mps": 3.837,
+        "sprint_peak_1s_mps": 3.87,
+        "duration_s": 17.5,
+        "turn_err_deg": 20.0
+      }
+    ],
+    "falls": 0,
+    "sprint_mean_mps": 3.75,
+    "sprint_peak_mps": 3.895
+  },
+  "wall_s": 43.7
+}

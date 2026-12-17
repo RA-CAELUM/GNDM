@@ -22,6 +22,7 @@ __pycache__/
 # Downloaded model weights & datasets
 models/
 data/
+datasets/**/*.csv
 # Small hand-curated data that must stay tracked (README media + map research)
 !docs/assets/gifs/data/
 !sim/mjcf/data/
@@ -41,3 +42,10 @@ policies/checkpoints/gndm_unified/
 *.swp
 *.swo
 *~
+
+# Per-checkout machine profile selection (configs/machines/)
+.gndm_machine
+
+# training stdout logs (GitHub limit is 100 MB)
+.agents/teamwork/worker_loco/*.log
+.agents/teamwork/worker_loco/discarded/

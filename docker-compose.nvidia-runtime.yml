@@ -1,0 +1,9 @@
+# Override for hosts WITHOUT NVIDIA CDI specs (typical Ubuntu / Arch / Windows-WSL with nvidia-container-toolkit):
+# replaces the NixOS CDI device reservation with the classic `gpus: all` runtime request.
+#   export COMPOSE_FILE=docker-compose.yml:docker-compose.nvidia-runtime.yml   # (or put it in .env)
+#   ./scripts/dev.sh build && ./scripts/dev.sh up
+# Needs Docker Compose >= 2.24 (for !reset).
+services:
+  dev:
+    deploy: !reset {}
+    gpus: all
