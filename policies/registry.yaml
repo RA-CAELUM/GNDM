@@ -62,6 +62,16 @@ policies:
     host: ''
     registered: '2026-12-17'
     notes: candidate; heading/stair-flight drift fix; untested on course
+  gndm_athletic_v9:
+    path: policies/checkpoints/gndm_athletic_v9/policy.onnx
+    sha256: 6b38bbe472ff04c63432a298cd40f412426ae5a146fdccd6c813322359892dab
+    role: general
+    obs_dim: 286
+    act_dim: 29
+    source_run: training/logs/rsl_rl/gndm_g1_athletic_stairs/2026-12-20_02-45-27_athletic_rails_v9-rtx5070_laptop/model_23490.pt
+    host: ''
+    registered: '2026-12-20'
+    notes: 'candidate; S1 railed flight 4/5 (flight_vy_gain 1.0: 0 falls); fwd gate +2.78 m'
 stacks:
   soldier-2026-12-17:
     config: sim/configs/stacks/soldier_2026-12-17.yaml
@@ -74,3 +84,14 @@ stacks:
     published: '2026-12-17'
     host: rtx5070_laptop
     notes: 'full course v15: 50 % route, crate 0.29 m, kick first try'
+  soldier-2026-12-20:
+    config: sim/configs/stacks/soldier_2026-12-20.yaml
+    config_sha256: 28121165f95f0e9d5e14e73142c718adcde218d11d5ad310f83ab34585a26c7d
+    policies:
+      combat: gndm_unified_v4
+      general: gndm_athletic_v9
+      kick: gndm_soldier_kick
+      getup: gndm_getup
+    published: '2026-12-20'
+    host: ''
+    notes: 'v21: first complete course run (100 %, score 61.57, 0 falls)'

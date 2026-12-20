@@ -285,6 +285,23 @@ def gndm_paintball_v7_strafe_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg
   return cfg
 
 
+def gndm_paintball_v7b_strafe_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
+  """v7's strafe / tracking changes WITHOUT the AMP style prior, on v6a (resume from v4). Course v18: COMBAT v7 (v6c
+  lineage, AMP legs) strafed 3-5x more than v4 but lost v4's sprint (22.8 s vs 11.1 s / 30 m) and stalled at the beam
+  platform; its right strafe stayed weak (.2-.5 m vs 1.5-1.8 m left for a 2 m command) -> 65 % of strafes go right."""
+  from gndm_train.mdp import tactical_rewards as tr
+
+  cfg = gndm_paintball_v6a_terrain_env_cfg(play=play)
+  _turn_in_place(cfg, pivot=0.04, creep=0.04, slow=0.08)
+  tw = cfg.commands["twist"]
+  tw.slow_wz = 0.5
+  tw.rel_strafe_envs = 0.18
+  tw.strafe_right_frac = 0.65
+  cfg.rewards["track_linear_velocity"].params.update({"std": 0.20, "std_per_mps": 0.15})
+  cfg.rewards["track_lateral_velocity"] = RewardTermCfg(func=tr.track_lin_vel_y, weight=2.5, params={"std": 0.15})
+  return cfg
+
+
 # ----------------------------------------------------------------------------------------------------------------------
 # GENERAL lineage
 # ----------------------------------------------------------------------------------------------------------------------
@@ -368,6 +385,26 @@ def gndm_athletic_v8_heading_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg
   tw = cfg.commands["twist"]
   tw.rel_heading_envs = 0.6
   tw.heading_control_stiffness = 0.8
+  cfg.rewards["track_angular_velocity"].weight *= 1.4
+  return cfg
+
+
+def gndm_athletic_v9_rails_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
+  """v6 turn (NO AMP style: athletic_style_v7 lost forward tracking over training -- model_21600 +1.1 m, 22400 +.35,
+  22990 -1.9 m in 8 s under vx .65 on the course's flat approach -- and v8 inherited it) + the course S1 flight:
+  20 x 0.15 m with handrails 1.6 m apart (GENERAL swung right against a saturated left yaw command, ground along the
+  right handrail and fell / stuck at the top post) + "line" commands that hold a world heading up the flight."""
+  from gndm_train.terrains.training_complex_terrains import TcStraightStairsTerrainCfg
+
+  cfg = gndm_athletic_v6_turn_env_cfg(play=play)
+  _set_terrains(cfg, {"tc_stairs_up": 0.08, "tc_stairs_railed": 0.18, "tc_stairs_railed_down": 0.06},
+                extra={"tc_stairs_railed": TcStraightStairsTerrainCfg(proportion=0.18, num_steps=20, rail_width=1.6),
+                       "tc_stairs_railed_down": TcStraightStairsTerrainCfg(proportion=0.06, num_steps=10, descend=True,
+                                                                           rail_width=1.6)})
+  tw = cfg.commands["twist"]
+  tw.rel_heading_envs = 0.5
+  tw.heading_control_stiffness = 0.8
+  tw.rel_line_envs = 0.30
   cfg.rewards["track_angular_velocity"].weight *= 1.4
   return cfg
 
@@ -574,10 +611,12 @@ def register_robust_tasks(register, runner_cfg, runner_cls) -> None:
     ("GNDM-Paintball-Decoupled-G1-v6b", gndm_paintball_v6b_slow_env_cfg, "gndm_g1_paintball_decoupled_v3", 1500, {"ent": 0.004}),
     ("GNDM-Paintball-Decoupled-G1-v6c", gndm_paintball_v6c_style_env_cfg, "gndm_g1_paintball_decoupled_v3", 1500, {"ent": 0.004}),
     ("GNDM-Paintball-Decoupled-G1-v7", gndm_paintball_v7_strafe_env_cfg, "gndm_g1_paintball_decoupled_v3", 2000, {"ent": 0.004}),
+    ("GNDM-Paintball-Decoupled-G1-v7b", gndm_paintball_v7b_strafe_env_cfg, "gndm_g1_paintball_decoupled_v3", 2000, {"ent": 0.004}),
     ("GNDM-Athletic-Robust-G1-v5", gndm_athletic_v5_robust_env_cfg, "gndm_g1_athletic_stairs", 2000, {}),
     ("GNDM-Athletic-Turn-G1-v6", gndm_athletic_v6_turn_env_cfg, "gndm_g1_athletic_stairs", 1500, {}),
     ("GNDM-Athletic-Style-G1-v7", gndm_athletic_v7_style_env_cfg, "gndm_g1_athletic_stairs", 1500, {}),
     ("GNDM-Athletic-Heading-G1-v8", gndm_athletic_v8_heading_env_cfg, "gndm_g1_athletic_stairs", 1500, {}),
+    ("GNDM-Athletic-Rails-G1-v9", gndm_athletic_v9_rails_env_cfg, "gndm_g1_athletic_stairs", 2000, {}),
     ("GNDM-GetUp-Terrain-G1-v1", gndm_getup_terrain_env_cfg, "gndm_g1_getup", 2500, {"ent": 0.004}),
     ("GNDM-PalmPush-G1-v0", gndm_palm_push_env_cfg, "gndm_g1_palm_push", 3000, {"ent": 0.004}),
     ("GNDM-PalmPush-G1-v1", gndm_palm_push_v1_env_cfg, "gndm_g1_palm_push", 1500, {"ent": 0.004}),

@@ -98,6 +98,9 @@ class RouteSoldierConfig:
     max_heading_corr: float = 0.45
     flight_lat_bias: dict = field(default_factory=lambda: {"s2a_step": 0.3})  # +n = left of travel (S2A: south, rail side)
     flight_handover_back_m: float = 0.25  # switchback: hand GENERAL->COMBAT this far before the via point
+    stairs_recover_mx: float = -0.35     # stall recovery forward cmd on stair flights (backing off the top step fell)
+    flight_general_align: bool = False  # after slinging, GENERAL (athletic v6+ pivots in place) squares up to the
+                                         # flight heading: the COMBAT face-flight pivot can time out 0.3-0.6 rad off
     sling_twist_comp_rad: float = 0.3     # the sling animation yaws the robot ~0.3 rad right: pre-turn left
     stair_runup_m: dict = field(default_factory=lambda: {"s1_step": 0.9})  # straight run-up before a flight
     strafe_seg_types: tuple = ()       # COMBAT legs driven by strafing (hold the heading at segment-group entry and
@@ -106,6 +109,8 @@ class RouteSoldierConfig:
     flight_vy_gain: float = 0.0        # GENERAL on stair flights: strafe back to the line (vy = -gain * lat), since the
     flight_vy_max: float = 0.25        # athletic policy barely yaws on stairs and drifts into the handrail posts
     stairs_general: bool = True        # climb / descend stair flights in GENERAL (rifle slung, athletic policy)
+    stairs_down_general: bool = True   # False: descend in COMBAT (athletic v7 / v9 freeze at the top of course S3;
+                                       # COMBAT v4 walks it) while still climbing in GENERAL
     turn_gain: float = 1.6
     min_turn: float = 0.45             # normalised; RL legs have a yaw-rate deadband
     turn_in_place_rad: float = 0.70    # COMBAT stops translating above this heading error
@@ -371,7 +376,7 @@ class RouteSoldierPolicy:
             nb = wps[i + 2] if i + 2 < len(wps) else None
             if nb is not None and self._seg_type(b, nb) in ("stairs_up", "stairs_down", "beam", "stones"):
                 stop = True
-            if seg in ("stairs_up", "stairs_down") and self.cfg.stairs_general:
+            if self.cfg.stairs_general and (seg == "stairs_up" or (seg == "stairs_down" and self.cfg.stairs_down_general)):
                 # long flights: the COMBAT legs drift left and slide back when they pause on a flight; the GENERAL
                 # athletic policy (trained on stairs) climbs with the rifle slung, then the rifle is drawn again
                 pts_ = self._leg_points(a, b, seg)
@@ -389,6 +394,8 @@ class RouteSoldierPolicy:
                 yaw_in = math.atan2(pts_[1][1] - pts_[0][1], pts_[1][0] - pts_[0][0])
                 T.append(Task("align", {"yaw": yaw_in + self.cfg.sling_twist_comp_rad}, f"face flight {a}->{b}", "COMBAT"))
                 T.append(Task("mode", {"want": "GENERAL"}, "sling (stairs)", "GENERAL"))
+                if self.cfg.flight_general_align:
+                    T.append(Task("align", {"yaw": yaw_in}, f"square up {a}->{b}", "GENERAL"))
                 if switchback:
                     # switchback: climb the flight slung, draw at its top, then make the landing turn in COMBAT
                     # (the athletic policy can only arc and cannot hold a hairpin on a small landing)
@@ -734,7 +741,8 @@ class RouteSoldierPolicy:
         if side < 0 and not right_ok and left_ok:
             side = 1.0
         sv["rec_my"] = 0.6 * side
-        sv["rec_mx"] = -0.35
+        on_flight = task.args.get("seg") in ("stairs_up", "stairs_down")
+        sv["rec_mx"] = self.cfg.stairs_recover_mx if on_flight else -0.35
         sv["recover_until"] = self.t + 1.6
         self._progress_ref = (self.t + 1.6, None)
         self.recoveries.append({"t": round(self.t, 2), "task": task.label, "pos": [round(float(v), 2) for v in p],

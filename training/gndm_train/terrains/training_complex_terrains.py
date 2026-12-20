@@ -75,6 +75,12 @@ class TcStraightStairsTerrainCfg(SubTerrainCfg):
   riser_jitter: float = 0.01        # per-step +- jitter at difficulty 1 (real stairs are never perfect)
   pad_length: float = 1.6
   descend: bool = False
+  # Course S1 handrails: rail_width > 0 puts guardrails (posts + top / mid bars, stepped per tread so the descend mirror
+  # needs no rotated geoms) just outside a corridor of that width centred on the spawn line, from 1 m onto the bottom
+  # pad to 1 m onto the top platform. The flight itself stays full width.
+  rail_width: float = 0.0
+  rail_height: float = 0.95
+  rail_post_every: int = 6
 
   def function(self, difficulty: float, spec: mujoco.MjSpec, rng: np.random.Generator) -> TerrainOutput:
     body = spec.body("terrain")
@@ -99,6 +105,8 @@ class TcStraightStairsTerrainCfg(SubTerrainCfg):
     h = z_max + _BASE_T
     _box(body, geoms, (0.5 * top_len, 0.5 * sy, 0.5 * h), (x_top0 + 0.5 * top_len, 0.5 * sy, z_max - 0.5 * h),
          (0.45, 0.55, 0.65, 1.0))
+    if self.rail_width > 0.0:
+      self._rails(body, geoms, n, tops, x_top0, z_max, sy)
     if self.descend:
       # mirror in X: flip every geom so the top platform is at the low-X end (robot walks +X downhill)
       for tg in geoms:
@@ -109,6 +117,24 @@ class TcStraightStairsTerrainCfg(SubTerrainCfg):
     else:
       origin = np.array([0.5 * self.pad_length, 0.5 * sy, 0.0])
     return TerrainOutput(origin=origin, geometries=geoms)
+
+  def _rails(self, body, geoms, n: int, tops, x_top0: float, z_max: float, sy: float) -> None:
+    rail_c = (0.80, 0.72, 0.20, 1.0)
+    hb = 0.02  # bar / post half thickness
+    rh = self.rail_height
+    # (x0, x1, z) runs: bottom pad tail, one per tread, top platform head
+    runs = [(self.pad_length - 1.0, self.pad_length, 0.0)]
+    runs += [(self.pad_length + k * self.tread, self.pad_length + (k + 1) * self.tread, float(tops[k])) for k in range(n)]
+    runs.append((x_top0, x_top0 + 1.0, z_max))
+    for side in (-1.0, 1.0):
+      y = 0.5 * sy + side * (0.5 * self.rail_width + hb)
+      for i, (x0, x1, z) in enumerate(runs):
+        xc, hx = 0.5 * (x0 + x1), 0.5 * (x1 - x0)
+        _box(body, geoms, (hx, hb, hb), (xc, y, z + rh), rail_c)
+        _box(body, geoms, (hx, hb, hb), (xc, y, z + 0.5 * rh), rail_c)
+        if i == 0 or i == len(runs) - 1 or i % self.rail_post_every == 0:
+          px = x0 if i < len(runs) - 1 else x1
+          _box(body, geoms, (hb, hb, 0.5 * rh), (px, y, z + 0.5 * rh), rail_c)
 
 
 @dataclass(kw_only=True)

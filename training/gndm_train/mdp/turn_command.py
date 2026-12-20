@@ -39,7 +39,10 @@ class TurnInPlaceVelocityCommand(UniformVelocityCommand):
         slow = (u >= lo) & (u < lo + c.rel_slow_envs)
         lo2 = lo + c.rel_slow_envs
         strafe = (u >= lo2) & (u < lo2 + c.rel_strafe_envs)
+        lo3 = lo2 + c.rel_strafe_envs
+        line = (u >= lo3) & (u < lo3 + c.rel_line_envs)
         self._apply_strafe(env_ids[strafe])
+        self._apply_line(env_ids[line])
         sel = pivot | creep | slow
         ids = env_ids[sel]
         if len(ids) == 0:
@@ -74,7 +77,8 @@ class TurnInPlaceVelocityCommand(UniformVelocityCommand):
             return
         c = self.cfg
         vy = torch.empty(m, device=self.device).uniform_(*c.strafe_vy)
-        vy = vy * torch.where(torch.rand(m, device=self.device) < 0.5, -1.0, 1.0)
+        # body +y is left: strafe_right_frac of the strafe envs go right (vy < 0)
+        vy = vy * torch.where(torch.rand(m, device=self.device) < c.strafe_right_frac, -1.0, 1.0)
         self.vel_command_b[ids, 0] = torch.empty(m, device=self.device).uniform_(*c.strafe_vx)
         self.vel_command_b[ids, 1] = vy
         self.vel_command_b[ids, 2] = 0.0
@@ -84,6 +88,27 @@ class TurnInPlaceVelocityCommand(UniformVelocityCommand):
         if self.cfg.heading_command:
             self.is_heading_env[ids] = True
             self.heading_target[ids] = self.robot.data.heading_w[ids]
+        self.vel_command_w[ids] = self.vel_command_b[ids]
+
+
+    def _apply_line(self, ids: torch.Tensor) -> None:
+        """Line envs: walk forward while holding a fixed WORLD heading (line_heading + jitter) through the heading
+        controller. The straight training flights run along world +X, so on stairs this is "climb straight up the
+        flight": in the course the GENERAL policy swung right on S1 against a saturated left yaw command and ground
+        along the handrail. Robots spawned with another yaw first have to turn onto the line (on the stairs too)."""
+        m = len(ids)
+        if m == 0 or not self.cfg.heading_command:
+            return
+        c = self.cfg
+        self.vel_command_b[ids, 0] = torch.empty(m, device=self.device).uniform_(*c.line_vx)
+        self.vel_command_b[ids, 1] = torch.empty(m, device=self.device).uniform_(-c.line_vy, c.line_vy)
+        self.vel_command_b[ids, 2] = 0.0
+        self.is_standing_env[ids] = False
+        self.is_world_env[ids] = False
+        self.is_forward_env[ids] = False
+        self.is_heading_env[ids] = True
+        jit = torch.empty(m, device=self.device).uniform_(-c.line_heading_jitter, c.line_heading_jitter)
+        self.heading_target[ids] = c.line_heading + jit
         self.vel_command_w[ids] = self.vel_command_b[ids]
 
 
@@ -100,6 +125,12 @@ class TurnInPlaceVelocityCommandCfg(UniformVelocityCommandCfg):
     rel_strafe_envs: float = 0.0
     strafe_vy: tuple[float, float] = (0.25, 0.60)
     strafe_vx: tuple[float, float] = (-0.30, 0.30)
+    strafe_right_frac: float = 0.5
+    rel_line_envs: float = 0.0
+    line_heading: float = 0.0          # world yaw (rad); the straight training flights run along +X
+    line_heading_jitter: float = 0.15
+    line_vx: tuple[float, float] = (0.30, 0.90)
+    line_vy: float = 0.10
 
     def build(self, env: "ManagerBasedRlEnv") -> TurnInPlaceVelocityCommand:
         return TurnInPlaceVelocityCommand(self, env)
