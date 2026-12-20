@@ -81,6 +81,10 @@ class TcStraightStairsTerrainCfg(SubTerrainCfg):
   rail_width: float = 0.0
   rail_height: float = 0.95
   rail_post_every: int = 6
+  # Course S1 / S3 are 1.6 m wide flights with open drops beside them (deck edges railed except at the opening):
+  # flight_width > 0 narrows the risers to that width (the strip beside the flight stays at pad level) and rails the
+  # top platform edge on both sides of the opening.
+  flight_width: float = 0.0
 
   def function(self, difficulty: float, spec: mujoco.MjSpec, rng: np.random.Generator) -> TerrainOutput:
     body = spec.body("terrain")
@@ -96,10 +100,15 @@ class TcStraightStairsTerrainCfg(SubTerrainCfg):
     # bottom pad
     _box(body, geoms, (0.5 * self.pad_length, 0.5 * sy, 0.5 * _BASE_T), (0.5 * self.pad_length, 0.5 * sy, -0.5 * _BASE_T),
          (0.35, 0.42, 0.50, 1.0))
+    fw = self.flight_width if self.flight_width > 0.0 else sy
+    if fw < sy:  # ground strip beside the narrow flight, at pad level
+      run_len = n * self.tread
+      _box(body, geoms, (0.5 * run_len, 0.5 * sy, 0.5 * _BASE_T),
+           (self.pad_length + 0.5 * run_len, 0.5 * sy, -0.5 * _BASE_T), (0.30, 0.34, 0.38, 1.0))
     for k in range(n):
       x_c = self.pad_length + (k + 0.5) * self.tread
       h = tops[k] + _BASE_T
-      _box(body, geoms, (0.5 * self.tread, 0.5 * sy, 0.5 * h), (x_c, 0.5 * sy, tops[k] - 0.5 * h), _shade(tops[k], z_max))
+      _box(body, geoms, (0.5 * self.tread, 0.5 * fw, 0.5 * h), (x_c, 0.5 * sy, tops[k] - 0.5 * h), _shade(tops[k], z_max))
     x_top0 = self.pad_length + n * self.tread
     top_len = sx - x_top0
     h = z_max + _BASE_T
@@ -107,6 +116,8 @@ class TcStraightStairsTerrainCfg(SubTerrainCfg):
          (0.45, 0.55, 0.65, 1.0))
     if self.rail_width > 0.0:
       self._rails(body, geoms, n, tops, x_top0, z_max, sy)
+    if fw < sy:
+      self._edge_rails(body, geoms, x_top0, z_max, sy, fw)
     if self.descend:
       # mirror in X: flip every geom so the top platform is at the low-X end (robot walks +X downhill)
       for tg in geoms:
@@ -117,6 +128,17 @@ class TcStraightStairsTerrainCfg(SubTerrainCfg):
     else:
       origin = np.array([0.5 * self.pad_length, 0.5 * sy, 0.0])
     return TerrainOutput(origin=origin, geometries=geoms)
+
+  def _edge_rails(self, body, geoms, x_top0: float, z_max: float, sy: float, fw: float) -> None:
+    rail_c = (0.80, 0.72, 0.20, 1.0)
+    hb, rh = 0.02, self.rail_height
+    x = x_top0 + hb
+    for y0, y1 in ((0.0, 0.5 * sy - 0.5 * fw - 0.05), (0.5 * sy + 0.5 * fw + 0.05, sy)):
+      yc, hy = 0.5 * (y0 + y1), 0.5 * (y1 - y0)
+      _box(body, geoms, (hb, hy, hb), (x, yc, z_max + rh), rail_c)
+      _box(body, geoms, (hb, hy, hb), (x, yc, z_max + 0.5 * rh), rail_c)
+      for py in (y0, y1):
+        _box(body, geoms, (hb, hb, 0.5 * rh), (x, py, z_max + 0.5 * rh), rail_c)
 
   def _rails(self, body, geoms, n: int, tops, x_top0: float, z_max: float, sy: float) -> None:
     rail_c = (0.80, 0.72, 0.20, 1.0)
@@ -312,6 +334,41 @@ class TcNarrowBeamTerrainCfg(SubTerrainCfg):
     _box(body, geoms, (0.5 * (xm - x0), 0.5 * w1, 0.5 * h), (0.5 * (x0 + xm), yc, 0.5 * h), (0.15, 0.55, 0.75, 1.0))
     _box(body, geoms, (0.5 * (x1 - xm), 0.5 * w2, 0.5 * h), (0.5 * (xm + x1), yc + dy, 0.5 * h), (0.15, 0.55, 0.75, 1.0))
     origin = np.array([0.5 * self.pad_length + 0.2, yc, h])
+    return TerrainOutput(origin=origin, geometries=geoms)
+
+
+@dataclass(kw_only=True)
+class TcDoorBayTerrainCfg(SubTerrainCfg):
+  """Kick-door bay: flat floor with a wall ahead (+X, a door-sized panel with a kick plate) and side walls, open
+  behind (-X). Course kick doors: after a missed kick GENERAL (athletic v9/v10) stood 0.5-0.7 m from the door and
+  could not back away under a -0.34 m/s command, then turned in place and pushed the door open with its arms.
+  The wall comes closer with difficulty; with mjlab's +-0.5 m spawn jitter and random yaw the robot starts anywhere
+  from ~0.5 m to ~1.8 m from it, facing any way."""
+
+  front_dist: tuple[float, float] = (1.40, 1.00)   # origin -> front wall face, difficulty 0 -> 1
+  side_dist: tuple[float, float] = (1.60, 1.10)    # origin -> each side wall face
+  wall_height: float = 2.1
+  wall_thickness: float = 0.12
+
+  def function(self, difficulty: float, spec: mujoco.MjSpec, rng: np.random.Generator) -> TerrainOutput:
+    body = spec.body("terrain")
+    sx, sy = float(self.size[0]), float(self.size[1])
+    geoms: list[TerrainGeometry] = []
+    _box(body, geoms, (0.5 * sx, 0.5 * sy, 0.5 * _BASE_T), (0.5 * sx, 0.5 * sy, -0.5 * _BASE_T), (0.40, 0.42, 0.40, 1.0))
+    xo, yo = 0.5 * sx, 0.5 * sy
+    jit = rng.uniform(-0.1, 0.1)
+    df = self.front_dist[0] + difficulty * (self.front_dist[1] - self.front_dist[0]) + jit
+    ds = self.side_dist[0] + difficulty * (self.side_dist[1] - self.side_dist[0]) + rng.uniform(-0.1, 0.1)
+    t, h = self.wall_thickness, self.wall_height
+    wall = (0.62, 0.60, 0.56, 1.0)
+    door = (0.45, 0.30, 0.18, 1.0)
+    depth = ds + 0.8  # side walls run from the front wall back past the spawn
+    _box(body, geoms, (0.5 * t, ds + t, 0.5 * h), (xo + df + 0.5 * t, yo, 0.5 * h), wall)
+    # door-sized panel + kick plate on the front wall (visual + a slightly proud plate like the course doors)
+    _box(body, geoms, (0.02, 0.45, 1.0), (xo + df - 0.02, yo + rng.uniform(-0.3, 0.3), 1.0), door)
+    for sgn in (-1.0, 1.0):
+      _box(body, geoms, (0.5 * depth, 0.5 * t, 0.5 * h), (xo + df - 0.5 * depth, yo + sgn * (ds + 0.5 * t), 0.5 * h), wall)
+    origin = np.array([xo, yo, 0.0])
     return TerrainOutput(origin=origin, geometries=geoms)
 
 

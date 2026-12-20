@@ -1,0 +1,36 @@
+[run_training_complex] spawn jitter dx=+0.014 dy=-0.023 dyaw=-0.046 (seed 0)
+1797748156.959583 [0]     python: selected interface "lo" is not multicast-capable: disabling multicast
+[ChannelFactory] create domain error. msg: Occurred upon initialisation of a cyclonedds.domain.Domain
+Note: Channel factory initialization attempt: channel factory init error.
+[StairRouter] Loaded onnxruntime policy: gndm_unified_v4/policy.onnx (obs_dim=297, act_dim=12)
+[StairRouter] Loaded 29-DOF General/Athletic policy: gndm_athletic_v10/policy.onnx (obs_dim=286, act_dim=29)
+[StairRouter] Loaded 29-DOF General Soldier KICK skill: gndm_soldier_kick/policy.onnx (obs_dim=104, act_dim=29)
+[StairRouter] Loaded 29-DOF GET-UP skill: gndm_getup/policy.onnx
+[RouteSoldier t=   0.00s] -> [00] settle (settle, COMBAT)
+[run_training_complex] dt=0.005 config=cfg_v4_athv10_gdesc.yaml kick=True athletic=True sprint_vx=3.5 tasks=8
+[RouteSoldier t=   1.22s] -> [01] sling (segment start) (mode, GENERAL)
+[StairRouter] Switching mode -> GENERAL (Rifle Slung -> 29-DOF Parkour & 2-Handed)
+  [dbg t=   2.00] sling (segment start)        pel=(14.22,22.99,3.72) yaw=-0.32 up=1.00 cmd=(+0.00,+0.00,+0.00) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.18
+[RouteSoldier t=   2.04s] -> [02] wp_40->wp_41 (leg, GENERAL)
+  [dbg t=   4.00] wp_40->wp_41                 pel=(14.70,23.04,3.70) yaw=-0.01 up=1.00 cmd=(+0.65,-0.04,+0.03) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.10
+  [dbg t=   6.00] wp_40->wp_41                 pel=(15.10,23.00,3.71) yaw=+0.11 up=1.00 cmd=(+0.64,+0.00,-0.16) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.09
+  [dbg t=   8.00] wp_40->wp_41                 pel=(15.08,23.01,3.71) yaw=+0.00 up=1.00 cmd=(+0.65,-0.01,-0.20) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.08
+  [dbg t=  10.00] wp_40->wp_41                 pel=(15.07,23.01,3.71) yaw=-0.09 up=1.00 cmd=(+0.64,-0.01,-0.01) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.08
+  [dbg t=  12.00] wp_40->wp_41                 pel=(15.02,23.00,3.72) yaw=+0.01 up=1.00 cmd=(+0.65,-0.00,-0.05) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.07
+[RouteSoldier t=  13.96s]    stall in wp_40->wp_41 at (15.07,23.02) lat=+0.02 -> recovery #1 (back + strafe left)
+  [dbg t=  14.00] wp_40->wp_41                 pel=(15.07,23.01,3.72) yaw=+0.12 up=1.00 cmd=(+0.00,+0.60,-0.45) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.08
+  [dbg t=  16.00] wp_40->wp_41                 pel=(14.93,23.36,3.72) yaw=+0.01 up=1.00 cmd=(+0.52,-0.25,-0.97) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.19
+  [dbg t=  18.00] wp_40->wp_41                 pel=(14.89,23.39,3.69) yaw=-0.02 up=1.00 cmd=(+0.53,-0.25,-1.00) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=+0.04
+  [dbg t=  20.00] wp_40->wp_41                 pel=(15.20,23.43,3.77) yaw=-0.51 up=0.99 cmd=(+0.64,-0.25,-0.72) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.01
+  [dbg t=  22.00] wp_40->wp_41                 pel=(15.12,23.17,3.71) yaw=-0.69 up=0.99 cmd=(+0.52,-0.17,+0.85) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.11
+  [dbg t=  24.00] wp_40->wp_41                 pel=(15.06,23.10,3.72) yaw=+0.10 up=1.00 cmd=(+0.61,-0.10,+0.27) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.08
+[RouteSoldier t=  25.54s]    stall in wp_40->wp_41 at (15.07,23.10) lat=+0.10 -> recovery #2 (back + strafe right)
+  [dbg t=  26.00] wp_40->wp_41                 pel=(15.00,23.04,3.72) yaw=+0.08 up=1.00 cmd=(+0.00,-0.60,-0.45) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.17
+  [dbg t=  28.00] wp_40->wp_41                 pel=(14.57,23.18,3.72) yaw=-0.16 up=1.00 cmd=(+0.64,-0.18,-0.07) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.11
+  [dbg t=  30.00] wp_40->wp_41                 pel=(15.06,23.00,3.71) yaw=-0.03 up=1.00 cmd=(+0.65,-0.00,+0.15) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.07
+  [dbg t=  32.00] wp_40->wp_41                 pel=(15.03,23.02,3.72) yaw=+0.14 up=1.00 cmd=(+0.63,-0.02,-0.12) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.06
+  [dbg t=  34.00] wp_40->wp_41                 pel=(15.22,23.05,3.71) yaw=+0.03 up=0.99 cmd=(+0.64,-0.05,-0.56) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.02
+  [dbg t=  36.00] wp_40->wp_41                 pel=(15.33,22.99,3.74) yaw=-0.07 up=1.00 cmd=(+0.64,+0.01,-0.15) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.08
+  [dbg t=  38.00] wp_40->wp_41                 pel=(15.26,22.96,3.73) yaw=-0.13 up=1.00 cmd=(+0.63,+0.04,+0.11) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.18
+  [dbg t=  40.00] wp_40->wp_41                 pel=(15.13,23.05,3.71) yaw=-0.01 up=1.00 cmd=(+0.64,-0.05,+0.16) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.01
+[run_training_complex] RESULT {"completed": false, "exit_reason": "step budget exhausted", "seed": 0, "mover_seed": null, "score": 0.0, "raw_score": 0.0, "blocks": {"accuracy": 0.0, "speed": 0.0, "precision": 0.0, "stability": 0.0, "manipulation": 0.0}, "route_fraction": 0.0, "last_waypoint": null, "sim_time_s": 40.0, "course_time": null, "sprint_time_30m": null, "hit_rate": null, "plates_hit": "0/21", "stations": {}, "doors": {"door_hand_tc_g1": 0.0, "door_kick_tc_g1": 0.0, "door_hand_tc_l2": 0.0, "door_kick_tc_l2": 0.0}, "crate_err_m": 3.6, "fell": false, "falls": 0, "falls_recovered": 0, "min_pelvis_height_m": 0.669, "torso_tilt_rms_deg": 4.27434859575659, "max_abs_qfrc_applied": 0.0, "max_abs_xfrc_applied": 0.0, "stations_skipped": ["c1", "c2", "c3", "c4", "c5", "c6"], "wall_time_s": 12.4}

@@ -1,0 +1,54 @@
+[run_training_complex] spawn jitter dx=-0.024 dy=-0.020 dyaw=+0.031 (seed 2)
+1797748259.429471 [0]     python: selected interface "lo" is not multicast-capable: disabling multicast
+[ChannelFactory] create domain error. msg: Occurred upon initialisation of a cyclonedds.domain.Domain
+Note: Channel factory initialization attempt: channel factory init error.
+[StairRouter] Loaded onnxruntime policy: gndm_unified_v4/policy.onnx (obs_dim=297, act_dim=12)
+[StairRouter] Loaded 29-DOF General/Athletic policy: gndm_athletic_v10/policy.onnx (obs_dim=286, act_dim=29)
+[StairRouter] Loaded 29-DOF General Soldier KICK skill: gndm_soldier_kick/policy.onnx (obs_dim=104, act_dim=29)
+[StairRouter] Loaded 29-DOF GET-UP skill: gndm_getup/policy.onnx
+[RouteSoldier t=   0.00s] -> [00] settle (settle, COMBAT)
+[run_training_complex] dt=0.005 config=cfg_v4_athv10_gdesc.yaml kick=True athletic=True sprint_vx=3.5 tasks=46
+[RouteSoldier t=   1.22s] -> [01] sling (segment start) (mode, GENERAL)
+[StairRouter] Switching mode -> GENERAL (Rifle Slung -> 29-DOF Parkour & 2-Handed)
+  [dbg t=   2.00] sling (segment start)        pel=(28.93,18.27,0.72) yaw=-1.71 up=1.00 cmd=(+0.00,+0.00,+0.00) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.17
+[RouteSoldier t=   2.04s] -> [02] wp_22->wp_23 (leg, GENERAL)
+  [dbg t=   4.00] wp_22->wp_23                 pel=(29.08,18.21,0.69) yaw=-1.69 up=1.00 cmd=(+0.65,-0.08,+0.02) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.13
+  [dbg t=   6.00] wp_22->wp_23                 pel=(28.98,17.36,0.70) yaw=-1.58 up=1.00 cmd=(+0.65,+0.02,+0.06) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.10
+  [dbg t=   8.00] wp_22->wp_23                 pel=(28.90,16.45,0.76) yaw=-1.74 up=0.97 cmd=(+0.59,+0.10,+0.50) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.20
+  [dbg t=  10.00] wp_22->wp_23                 pel=(28.75,15.30,1.17) yaw=-1.36 up=0.94 cmd=(+0.63,+0.25,+0.97) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=+0.30
+  [dbg t=  12.00] wp_22->wp_23                 pel=(29.18,14.46,1.64) yaw=-1.32 up=0.99 cmd=(+0.50,-0.18,-0.43) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.20
+  [dbg t=  14.00] wp_22->wp_23                 pel=(28.82,13.53,2.08) yaw=-1.53 up=0.94 cmd=(+0.62,+0.18,+0.22) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=+0.15
+  [dbg t=  16.00] wp_22->wp_23                 pel=(29.02,12.43,2.62) yaw=-1.23 up=0.93 cmd=(+0.56,-0.01,-0.34) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=+0.27
+  [dbg t=  18.00] wp_22->wp_23                 pel=(28.97,11.51,3.20) yaw=-1.61 up=0.99 cmd=(+0.64,+0.03,-0.17) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=+0.15
+  [dbg t=  20.00] wp_22->wp_23                 pel=(28.86,10.45,3.61) yaw=-1.25 up=0.94 cmd=(+0.64,+0.14,-0.03) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=+0.18
+  [dbg t=  22.00] wp_22->wp_23                 pel=(29.32,10.57,3.54) yaw=-1.37 up=0.96 cmd=(+0.41,-0.25,-1.00) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.21
+  [dbg t=  24.00] wp_22->wp_23                 pel=(28.58,10.52,3.61) yaw=-1.95 up=0.95 cmd=(+0.29,+0.25,+1.00) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=+0.09
+  [dbg t=  26.00] wp_22->wp_23                 pel=(28.58,10.31,3.66) yaw=-1.61 up=0.97 cmd=(+0.50,+0.25,+1.00) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.27
+  [dbg t=  28.00] wp_22->wp_23                 pel=(28.80,11.74,2.89) yaw=-0.38 up=0.82 cmd=(+0.29,+0.20,-0.81) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=+0.17
+[StairRouter] FALL detected (#1) -> 29-DOF GET-UP skill
+[RouteSoldier t=  28.38s]    FELL during 'wp_22->wp_23' -> get-up skill
+  [dbg t=  30.00] wp_22->wp_23                 pel=(28.49,14.91,1.32) yaw=-0.23 up=0.86 cmd=(+0.00,+0.00,+0.00) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=+0.15
+Warning: Robot has fallen, height: 0.198 m
+  [dbg t=  32.00] wp_22->wp_23                 pel=(28.90,18.14,0.77) yaw=-1.34 up=1.00 cmd=(+0.00,+0.00,+0.00) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.35
+Warning: Robot has fallen, height: 0.199 m
+  [dbg t=  34.00] wp_22->wp_23                 pel=(28.90,18.25,0.75) yaw=-1.78 up=1.00 cmd=(+0.00,+0.00,+0.00) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.26
+Warning: Robot has fallen, height: 0.193 m
+  [dbg t=  36.00] wp_22->wp_23                 pel=(29.44,18.65,0.40) yaw=-1.54 up=0.97 cmd=(+0.00,+0.00,+0.00) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.75
+  [dbg t=  38.00] wp_22->wp_23                 pel=(30.06,19.57,0.76) yaw=+0.06 up=1.00 cmd=(+0.00,+0.00,+0.00) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.43
+Warning: Robot has fallen, height: 0.198 m
+  [dbg t=  40.00] wp_22->wp_23                 pel=(28.10,18.66,0.21) yaw=+0.04 up=0.94 cmd=(+0.00,+0.00,+0.00) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-1.32
+Warning: Robot has fallen, height: 0.198 m
+  [dbg t=  42.00] wp_22->wp_23                 pel=(27.99,18.34,0.24) yaw=-0.17 up=0.82 cmd=(+0.00,+0.00,+0.00) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-1.22
+Warning: Robot has fallen, height: 0.194 m
+Warning: Robot has fallen, height: 0.185 m
+  [dbg t=  44.00] wp_22->wp_23                 pel=(28.81,18.23,0.70) yaw=-1.13 up=1.00 cmd=(+0.00,+0.00,+0.00) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.27
+Warning: Robot has fallen, height: 0.195 m
+  [dbg t=  46.00] wp_22->wp_23                 pel=(29.70,17.90,0.31) yaw=-2.37 up=0.81 cmd=(+0.00,+0.00,+0.00) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.06
+  [dbg t=  48.00] wp_22->wp_23                 pel=(29.51,17.22,0.42) yaw=+2.64 up=0.86 cmd=(+0.00,+0.00,+0.00) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=+0.36
+Warning: Robot has fallen, height: 0.200 m
+  [dbg t=  50.00] wp_22->wp_23                 pel=(28.52,18.56,0.49) yaw=-1.40 up=0.92 cmd=(+0.00,+0.00,+0.00) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.47
+Warning: Robot has fallen, height: 0.200 m
+Warning: Robot has fallen, height: 0.197 m
+  [dbg t=  52.00] wp_22->wp_23                 pel=(28.76,18.49,0.65) yaw=-1.53 up=0.99 cmd=(+0.00,+0.00,+0.00) h=0.74 aim=(+0.00,+0.00) GENERAL 29-DOF (SLUNG) off=GRIPPED waist_yaw=-0.22
+Warning: Robot has fallen, height: 0.192 m
+[run_training_complex] RESULT {"completed": false, "exit_reason": "robot fell and did not get back up within 25 s: torso tilt 45 deg during 'wp_22->wp_23' at (28.54,12.85,2.38)", "seed": 2, "mover_seed": null, "score": 0.0, "raw_score": 0.0, "blocks": {"accuracy": 0.0, "speed": 0.0, "precision": 0.0, "stability": 0.0, "manipulation": 0.0}, "route_fraction": 0.0, "last_waypoint": null, "sim_time_s": 1.1, "course_time": null, "sprint_time_30m": null, "hit_rate": null, "plates_hit": "0/21", "stations": {}, "doors": {"door_hand_tc_g1": 0.0, "door_kick_tc_g1": 0.0, "door_hand_tc_l2": 0.0, "door_kick_tc_l2": 0.0}, "crate_err_m": 3.6, "fell": true, "falls": 1, "falls_recovered": 0, "min_pelvis_height_m": -0.018, "torso_tilt_rms_deg": 34.28558775201679, "max_abs_qfrc_applied": 0.0, "max_abs_xfrc_applied": 0.0, "stations_skipped": ["c1", "c2", "c3", "c4", "c5", "c6"], "wall_time_s": 15.9}

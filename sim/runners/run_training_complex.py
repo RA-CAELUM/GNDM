@@ -1011,6 +1011,7 @@ def run(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
     exit_code, reason = EXIT_INCOMPLETE, "step budget exhausted"
     t_wall = time.time()
     steps = 0
+    t_prev = float(d.time)
     for steps in range(1, int(args.max_steps) + 1):
         soldier.step(d)
         sim_env.sim_step()
@@ -1019,6 +1020,15 @@ def run(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
             rec.step(d, steps)
         if dbg and steps % dbg == 0:
             log(soldier.debug_line(d))
+        t_now = float(d.time)
+        diverged = t_now + 1e-9 < t_prev or d.warning[mujoco.mjtWarning.mjWARN_BADQACC].number > 0
+        t_prev = t_now
+        if diverged:
+            # MuJoCo auto-resets mjData on divergence (state + time back to the model defaults): everything after
+            # that point is meaningless, so stop instead of silently continuing from a teleported robot.
+            exit_code, reason = EXIT_STALL, (f"physics diverged (MuJoCo auto-reset: BADQACC or sim time went backwards) during "
+                                             f"'{soldier.stage}' at step {steps}")
+            break
         if tel.max_abs_qfrc_applied > 0.0 or tel.max_abs_xfrc_applied > 0.0:
             exit_code, reason = EXIT_CHEAT, "cheat external force detected"
             break

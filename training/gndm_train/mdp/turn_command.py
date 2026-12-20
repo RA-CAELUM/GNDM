@@ -41,8 +41,11 @@ class TurnInPlaceVelocityCommand(UniformVelocityCommand):
         strafe = (u >= lo2) & (u < lo2 + c.rel_strafe_envs)
         lo3 = lo2 + c.rel_strafe_envs
         line = (u >= lo3) & (u < lo3 + c.rel_line_envs)
+        lo4 = lo3 + c.rel_line_envs
+        back = (u >= lo4) & (u < lo4 + c.rel_back_envs)
         self._apply_strafe(env_ids[strafe])
         self._apply_line(env_ids[line])
+        self._apply_back(env_ids[back])
         sel = pivot | creep | slow
         ids = env_ids[sel]
         if len(ids) == 0:
@@ -112,6 +115,26 @@ class TurnInPlaceVelocityCommand(UniformVelocityCommand):
         self.vel_command_w[ids] = self.vel_command_b[ids]
 
 
+    def _apply_back(self, ids: torch.Tensor) -> None:
+        """Back envs: walk straight backward while HOLDING the current heading (wz = 0 without a heading mode).
+        The uniform range reached only -0.35 m/s and rarely sampled it: at the course kick doors GENERAL could not
+        back away from the door under -0.34 m/s, turned in place and pushed the door open with its arms."""
+        m = len(ids)
+        if m == 0:
+            return
+        c = self.cfg
+        self.vel_command_b[ids, 0] = torch.empty(m, device=self.device).uniform_(*c.back_vx)
+        self.vel_command_b[ids, 1] = torch.empty(m, device=self.device).uniform_(-c.back_vy, c.back_vy)
+        self.vel_command_b[ids, 2] = 0.0
+        self.is_standing_env[ids] = False
+        self.is_world_env[ids] = False
+        self.is_forward_env[ids] = False
+        if self.cfg.heading_command:
+            self.is_heading_env[ids] = True
+            self.heading_target[ids] = self.robot.data.heading_w[ids]
+        self.vel_command_w[ids] = self.vel_command_b[ids]
+
+
 @dataclass(kw_only=True)
 class TurnInPlaceVelocityCommandCfg(UniformVelocityCommandCfg):
     rel_pivot_envs: float = 0.12
@@ -131,6 +154,9 @@ class TurnInPlaceVelocityCommandCfg(UniformVelocityCommandCfg):
     line_heading_jitter: float = 0.15
     line_vx: tuple[float, float] = (0.30, 0.90)
     line_vy: float = 0.10
+    rel_back_envs: float = 0.0
+    back_vx: tuple[float, float] = (-0.45, -0.15)
+    back_vy: float = 0.05
 
     def build(self, env: "ManagerBasedRlEnv") -> TurnInPlaceVelocityCommand:
         return TurnInPlaceVelocityCommand(self, env)

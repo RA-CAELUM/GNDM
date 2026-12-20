@@ -181,6 +181,9 @@ class StairPolicyRouter:
         )
         self._athletic_default_29: np.ndarray | None = None
         self._athletic_last_action = np.zeros(29, dtype=np.float64)
+        # Executive-set perception override: in GENERAL, height-scan cells rising more than this above the floor are
+        # shown as floor (a door / wall right ahead froze athletic v9-v11 under a back-up command). None = off.
+        self.scan_wall_cap_m: float | None = None
 
         athletic_ckpt = _resolve_path(
             self.cfg.get("athletic_checkpoint_path", "policies/checkpoints/gndm_athletic/policy.onnx")
@@ -1150,6 +1153,8 @@ class StairPolicyRouter:
         if self.rifle_slung and self.athletic_policy is not None and (not offhand_ik):
             hs = self._compute_raycast_height_scan(mj_data)
             max_rise = self.router_cfg.get("athletic_scan_max_rise_m", None)
+            if self.scan_wall_cap_m is not None:  # executive override (e.g. realigning at a kick door)
+                max_rise = self.scan_wall_cap_m if max_rise is None else min(float(max_rise), self.scan_wall_cap_m)
             if max_rise is not None and hs.shape[0] == 187:
                 # cells rising more than `max_rise` above the floor under the robot are walls / the flank of a higher
                 # flight, not something to climb: show them as floor (like the full-height-wall rule above)

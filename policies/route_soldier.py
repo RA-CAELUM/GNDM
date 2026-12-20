@@ -151,6 +151,15 @@ class RouteSoldierConfig:
     kick_creep_mx_min: float = 0.20   # floor on the creep forward command (style-prior GENERAL v7 stands still at ~0.3)
     kick_creep_stop_early_m: float = 0.0  # end the stance creep this much short (GENERAL stop lurch lands on the stance)
     kick_pivot_realign: bool = False
+    # No turning within arm's reach of a kick door: turning in place 0.5-0.7 m from the door swings the arms into it
+    # and shoves it open (v23 G1). Closer than kick_turn_clear_m to the kick-plate face, realign phases may only
+    # back straight up; if the robot cannot get clear within kick_clear_timeout_s the task fails honestly.
+    kick_no_turn_near_door: bool = True
+    kick_turn_clear_m: float = 0.95
+    kick_clear_timeout_s: float = 6.0
+    # While realigning at a kick door, show the door / wall in the GENERAL height scan as floor: with the door filling
+    # the scan, athletic v9-v11 stood frozen under a -0.34 m/s back-up command (flat scan: backs off at 0.33-0.48 m/s).
+    kick_scan_wall_cap_m: float | None = 0.5
     crate_palm_skill: bool = False  # push crates with the router's learned PalmPush policy (if loaded) during PUSH
     general_seg_types: tuple = ()  # segment types run slung in GENERAL (e.g. ("step_up", "beam")); consecutive ones share
     #                                one sling / draw  # in-place pivot when only the yaw is off (needs a GENERAL policy that pivots)
@@ -232,6 +241,8 @@ class RouteSoldierPolicy:
         self.task_results: list[dict[str, Any]] = []
         self.shots: list[dict[str, Any]] = []
         self.kick_attempts: dict[str, int] = {}
+        # doors that unlatched while the KICK skill was running (survives task restarts after a fall / get-up)
+        self.kick_opened: set[str] = set()
         self.kick_log: list[dict[str, float]] = []
         self.recoveries: list[dict[str, Any]] = []
         self.station_log: dict[str, dict[str, Any]] = {}
@@ -1114,17 +1125,45 @@ class RouteSoldierPolicy:
 
         goal, point_l, face_a = self._kick_goal(d, door, a, b)
         entry = np.array([goal[0] - 1.4, goal[1]])
-        if ph.startswith("ALIGN") and nk == 0 and q > 0.35:
-            self._task_fail(f"{door}: unlatched by incidental contact before any kick (|q|={q:.2f})")
+        if ph == "KICK" and q >= 0.35:
+            self.kick_opened.add(door)
+        if ph.startswith("ALIGN") and door in self.kick_opened and q >= 0.35 and not sv.get("breached"):
+            # restarted after a fall during a kick that did open the door: go straight through
+            sv["breached"] = True
+            sv["ph"] = "ENTER"
+            sv["a_enter"] = None
+            self._progress_ref = (self.t, None)
+            self.log(f"[RouteSoldier t={self.t:7.2f}s]    {door} already kicked open (|q|={q:.2f} rad) -> enter")
+            return False
+        if ph.startswith("ALIGN") and q > 0.35 and not sv.get("breached") and door not in self.kick_opened:
+            # Any ALIGN phase -- before the first kick or while re-squaring after a missed one -- means the door was
+            # not opened by a kick (hands / body walked into it). Never credit the next kick for an already-open door.
+            when = "before any kick" if nk == 0 else f"while realigning after missed kick #{nk}"
+            self._task_fail(f"{door}: unlatched by incidental contact {when} (|q|={q:.2f})")
             return False
         if self._stage_time() > cfg.kick_align_timeout_s and ph.startswith("ALIGN"):
             self._task_fail(f"{door}: kick alignment timed out")
             return False
 
+        r.scan_wall_cap_m = cfg.kick_scan_wall_cap_m if ph.startswith("ALIGN") else None
+        close = cfg.kick_no_turn_near_door and (face_a - pa_) < cfg.kick_turn_clear_m
+        if ph in ("ALIGN0", "ALIGN5", "ALIGN6") and close:
+            # Too close to turn safely: back straight off first (ALIGN3 holds turn at 0 while close).
+            sv["ph"] = ph = "ALIGN3"
+            sv.pop("t3", None)
         if ph == "ALIGN3":  # retreat straight back holding the door heading
             self._stop()
             face(0.0)
             self._mx = -0.40
+            if close:
+                self._turn = 0.0
+                tc = sv.setdefault("t_clear", self.t)
+                if self.t - tc > cfg.kick_clear_timeout_s:
+                    self._task_fail(f"{door}: could not back clear of the door to realign "
+                                    f"({face_a - pa_:.2f} m from it after {cfg.kick_clear_timeout_s:.0f} s)")
+                    return False
+                return False
+            sv.pop("t_clear", None)
             lat = abs(pl_ - goal[1])
             back_a = entry[0] - 0.3 - 0.8 * max(0.0, lat - 0.30)
             t3 = sv.setdefault("t3", self.t)
@@ -1244,6 +1283,7 @@ class RouteSoldierPolicy:
             if not r.is_kick_mode:
                 self.kick_log.append({"door": door, "attempt": float(nk), "t": round(self.t, 3), "door_abs_q": round(q, 3)})
                 if q >= 0.35:
+                    sv["breached"] = True  # a kick opened it: later re-kicks (entry blocked) may start from ajar
                     sv["ph"] = "ENTER"
                     sv["a_enter"] = None
                     self._progress_ref = (self.t, None)
@@ -1390,6 +1430,8 @@ class RouteSoldierPolicy:
 
     def _finish_task(self, ok: bool = True, note: str = "") -> None:
         t = self.tasks[self.task_idx]
+        if getattr(self.router, "scan_wall_cap_m", None) is not None:
+            self.router.scan_wall_cap_m = None  # task-scoped perception override never leaks into the next task
         self.task_results.append({"idx": self.task_idx, "label": t.label, "kind": t.kind, "ok": bool(ok),
                                   "t_start": round(self.task_t0, 3), "t_end": round(self.t, 3), "note": note})
         if self.stage_log:
@@ -1581,7 +1623,19 @@ class RouteSoldierPolicy:
         return (f"  [dbg t={self.t:7.2f}] {self.stage:<28} pel=({p[0]:.2f},{p[1]:.2f},{p[2]:.2f}) yaw={yaw:+.2f} "
                 f"up={R[2, 2]:.2f} cmd=({self._mx:+.2f},{self._my:+.2f},{self._turn:+.2f}{',S' if self._sprint else ''}) "
                 f"h={self._stance:.2f} aim=({self._aim_pitch:+.2f},{self._aim_yaw:+.2f}) {self.router.status_summary()} "
-                f"off={self.offhand.mode} waist_yaw={float(d.qpos[self.router._qpos_adr[12]]):+.2f}")
+                f"off={self.offhand.mode} waist_yaw={float(d.qpos[self.router._qpos_adr[12]]):+.2f}"
+                f"{self._door_dbg(d)}")
+
+    def _door_dbg(self, d: mujoco.MjData) -> str:
+        """During a door task, append the door hinge angle and the active sub-phase (diagnostics only)."""
+        if self.task_idx >= len(self.tasks):
+            return ""
+        task = self.tasks[self.task_idx]
+        door = task.args.get("door") if isinstance(task.args, dict) else None
+        if not door or door not in self.door_info:
+            return ""
+        q = float(d.qpos[self.door_info[door]["qadr"]])
+        return f" door_q={q:+.2f} ph={self._sv.get('ph', '-')}"
 
     def summary(self) -> dict[str, Any]:
         shots = [{k: v for k, v in s.items() if not k.startswith("_")} for s in self.shots]

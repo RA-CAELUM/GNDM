@@ -273,3 +273,87 @@ FULL COURSE v22 (soldier-2026-12-20 with COMBAT v7b): REGRESSION 18.2 % -- 30 m 
   (v5b DR + terrain mix) is the common factor of v6a / v7b door stalls; tighter low-speed tracking did not fix it and
   the sprint collapsed. -> v7b NOT deployed. COMBAT stays v4. Next COMBAT attempt: strafe envs on the v4 env cfg
   itself (no v5b / v6a changes), sprint-command share kept, checked with strafe probe + sprint + door segment.
+QUEUED (5070, 2026-12-20 05:23 UTC):
+  GNDM-Athletic-Descent-G1-v10 (v9 + TcStraightStairs flight_width 1.6: course-shaped 1.6 m flights with open drops
+    beside them and a railed deck edge at the opening; 16 % deck descents, 8 % deck ascents), 1500 it from v9 23490
+  GNDM-Paintball-Decoupled-G1-v7c (v4's own env + 15 % strafe, 65 % right, lateral term w2; v4 tracking kept),
+    1500 it from v4_riflecol
+  Gates: v10 -> check_forward_walk + S3 descent seg (GENERAL) + S1 flight seg; v7c -> strafe probe + sprint + G1 door.
+
+ATHLETIC v10 (deck descent, model_24989 -> policies/checkpoints/gndm_athletic_v10):
+  forward-walk gate: 24400 +3.85, 24800 +3.83, 24989 +3.76 m -> PASS (better than v9 ~+2.8-3.3)
+  S3 descent in GENERAL (cfg_v4_athv10_gdesc): 0/3 -- still freezes at x 15.1-15.3 (edge 15.5), 2-3 stall recoveries, no falls.
+    -> deck-flight-down terrain training did NOT transfer; keep COMBAT descents.
+  S1 flight from wp_22: 2/3 over, 1 fall (v9 was 4/5).
+  FULL COURSE v23 (cfg_v4_athv10_best = v21 cfg with athletic v10; training_complex_run_v23.mp4): COMPLETE, 0 falls,
+    score 60.95 (v21 61.57), course 863.3 s (v21 827.5), sprint 11.08, plates 11/21, same station hits, crate .321 (v21 .197),
+    applied forces 0. -> not better than v21; soldier-2026-12-20 stack unchanged. v10 kept as candidate.
+
+KICK DOOR HONESTY (user: "in v23 it didnt kick, it walked into the door to open it"):
+  v23 telemetry: door_kick_tc_g1 foot 0 N / hand 222 N (kick #1 missed, q 0.0; door shoved open while realigning,
+  kick #2 then credited as "breached"). L2: foot 100 N + hand 140 N. v21 was clean (foot only at both).
+  Earlier runs with hand-on-kick-door: v10, v13, v15, v16, v1_s1/s2.
+  Fixes:
+   - route_soldier: incidental-unlatch guard now covers EVERY ALIGN phase (was only before kick #1) -> task fails
+     honestly instead of crediting the next kick.
+   - run_training_complex: stop on mjWARN_BADQACC (MuJoCo silently auto-resets mjData on divergence; seen in
+     s1v10_s2 "fall" with sim_time 1.1 s and kick_g1_v10 replay -> those runs were teleport garbage, not falls).
+   - debug line shows door_q + sub-phase during door tasks.
+  G1 kick replay from wp_12 (3 seeds, jitter .05): athv10 1/3 clean, 2/3 guard trips; athv9 2/3 clean (s0 hand
+  contact only after breach), 1/3 guard trips after missed kick #2.
+  Root cause: after a missed kick (kick skill leaves stance ey +0.37..+0.58) ALIGN3/5 command mx -0.40 for up to 8 s
+  but GENERAL (athletic v9/v10) barely backs up at the door (pelvis x 20.7 -> 20.55); the executive then turns
+  in place 0.5-0.7 m from the door and the swinging arms push it open.
+
+COMBAT v7c (v4 + strafe .15 right .65, 1500 it -> policies/checkpoints/gndm_unified_v7c):
+  strafe probe (2x true): aim0 L +1.10 / R -0.21 (yaw +58); aim.5 L +1.04 / R -0.09. v4: L .33 / R -.17 (yaw +81).
+  -> left strafe ~3x v4, right strafe still broken.
+  full course v24 (cfg_v7c_best): REAL fall at t~355 s wp_19->wp_20 (up -0.41 at 18.8,18.4), then physics diverged
+  during get-up (v24b rerun now stops with "physics diverged"; divergence check uses sim-time-going-backwards since
+  the BADQACC counter alone did not catch it). route 40.9 %, sprint 11.9, G1 kick door clean (foot 97 N, hand 0).
+  -> NOT deployed. Deployed stack remains soldier-2026-12-20 (v21). 146 tests OK.
+
+NO-TURN-NEAR-DOOR rule (route_soldier kick_no_turn_near_door, clear 0.95 m from kick-plate face, 6 s to get clear,
+else task fails "could not back clear of the door"): ALIGN0/5/6 within reach -> straight back-off (ALIGN3, turn 0).
+  146 tests OK. G1 replay with v9 (deployed cfg), 3 seeds: identical to before -- the rule never engaged:
+   s0 kick #1 breached (q .49, foot), hands then pushed it wider walking through (fine);
+   s1 clean kick; s2 door crept open 0.01 -> 0.35 DURING kick #2 (kick skill leaning/pressing with body + hand,
+   foot 57 N / hand 84 N) -> guard fails it. The v23/v10 failure mode (turning in place at the door) is what the rule covers.
+  -> second issue: the KICK skill itself sometimes presses rather than strikes; candidate for kick-skill retrain.
+ATHLETIC v11 (GNDM-Athletic-BackAway-G1-v11, from v9 model_23490): back envs .15 (vx -0.45..-0.15, heading held),
+  tc_door_bay .12 (wall + door panel ahead, side walls, open behind), arm_world_contact -2.0 (elbow/wrist links).
+  Queued 07:24 UTC, 1500 it.
+
+ATHLETIC v11 (backaway, model_24989 -> policies/checkpoints/gndm_athletic_v11): fwd gate +3.94/+3.97 PASS (best yet);
+  S1 flight 3/3, 0 falls. arm_world_contact penalty did not decrease over training (-0.18 -> -0.31).
+ROOT CAUSE of "can't back away from the kick door": NOT the policy's backward gait -- back_probe.py (GENERAL, open
+  floor, -0.34 m/s, 5 s): v9 -1.59 m, v11 -1.35 m (target -1.70; both drift sideways). stuck_probe.py at the door
+  after a missed kick: only feet touch the floor, router cmd -0.34 reaches the policy, robot stands still. With the
+  height scan replaced by flat floor in the same spot it backs off at 0.33-0.48 m/s -> the door filling the GENERAL
+  height scan freezes the policy.
+  Fix: router.scan_wall_cap_m (executive-set, task-scoped; cleared in _finish_task); route_soldier sets
+  kick_scan_wall_cap_m 0.5 during kick-door ALIGN phases (cells > 0.5 m above the floor shown as floor). Perception
+  only; no forces/state writes.
+  Also: incidental-unlatch guard exempts re-kicks after a real kick breach (v11 s2 false alarm: foot 223 N, hand 0,
+  door swung back to .36 while entry was blocked -> re-kick path).
+  G1 kick replay w/ cap, 5 seeds: v9 4/5 through (mostly 2 kicks; hand only after breach), v11 4/5 through with ONE
+  kick each, hand 0 N; v11 s1 = KICK skill fell during kick #2 -> physics diverged. 146 tests OK.
+  Full courses running: v25 (athv11 + cap, recorded), v26 (athv9 + cap).
+
+FULL COURSE v25 (athv11 + cap, recorded): COMPLETE, 810.0 s (v21 827.5), plates 12/21, both kick doors foot-only
+  (g1 98/0 N, l2 224/0 N), crate .269 -- but a stumble on the wp_34->35 flight (pelvis 0.44 m above the step, limit
+  0.45, tilt 18 deg, no get-up) counts as a fall -> capped 40.0 (raw 52.09).
+v26 (athv9 + cap): L2 kick #2 opened the door (foot 270 N, hand 0) but the KICK skill fell; after get-up the task
+  restarted and the guard false-alarmed. Fix: route_soldier.kick_opened (doors unlatched during a KICK phase, kept
+  across restarts) + restart with the door still open -> straight to ENTER.
+MULTI-SEED (all fixes, 146 tests OK):
+  athv9  s0: L2 not breached after 4 kicks (door swung back to .31 after the fall), KICK fell at L2   -> 65.9 %
+  athv9  s1: L2 not breached after 4 kicks (q 0.00), no fall                                          -> 65.9 %
+  athv9  s2: fell on the stepping stones wp_19->wp_20 (COMBAT), L2 4 misses                          -> 65.9 %
+  athv11 s1: fell on S1 (wp_22->23, tilt 55), get-up diverged                                        -> 50 %
+  athv11 s2: fell on the stepping stones wp_19->wp_20, get-up diverged                               -> 43.2 %
+  -> v21 (seed 0) was a lucky run: no configuration completes on seeds 1-2. Blocking issues, by frequency:
+     (1) L2 kick door: 4 misses in 3/3 v9 seeds; KICK skill falls mid-kick (v26/v9 s0, v11 G1 replay s1).
+     (2) stepping stones wp_19->20 in COMBAT: falls on 2/5 seeds (v7c v24 also fell there).
+     (3) get-up after a fall often ends in physics divergence.
+  Gate change: judge stacks on >= 3 seeds, not seed 0 alone.

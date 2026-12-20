@@ -302,6 +302,22 @@ def gndm_paintball_v7b_strafe_env_cfg(play: bool = False) -> ManagerBasedRlEnvCf
   return cfg
 
 
+def gndm_paintball_v7c_strafe_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
+  """Strafe on v4's OWN env (no v5b / v6a changes, no AMP, v4's linear tracking tolerance kept). Course v22: v7b (v6a
+  base, tightened tracking) lost the sprint (63.8 s / 30 m vs 11.1) and stalled at the hand door like v6a.
+  15 % strafe envs (65 % right, heading held) + lateral tracking term only."""
+  from gndm_train.mdp import tactical_rewards as tr
+  from gndm_train.tasks.g1_paintball_env_cfg import gndm_paintball_decoupled_v4_env_cfg
+
+  cfg = gndm_paintball_decoupled_v4_env_cfg(play=play)
+  _turn_in_place(cfg, pivot=0.0, creep=0.0, slow=0.0)
+  tw = cfg.commands["twist"]
+  tw.rel_strafe_envs = 0.15
+  tw.strafe_right_frac = 0.65
+  cfg.rewards["track_lateral_velocity"] = RewardTermCfg(func=tr.track_lin_vel_y, weight=2.0, params={"std": 0.15})
+  return cfg
+
+
 # ----------------------------------------------------------------------------------------------------------------------
 # GENERAL lineage
 # ----------------------------------------------------------------------------------------------------------------------
@@ -406,6 +422,52 @@ def gndm_athletic_v9_rails_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
   tw.heading_control_stiffness = 0.8
   tw.rel_line_envs = 0.30
   cfg.rewards["track_angular_velocity"].weight *= 1.4
+  return cfg
+
+
+def gndm_athletic_v10_descent_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
+  """v9 + course-shaped flights: 1.6 m wide risers with open drops beside them and a railed deck edge around the
+  opening (flight_width). Course S3: athletic v7 / v9 stand frozen at the top deck edge under vx .64 with no contact
+  (COMBAT v4 walks down). Most of the share goes to descents off a deck."""
+  from gndm_train.terrains.training_complex_terrains import TcStraightStairsTerrainCfg
+
+  cfg = gndm_athletic_v9_rails_env_cfg(play=play)
+  _set_terrains(cfg, {"tc_stairs_up": 0.06, "tc_stairs_railed": 0.08, "tc_stairs_railed_down": 0.04,
+                      "tc_deck_flight_up": 0.08, "tc_deck_flight_down": 0.16},
+                extra={"tc_deck_flight_up": TcStraightStairsTerrainCfg(proportion=0.08, num_steps=20, rail_width=1.6,
+                                                                       flight_width=1.6),
+                       "tc_deck_flight_down": TcStraightStairsTerrainCfg(proportion=0.16, num_steps=10, descend=True,
+                                                                         rail_width=1.6, flight_width=1.6)})
+  return cfg
+
+
+def gndm_athletic_v11_backaway_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
+  """v9 + back away from a door without touching it. Course kick doors (v23 G1, replays): after a missed kick
+  GENERAL stood 0.5-0.7 m from the door, barely moved under a -0.34 m/s back-up command (training range bottomed
+  out at -0.35 and rarely sampled it), the executive then turned it in place and the swinging arms pushed the door
+  open. v11: "back" commands (-0.45..-0.15 m/s, heading held) in 15 % of resamples, a door-bay terrain (wall +
+  door panel ahead, side walls, open behind) and a penalty on elbow / wrist / hand contact with the world.
+  Base is v9 (v10's deck-descent terrain did not transfer to course S3 and its S1 climb was weaker)."""
+  from gndm_train.mdp.athletic_rewards import athletic_shin_contact_penalty
+  from gndm_train.terrains.training_complex_terrains import TcDoorBayTerrainCfg
+
+  cfg = gndm_athletic_v9_rails_env_cfg(play=play)
+  _set_terrains(cfg, {"tc_door_bay": 0.12}, extra={"tc_door_bay": TcDoorBayTerrainCfg(proportion=0.12)})
+  tw = cfg.commands["twist"]
+  tw.rel_back_envs = 0.15
+  tw.rel_line_envs = 0.22  # keep line + back within the non-special share
+  arm_cfg = ContactSensorCfg(
+    name="arm_world_contact",
+    primary=ContactMatch(mode="body", pattern=r"(left|right)_(elbow|wrist_roll|wrist_pitch|wrist_yaw)_link",
+                         entity="robot"),
+    secondary=ContactMatch(mode="body", pattern="terrain"),
+    fields=("found", "force"),
+    reduce="netforce",
+    num_slots=1,
+  )
+  cfg.scene.sensors = tuple(list(cfg.scene.sensors) + [arm_cfg])
+  cfg.rewards["arm_world_contact"] = RewardTermCfg(func=athletic_shin_contact_penalty, weight=-2.0,
+                                                   params={"sensor_name": "arm_world_contact"})
   return cfg
 
 
@@ -612,11 +674,14 @@ def register_robust_tasks(register, runner_cfg, runner_cls) -> None:
     ("GNDM-Paintball-Decoupled-G1-v6c", gndm_paintball_v6c_style_env_cfg, "gndm_g1_paintball_decoupled_v3", 1500, {"ent": 0.004}),
     ("GNDM-Paintball-Decoupled-G1-v7", gndm_paintball_v7_strafe_env_cfg, "gndm_g1_paintball_decoupled_v3", 2000, {"ent": 0.004}),
     ("GNDM-Paintball-Decoupled-G1-v7b", gndm_paintball_v7b_strafe_env_cfg, "gndm_g1_paintball_decoupled_v3", 2000, {"ent": 0.004}),
+    ("GNDM-Paintball-Decoupled-G1-v7c", gndm_paintball_v7c_strafe_env_cfg, "gndm_g1_paintball_decoupled_v3", 1500, {"ent": 0.004}),
     ("GNDM-Athletic-Robust-G1-v5", gndm_athletic_v5_robust_env_cfg, "gndm_g1_athletic_stairs", 2000, {}),
     ("GNDM-Athletic-Turn-G1-v6", gndm_athletic_v6_turn_env_cfg, "gndm_g1_athletic_stairs", 1500, {}),
     ("GNDM-Athletic-Style-G1-v7", gndm_athletic_v7_style_env_cfg, "gndm_g1_athletic_stairs", 1500, {}),
     ("GNDM-Athletic-Heading-G1-v8", gndm_athletic_v8_heading_env_cfg, "gndm_g1_athletic_stairs", 1500, {}),
     ("GNDM-Athletic-Rails-G1-v9", gndm_athletic_v9_rails_env_cfg, "gndm_g1_athletic_stairs", 2000, {}),
+    ("GNDM-Athletic-Descent-G1-v10", gndm_athletic_v10_descent_env_cfg, "gndm_g1_athletic_stairs", 1500, {}),
+    ("GNDM-Athletic-BackAway-G1-v11", gndm_athletic_v11_backaway_env_cfg, "gndm_g1_athletic_stairs", 1500, {}),
     ("GNDM-GetUp-Terrain-G1-v1", gndm_getup_terrain_env_cfg, "gndm_g1_getup", 2500, {"ent": 0.004}),
     ("GNDM-PalmPush-G1-v0", gndm_palm_push_env_cfg, "gndm_g1_palm_push", 3000, {"ent": 0.004}),
     ("GNDM-PalmPush-G1-v1", gndm_palm_push_v1_env_cfg, "gndm_g1_palm_push", 1500, {"ent": 0.004}),
