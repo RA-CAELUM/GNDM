@@ -18,6 +18,7 @@ The commander moves to a new stack when you decide to, not when the soldier chan
 | `rtx5070_laptop` | RTX 5070 Laptop 8 GB | soldier | 2048 | 1 |
 | `rtx4060_laptop` | RTX 4060 Laptop 8 GB | commander / behaviour | 1024 | 1 |
 | `h100` | H100 80 GB | soldier at scale | 8192 | 3 |
+| `gcp_l4` | L4 24 GB (GCP g2-standard-16) | soldier (cloud) | 4096 | 1 |
 
 Each checkout selects its profile once: `just machine rtx4060_laptop` (writes the git-ignored `.gndm_machine`).
 Laptop profiles pause 5 min between queued stages (`THERMAL_PAUSE_S`) to let the laptop cool.
