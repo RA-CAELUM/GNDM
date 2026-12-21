@@ -34,6 +34,8 @@ Laptop profiles pause 5 min between queued stages (`THERMAL_PAUSE_S`) to let the
 
 Run names get the machine tag appended (`v7_strafe-rtx5070_laptop`), so runs from different machines never collide.
 
+Cloud GPU (Google Cloud L4, bucket-based artifacts, AI supervisors): see [CLOUD.md](CLOUD.md).
+
 ## Set up the 4060 laptop (once)
 
 ```bash

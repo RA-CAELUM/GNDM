@@ -1,0 +1,12 @@
+# Cloud training plan: one train_queue stage per line, run in order by scripts/cloud_train.sh.
+#   TASK|EXPERIMENT|RESUME_GLOB|RUN_NAME|ITERS[|WARMSTART_ADD|SRC_EXPERIMENT|NUM_ENVS]   (see scripts/train_queue.sh)
+# Resume globs must exist locally: list them in configs/cloud/resume_runs.txt and pull them first.
+# The machine tag (-gcp_l4) is appended to RUN_NAME automatically.
+
+# 1. Throughput check (~5 min): 50 iterations at the profile's 4096 envs, logged like any run.
+GNDM-Athletic-BackAway-G1-v11|gndm_g1_athletic_stairs|2026-12-20_02-45-27_athletic_rails_v9-rtx5070_laptop|bench_4096|50
+
+# 2. Athletic v11 at 4096 envs (laptop version used 2048): same task, more samples per iteration.
+GNDM-Athletic-BackAway-G1-v11|gndm_g1_athletic_stairs|2026-12-20_02-45-27_athletic_rails_v9-rtx5070_laptop|athletic_backaway_v11_4k|1500
+
+# 3. Next: kick-skill retrain (falls mid-kick, L2 misses) -- add its stage here once the task is registered.

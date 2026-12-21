@@ -49,3 +49,8 @@ policies/checkpoints/gndm_unified/
 # training stdout logs (GitHub limit is 100 MB)
 .agents/teamwork/worker_loco/*.log
 .agents/teamwork/worker_loco/discarded/
+
+# Cloud supervisor: agent API keys and per-wake-up logs
+.env.agents
+.agents/supervisor/logs/
+.agents/supervisor/.lock

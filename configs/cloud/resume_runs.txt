@@ -1,0 +1,7 @@
+# Runs the cloud plan resumes from: "EXPERIMENT RUN_GLOB" per line (training/logs/rsl_rl/EXPERIMENT/RUN_GLOB).
+# Laptop: scripts/artifacts_gcs.sh push resume-set     Cloud VM: scripts/artifacts_gcs.sh pull resume-set
+# Only the newest model_*.pt of each run is transferred.
+gndm_g1_athletic_stairs 2026-12-20_02-45-27_athletic_rails_v9-rtx5070_laptop
+gndm_g1_athletic_stairs 2026-12-20_07-24-07_athletic_backaway_v11-rtx5070_laptop
+gndm_g1_paintball_decoupled_v3 2026-12-17_09-59-54_v4_riflecol
+gndm_g1_soldier_kick 2026-12-17_16-52-37_kick_v4_uneven

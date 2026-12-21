@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Run the cloud training plan (configs/cloud/plan.txt, or PLAN=<file>) in a detached tmux session on the VM host.
+# Each stage goes through scripts/train_queue.sh inside the dev container. When the plan ends:
+#   - with GNDM_BUCKET set, every run this machine trained (-<host tag>) + policies are pushed to the bucket
+#   - with SHUTDOWN_WHEN_DONE=1, the VM powers off (a stopped GCE VM bills only its disk)
+#
+#   GNDM_BUCKET=gs://<bucket> SHUTDOWN_WHEN_DONE=1 ./scripts/cloud_train.sh
+#   tmux attach -t gndm-train          # watch;  Ctrl-b d to detach
+#   ./scripts/cloud_train.sh --stop    # stop the plan and any training it started
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "${ROOT}"
+S=gndm-train
+if [ "${1:-}" = "--stop" ]; then
+    tmux kill-session -t "${S}" 2>/dev/null || true
+    ./scripts/dev.sh exec bash -lc "pkill -f 'scripts/train_queue.sh' ; pkill -f 'train_gndm.py train'" || true
+    echo "stopped"; exit 0
+fi
+if [ "${1:-}" = "--run" ]; then  # body, executed inside tmux
+    PLAN="${PLAN:-configs/cloud/plan.txt}"
+    mapfile -t stages < <(grep -v '^\s*#' "${PLAN}" | sed '/^\s*$/d')
+    [ "${#stages[@]}" -gt 0 ] || { echo "no stages in ${PLAN}"; exit 1; }
+    echo "[cloud_train] ${#stages[@]} stage(s) from ${PLAN}"
+    rc=0
+    ./scripts/dev.sh exec bash /workspace/scripts/train_queue.sh "${stages[@]}" || rc=$?
+    echo "[cloud_train] queue finished rc=${rc} at $(date -u +%F_%T)"
+    if [ -n "${GNDM_BUCKET:-}" ]; then
+        bash scripts/artifacts_gcs.sh push mine || echo "[cloud_train] WARNING: artifact push failed"
+    fi
+    touch training/logs/queue/PLAN_DONE
+    if [ "${SHUTDOWN_WHEN_DONE:-0}" = 1 ]; then
+        echo "[cloud_train] shutting down in 2 min (cancel: sudo shutdown -c)"; sudo shutdown -h +2
+    fi
+    exit "${rc}"
+fi
+command -v tmux >/dev/null || { sudo apt-get install -y -qq tmux; }
+tmux has-session -t "${S}" 2>/dev/null && { echo "plan already running: tmux attach -t ${S}"; exit 1; }
+rm -f training/logs/queue/PLAN_DONE
+tmux new-session -d -s "${S}" \
+    "GNDM_BUCKET='${GNDM_BUCKET:-}' SHUTDOWN_WHEN_DONE='${SHUTDOWN_WHEN_DONE:-0}' PLAN='${PLAN:-}' \
+     bash scripts/cloud_train.sh --run 2>&1 | tee -a training/logs/queue/cloud_train.log; sleep 86400"
+echo "plan started in tmux session '${S}'  (tmux attach -t ${S}; status: ./scripts/train_status.sh)"
