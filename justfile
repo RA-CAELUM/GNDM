@@ -512,9 +512,24 @@ train-queue +stages:
 sync direction remote *what:
     @bash scripts/sync_artifacts.sh {{direction}} {{remote}} {{what}}
 
-# Re-download motion datasets (LAFAN1 -> G1)
+# Download motion datasets: LAFAN1 -> G1, AMASS subset -> G1 (by category); reports Mixamo status
 fetch-datasets:
-    @bash scripts/fetch_datasets.sh
+    @if [ -f /.dockerenv ]; then \
+        bash /workspace/scripts/fetch_datasets.sh; \
+    else \
+        ./scripts/dev.sh exec bash /workspace/scripts/fetch_datasets.sh; \
+    fi
+
+# Rebuild the Mixamo -> G1 clips from datasets/mixamo/raw/*.fbx (headless bpy venv + IK retarget + previews)
+mixamo-build:
+    @if [ -f /.dockerenv ]; then \
+        cd /workspace && bash training/scripts/mocap/setup_mocap_env.sh && \
+        .venv_mocap/bin/python training/scripts/mocap/fbx_extract.py datasets/mixamo/raw datasets/mixamo/joints && \
+        LD_LIBRARY_PATH= MUJOCO_GL=egl .venv_train/bin/python training/scripts/mocap/retarget_g1.py \
+            datasets/mixamo/joints datasets/mixamo_g1 --preview datasets/mixamo/preview; \
+    else \
+        ./scripts/dev.sh exec just mixamo-build; \
+    fi
 
 # Check local policies against policies/registry.yaml (optionally one stack)
 registry-verify stack="":

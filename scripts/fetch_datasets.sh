@@ -18,3 +18,20 @@ for f in ${files}; do
 done
 [ -s "${D}/LICENSE_retarget_BSD3" ] || curl -sfL -m 30 -o "${D}/LICENSE_retarget_BSD3" "${REPO}/resolve/main/LICENSE"
 echo "[datasets] lafan1_g1: $(ls "${D}"/*.csv | wc -l) clips (${n} downloaded now)"
+
+# amass_g1: AMASS subset retargeted to G1 (HF ember-lab-berkeley/AMASS_Retargeted_for_G1), converted to the same
+#           CSV layout by category. Needs numpy -> runs with the training venv (inside the dev container).
+PY="${GNDM_TRAIN_PY:-${ROOT}/.venv_train/bin/python}"
+if [ "${SKIP_AMASS:-0}" = 1 ]; then
+    echo "[datasets] amass_g1: skipped (SKIP_AMASS=1)"
+elif [ -x "${PY}" ]; then
+    LD_LIBRARY_PATH= "${PY}" "${ROOT}/training/scripts/mocap/fetch_amass_g1.py" --out "${ROOT}/datasets/amass_g1" | tail -2
+else
+    echo "[datasets] amass_g1: no ${PY} (run inside the dev container after 'just setup-train')"
+fi
+
+# mixamo_g1: licensed FBX cannot be downloaded here. Converted clips come from your bucket
+# (scripts/artifacts_gcs.sh pull datasets) or are rebuilt from datasets/mixamo/raw/*.fbx with `just mixamo-build`.
+n_mx=$(ls "${ROOT}"/datasets/mixamo_g1/*.csv 2>/dev/null | wc -l)
+n_fbx=$(ls "${ROOT}"/datasets/mixamo/raw/*.fbx 2>/dev/null | wc -l)
+echo "[datasets] mixamo_g1: ${n_mx} clips (raw FBX present: ${n_fbx})$([ "${n_mx}" = 0 ] && echo ' -> pull from your bucket or just mixamo-build')"

@@ -1,0 +1,4412 @@
+{
+"kick/ACCAD__G13-cresentright.csv": {
+"frames": 78,
+"fps": 30.0,
+"upright_frac": 0.949,
+"category": "kick",
+"source": "g1/ACCAD/Male2MartialArtsKicks_c3d/G13-cresentright_poses_120_jpos.npz"
+},
+"kick/BioMotionLab_NTroje__0016_kicking1.csv": {
+"frames": 85,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "kick",
+"source": "g1/BioMotionLab_NTroje/rub001/0016_kicking1_poses_120_jpos.npz"
+},
+"kick/SSM_synced__dribble_kick_sync.csv": {
+"frames": 90,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "kick",
+"source": "g1/SSM_synced/20161014_50033/dribble_kick_sync_poses_120_jpos.npz"
+},
+"kick/KIT__kick_high_left01.csv": {
+"frames": 178,
+"fps": 30.0,
+"upright_frac": 0.944,
+"category": "kick",
+"source": "g1/KIT/3/kick_high_left01_poses_100_jpos.npz"
+},
+"kick/MPI_mosh__misc_dancing_in_the_rain_kick.csv": {
+"frames": 432,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "kick",
+"source": "g1/MPI_mosh/00046/misc_dancing_in_the_rain_kick_poses_100_jpos.npz"
+},
+"kick/ACCAD__G17-pushkickleft.csv": {
+"frames": 137,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "kick",
+"source": "g1/ACCAD/Male2MartialArtsKicks_c3d/G17-pushkickleft_poses_120_jpos.npz"
+},
+"kick/SOMA__kick_001.csv": {
+"frames": 369,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "kick",
+"source": "g1/SOMA/soma_subject2/kick_001_stageii_120_jpos.npz"
+},
+"kick/HUMAN4D__RGB_PunshingKicking_S1_02.csv": {
+"frames": 668,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "kick",
+"source": "g1/HUMAN4D/Subject1_Karim/RGB_PunshingKicking_S1_02_poses_120_jpos.npz"
+},
+"kick/Transitions_mocap__JOOF_kick.csv": {
+"frames": 231,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "kick",
+"source": "g1/Transitions_mocap/mazen_c3d/JOOF_kick_poses_120_jpos.npz"
+},
+"kick/BioMotionLab_NTroje__0019_kicking1.csv": {
+"frames": 106,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "kick",
+"source": "g1/BioMotionLab_NTroje/rub006/0019_kicking1_poses_120_jpos.npz"
+},
+"kick/KIT__kick_high_left02.csv": {
+"frames": 194,
+"fps": 30.0,
+"upright_frac": 0.954,
+"category": "kick",
+"source": "g1/KIT/3/kick_high_left02_poses_100_jpos.npz"
+},
+"kick/ACCAD__G18-pushkickright.csv": {
+"frames": 87,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "kick",
+"source": "g1/ACCAD/Male2MartialArtsKicks_c3d/G18-pushkickright_poses_120_jpos.npz"
+},
+"kick/SSM_synced__punch_kick_sync.csv": {
+"frames": 71,
+"fps": 30.0,
+"upright_frac": 0.986,
+"category": "kick",
+"source": "g1/SSM_synced/20161014_50033/punch_kick_sync_poses_120_jpos.npz"
+},
+"kick/BioMotionLab_NTroje__0020_kicking2.csv": {
+"frames": 162,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "kick",
+"source": "g1/BioMotionLab_NTroje/rub006/0020_kicking2_poses_120_jpos.npz"
+},
+"kick/Transitions_mocap__airkick_jumpingtwist360.csv": {
+"frames": 213,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "kick",
+"source": "g1/Transitions_mocap/mazen_c3d/airkick_jumpingtwist360_poses_120_jpos.npz"
+},
+"kick/SOMA__kick_003.csv": {
+"frames": 335,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "kick",
+"source": "g1/SOMA/soma_subject2/kick_003_stageii_120_jpos.npz"
+},
+"kick/ACCAD__G3-frontkick.csv": {
+"frames": 70,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "kick",
+"source": "g1/ACCAD/Male2MartialArtsKicks_c3d/G3-frontkick_poses_120_jpos.npz"
+},
+"kick/Eyes_Japan_Dataset__karate-06-backkick-yokoyama.csv": {
+"frames": 750,
+"fps": 30.0,
+"upright_frac": 0.86,
+"category": "kick",
+"source": "g1/Eyes_Japan_Dataset/yokoyama/karate-06-backkick-yokoyama_poses_120_jpos.npz"
+},
+"kick/Transitions_mocap__airkick_jumpinplace.csv": {
+"frames": 191,
+"fps": 30.0,
+"upright_frac": 0.984,
+"category": "kick",
+"source": "g1/Transitions_mocap/mazen_c3d/airkick_jumpinplace_poses_120_jpos.npz"
+},
+"kick/KIT__kick_high_left03.csv": {
+"frames": 209,
+"fps": 30.0,
+"upright_frac": 0.952,
+"category": "kick",
+"source": "g1/KIT/3/kick_high_left03_poses_100_jpos.npz"
+},
+"kick/KIT__kick_high_left04.csv": {
+"frames": 191,
+"fps": 30.0,
+"upright_frac": 0.942,
+"category": "kick",
+"source": "g1/KIT/3/kick_high_left04_poses_100_jpos.npz"
+},
+"kick/ACCAD__G5-backkick.csv": {
+"frames": 69,
+"fps": 30.0,
+"upright_frac": 0.783,
+"category": "kick",
+"source": "g1/ACCAD/Male2MartialArtsKicks_c3d/G5-backkick_poses_120_jpos.npz"
+},
+"kick/Transitions_mocap__airkick_longjump.csv": {
+"frames": 306,
+"fps": 30.0,
+"upright_frac": 0.99,
+"category": "kick",
+"source": "g1/Transitions_mocap/mazen_c3d/airkick_longjump_poses_120_jpos.npz"
+},
+"kick/ACCAD__G6-axekick.csv": {
+"frames": 87,
+"fps": 30.0,
+"upright_frac": 0.943,
+"category": "kick",
+"source": "g1/ACCAD/Male2MartialArtsKicks_c3d/G6-axekick_poses_120_jpos.npz"
+},
+"kick/KIT__kick_high_right01.csv": {
+"frames": 158,
+"fps": 30.0,
+"upright_frac": 0.937,
+"category": "kick",
+"source": "g1/KIT/3/kick_high_right01_poses_100_jpos.npz"
+},
+"kick/BioMotionLab_NTroje__0017_kicking1.csv": {
+"frames": 86,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "kick",
+"source": "g1/BioMotionLab_NTroje/rub004/0017_kicking1_poses_120_jpos.npz"
+},
+"kick/Transitions_mocap__airkick_running.csv": {
+"frames": 273,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "kick",
+"source": "g1/Transitions_mocap/mazen_c3d/airkick_running_poses_120_jpos.npz"
+},
+"kick/KIT__kick_high_right03.csv": {
+"frames": 152,
+"fps": 30.0,
+"upright_frac": 0.974,
+"category": "kick",
+"source": "g1/KIT/3/kick_high_right03_poses_100_jpos.npz"
+},
+"kick/ACCAD__male2SubjectCal2.csv": {
+"frames": 66,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "kick",
+"source": "g1/ACCAD/Male2MartialArtsKicks_c3d/male2SubjectCal2_poses_120_jpos.npz"
+},
+"kick/Transitions_mocap__airkick_stand.csv": {
+"frames": 200,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "kick",
+"source": "g1/Transitions_mocap/mazen_c3d/airkick_stand_poses_120_jpos.npz"
+},
+"kick/BioMotionLab_NTroje__0018_kicking2.csv": {
+"frames": 98,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "kick",
+"source": "g1/BioMotionLab_NTroje/rub004/0018_kicking2_poses_120_jpos.npz"
+},
+"kick/BioMotionLab_NTroje__0018_kicking1.csv": {
+"frames": 127,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "kick",
+"source": "g1/BioMotionLab_NTroje/rub007/0018_kicking1_poses_120_jpos.npz"
+},
+"kick/KIT__kick_low_left01.csv": {
+"frames": 169,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "kick",
+"source": "g1/KIT/572/kick_low_left01_poses_100_jpos.npz"
+},
+"kick/Transitions_mocap__airkick_turntwist180.csv": {
+"frames": 240,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "kick",
+"source": "g1/Transitions_mocap/mazen_c3d/airkick_turntwist180_poses_120_jpos.npz"
+},
+"kick/KIT__kick_high_right04.csv": {
+"frames": 164,
+"fps": 30.0,
+"upright_frac": 0.963,
+"category": "kick",
+"source": "g1/KIT/3/kick_high_right04_poses_100_jpos.npz"
+},
+"kick/BioMotionLab_NTroje__0019_kicking2.csv": {
+"frames": 99,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "kick",
+"source": "g1/BioMotionLab_NTroje/rub007/0019_kicking2_poses_120_jpos.npz"
+},
+"kick/KIT__kick_low_left02.csv": {
+"frames": 172,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "kick",
+"source": "g1/KIT/572/kick_low_left02_poses_100_jpos.npz"
+},
+"kick/Transitions_mocap__crouchwalk_kick.csv": {
+"frames": 268,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "kick",
+"source": "g1/Transitions_mocap/mazen_c3d/crouchwalk_kick_poses_120_jpos.npz"
+},
+"kick/Transitions_mocap__airkick_walkbackwards.csv": {
+"frames": 312,
+"fps": 30.0,
+"upright_frac": 0.974,
+"category": "kick",
+"source": "g1/Transitions_mocap/mazen_c3d/airkick_walkbackwards_poses_120_jpos.npz"
+},
+"kick/KIT__kick_low_left03.csv": {
+"frames": 171,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "kick",
+"source": "g1/KIT/3/kick_low_left03_poses_100_jpos.npz"
+},
+"kick/Transitions_mocap__devishdance_kick.csv": {
+"frames": 247,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "kick",
+"source": "g1/Transitions_mocap/mazen_c3d/devishdance_kick_poses_120_jpos.npz"
+},
+"kick/KIT__kick_low_left04.csv": {
+"frames": 171,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "kick",
+"source": "g1/KIT/572/kick_low_left04_poses_100_jpos.npz"
+},
+"kick/Transitions_mocap__jumpingjacks_kick.csv": {
+"frames": 261,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "kick",
+"source": "g1/Transitions_mocap/mazen_c3d/jumpingjacks_kick_poses_120_jpos.npz"
+},
+"kick/KIT__kick_low_left05.csv": {
+"frames": 184,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "kick",
+"source": "g1/KIT/572/kick_low_left05_poses_100_jpos.npz"
+},
+"kick/Transitions_mocap__kick_jumpinplace.csv": {
+"frames": 245,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "kick",
+"source": "g1/Transitions_mocap/mazen_c3d/kick_jumpinplace_poses_120_jpos.npz"
+},
+"kick/KIT__kick_low_right01.csv": {
+"frames": 148,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "kick",
+"source": "g1/KIT/572/kick_low_right01_poses_100_jpos.npz"
+},
+"kick/Transitions_mocap__kick_push.csv": {
+"frames": 256,
+"fps": 30.0,
+"upright_frac": 0.992,
+"category": "kick",
+"source": "g1/Transitions_mocap/mazen_c3d/kick_push_poses_120_jpos.npz"
+},
+"kick/BioMotionLab_NTroje__0025_kicking1.csv": {
+"frames": 116,
+"fps": 30.0,
+"upright_frac": 0.966,
+"category": "kick",
+"source": "g1/BioMotionLab_NTroje/rub115/0025_kicking1_poses_120_jpos.npz"
+},
+"kick/KIT__kick_low_right02.csv": {
+"frames": 155,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "kick",
+"source": "g1/KIT/572/kick_low_right02_poses_100_jpos.npz"
+},
+"kick/Transitions_mocap__kick_walk.csv": {
+"frames": 291,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "kick",
+"source": "g1/Transitions_mocap/mazen_c3d/kick_walk_poses_120_jpos.npz"
+},
+"kick/BioMotionLab_NTroje__0026_kicking2.csv": {
+"frames": 128,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "kick",
+"source": "g1/BioMotionLab_NTroje/rub115/0026_kicking2_poses_120_jpos.npz"
+},
+"kick/KIT__kick_low_right03.csv": {
+"frames": 159,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "kick",
+"source": "g1/KIT/572/kick_low_right03_poses_100_jpos.npz"
+},
+"kick/Transitions_mocap__punchboxing_kick.csv": {
+"frames": 219,
+"fps": 30.0,
+"upright_frac": 0.968,
+"category": "kick",
+"source": "g1/Transitions_mocap/mazen_c3d/punchboxing_kick_poses_120_jpos.npz"
+},
+"kick/KIT__kick_low_right04.csv": {
+"frames": 168,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "kick",
+"source": "g1/KIT/572/kick_low_right04_poses_100_jpos.npz"
+},
+"kick/Transitions_mocap__punchkarate_kick.csv": {
+"frames": 257,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "kick",
+"source": "g1/Transitions_mocap/mazen_c3d/punchkarate_kick_poses_120_jpos.npz"
+},
+"kick/KIT__kick_low_right05.csv": {
+"frames": 167,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "kick",
+"source": "g1/KIT/572/kick_low_right05_poses_100_jpos.npz"
+},
+"kick/Transitions_mocap__turntwist_kick.csv": {
+"frames": 137,
+"fps": 30.0,
+"upright_frac": 0.971,
+"category": "kick",
+"source": "g1/Transitions_mocap/mazen_c3d/turntwist_kick_poses_120_jpos.npz"
+},
+"kick/BioMotionLab_NTroje__0024_kicking1.csv": {
+"frames": 103,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "kick",
+"source": "g1/BioMotionLab_NTroje/rub114/0024_kicking1_poses_120_jpos.npz"
+},
+"kick/KIT__kick01.csv": {
+"frames": 385,
+"fps": 30.0,
+"upright_frac": 0.977,
+"category": "kick",
+"source": "g1/KIT/513/kick01_poses_100_jpos.npz"
+},
+"kick/BioMotionLab_NTroje__0025_kicking2.csv": {
+"frames": 96,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "kick",
+"source": "g1/BioMotionLab_NTroje/rub114/0025_kicking2_poses_120_jpos.npz"
+},
+"kick/KIT__kick02.csv": {
+"frames": 138,
+"fps": 30.0,
+"upright_frac": 0.964,
+"category": "kick",
+"source": "g1/KIT/513/kick02_poses_100_jpos.npz"
+},
+"kick/Transitions_mocap__twistdance_kick.csv": {
+"frames": 259,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "kick",
+"source": "g1/Transitions_mocap/mazen_c3d/twistdance_kick_poses_120_jpos.npz"
+},
+"kick/Transitions_mocap__walksideways_kick.csv": {
+"frames": 183,
+"fps": 30.0,
+"upright_frac": 0.984,
+"category": "kick",
+"source": "g1/Transitions_mocap/mazen_c3d/walksideways_kick_poses_120_jpos.npz"
+},
+"kick/KIT__kick03.csv": {
+"frames": 197,
+"fps": 30.0,
+"upright_frac": 0.99,
+"category": "kick",
+"source": "g1/KIT/513/kick03_poses_100_jpos.npz"
+},
+"kick/BioMotionLab_NTroje__0026_kicking3.csv": {
+"frames": 101,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "kick",
+"source": "g1/BioMotionLab_NTroje/rub035/0026_kicking3_poses_120_jpos.npz"
+},
+"kick/KIT__kick04.csv": {
+"frames": 191,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "kick",
+"source": "g1/KIT/513/kick04_poses_100_jpos.npz"
+},
+"kick/KIT__kick05.csv": {
+"frames": 222,
+"fps": 30.0,
+"upright_frac": 0.955,
+"category": "kick",
+"source": "g1/KIT/513/kick05_poses_100_jpos.npz"
+},
+"kick/KIT__kick06.csv": {
+"frames": 202,
+"fps": 30.0,
+"upright_frac": 0.931,
+"category": "kick",
+"source": "g1/KIT/513/kick06_poses_100_jpos.npz"
+},
+"kick/KIT__kick07.csv": {
+"frames": 202,
+"fps": 30.0,
+"upright_frac": 0.955,
+"category": "kick",
+"source": "g1/KIT/513/kick07_poses_100_jpos.npz"
+},
+"kick/BioMotionLab_NTroje__0027_kicking3.csv": {
+"frames": 100,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "kick",
+"source": "g1/BioMotionLab_NTroje/rub059/0027_kicking3_poses_120_jpos.npz"
+},
+"kick/KIT__kick09.csv": {
+"frames": 256,
+"fps": 30.0,
+"upright_frac": 0.992,
+"category": "kick",
+"source": "g1/KIT/513/kick09_poses_100_jpos.npz"
+},
+"kick/BioMotionLab_NTroje__0026_kicking1.csv": {
+"frames": 117,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "kick",
+"source": "g1/BioMotionLab_NTroje/rub045/0026_kicking1_poses_120_jpos.npz"
+},
+"kick/BioMotionLab_NTroje__0027_kicking2.csv": {
+"frames": 135,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "kick",
+"source": "g1/BioMotionLab_NTroje/rub045/0027_kicking2_poses_120_jpos.npz"
+},
+"kick/BioMotionLab_NTroje__0023_kicking1.csv": {
+"frames": 159,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "kick",
+"source": "g1/BioMotionLab_NTroje/rub086/0023_kicking1_poses_120_jpos.npz"
+},
+"kick/BioMotionLab_NTroje__0024_kicking2.csv": {
+"frames": 129,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "kick",
+"source": "g1/BioMotionLab_NTroje/rub086/0024_kicking2_poses_120_jpos.npz"
+},
+"kick/BioMotionLab_NTroje__0021_kicking1.csv": {
+"frames": 132,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "kick",
+"source": "g1/BioMotionLab_NTroje/rub092/0021_kicking1_poses_120_jpos.npz"
+},
+"kick/BioMotionLab_NTroje__0022_kicking2.csv": {
+"frames": 131,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "kick",
+"source": "g1/BioMotionLab_NTroje/rub092/0022_kicking2_poses_120_jpos.npz"
+},
+"fall_getup/ACCAD__GeneralA9-LieDown.csv": {
+"frames": 349,
+"fps": 30.0,
+"upright_frac": 0.0,
+"category": "fall_getup",
+"source": "g1/ACCAD/Male1General_c3d/GeneralA9-LieDown_poses_120_jpos.npz"
+},
+"fall_getup/Eyes_Japan_Dataset__sitdown_standup-09-squatdown-aita.csv": {
+"frames": 900,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "fall_getup",
+"source": "g1/Eyes_Japan_Dataset/aita/sitdown_standup-09-squatdown-aita_poses_120_jpos.npz"
+},
+"fall_getup/Eyes_Japan_Dataset__sitdown_standup-04-chairelbow-aita.csv": {
+"frames": 900,
+"fps": 30.0,
+"upright_frac": 0.727,
+"category": "fall_getup",
+"source": "g1/Eyes_Japan_Dataset/aita/sitdown_standup-04-chairelbow-aita_poses_120_jpos.npz"
+},
+"fall_getup/Eyes_Japan_Dataset__sitdown_standup-05-straight-aita.csv": {
+"frames": 900,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "fall_getup",
+"source": "g1/Eyes_Japan_Dataset/aita/sitdown_standup-05-straight-aita_poses_120_jpos.npz"
+},
+"fall_getup/Eyes_Japan_Dataset__sitdown_standup-14-holdchair-aita.csv": {
+"frames": 851,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "fall_getup",
+"source": "g1/Eyes_Japan_Dataset/aita/sitdown_standup-14-holdchair-aita_poses_120_jpos.npz"
+},
+"fall_getup/Eyes_Japan_Dataset__sitdown_standup-16-reseat-aita.csv": {
+"frames": 900,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "fall_getup",
+"source": "g1/Eyes_Japan_Dataset/aita/sitdown_standup-16-reseat-aita_poses_120_jpos.npz"
+},
+"fall_getup/Eyes_Japan_Dataset__sitdown_standup-10-observe-aita.csv": {
+"frames": 900,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "fall_getup",
+"source": "g1/Eyes_Japan_Dataset/aita/sitdown_standup-10-observe-aita_poses_120_jpos.npz"
+},
+"fall_getup/Eyes_Japan_Dataset__sitdown_standup-15-movechair-aita.csv": {
+"frames": 900,
+"fps": 30.0,
+"upright_frac": 0.986,
+"category": "fall_getup",
+"source": "g1/Eyes_Japan_Dataset/aita/sitdown_standup-15-movechair-aita_poses_120_jpos.npz"
+},
+"fall_getup/Eyes_Japan_Dataset__sitdown_standup-11-onekneedrawnup-aita.csv": {
+"frames": 900,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "fall_getup",
+"source": "g1/Eyes_Japan_Dataset/aita/sitdown_standup-11-onekneedrawnup-aita_poses_120_jpos.npz"
+},
+"fall_getup/Eyes_Japan_Dataset__sitdown_standup-01-impolite-hamada.csv": {
+"frames": 900,
+"fps": 30.0,
+"upright_frac": 0.953,
+"category": "fall_getup",
+"source": "g1/Eyes_Japan_Dataset/hamada/sitdown_standup-01-impolite-hamada_poses_120_jpos.npz"
+},
+"fall_getup/Eyes_Japan_Dataset__accident-11-falldown-hamada.csv": {
+"frames": 893,
+"fps": 30.0,
+"upright_frac": 0.929,
+"category": "fall_getup",
+"source": "g1/Eyes_Japan_Dataset/hamada/accident-11-falldown-hamada_poses_120_jpos.npz"
+},
+"fall_getup/Eyes_Japan_Dataset__sitdown_standup-02-chair-hamada.csv": {
+"frames": 900,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "fall_getup",
+"source": "g1/Eyes_Japan_Dataset/hamada/sitdown_standup-02-chair-hamada_poses_120_jpos.npz"
+},
+"fall_getup/Eyes_Japan_Dataset__sitdown_standup-04-chairelbow-hamada.csv": {
+"frames": 900,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "fall_getup",
+"source": "g1/Eyes_Japan_Dataset/hamada/sitdown_standup-04-chairelbow-hamada_poses_120_jpos.npz"
+},
+"fall_getup/Eyes_Japan_Dataset__sitdown_standup-03-chairback-hamada.csv": {
+"frames": 900,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "fall_getup",
+"source": "g1/Eyes_Japan_Dataset/hamada/sitdown_standup-03-chairback-hamada_poses_120_jpos.npz"
+},
+"fall_getup/Eyes_Japan_Dataset__sitdown_standup-05-straight-hamada.csv": {
+"frames": 900,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "fall_getup",
+"source": "g1/Eyes_Japan_Dataset/hamada/sitdown_standup-05-straight-hamada_poses_120_jpos.npz"
+},
+"fall_getup/Eyes_Japan_Dataset__sitdown_standup-13-applause-hamada.csv": {
+"frames": 900,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "fall_getup",
+"source": "g1/Eyes_Japan_Dataset/hamada/sitdown_standup-13-applause-hamada_poses_120_jpos.npz"
+},
+"fall_getup/Eyes_Japan_Dataset__sitdown_standup-14-holdchair-hamada.csv": {
+"frames": 900,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "fall_getup",
+"source": "g1/Eyes_Japan_Dataset/hamada/sitdown_standup-14-holdchair-hamada_poses_120_jpos.npz"
+},
+"fall_getup/Eyes_Japan_Dataset__sitdown_standup-09-squatdown-hamada.csv": {
+"frames": 900,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "fall_getup",
+"source": "g1/Eyes_Japan_Dataset/hamada/sitdown_standup-09-squatdown-hamada_poses_120_jpos.npz"
+},
+"fall_getup/Eyes_Japan_Dataset__sitdown_standup-15-movechair-hamada.csv": {
+"frames": 900,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "fall_getup",
+"source": "g1/Eyes_Japan_Dataset/hamada/sitdown_standup-15-movechair-hamada_poses_120_jpos.npz"
+},
+"fall_getup/Eyes_Japan_Dataset__sitdown_standup-16-reseat-hamada.csv": {
+"frames": 900,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "fall_getup",
+"source": "g1/Eyes_Japan_Dataset/hamada/sitdown_standup-16-reseat-hamada_poses_120_jpos.npz"
+},
+"fall_getup/Eyes_Japan_Dataset__sitdown_standup-11-onekneedrawnup-ichige.csv": {
+"frames": 938,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "fall_getup",
+"source": "g1/Eyes_Japan_Dataset/ichige/sitdown_standup-11-onekneedrawnup-ichige_poses_250_jpos.npz"
+},
+"fall_getup/Eyes_Japan_Dataset__sitdown_standup-03-chairback-kaiwa.csv": {
+"frames": 900,
+"fps": 30.0,
+"upright_frac": 0.541,
+"category": "fall_getup",
+"source": "g1/Eyes_Japan_Dataset/kaiwa/sitdown_standup-03-chairback-kaiwa_poses_120_jpos.npz"
+},
+"fall_getup/Eyes_Japan_Dataset__sitdown_standup-09-squatdown-kaiwa.csv": {
+"frames": 900,
+"fps": 30.0,
+"upright_frac": 0.529,
+"category": "fall_getup",
+"source": "g1/Eyes_Japan_Dataset/kaiwa/sitdown_standup-09-squatdown-kaiwa_poses_120_jpos.npz"
+},
+"fall_getup/Eyes_Japan_Dataset__sitdown_standup-10-observe-hamada.csv": {
+"frames": 900,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "fall_getup",
+"source": "g1/Eyes_Japan_Dataset/hamada/sitdown_standup-10-observe-hamada_poses_120_jpos.npz"
+},
+"fall_getup/Eyes_Japan_Dataset__sitdown_standup-10-observe-kanno.csv": {
+"frames": 1022,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "fall_getup",
+"source": "g1/Eyes_Japan_Dataset/kanno/sitdown_standup-10-observe-kanno_poses_120_jpos.npz"
+},
+"fall_getup/Eyes_Japan_Dataset__sitdown_standup-11-onekneedrawnup-kanno.csv": {
+"frames": 996,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "fall_getup",
+"source": "g1/Eyes_Japan_Dataset/kanno/sitdown_standup-11-onekneedrawnup-kanno_poses_120_jpos.npz"
+},
+"fall_getup/Eyes_Japan_Dataset__sitdown_standup-14-holdchair-kanno.csv": {
+"frames": 1001,
+"fps": 30.0,
+"upright_frac": 0.881,
+"category": "fall_getup",
+"source": "g1/Eyes_Japan_Dataset/kanno/sitdown_standup-14-holdchair-kanno_poses_120_jpos.npz"
+},
+"fall_getup/Eyes_Japan_Dataset__accident-11-falldown-kanno.csv": {
+"frames": 893,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "fall_getup",
+"source": "g1/Eyes_Japan_Dataset/kanno/accident-11-falldown-kanno_poses_120_jpos.npz"
+},
+"fall_getup/Eyes_Japan_Dataset__sitdown_standup-01-impolite-kawaguchi.csv": {
+"frames": 663,
+"fps": 30.0,
+"upright_frac": 0.442,
+"category": "fall_getup",
+"source": "g1/Eyes_Japan_Dataset/kawaguchi/sitdown_standup-01-impolite-kawaguchi_poses_120_jpos.npz"
+},
+"fall_getup/Eyes_Japan_Dataset__sitdown_standup-10-observe-kawaguchi.csv": {
+"frames": 707,
+"fps": 30.0,
+"upright_frac": 0.898,
+"category": "fall_getup",
+"source": "g1/Eyes_Japan_Dataset/kawaguchi/sitdown_standup-10-observe-kawaguchi_poses_120_jpos.npz"
+},
+"fall_getup/Eyes_Japan_Dataset__sitdown_standup-11-onekneedrawnup-kawaguchi.csv": {
+"frames": 601,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "fall_getup",
+"source": "g1/Eyes_Japan_Dataset/kawaguchi/sitdown_standup-11-onekneedrawnup-kawaguchi_poses_120_jpos.npz"
+},
+"fall_getup/Eyes_Japan_Dataset__sitdown_standup-14-holdchair-kudo.csv": {
+"frames": 1032,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "fall_getup",
+"source": "g1/Eyes_Japan_Dataset/kudo/sitdown_standup-14-holdchair-kudo_poses_250_jpos.npz"
+},
+"fall_getup/Eyes_Japan_Dataset__sitdown_standup-16-reseat-kudo.csv": {
+"frames": 1032,
+"fps": 30.0,
+"upright_frac": 0.899,
+"category": "fall_getup",
+"source": "g1/Eyes_Japan_Dataset/kudo/sitdown_standup-16-reseat-kudo_poses_250_jpos.npz"
+},
+"fall_getup/Eyes_Japan_Dataset__sitdown_standup-03-chairback-shiono.csv": {
+"frames": 851,
+"fps": 30.0,
+"upright_frac": 0.602,
+"category": "fall_getup",
+"source": "g1/Eyes_Japan_Dataset/shiono/sitdown_standup-03-chairback-shiono_poses_120_jpos.npz"
+},
+"fall_getup/Eyes_Japan_Dataset__sitdown_standup-01-impolite-kanno.csv": {
+"frames": 987,
+"fps": 30.0,
+"upright_frac": 0.704,
+"category": "fall_getup",
+"source": "g1/Eyes_Japan_Dataset/kanno/sitdown_standup-01-impolite-kanno_poses_120_jpos.npz"
+},
+"fall_getup/Eyes_Japan_Dataset__sitdown_standup-13-applause-kanno.csv": {
+"frames": 996,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "fall_getup",
+"source": "g1/Eyes_Japan_Dataset/kanno/sitdown_standup-13-applause-kanno_poses_120_jpos.npz"
+},
+"fall_getup/Eyes_Japan_Dataset__sitdown_standup-11-onekneedrawnup-shiono.csv": {
+"frames": 851,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "fall_getup",
+"source": "g1/Eyes_Japan_Dataset/shiono/sitdown_standup-11-onekneedrawnup-shiono_poses_120_jpos.npz"
+},
+"crouch/ACCAD__A10-lietocrouch.csv": {
+"frames": 131,
+"fps": 30.0,
+"upright_frac": 0.527,
+"category": "crouch",
+"source": "g1/ACCAD/Female1General_c3d/A10-lietocrouch_poses_120_jpos.npz"
+},
+"fall_getup/Eyes_Japan_Dataset__accident-11-falldown-takiguchi.csv": {
+"frames": 916,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "fall_getup",
+"source": "g1/Eyes_Japan_Dataset/takiguchi/accident-11-falldown-takiguchi_poses_120_jpos.npz"
+},
+"crouch/GRAB__duck_inspect_1.csv": {
+"frames": 148,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/GRAB/s9/duck_inspect_1_stageii_120_jpos.npz"
+},
+"crouch/KIT__kneel_down_to_crawl01.csv": {
+"frames": 215,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_to_crawl01_poses_100_jpos.npz"
+},
+"crouch/MOYO_smplh_gendered__221004_yogi_nexus_body_hands_03596_Random_Movements_Squats.csv": {
+"frames": 720,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/MOYO_smplh_gendered/extra/221004/03596/221004_yogi_nexus_body_hands_03596_Random_Movements_Squats_stageii_60_jpos.npz"
+},
+"crouch/SSM_synced__ATUSquat_sync.csv": {
+"frames": 65,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/SSM_synced/20161014_50033/ATUSquat_sync_poses_120_jpos.npz"
+},
+"fall_getup/Eyes_Japan_Dataset__sitdown_standup-09-squatdown-takiguchi.csv": {
+"frames": 1032,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "fall_getup",
+"source": "g1/Eyes_Japan_Dataset/takiguchi/sitdown_standup-09-squatdown-takiguchi_poses_250_jpos.npz"
+},
+"crouch/SOMA__squat_001.csv": {
+"frames": 320,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/SOMA/soma_subject2/squat_001_stageii_120_jpos.npz"
+},
+"crouch/MPI_mosh__simple_crouch.csv": {
+"frames": 257,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/MPI_mosh/50025/simple_crouch_poses_120_jpos.npz"
+},
+"crouch/Transitions_mocap__crawl_jumpingtwist360.csv": {
+"frames": 305,
+"fps": 30.0,
+"upright_frac": 0.866,
+"category": "crouch",
+"source": "g1/Transitions_mocap/mazen_c3d/crawl_jumpingtwist360_poses_120_jpos.npz"
+},
+"crouch/GRAB__duck_offhand_1.csv": {
+"frames": 253,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/GRAB/s1/duck_offhand_1_stageii_120_jpos.npz"
+},
+"crouch/ACCAD__A11-crawlforward.csv": {
+"frames": 600,
+"fps": 30.0,
+"upright_frac": 0.0,
+"category": "crouch",
+"source": "g1/ACCAD/Female1General_c3d/A11-crawlforward_poses_120_jpos.npz"
+},
+"fall_getup/Eyes_Japan_Dataset__sitdown_standup-16-reseat-takiguchi.csv": {
+"frames": 1023,
+"fps": 30.0,
+"upright_frac": 0.587,
+"category": "fall_getup",
+"source": "g1/Eyes_Japan_Dataset/takiguchi/sitdown_standup-16-reseat-takiguchi_poses_250_jpos.npz"
+},
+"crouch/KIT__kneel_down_to_crawl02.csv": {
+"frames": 176,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_to_crawl02_poses_100_jpos.npz"
+},
+"crouch/ACCAD__A12-crawlbackwards.csv": {
+"frames": 662,
+"fps": 30.0,
+"upright_frac": 0.0,
+"category": "crouch",
+"source": "g1/ACCAD/Female1General_c3d/A12-crawlbackwards_poses_120_jpos.npz"
+},
+"crouch/Transitions_mocap__crawl_jumpinplace.csv": {
+"frames": 247,
+"fps": 30.0,
+"upright_frac": 0.887,
+"category": "crouch",
+"source": "g1/Transitions_mocap/mazen_c3d/crawl_jumpinplace_poses_120_jpos.npz"
+},
+"crouch/KIT__kneel_down_to_crawl03.csv": {
+"frames": 194,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_to_crawl03_poses_100_jpos.npz"
+},
+"crouch/SOMA__squat_002.csv": {
+"frames": 427,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/SOMA/soma_subject2/squat_002_stageii_120_jpos.npz"
+},
+"crouch/GRAB__duck_offhand_2.csv": {
+"frames": 274,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/GRAB/s1/duck_offhand_2_stageii_120_jpos.npz"
+},
+"crouch/ACCAD__A7-crouch.csv": {
+"frames": 152,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/ACCAD/Female1General_c3d/A7-crouch_poses_120_jpos.npz"
+},
+"crouch/Transitions_mocap__crawl_push.csv": {
+"frames": 262,
+"fps": 30.0,
+"upright_frac": 0.851,
+"category": "crouch",
+"source": "g1/Transitions_mocap/mazen_c3d/crawl_push_poses_120_jpos.npz"
+},
+"crouch/SOMA__squat_003.csv": {
+"frames": 548,
+"fps": 30.0,
+"upright_frac": 0.964,
+"category": "crouch",
+"source": "g1/SOMA/soma_subject2/squat_003_stageii_120_jpos.npz"
+},
+"crouch/GRAB__duck_pass_1.csv": {
+"frames": 138,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/GRAB/s9/duck_pass_1_stageii_120_jpos.npz"
+},
+"crouch/KIT__kneel_down_to_crawl04.csv": {
+"frames": 181,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_to_crawl04_poses_100_jpos.npz"
+},
+"crouch/MPI_mosh__simple_crouch2.csv": {
+"frames": 424,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/MPI_mosh/50002/simple_crouch2_poses_120_jpos.npz"
+},
+"crouch/ACCAD__A8-crouchtolie.csv": {
+"frames": 194,
+"fps": 30.0,
+"upright_frac": 0.351,
+"category": "crouch",
+"source": "g1/ACCAD/Female1General_c3d/A8-crouchtolie_poses_120_jpos.npz"
+},
+"crouch/Transitions_mocap__crawl_runbackwards.csv": {
+"frames": 279,
+"fps": 30.0,
+"upright_frac": 0.871,
+"category": "crouch",
+"source": "g1/Transitions_mocap/mazen_c3d/crawl_runbackwards_poses_120_jpos.npz"
+},
+"crouch/GRAB__duck_pick_all.csv": {
+"frames": 523,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/GRAB/s9/duck_pick_all_stageii_120_jpos.npz"
+},
+"crouch/KIT__kneel_down_to_crawl05.csv": {
+"frames": 164,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_to_crawl05_poses_100_jpos.npz"
+},
+"crouch/ACCAD__C26-runtocrouch.csv": {
+"frames": 71,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/ACCAD/Male2Running_c3d/C26-runtocrouch_poses_120_jpos.npz"
+},
+"crouch/Transitions_mocap__crawl_stand.csv": {
+"frames": 230,
+"fps": 30.0,
+"upright_frac": 0.874,
+"category": "crouch",
+"source": "g1/Transitions_mocap/mazen_c3d/crawl_stand_poses_120_jpos.npz"
+},
+"crouch/KIT__kneel_down_to_crawl06.csv": {
+"frames": 187,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_to_crawl06_poses_100_jpos.npz"
+},
+"crouch/ACCAD__C27-crouchtorun1.csv": {
+"frames": 97,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/ACCAD/Female1Running_c3d/C27-crouchtorun1_poses_120_jpos.npz"
+},
+"crouch/KIT__kneel_down_to_crawl07.csv": {
+"frames": 203,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_to_crawl07_poses_100_jpos.npz"
+},
+"crouch/Transitions_mocap__crawl_walkbackwards.csv": {
+"frames": 308,
+"fps": 30.0,
+"upright_frac": 0.899,
+"category": "crouch",
+"source": "g1/Transitions_mocap/mazen_c3d/crawl_walkbackwards_poses_120_jpos.npz"
+},
+"crouch/MPI_mosh__simple_crouch_3.csv": {
+"frames": 265,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/MPI_mosh/50020/simple_crouch_3_poses_100_jpos.npz"
+},
+"crouch/Transitions_mocap__crouchwalk_crawl.csv": {
+"frames": 327,
+"fps": 30.0,
+"upright_frac": 0.807,
+"category": "crouch",
+"source": "g1/Transitions_mocap/mazen_c3d/crouchwalk_crawl_poses_120_jpos.npz"
+},
+"crouch/ACCAD__B24-walktocrouch.csv": {
+"frames": 184,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/ACCAD/Male2Walking_c3d/B24-walktocrouch_poses_120_jpos.npz"
+},
+"crouch/KIT__kneel_down_to_crawl08.csv": {
+"frames": 166,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_to_crawl08_poses_100_jpos.npz"
+},
+"crouch/MPI_mosh__squat_simple.csv": {
+"frames": 264,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/MPI_mosh/50021/squat_simple_poses_100_jpos.npz"
+},
+"crouch/ACCAD__B25-crouchtowalk1.csv": {
+"frames": 178,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/ACCAD/Female1Walking_c3d/B25-crouchtowalk1_poses_120_jpos.npz"
+},
+"crouch/Transitions_mocap__crouchwalk_jumpinplace.csv": {
+"frames": 254,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/Transitions_mocap/mazen_c3d/crouchwalk_jumpinplace_poses_120_jpos.npz"
+},
+"crouch/KIT__kneel_down_with_both_hands01.csv": {
+"frames": 317,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_with_both_hands01_poses_100_jpos.npz"
+},
+"crouch/Transitions_mocap__crouchwalk_longjump.csv": {
+"frames": 271,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/Transitions_mocap/mazen_c3d/crouchwalk_longjump_poses_120_jpos.npz"
+},
+"crouch/ACCAD__GeneralA11-MilitaryCrawlForward.csv": {
+"frames": 319,
+"fps": 30.0,
+"upright_frac": 0.0,
+"category": "crouch",
+"source": "g1/ACCAD/Male1General_c3d/GeneralA11-MilitaryCrawlForward_poses_120_jpos.npz"
+},
+"crouch/KIT__kneel_down_with_both_hands02.csv": {
+"frames": 281,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_with_both_hands02_poses_100_jpos.npz"
+},
+"crouch/ACCAD__GeneralA12-MilitaryCrawlBackwards.csv": {
+"frames": 494,
+"fps": 30.0,
+"upright_frac": 0.0,
+"category": "crouch",
+"source": "g1/ACCAD/Male1General_c3d/GeneralA12-MilitaryCrawlBackwards_poses_120_jpos.npz"
+},
+"crouch/Transitions_mocap__crouchwalk_push.csv": {
+"frames": 260,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/Transitions_mocap/mazen_c3d/crouchwalk_push_poses_120_jpos.npz"
+},
+"crouch/ACCAD__GeneralA7-Crouch.csv": {
+"frames": 180,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/ACCAD/Male1General_c3d/GeneralA7-Crouch_poses_120_jpos.npz"
+},
+"crouch/KIT__kneel_down_with_both_hands03.csv": {
+"frames": 393,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_with_both_hands03_poses_100_jpos.npz"
+},
+"crouch/Transitions_mocap__crouchwalk_runbackwards.csv": {
+"frames": 348,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/Transitions_mocap/mazen_c3d/crouchwalk_runbackwards_poses_120_jpos.npz"
+},
+"crouch/KIT__kneel_down_with_both_hands04.csv": {
+"frames": 181,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_with_both_hands04_poses_100_jpos.npz"
+},
+"crouch/ACCAD__A10-Lietocrouch.csv": {
+"frames": 143,
+"fps": 30.0,
+"upright_frac": 0.469,
+"category": "crouch",
+"source": "g1/ACCAD/Male2General_c3d/A10-Lietocrouch_poses_120_jpos.npz"
+},
+"crouch/Transitions_mocap__crouchwalk_running.csv": {
+"frames": 335,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/Transitions_mocap/mazen_c3d/crouchwalk_running_poses_120_jpos.npz"
+},
+"crouch/Transitions_mocap__crouchwalk_stand2.csv": {
+"frames": 262,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/Transitions_mocap/mazen_c3d/crouchwalk_stand2_poses_120_jpos.npz"
+},
+"crouch/ACCAD__A7-Crouch.csv": {
+"frames": 133,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/ACCAD/Male2General_c3d/A7-Crouch_poses_120_jpos.npz"
+},
+"crouch/KIT__kneel_down_with_both_hands05.csv": {
+"frames": 193,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_with_both_hands05_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_down_with_both_hands07.csv": {
+"frames": 207,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_with_both_hands07_poses_100_jpos.npz"
+},
+"crouch/Transitions_mocap__crouchwalk_stand.csv": {
+"frames": 227,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/Transitions_mocap/mazen_c3d/crouchwalk_stand_poses_120_jpos.npz"
+},
+"crouch/ACCAD__A8-CrouchtoLie.csv": {
+"frames": 172,
+"fps": 30.0,
+"upright_frac": 0.343,
+"category": "crouch",
+"source": "g1/ACCAD/Male2General_c3d/A8-CrouchtoLie_poses_120_jpos.npz"
+},
+"crouch/KIT__kneel_down_with_both_hands08.csv": {
+"frames": 193,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_with_both_hands08_poses_100_jpos.npz"
+},
+"crouch/ACCAD__D13-crouchtoready.csv": {
+"frames": 113,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/ACCAD/Male2MartialArtsStances_c3d/D13-crouchtoready_poses_120_jpos.npz"
+},
+"crouch/Transitions_mocap__crouchwalk_turntwist180.csv": {
+"frames": 295,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/Transitions_mocap/mazen_c3d/crouchwalk_turntwist180_poses_120_jpos.npz"
+},
+"crouch/ACCAD__D14-readytocrouch.csv": {
+"frames": 100,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/ACCAD/Male2MartialArtsStances_c3d/D14-readytocrouch_poses_120_jpos.npz"
+},
+"crouch/KIT__kneel_down_with_both_hands09.csv": {
+"frames": 231,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_with_both_hands09_poses_100_jpos.npz"
+},
+"crouch/Transitions_mocap__crouchwalk_walk.csv": {
+"frames": 304,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/Transitions_mocap/mazen_c3d/crouchwalk_walk_poses_120_jpos.npz"
+},
+"crouch/KIT__kneel_down_with_both_hands10.csv": {
+"frames": 258,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_with_both_hands10_poses_100_jpos.npz"
+},
+"crouch/ACCAD__E21-duckleft.csv": {
+"frames": 82,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/ACCAD/MartialArtsWalksTurns_c3d/E21-duckleft_poses_120_jpos.npz"
+},
+"crouch/KIT__kneel_down_with_both_hands11.csv": {
+"frames": 180,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_with_both_hands11_poses_100_jpos.npz"
+},
+"crouch/ACCAD__E22-duckright.csv": {
+"frames": 76,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/ACCAD/MartialArtsWalksTurns_c3d/E22-duckright_poses_120_jpos.npz"
+},
+"crouch/KIT__kneel_down_with_left_hand01.csv": {
+"frames": 324,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_with_left_hand01_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_down_with_left_hand02.csv": {
+"frames": 309,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_with_left_hand02_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_down_with_left_hand03.csv": {
+"frames": 299,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_with_left_hand03_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_down_with_left_hand05.csv": {
+"frames": 292,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_with_left_hand05_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_down_with_left_hand04.csv": {
+"frames": 302,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_with_left_hand04_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_down_with_left_hand06.csv": {
+"frames": 265,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_with_left_hand06_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_down_with_left_hand08.csv": {
+"frames": 317,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_with_left_hand08_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_down_with_left_hand07.csv": {
+"frames": 323,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_with_left_hand07_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_down_with_left_hand09.csv": {
+"frames": 319,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_with_left_hand09_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_down_with_right_hand02.csv": {
+"frames": 201,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_with_right_hand02_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_down_with_left_hand10.csv": {
+"frames": 250,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_with_left_hand10_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_down_with_right_hand01.csv": {
+"frames": 254,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_with_right_hand01_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_down_with_right_hand03.csv": {
+"frames": 197,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_with_right_hand03_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_down_with_right_hand04.csv": {
+"frames": 223,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_with_right_hand04_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_down_with_right_hand05.csv": {
+"frames": 137,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_with_right_hand05_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_down_with_right_hand06.csv": {
+"frames": 248,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_with_right_hand06_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_down_with_right_hand09.csv": {
+"frames": 346,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_with_right_hand09_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_down_with_right_hand08.csv": {
+"frames": 296,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_with_right_hand08_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_down_with_right_hand07.csv": {
+"frames": 348,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_with_right_hand07_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_down_with_stool_left_hand02.csv": {
+"frames": 127,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_with_stool_left_hand02_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_down_with_stool_left_hand01.csv": {
+"frames": 123,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_with_stool_left_hand01_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_down_with_right_hand10.csv": {
+"frames": 331,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_with_right_hand10_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_down_with_stool_left_hand03.csv": {
+"frames": 182,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_with_stool_left_hand03_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_down_with_stool_left_hand04.csv": {
+"frames": 187,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_with_stool_left_hand04_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_down_with_stool_left_hand06.csv": {
+"frames": 148,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_with_stool_left_hand06_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_down_with_stool_left_hand07.csv": {
+"frames": 197,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_with_stool_left_hand07_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_down_with_stool_left_hand05.csv": {
+"frames": 272,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_with_stool_left_hand05_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_down_with_stool_left_hand08.csv": {
+"frames": 166,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_with_stool_left_hand08_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_down_with_stool_left_hand10.csv": {
+"frames": 209,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_with_stool_left_hand10_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_down_with_stool_left_hand09.csv": {
+"frames": 217,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_with_stool_left_hand09_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_down_with_stool_left_hand11.csv": {
+"frames": 214,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_with_stool_left_hand11_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_down_with_stool_right_hand02.csv": {
+"frames": 192,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_with_stool_right_hand02_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_down_with_stool_right_hand01.csv": {
+"frames": 158,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_with_stool_right_hand01_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_down_with_stool_right_hand05.csv": {
+"frames": 183,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_with_stool_right_hand05_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_down_with_stool_right_hand04.csv": {
+"frames": 217,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_with_stool_right_hand04_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_down_with_stool_right_hand03.csv": {
+"frames": 182,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_with_stool_right_hand03_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_down_with_stool_right_hand06.csv": {
+"frames": 138,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_with_stool_right_hand06_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_down_with_stool_right_hand07.csv": {
+"frames": 175,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_with_stool_right_hand07_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_down_with_stool_right_hand09.csv": {
+"frames": 144,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_with_stool_right_hand09_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_down_with_stool_right_hand08.csv": {
+"frames": 204,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_with_stool_right_hand08_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_down_with_stool_right_hand10.csv": {
+"frames": 148,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_with_stool_right_hand10_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_down_with_stool_right_hand11.csv": {
+"frames": 196,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_down_with_stool_right_hand11_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_up_from_crawl01.csv": {
+"frames": 189,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_up_from_crawl01_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_up_from_crawl02.csv": {
+"frames": 149,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_up_from_crawl02_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_up_from_crawl04.csv": {
+"frames": 222,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_up_from_crawl04_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_up_from_crawl03.csv": {
+"frames": 202,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_up_from_crawl03_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_up_from_crawl06.csv": {
+"frames": 206,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_up_from_crawl06_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_up_from_crawl05.csv": {
+"frames": 195,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_up_from_crawl05_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_up_from_crawl07.csv": {
+"frames": 205,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_up_from_crawl07_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_up_from_crawl09.csv": {
+"frames": 165,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_up_from_crawl09_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_up_from_crawl08.csv": {
+"frames": 182,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_up_from_crawl08_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_up_from_crawl10.csv": {
+"frames": 183,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_up_from_crawl10_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_up_hold01.csv": {
+"frames": 343,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_up_hold01_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_up_hold02.csv": {
+"frames": 363,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_up_hold02_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_up_hold03.csv": {
+"frames": 360,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_up_hold03_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_up_hold04.csv": {
+"frames": 369,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_up_hold04_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_up_hold05.csv": {
+"frames": 357,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_up_hold05_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_up_with_left_hand04.csv": {
+"frames": 122,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_up_with_left_hand04_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_up_with_left_hand02.csv": {
+"frames": 123,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_up_with_left_hand02_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_up_with_left_hand03.csv": {
+"frames": 132,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_up_with_left_hand03_poses_100_jpos.npz"
+},
+"crouch/KIT__kneel_up_with_left_hand05.csv": {
+"frames": 129,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/3/kneel_up_with_left_hand05_poses_100_jpos.npz"
+},
+"crouch/KIT__squat01.csv": {
+"frames": 145,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/572/squat01_poses_100_jpos.npz"
+},
+"crouch/KIT__squat02.csv": {
+"frames": 177,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/572/squat02_poses_100_jpos.npz"
+},
+"crouch/KIT__squat03.csv": {
+"frames": 167,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/572/squat03_poses_100_jpos.npz"
+},
+"crouch/KIT__squat04.csv": {
+"frames": 181,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/572/squat04_poses_100_jpos.npz"
+},
+"crouch/KIT__squat05.csv": {
+"frames": 165,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "crouch",
+"source": "g1/KIT/572/squat05_poses_100_jpos.npz"
+},
+"strafe/ACCAD__C24-sidestepleft.csv": {
+"frames": 119,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "strafe",
+"source": "g1/ACCAD/Female1Running_c3d/C24-sidestepleft_poses_120_jpos.npz"
+},
+"strafe/Transitions_mocap__walksideways_jumpingtwist360.csv": {
+"frames": 188,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "strafe",
+"source": "g1/Transitions_mocap/mazen_c3d/walksideways_jumpingtwist360_poses_120_jpos.npz"
+},
+"strafe/ACCAD__C25-sidestepright.csv": {
+"frames": 129,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "strafe",
+"source": "g1/ACCAD/Female1Running_c3d/C25-sidestepright_poses_120_jpos.npz"
+},
+"strafe/Transitions_mocap__walksideways_jumpinplace.csv": {
+"frames": 185,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "strafe",
+"source": "g1/Transitions_mocap/mazen_c3d/walksideways_jumpinplace_poses_120_jpos.npz"
+},
+"strafe/Transitions_mocap__walksideways_push.csv": {
+"frames": 162,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "strafe",
+"source": "g1/Transitions_mocap/mazen_c3d/walksideways_push_poses_120_jpos.npz"
+},
+"strafe/ACCAD__B22-sidestepleft.csv": {
+"frames": 74,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "strafe",
+"source": "g1/ACCAD/Male2Walking_c3d/B22-sidestepleft_poses_120_jpos.npz"
+},
+"strafe/ACCAD__B23-sidestepright.csv": {
+"frames": 90,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "strafe",
+"source": "g1/ACCAD/Male2Walking_c3d/B23-sidestepright_poses_120_jpos.npz"
+},
+"strafe/ACCAD__RunC24-quicksidestepleft.csv": {
+"frames": 89,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "strafe",
+"source": "g1/ACCAD/Male1Running_c3d/RunC24-quicksidestepleft_poses_120_jpos.npz"
+},
+"strafe/ACCAD__RunC25-quicksidestepright.csv": {
+"frames": 100,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "strafe",
+"source": "g1/ACCAD/Male1Running_c3d/RunC25-quicksidestepright_poses_120_jpos.npz"
+},
+"strafe/Transitions_mocap__walksideways_runbackwards.csv": {
+"frames": 208,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "strafe",
+"source": "g1/Transitions_mocap/mazen_c3d/walksideways_runbackwards_poses_120_jpos.npz"
+},
+"strafe/Transitions_mocap__walksideways_running.csv": {
+"frames": 220,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "strafe",
+"source": "g1/Transitions_mocap/mazen_c3d/walksideways_running_poses_120_jpos.npz"
+},
+"strafe/ACCAD__WalkB22-Sidestepleft.csv": {
+"frames": 139,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "strafe",
+"source": "g1/ACCAD/Male1Walking_c3d/WalkB22-Sidestepleft_poses_120_jpos.npz"
+},
+"strafe/Transitions_mocap__walksideways_stand.csv": {
+"frames": 219,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "strafe",
+"source": "g1/Transitions_mocap/mazen_c3d/walksideways_stand_poses_120_jpos.npz"
+},
+"strafe/ACCAD__C24-quicksidestepleft.csv": {
+"frames": 61,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "strafe",
+"source": "g1/ACCAD/Male2Running_c3d/C24-quicksidestepleft_poses_120_jpos.npz"
+},
+"strafe/Transitions_mocap__walksideways_turntwist180.csv": {
+"frames": 171,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "strafe",
+"source": "g1/Transitions_mocap/mazen_c3d/walksideways_turntwist180_poses_120_jpos.npz"
+},
+"strafe/ACCAD__WalkB23-Sidestepright.csv": {
+"frames": 108,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "strafe",
+"source": "g1/ACCAD/Male1Walking_c3d/WalkB23-Sidestepright_poses_120_jpos.npz"
+},
+"strafe/Transitions_mocap__walksideways_walk.csv": {
+"frames": 257,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "strafe",
+"source": "g1/Transitions_mocap/mazen_c3d/walksideways_walk_poses_120_jpos.npz"
+},
+"strafe/Transitions_mocap__walksideways_walkbackwards.csv": {
+"frames": 197,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "strafe",
+"source": "g1/Transitions_mocap/mazen_c3d/walksideways_walkbackwards_poses_120_jpos.npz"
+},
+"strafe/ACCAD__E10-sidestepright.csv": {
+"frames": 58,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "strafe",
+"source": "g1/ACCAD/MartialArtsWalksTurns_c3d/E10-sidestepright_poses_120_jpos.npz"
+},
+"strafe/ACCAD__C25-quicksidestepright.csv": {
+"frames": 61,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "strafe",
+"source": "g1/ACCAD/Male2Running_c3d/C25-quicksidestepright_poses_120_jpos.npz"
+},
+"strafe/ACCAD__E9-sidestepleft.csv": {
+"frames": 69,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "strafe",
+"source": "g1/ACCAD/MartialArtsWalksTurns_c3d/E9-sidestepleft_poses_120_jpos.npz"
+},
+"backward/ACCAD__C10-runbackwardsstoprunforward.csv": {
+"frames": 153,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/ACCAD/Female1Running_c3d/C10-runbackwardsstoprunforward_poses_120_jpos.npz"
+},
+"backward/Eyes_Japan_Dataset__walk-05-backward-aita.csv": {
+"frames": 900,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/Eyes_Japan_Dataset/aita/walk-05-backward-aita_poses_120_jpos.npz"
+},
+"backward/KIT__WalkingStraightBackwards01.csv": {
+"frames": 170,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/KIT/9/WalkingStraightBackwards01_poses_100_jpos.npz"
+},
+"backward/ACCAD__C6-standtorunbackwards.csv": {
+"frames": 175,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/ACCAD/Male2Running_c3d/C6-standtorunbackwards_poses_120_jpos.npz"
+},
+"backward/Transitions_mocap__JOOF_runbackwards.csv": {
+"frames": 276,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/Transitions_mocap/mazen_c3d/JOOF_runbackwards_poses_120_jpos.npz"
+},
+"backward/SFU__0005_BackwardsWalk001.csv": {
+"frames": 310,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/SFU/0005/0005_BackwardsWalk001_poses_120_jpos.npz"
+},
+"backward/MOYO_smplh_gendered__221004_yogi_nexus_body_hands_03596_Front_Back_Walking.csv": {
+"frames": 430,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/MOYO_smplh_gendered/extra/221004/03596/221004_yogi_nexus_body_hands_03596_Front_Back_Walking_stageii_60_jpos.npz"
+},
+"backward/KIT__WalkingStraightBackwards02.csv": {
+"frames": 160,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/KIT/9/WalkingStraightBackwards02_poses_100_jpos.npz"
+},
+"backward/Eyes_Japan_Dataset__jump-08-ropebackward-hamada.csv": {
+"frames": 900,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/Eyes_Japan_Dataset/hamada/jump-08-ropebackward-hamada_poses_120_jpos.npz"
+},
+"backward/ACCAD__C7-runbackwards.csv": {
+"frames": 93,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/ACCAD/Female1Running_c3d/C7-runbackwards_poses_120_jpos.npz"
+},
+"backward/Transitions_mocap__JOOF_walkbackwards.csv": {
+"frames": 279,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/Transitions_mocap/mazen_c3d/JOOF_walkbackwards_poses_120_jpos.npz"
+},
+"backward/KIT__WalkingStraightBackwards03.csv": {
+"frames": 164,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/KIT/9/WalkingStraightBackwards03_poses_100_jpos.npz"
+},
+"backward/ACCAD__C8-runbackwardstostand.csv": {
+"frames": 121,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/ACCAD/Male2Running_c3d/C8-runbackwardstostand_poses_120_jpos.npz"
+},
+"backward/Transitions_mocap__dance_runbackwards.csv": {
+"frames": 297,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/Transitions_mocap/mazen_c3d/dance_runbackwards_poses_120_jpos.npz"
+},
+"backward/Eyes_Japan_Dataset__walk-19-shufflebackward-hamada.csv": {
+"frames": 900,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/Eyes_Japan_Dataset/hamada/walk-19-shufflebackward-hamada_poses_120_jpos.npz"
+},
+"backward/Eyes_Japan_Dataset__walk-05-backward-hamada.csv": {
+"frames": 900,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/Eyes_Japan_Dataset/hamada/walk-05-backward-hamada_poses_120_jpos.npz"
+},
+"backward/ACCAD__C9-runbackwardsturnrunforward.csv": {
+"frames": 108,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/ACCAD/Male2Running_c3d/C9-runbackwardsturnrunforward_poses_120_jpos.npz"
+},
+"backward/KIT__WalkingStraightBackwards04.csv": {
+"frames": 162,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/KIT/9/WalkingStraightBackwards04_poses_100_jpos.npz"
+},
+"backward/Transitions_mocap__devishdance_walkbackwards.csv": {
+"frames": 320,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/Transitions_mocap/mazen_c3d/devishdance_walkbackwards_poses_120_jpos.npz"
+},
+"backward/KIT__WalkingStraightBackwards05.csv": {
+"frames": 159,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/KIT/9/WalkingStraightBackwards05_poses_100_jpos.npz"
+},
+"backward/Eyes_Japan_Dataset__jump-08-ropebackward-kanno.csv": {
+"frames": 977,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/Eyes_Japan_Dataset/kanno/jump-08-ropebackward-kanno_poses_120_jpos.npz"
+},
+"backward/ACCAD__B4-standtowalkback.csv": {
+"frames": 227,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/ACCAD/Female1Walking_c3d/B4-standtowalkback_poses_120_jpos.npz"
+},
+"backward/Transitions_mocap__punchkarate_walkbackwards.csv": {
+"frames": 267,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/Transitions_mocap/mazen_c3d/punchkarate_walkbackwards_poses_120_jpos.npz"
+},
+"backward/KIT__WalkingStraightBackwards06.csv": {
+"frames": 164,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/KIT/9/WalkingStraightBackwards06_poses_100_jpos.npz"
+},
+"backward/Transitions_mocap__jumpinplace_walkbackwards.csv": {
+"frames": 298,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/Transitions_mocap/mazen_c3d/jumpinplace_walkbackwards_poses_120_jpos.npz"
+},
+"backward/Eyes_Japan_Dataset__walk-05-backward-kanno.csv": {
+"frames": 1046,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/Eyes_Japan_Dataset/kanno/walk-05-backward-kanno_poses_120_jpos.npz"
+},
+"backward/ACCAD__B5-walkbackwards.csv": {
+"frames": 346,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/ACCAD/Female1Walking_c3d/B5-walkbackwards_poses_120_jpos.npz"
+},
+"backward/KIT__WalkingStraightBackwards07.csv": {
+"frames": 177,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/KIT/9/WalkingStraightBackwards07_poses_100_jpos.npz"
+},
+"backward/Transitions_mocap__turntwist_walkbackwards.csv": {
+"frames": 191,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/Transitions_mocap/mazen_c3d/turntwist_walkbackwards_poses_120_jpos.npz"
+},
+"backward/KIT__WalkingStraightBackwards08.csv": {
+"frames": 197,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/KIT/8/WalkingStraightBackwards08_poses_100_jpos.npz"
+},
+"backward/Eyes_Japan_Dataset__walk-19-shufflebackward-kanno.csv": {
+"frames": 1028,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/Eyes_Japan_Dataset/kanno/walk-19-shufflebackward-kanno_poses_120_jpos.npz"
+},
+"backward/ACCAD__B6-walkbackwardstostand.csv": {
+"frames": 246,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/ACCAD/Female1Walking_c3d/B6-walkbackwardstostand_poses_120_jpos.npz"
+},
+"backward/Transitions_mocap__walkbackwards_jumpinplace.csv": {
+"frames": 241,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/Transitions_mocap/mazen_c3d/walkbackwards_jumpinplace_poses_120_jpos.npz"
+},
+"backward/ACCAD__B7-walkbackwardsturnforwards.csv": {
+"frames": 260,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/ACCAD/Female1Walking_c3d/B7-walkbackwardsturnforwards_poses_120_jpos.npz"
+},
+"backward/Eyes_Japan_Dataset__jump-08-ropebackward-kawaguchi.csv": {
+"frames": 893,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/Eyes_Japan_Dataset/kawaguchi/jump-08-ropebackward-kawaguchi_poses_120_jpos.npz"
+},
+"backward/KIT__WalkingStraightBackwards09.csv": {
+"frames": 152,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/KIT/9/WalkingStraightBackwards09_poses_100_jpos.npz"
+},
+"backward/Eyes_Japan_Dataset__jump-08-ropebackward-kudo.csv": {
+"frames": 1032,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/Eyes_Japan_Dataset/kudo/jump-08-ropebackward-kudo_poses_250_jpos.npz"
+},
+"backward/ACCAD__WalkB4-StandtoWalkBack.csv": {
+"frames": 389,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/ACCAD/Male1Walking_c3d/WalkB4-StandtoWalkBack_poses_120_jpos.npz"
+},
+"backward/KIT__WalkingStraightBackwards10.csv": {
+"frames": 152,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/KIT/9/WalkingStraightBackwards10_poses_100_jpos.npz"
+},
+"backward/Transitions_mocap__walkbackwards_push.csv": {
+"frames": 227,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/Transitions_mocap/mazen_c3d/walkbackwards_push_poses_120_jpos.npz"
+},
+"backward/Transitions_mocap__walkbackwards_stand.csv": {
+"frames": 237,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/Transitions_mocap/mazen_c3d/walkbackwards_stand_poses_120_jpos.npz"
+},
+"backward/Eyes_Japan_Dataset__walk-05-backward-kudo.csv": {
+"frames": 1032,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/Eyes_Japan_Dataset/kudo/walk-05-backward-kudo_poses_250_jpos.npz"
+},
+"backward/ACCAD__C7-runbackwardst2.csv": {
+"frames": 97,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/ACCAD/Male2Running_c3d/C7-runbackwardst2_poses_120_jpos.npz"
+},
+"backward/KIT__WalkingStraightBackwards01_1.csv": {
+"frames": 185,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/KIT/11/WalkingStraightBackwards01_1_poses_100_jpos.npz"
+},
+"backward/Transitions_mocap__walkbackwards_turntwist180.csv": {
+"frames": 267,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/Transitions_mocap/mazen_c3d/walkbackwards_turntwist180_poses_120_jpos.npz"
+},
+"backward/Eyes_Japan_Dataset__walk-05-backward-shiono.csv": {
+"frames": 851,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/Eyes_Japan_Dataset/shiono/walk-05-backward-shiono_poses_120_jpos.npz"
+},
+"backward/KIT__WalkingStraightBackwards02_1.csv": {
+"frames": 187,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/KIT/11/WalkingStraightBackwards02_1_poses_100_jpos.npz"
+},
+"backward/Eyes_Japan_Dataset__jump-08-ropebackward-takiguchi.csv": {
+"frames": 741,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/Eyes_Japan_Dataset/takiguchi/jump-08-ropebackward-takiguchi_poses_120_jpos.npz"
+},
+"backward/KIT__WalkingStraightBackwards03_1.csv": {
+"frames": 183,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/KIT/11/WalkingStraightBackwards03_1_poses_100_jpos.npz"
+},
+"backward/ACCAD__B4-StandtoWalkbackwards.csv": {
+"frames": 139,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/ACCAD/Male2Walking_c3d/B4-StandtoWalkbackwards_poses_120_jpos.npz"
+},
+"backward/Eyes_Japan_Dataset__walk-05-backward-takiguchi.csv": {
+"frames": 600,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/Eyes_Japan_Dataset/takiguchi/walk-05-backward-takiguchi_poses_120_jpos.npz"
+},
+"backward/ACCAD__B5-Walkbackwards.csv": {
+"frames": 244,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/ACCAD/Male2Walking_c3d/B5-Walkbackwards_poses_120_jpos.npz"
+},
+"backward/Eyes_Japan_Dataset__walk-19-shufflebackward-takiguchi.csv": {
+"frames": 750,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/Eyes_Japan_Dataset/takiguchi/walk-19-shufflebackward-takiguchi_poses_120_jpos.npz"
+},
+"backward/KIT__WalkingStraightBackwards04_1.csv": {
+"frames": 165,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/KIT/11/WalkingStraightBackwards04_1_poses_100_jpos.npz"
+},
+"backward/KIT__WalkingStraightBackwards06_1.csv": {
+"frames": 202,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/KIT/11/WalkingStraightBackwards06_1_poses_100_jpos.npz"
+},
+"backward/KIT__WalkingStraightBackwards05_1.csv": {
+"frames": 264,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/KIT/11/WalkingStraightBackwards05_1_poses_100_jpos.npz"
+},
+"backward/ACCAD__E5-retreat.csv": {
+"frames": 232,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/ACCAD/MartialArtsWalksTurns_c3d/E5-retreat_poses_120_jpos.npz"
+},
+"backward/KIT__WalkingStraightBackwards07_1.csv": {
+"frames": 169,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/KIT/11/WalkingStraightBackwards07_1_poses_100_jpos.npz"
+},
+"backward/ACCAD__E6-quickretreat.csv": {
+"frames": 161,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/ACCAD/MartialArtsWalksTurns_c3d/E6-quickretreat_poses_120_jpos.npz"
+},
+"backward/KIT__WalkingStraightBackwards09_1.csv": {
+"frames": 179,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/KIT/11/WalkingStraightBackwards09_1_poses_100_jpos.npz"
+},
+"backward/KIT__WalkingStraightBackwards08_1.csv": {
+"frames": 194,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/KIT/11/WalkingStraightBackwards08_1_poses_100_jpos.npz"
+},
+"backward/KIT__downstairs_backwards01.csv": {
+"frames": 267,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/KIT/3/downstairs_backwards01_poses_100_jpos.npz"
+},
+"backward/KIT__downstairs_backwards02.csv": {
+"frames": 273,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/KIT/3/downstairs_backwards02_poses_100_jpos.npz"
+},
+"backward/KIT__downstairs_backwards03.csv": {
+"frames": 223,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/KIT/3/downstairs_backwards03_poses_100_jpos.npz"
+},
+"backward/KIT__downstairs_backwards04.csv": {
+"frames": 260,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/KIT/3/downstairs_backwards04_poses_100_jpos.npz"
+},
+"backward/KIT__downstairs_backwards05.csv": {
+"frames": 343,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/KIT/3/downstairs_backwards05_poses_100_jpos.npz"
+},
+"backward/KIT__seesaw_backwards01.csv": {
+"frames": 242,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/KIT/424/seesaw_backwards01_poses_100_jpos.npz"
+},
+"backward/KIT__seesaw_backwards02.csv": {
+"frames": 291,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/KIT/424/seesaw_backwards02_poses_100_jpos.npz"
+},
+"backward/KIT__seesaw_backwards03.csv": {
+"frames": 292,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/KIT/424/seesaw_backwards03_poses_100_jpos.npz"
+},
+"backward/KIT__seesaw_backwards04.csv": {
+"frames": 277,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/KIT/424/seesaw_backwards04_poses_100_jpos.npz"
+},
+"backward/KIT__seesaw_backwards05.csv": {
+"frames": 291,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/KIT/424/seesaw_backwards05_poses_100_jpos.npz"
+},
+"backward/KIT__seesaw_backwards06.csv": {
+"frames": 344,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/KIT/424/seesaw_backwards06_poses_100_jpos.npz"
+},
+"backward/KIT__seesaw_backwards07.csv": {
+"frames": 314,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/KIT/424/seesaw_backwards07_poses_100_jpos.npz"
+},
+"backward/KIT__seesaw_backwards08.csv": {
+"frames": 356,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/KIT/424/seesaw_backwards08_poses_100_jpos.npz"
+},
+"backward/KIT__seesaw_backwards09.csv": {
+"frames": 335,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/KIT/424/seesaw_backwards09_poses_100_jpos.npz"
+},
+"backward/KIT__seesaw_backwards10.csv": {
+"frames": 349,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/KIT/424/seesaw_backwards10_poses_100_jpos.npz"
+},
+"backward/KIT__WalkingStraightBackwards10_1.csv": {
+"frames": 196,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "backward",
+"source": "g1/KIT/8/WalkingStraightBackwards10_1_poses_100_jpos.npz"
+},
+"turn/ACCAD__C11-runturnleft90.csv": {
+"frames": 85,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/ACCAD/Male2Running_c3d/C11-runturnleft90_poses_120_jpos.npz"
+},
+"turn/KIT__LeftTurn01.csv": {
+"frames": 144,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/KIT/11/LeftTurn01_poses_100_jpos.npz"
+},
+"turn/Eyes_Japan_Dataset__accident-14-dodgeturndown-aita.csv": {
+"frames": 900,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/Eyes_Japan_Dataset/aita/accident-14-dodgeturndown-aita_poses_120_jpos.npz"
+},
+"turn/ACCAD__C13-runturnleft135.csv": {
+"frames": 93,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/ACCAD/Male2Running_c3d/C13-runturnleft135_poses_120_jpos.npz"
+},
+"turn/Transitions_mocap__JOOF_turntwist180.csv": {
+"frames": 191,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/Transitions_mocap/mazen_c3d/JOOF_turntwist180_poses_120_jpos.npz"
+},
+"turn/SFU__0018_DanceTurns001.csv": {
+"frames": 182,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/SFU/0018/0018_DanceTurns001_poses_120_jpos.npz"
+},
+"turn/KIT__LeftTurn02.csv": {
+"frames": 196,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/KIT/11/LeftTurn02_poses_100_jpos.npz"
+},
+"turn/ACCAD__C14-runturnright90.csv": {
+"frames": 96,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/ACCAD/Male2Running_c3d/C14-runturnright90_poses_120_jpos.npz"
+},
+"turn/Eyes_Japan_Dataset__turn-01-call-aita.csv": {
+"frames": 900,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/Eyes_Japan_Dataset/aita/turn-01-call-aita_poses_120_jpos.npz"
+},
+"turn/SFU__0018_DanceTurns002.csv": {
+"frames": 467,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/SFU/0018/0018_DanceTurns002_poses_120_jpos.npz"
+},
+"turn/KIT__LeftTurn03.csv": {
+"frames": 176,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/KIT/12/LeftTurn03_poses_100_jpos.npz"
+},
+"turn/ACCAD__C15-runturnright45.csv": {
+"frames": 94,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/ACCAD/Male2Running_c3d/C15-runturnright45_poses_120_jpos.npz"
+},
+"turn/Transitions_mocap__jumpingjacks_turntwist180.csv": {
+"frames": 219,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/Transitions_mocap/mazen_c3d/jumpingjacks_turntwist180_poses_120_jpos.npz"
+},
+"turn/Transitions_mocap__dance_turntwist180.csv": {
+"frames": 239,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/Transitions_mocap/mazen_c3d/dance_turntwist180_poses_120_jpos.npz"
+},
+"turn/KIT__LeftTurn04.csv": {
+"frames": 137,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/KIT/11/LeftTurn04_poses_100_jpos.npz"
+},
+"turn/ACCAD__C16-runturnright135.csv": {
+"frames": 95,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/ACCAD/Male2Running_c3d/C16-runturnright135_poses_120_jpos.npz"
+},
+"turn/Eyes_Japan_Dataset__turn-02-lookaround-aita.csv": {
+"frames": 900,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/Eyes_Japan_Dataset/aita/turn-02-lookaround-aita_poses_120_jpos.npz"
+},
+"turn/KIT__LeftTurn05.csv": {
+"frames": 203,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/KIT/12/LeftTurn05_poses_100_jpos.npz"
+},
+"turn/Transitions_mocap__jumpingtwist_turntwist180.csv": {
+"frames": 230,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/Transitions_mocap/mazen_c3d/jumpingtwist_turntwist180_poses_120_jpos.npz"
+},
+"turn/Transitions_mocap__turntwist_jumpingtwist3602.csv": {
+"frames": 177,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/Transitions_mocap/mazen_c3d/turntwist_jumpingtwist3602_poses_120_jpos.npz"
+},
+"turn/Eyes_Japan_Dataset__turn-05-turn-aita.csv": {
+"frames": 900,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/Eyes_Japan_Dataset/aita/turn-05-turn-aita_poses_120_jpos.npz"
+},
+"turn/Eyes_Japan_Dataset__turn-03-lookat-aita.csv": {
+"frames": 900,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/Eyes_Japan_Dataset/aita/turn-03-lookat-aita_poses_120_jpos.npz"
+},
+"turn/ACCAD__B10-walkturnleft45.csv": {
+"frames": 238,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/ACCAD/Female1Walking_c3d/B10-walkturnleft45_poses_120_jpos.npz"
+},
+"turn/KIT__LeftTurn06.csv": {
+"frames": 198,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/KIT/11/LeftTurn06_poses_100_jpos.npz"
+},
+"turn/ACCAD__B11-walkturnleft135.csv": {
+"frames": 281,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/ACCAD/Female1Walking_c3d/B11-walkturnleft135_poses_120_jpos.npz"
+},
+"turn/Eyes_Japan_Dataset__turn-01-call-hamada.csv": {
+"frames": 900,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/Eyes_Japan_Dataset/hamada/turn-01-call-hamada_poses_120_jpos.npz"
+},
+"turn/Transitions_mocap__turntwist_jumpingtwist360.csv": {
+"frames": 278,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/Transitions_mocap/mazen_c3d/turntwist_jumpingtwist360_poses_120_jpos.npz"
+},
+"turn/KIT__LeftTurn07.csv": {
+"frames": 146,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/KIT/12/LeftTurn07_poses_100_jpos.npz"
+},
+"turn/ACCAD__B12-walkturnright90.csv": {
+"frames": 233,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/ACCAD/Female1Walking_c3d/B12-walkturnright90_poses_120_jpos.npz"
+},
+"turn/Transitions_mocap__turntwist_longjump.csv": {
+"frames": 222,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/Transitions_mocap/mazen_c3d/turntwist_longjump_poses_120_jpos.npz"
+},
+"turn/KIT__LeftTurn08.csv": {
+"frames": 192,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/KIT/12/LeftTurn08_poses_100_jpos.npz"
+},
+"turn/Eyes_Japan_Dataset__turn-03-lookat-hamada.csv": {
+"frames": 900,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/Eyes_Japan_Dataset/hamada/turn-03-lookat-hamada_poses_120_jpos.npz"
+},
+"turn/Transitions_mocap__turntwist_push.csv": {
+"frames": 156,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/Transitions_mocap/mazen_c3d/turntwist_push_poses_120_jpos.npz"
+},
+"turn/Eyes_Japan_Dataset__turn-02-lookaround-hamada.csv": {
+"frames": 900,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/Eyes_Japan_Dataset/hamada/turn-02-lookaround-hamada_poses_120_jpos.npz"
+},
+"turn/ACCAD__B13-walkturnright45.csv": {
+"frames": 250,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/ACCAD/Female1Walking_c3d/B13-walkturnright45_poses_120_jpos.npz"
+},
+"turn/KIT__LeftTurn09.csv": {
+"frames": 117,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/KIT/11/LeftTurn09_poses_100_jpos.npz"
+},
+"turn/Transitions_mocap__turntwist_stand.csv": {
+"frames": 185,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/Transitions_mocap/mazen_c3d/turntwist_stand_poses_120_jpos.npz"
+},
+"turn/Eyes_Japan_Dataset__turn-05-turn-hamada.csv": {
+"frames": 900,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/Eyes_Japan_Dataset/hamada/turn-05-turn-hamada_poses_120_jpos.npz"
+},
+"turn/ACCAD__B14-walkturnright135.csv": {
+"frames": 269,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/ACCAD/Female1Walking_c3d/B14-walkturnright135_poses_120_jpos.npz"
+},
+"turn/KIT__LeftTurn10.csv": {
+"frames": 142,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/KIT/10/LeftTurn10_poses_100_jpos.npz"
+},
+"turn/ACCAD__B15-walkturnaroundsamedirection.csv": {
+"frames": 319,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/ACCAD/Female1Walking_c3d/B15-walkturnaroundsamedirection_poses_120_jpos.npz"
+},
+"turn/Eyes_Japan_Dataset__accident-14-dodgeturndown-kaiwa.csv": {
+"frames": 500,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/Eyes_Japan_Dataset/kaiwa/accident-14-dodgeturndown-kaiwa_poses_120_jpos.npz"
+},
+"turn/Transitions_mocap__turntwist_walk.csv": {
+"frames": 274,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/Transitions_mocap/mazen_c3d/turntwist_walk_poses_120_jpos.npz"
+},
+"turn/KIT__RightTurn01.csv": {
+"frames": 145,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/KIT/12/RightTurn01_poses_100_jpos.npz"
+},
+"turn/ACCAD__B16-walkturnchangedirection.csv": {
+"frames": 331,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/ACCAD/Female1Walking_c3d/B16-walkturnchangedirection_poses_120_jpos.npz"
+},
+"turn/KIT__RightTurn02.csv": {
+"frames": 308,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/KIT/12/RightTurn02_poses_100_jpos.npz"
+},
+"turn/Eyes_Japan_Dataset__turn-02-lookaround-kaiwa.csv": {
+"frames": 900,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/Eyes_Japan_Dataset/kaiwa/turn-02-lookaround-kaiwa_poses_120_jpos.npz"
+},
+"turn/ACCAD__B9-walkturnleft90.csv": {
+"frames": 213,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/ACCAD/Female1Walking_c3d/B9-walkturnleft90_poses_120_jpos.npz"
+},
+"turn/Eyes_Japan_Dataset__turn-01-call-kaiwa.csv": {
+"frames": 900,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/Eyes_Japan_Dataset/kaiwa/turn-01-call-kaiwa_poses_120_jpos.npz"
+},
+"turn/KIT__RightTurn03.csv": {
+"frames": 199,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/KIT/12/RightTurn03_poses_100_jpos.npz"
+},
+"turn/ACCAD__WalkB10-Walkturnleft45.csv": {
+"frames": 253,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/ACCAD/Male1Walking_c3d/WalkB10-Walkturnleft45_poses_120_jpos.npz"
+},
+"turn/Eyes_Japan_Dataset__turn-03-lookat-kaiwa.csv": {
+"frames": 900,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/Eyes_Japan_Dataset/kaiwa/turn-03-lookat-kaiwa_poses_120_jpos.npz"
+},
+"turn/KIT__RightTurn04.csv": {
+"frames": 245,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/KIT/12/RightTurn04_poses_100_jpos.npz"
+},
+"turn/ACCAD__WalkB13-Walkturnright45.csv": {
+"frames": 279,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/ACCAD/Male1Walking_c3d/WalkB13-Walkturnright45_poses_120_jpos.npz"
+},
+"turn/KIT__RightTurn05.csv": {
+"frames": 119,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/KIT/12/RightTurn05_poses_100_jpos.npz"
+},
+"turn/Eyes_Japan_Dataset__accident-14-dodgeturndown-kanno.csv": {
+"frames": 893,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/Eyes_Japan_Dataset/kanno/accident-14-dodgeturndown-kanno_poses_120_jpos.npz"
+},
+"turn/Eyes_Japan_Dataset__turn-05-turn-kaiwa.csv": {
+"frames": 900,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/Eyes_Japan_Dataset/kaiwa/turn-05-turn-kaiwa_poses_120_jpos.npz"
+},
+"turn/ACCAD__WalkB15-Walkturnaround.csv": {
+"frames": 342,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/ACCAD/Male1Walking_c3d/WalkB15-Walkturnaround_poses_120_jpos.npz"
+},
+"turn/KIT__RightTurn06.csv": {
+"frames": 175,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/KIT/12/RightTurn06_poses_100_jpos.npz"
+},
+"turn/Eyes_Japan_Dataset__turn-01-call-kawaguchi.csv": {
+"frames": 654,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/Eyes_Japan_Dataset/kawaguchi/turn-01-call-kawaguchi_poses_120_jpos.npz"
+},
+"turn/ACCAD__WalkB16-Walkturnchange.csv": {
+"frames": 364,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/ACCAD/Male1Walking_c3d/WalkB16-Walkturnchange_poses_120_jpos.npz"
+},
+"turn/KIT__RightTurn07.csv": {
+"frames": 206,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/KIT/12/RightTurn07_poses_100_jpos.npz"
+},
+"turn/ACCAD__C12-runturnleft45.csv": {
+"frames": 66,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/ACCAD/Male2Running_c3d/C12-runturnleft45_poses_120_jpos.npz"
+},
+"turn/KIT__RightTurn08.csv": {
+"frames": 188,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/KIT/12/RightTurn08_poses_100_jpos.npz"
+},
+"turn/KIT__RightTurn09.csv": {
+"frames": 174,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/KIT/12/RightTurn09_poses_100_jpos.npz"
+},
+"turn/Eyes_Japan_Dataset__turn-05-turn-kawaguchi.csv": {
+"frames": 736,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/Eyes_Japan_Dataset/kawaguchi/turn-05-turn-kawaguchi_poses_120_jpos.npz"
+},
+"turn/Eyes_Japan_Dataset__turn-02-lookaround-kawaguchi.csv": {
+"frames": 750,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/Eyes_Japan_Dataset/kawaguchi/turn-02-lookaround-kawaguchi_poses_120_jpos.npz"
+},
+"turn/KIT__RightTurn10.csv": {
+"frames": 187,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/KIT/12/RightTurn10_poses_100_jpos.npz"
+},
+"turn/Eyes_Japan_Dataset__turn-03-lookat-kawaguchi.csv": {
+"frames": 673,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/Eyes_Japan_Dataset/kawaguchi/turn-03-lookat-kawaguchi_poses_120_jpos.npz"
+},
+"turn/Eyes_Japan_Dataset__turn-01-call-shiono.csv": {
+"frames": 900,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/Eyes_Japan_Dataset/shiono/turn-01-call-shiono_poses_120_jpos.npz"
+},
+"turn/Eyes_Japan_Dataset__turn-03-lookat-shiono.csv": {
+"frames": 900,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/Eyes_Japan_Dataset/shiono/turn-03-lookat-shiono_poses_120_jpos.npz"
+},
+"turn/ACCAD__B10-Walkturnleft45.csv": {
+"frames": 180,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/ACCAD/Male2Walking_c3d/B10-Walkturnleft45_poses_120_jpos.npz"
+},
+"turn/Eyes_Japan_Dataset__turn-02-lookaround-shiono.csv": {
+"frames": 900,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/Eyes_Japan_Dataset/shiono/turn-02-lookaround-shiono_poses_120_jpos.npz"
+},
+"turn/Eyes_Japan_Dataset__accident-14-dodgeturndown-takiguchi.csv": {
+"frames": 750,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/Eyes_Japan_Dataset/takiguchi/accident-14-dodgeturndown-takiguchi_poses_120_jpos.npz"
+},
+"turn/ACCAD__B11-Walkturnleft135.csv": {
+"frames": 195,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/ACCAD/Male2Walking_c3d/B11-Walkturnleft135_poses_120_jpos.npz"
+},
+"turn/Eyes_Japan_Dataset__turn-01-call-takiguchi.csv": {
+"frames": 750,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/Eyes_Japan_Dataset/takiguchi/turn-01-call-takiguchi_poses_120_jpos.npz"
+},
+"turn/ACCAD__B13-Walkturnright90.csv": {
+"frames": 169,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/ACCAD/Male2Walking_c3d/B13-Walkturnright90_poses_120_jpos.npz"
+},
+"turn/Eyes_Japan_Dataset__turn-02-lookaround-takiguchi.csv": {
+"frames": 745,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/Eyes_Japan_Dataset/takiguchi/turn-02-lookaround-takiguchi_poses_120_jpos.npz"
+},
+"turn/ACCAD__B14-Walkturnright45.csv": {
+"frames": 123,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/ACCAD/Male2Walking_c3d/B14-Walkturnright45_poses_120_jpos.npz"
+},
+"turn/Eyes_Japan_Dataset__turn-03-lookat-takiguchi.csv": {
+"frames": 750,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/Eyes_Japan_Dataset/takiguchi/turn-03-lookat-takiguchi_poses_120_jpos.npz"
+},
+"turn/Eyes_Japan_Dataset__turn-05-turn-takiguchi.csv": {
+"frames": 750,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/Eyes_Japan_Dataset/takiguchi/turn-05-turn-takiguchi_poses_120_jpos.npz"
+},
+"turn/ACCAD__B14-Walkturnright45t2.csv": {
+"frames": 174,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/ACCAD/Male2Walking_c3d/B14-Walkturnright45t2_poses_120_jpos.npz"
+},
+"turn/ACCAD__B15-Walkturnaround.csv": {
+"frames": 226,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/ACCAD/Male2Walking_c3d/B15-Walkturnaround_poses_120_jpos.npz"
+},
+"turn/ACCAD__B9-Walkturnleft90.csv": {
+"frames": 151,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/ACCAD/Male2Walking_c3d/B9-Walkturnleft90_poses_120_jpos.npz"
+},
+"turn/ACCAD__E1-Turnaroundright.csv": {
+"frames": 431,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/ACCAD/MartialArtsWalksTurns_c3d/E1-Turnaroundright_poses_120_jpos.npz"
+},
+"turn/ACCAD__E11-blocklefthigh.csv": {
+"frames": 81,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/ACCAD/MartialArtsWalksTurns_c3d/E11-blocklefthigh_poses_120_jpos.npz"
+},
+"turn/ACCAD__E12-blockleftlow.csv": {
+"frames": 173,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/ACCAD/MartialArtsWalksTurns_c3d/E12-blockleftlow_poses_120_jpos.npz"
+},
+"turn/ACCAD__E13-blockrighthigh.csv": {
+"frames": 93,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/ACCAD/MartialArtsWalksTurns_c3d/E13-blockrighthigh_poses_120_jpos.npz"
+},
+"turn/ACCAD__E14-blockrightlow.csv": {
+"frames": 89,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/ACCAD/MartialArtsWalksTurns_c3d/E14-blockrightlow_poses_120_jpos.npz"
+},
+"turn/ACCAD__E15-blockleftmiddle.csv": {
+"frames": 70,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/ACCAD/MartialArtsWalksTurns_c3d/E15-blockleftmiddle_poses_120_jpos.npz"
+},
+"turn/ACCAD__E16-blockrightmiddle.csv": {
+"frames": 75,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/ACCAD/MartialArtsWalksTurns_c3d/E16-blockrightmiddle_poses_120_jpos.npz"
+},
+"turn/ACCAD__E17-blockmiddlehigh.csv": {
+"frames": 77,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/ACCAD/MartialArtsWalksTurns_c3d/E17-blockmiddlehigh_poses_120_jpos.npz"
+},
+"turn/ACCAD__E18-blockmiddlelow.csv": {
+"frames": 90,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/ACCAD/MartialArtsWalksTurns_c3d/E18-blockmiddlelow_poses_120_jpos.npz"
+},
+"turn/ACCAD__E19-dodgeleft.csv": {
+"frames": 67,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/ACCAD/MartialArtsWalksTurns_c3d/E19-dodgeleft_poses_120_jpos.npz"
+},
+"turn/ACCAD__E19-dodgeleftt2.csv": {
+"frames": 77,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/ACCAD/MartialArtsWalksTurns_c3d/E19-dodgeleftt2_poses_120_jpos.npz"
+},
+"turn/ACCAD__E20-dodgeright.csv": {
+"frames": 84,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/ACCAD/MartialArtsWalksTurns_c3d/E20-dodgeright_poses_120_jpos.npz"
+},
+"turn/ACCAD__E3-advance.csv": {
+"frames": 191,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/ACCAD/MartialArtsWalksTurns_c3d/E3-advance_poses_120_jpos.npz"
+},
+"turn/ACCAD__E2-Turnaroundleft.csv": {
+"frames": 393,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/ACCAD/MartialArtsWalksTurns_c3d/E2-Turnaroundleft_poses_120_jpos.npz"
+},
+"turn/ACCAD__E4-quickadvance.csv": {
+"frames": 112,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/ACCAD/MartialArtsWalksTurns_c3d/E4-quickadvance_poses_120_jpos.npz"
+},
+"turn/ACCAD__E7-superfastadvance.csv": {
+"frames": 128,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/ACCAD/MartialArtsWalksTurns_c3d/E7-superfastadvance_poses_120_jpos.npz"
+},
+"turn/ACCAD__E8-bounce.csv": {
+"frames": 227,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/ACCAD/MartialArtsWalksTurns_c3d/E8-bounce_poses_120_jpos.npz"
+},
+"turn/KIT__turn_left01.csv": {
+"frames": 209,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/KIT/348/turn_left01_poses_100_jpos.npz"
+},
+"turn/KIT__turn_left02.csv": {
+"frames": 209,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/KIT/348/turn_left02_poses_100_jpos.npz"
+},
+"turn/KIT__turn_left03.csv": {
+"frames": 213,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/KIT/348/turn_left03_poses_100_jpos.npz"
+},
+"turn/KIT__turn_left04.csv": {
+"frames": 198,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/KIT/348/turn_left04_poses_100_jpos.npz"
+},
+"turn/KIT__turn_left05.csv": {
+"frames": 207,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/KIT/348/turn_left05_poses_100_jpos.npz"
+},
+"turn/KIT__turn_left06.csv": {
+"frames": 180,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/KIT/317/turn_left06_poses_100_jpos.npz"
+},
+"turn/KIT__turn_left09.csv": {
+"frames": 163,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/KIT/317/turn_left09_poses_100_jpos.npz"
+},
+"turn/KIT__turn_left07.csv": {
+"frames": 171,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/KIT/317/turn_left07_poses_100_jpos.npz"
+},
+"turn/KIT__turn_left10.csv": {
+"frames": 171,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/KIT/317/turn_left10_poses_100_jpos.npz"
+},
+"turn/KIT__turn_left08.csv": {
+"frames": 173,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/KIT/317/turn_left08_poses_100_jpos.npz"
+},
+"turn/KIT__turn_right01.csv": {
+"frames": 162,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/KIT/317/turn_right01_poses_100_jpos.npz"
+},
+"turn/KIT__turn_right02.csv": {
+"frames": 183,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/KIT/317/turn_right02_poses_100_jpos.npz"
+},
+"turn/KIT__turn_right03.csv": {
+"frames": 182,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/KIT/317/turn_right03_poses_100_jpos.npz"
+},
+"turn/KIT__turn_right04.csv": {
+"frames": 168,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/KIT/317/turn_right04_poses_100_jpos.npz"
+},
+"turn/KIT__turn_right06.csv": {
+"frames": 183,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/KIT/317/turn_right06_poses_100_jpos.npz"
+},
+"turn/KIT__turn_right05.csv": {
+"frames": 159,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/KIT/317/turn_right05_poses_100_jpos.npz"
+},
+"turn/KIT__turn_right07.csv": {
+"frames": 194,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/KIT/317/turn_right07_poses_100_jpos.npz"
+},
+"turn/KIT__turn_right08.csv": {
+"frames": 200,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/KIT/317/turn_right08_poses_100_jpos.npz"
+},
+"turn/KIT__turn_right10.csv": {
+"frames": 199,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/KIT/317/turn_right10_poses_100_jpos.npz"
+},
+"turn/KIT__turn_right09.csv": {
+"frames": 189,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/KIT/317/turn_right09_poses_100_jpos.npz"
+},
+"turn/KIT__turn_right11.csv": {
+"frames": 148,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "turn",
+"source": "g1/KIT/314/turn_right11_poses_100_jpos.npz"
+},
+"stairs/KIT__downstairs01.csv": {
+"frames": 141,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/513/downstairs01_poses_100_jpos.npz"
+},
+"stairs/KIT__downstairs02.csv": {
+"frames": 127,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/513/downstairs02_poses_100_jpos.npz"
+},
+"stairs/KIT__downstairs03.csv": {
+"frames": 168,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/513/downstairs03_poses_100_jpos.npz"
+},
+"stairs/KIT__downstairs04.csv": {
+"frames": 140,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/513/downstairs04_poses_100_jpos.npz"
+},
+"stairs/KIT__downstairs05.csv": {
+"frames": 109,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/513/downstairs05_poses_100_jpos.npz"
+},
+"stairs/KIT__downstairs06.csv": {
+"frames": 101,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/513/downstairs06_poses_100_jpos.npz"
+},
+"stairs/KIT__downstairs09.csv": {
+"frames": 182,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/424/downstairs09_poses_100_jpos.npz"
+},
+"stairs/KIT__downstairs07.csv": {
+"frames": 116,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/513/downstairs07_poses_100_jpos.npz"
+},
+"stairs/KIT__downstairs08.csv": {
+"frames": 105,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/513/downstairs08_poses_100_jpos.npz"
+},
+"stairs/KIT__downstairs10.csv": {
+"frames": 227,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/424/downstairs10_poses_100_jpos.npz"
+},
+"stairs/KIT__upstairs01.csv": {
+"frames": 277,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/513/upstairs01_poses_100_jpos.npz"
+},
+"stairs/KIT__upstairs02.csv": {
+"frames": 225,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/513/upstairs02_poses_100_jpos.npz"
+},
+"stairs/KIT__upstairs04.csv": {
+"frames": 283,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/513/upstairs04_poses_100_jpos.npz"
+},
+"stairs/KIT__upstairs03.csv": {
+"frames": 160,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/513/upstairs03_poses_100_jpos.npz"
+},
+"stairs/KIT__upstairs06.csv": {
+"frames": 161,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/513/upstairs06_poses_100_jpos.npz"
+},
+"stairs/KIT__upstairs05.csv": {
+"frames": 213,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/513/upstairs05_poses_100_jpos.npz"
+},
+"stairs/KIT__upstairs08.csv": {
+"frames": 194,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/424/upstairs08_poses_100_jpos.npz"
+},
+"stairs/KIT__upstairs07.csv": {
+"frames": 177,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/513/upstairs07_poses_100_jpos.npz"
+},
+"stairs/KIT__upstairs10.csv": {
+"frames": 210,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/424/upstairs10_poses_100_jpos.npz"
+},
+"stairs/KIT__upstairs09.csv": {
+"frames": 190,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/424/upstairs09_poses_100_jpos.npz"
+},
+"stairs/KIT__upstairs_downstairs02.csv": {
+"frames": 251,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/513/upstairs_downstairs02_poses_100_jpos.npz"
+},
+"stairs/KIT__upstairs_downstairs01.csv": {
+"frames": 239,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/513/upstairs_downstairs01_poses_100_jpos.npz"
+},
+"stairs/KIT__upstairs_downstairs04.csv": {
+"frames": 227,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/513/upstairs_downstairs04_poses_100_jpos.npz"
+},
+"stairs/KIT__upstairs_downstairs03.csv": {
+"frames": 235,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/513/upstairs_downstairs03_poses_100_jpos.npz"
+},
+"stairs/KIT__upstairs11.csv": {
+"frames": 205,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/3/upstairs11_poses_100_jpos.npz"
+},
+"stairs/KIT__upstairs_downstairs07.csv": {
+"frames": 284,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/3/upstairs_downstairs07_poses_100_jpos.npz"
+},
+"stairs/KIT__upstairs_downstairs05.csv": {
+"frames": 204,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/513/upstairs_downstairs05_poses_100_jpos.npz"
+},
+"stairs/KIT__upstairs_downstairs06.csv": {
+"frames": 227,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/513/upstairs_downstairs06_poses_100_jpos.npz"
+},
+"stairs/KIT__walking_forward_4steps_right_02.csv": {
+"frames": 169,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/3/walking_forward_4steps_right_02_poses_100_jpos.npz"
+},
+"stairs/KIT__upstairs_downstairs08.csv": {
+"frames": 391,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/3/upstairs_downstairs08_poses_100_jpos.npz"
+},
+"stairs/KIT__walking_forward_4steps_right_04.csv": {
+"frames": 184,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/3/walking_forward_4steps_right_04_poses_100_jpos.npz"
+},
+"stairs/KIT__upstairs_downstairs09.csv": {
+"frames": 369,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/3/upstairs_downstairs09_poses_100_jpos.npz"
+},
+"stairs/KIT__upstairs_downstairs10.csv": {
+"frames": 409,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/3/upstairs_downstairs10_poses_100_jpos.npz"
+},
+"stairs/KIT__walking_forward_4steps_right.csv": {
+"frames": 201,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/3/walking_forward_4steps_right_poses_100_jpos.npz"
+},
+"stairs/KIT__walking_forward_4steps_right_05.csv": {
+"frames": 155,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/3/walking_forward_4steps_right_05_poses_100_jpos.npz"
+},
+"stairs/KIT__walking_upstairs02.csv": {
+"frames": 303,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/3/walking_upstairs02_poses_100_jpos.npz"
+},
+"stairs/KIT__walking_upstairs01.csv": {
+"frames": 515,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/3/walking_upstairs01_poses_100_jpos.npz"
+},
+"stairs/KIT__walking_upstairs04.csv": {
+"frames": 346,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/3/walking_upstairs04_poses_100_jpos.npz"
+},
+"stairs/KIT__walking_upstairs05.csv": {
+"frames": 217,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/3/walking_upstairs05_poses_100_jpos.npz"
+},
+"stairs/KIT__walking_upstairs06.csv": {
+"frames": 262,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/3/walking_upstairs06_poses_100_jpos.npz"
+},
+"stairs/KIT__walking_upstairs03.csv": {
+"frames": 297,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/3/walking_upstairs03_poses_100_jpos.npz"
+},
+"stairs/KIT__walking_upstairs07.csv": {
+"frames": 261,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/3/walking_upstairs07_poses_100_jpos.npz"
+},
+"stairs/KIT__downstairs_01.csv": {
+"frames": 183,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/425/downstairs_01_poses_100_jpos.npz"
+},
+"stairs/KIT__downstairs_02.csv": {
+"frames": 178,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/425/downstairs_02_poses_100_jpos.npz"
+},
+"stairs/KIT__downstairs_04.csv": {
+"frames": 165,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/425/downstairs_04_poses_100_jpos.npz"
+},
+"stairs/KIT__downstairs_03.csv": {
+"frames": 284,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/425/downstairs_03_poses_100_jpos.npz"
+},
+"stairs/KIT__downstairs_09.csv": {
+"frames": 172,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/425/downstairs_09_poses_100_jpos.npz"
+},
+"stairs/KIT__downstairs_08.csv": {
+"frames": 160,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/425/downstairs_08_poses_100_jpos.npz"
+},
+"stairs/KIT__downstairs_05.csv": {
+"frames": 157,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/425/downstairs_05_poses_100_jpos.npz"
+},
+"stairs/KIT__downstairs_07.csv": {
+"frames": 149,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/425/downstairs_07_poses_100_jpos.npz"
+},
+"stairs/KIT__downstairs_06.csv": {
+"frames": 195,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/425/downstairs_06_poses_100_jpos.npz"
+},
+"stairs/KIT__downstairs_10.csv": {
+"frames": 182,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/425/downstairs_10_poses_100_jpos.npz"
+},
+"stairs/KIT__downstairs_11.csv": {
+"frames": 184,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/425/downstairs_11_poses_100_jpos.npz"
+},
+"stairs/KIT__upstairs_01.csv": {
+"frames": 269,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/425/upstairs_01_poses_100_jpos.npz"
+},
+"stairs/KIT__upstairs_07.csv": {
+"frames": 253,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/425/upstairs_07_poses_100_jpos.npz"
+},
+"stairs/KIT__upstairs_03.csv": {
+"frames": 248,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/425/upstairs_03_poses_100_jpos.npz"
+},
+"stairs/KIT__upstairs_04.csv": {
+"frames": 267,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/425/upstairs_04_poses_100_jpos.npz"
+},
+"stairs/KIT__upstairs_06.csv": {
+"frames": 251,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/425/upstairs_06_poses_100_jpos.npz"
+},
+"stairs/KIT__upstairs_02.csv": {
+"frames": 259,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/425/upstairs_02_poses_100_jpos.npz"
+},
+"stairs/KIT__upstairs_08.csv": {
+"frames": 255,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/425/upstairs_08_poses_100_jpos.npz"
+},
+"stairs/KIT__upstairs_09.csv": {
+"frames": 263,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/425/upstairs_09_poses_100_jpos.npz"
+},
+"stairs/KIT__upstairs_10.csv": {
+"frames": 219,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/425/upstairs_10_poses_100_jpos.npz"
+},
+"stairs/KIT__upstairs_11.csv": {
+"frames": 218,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/425/upstairs_11_poses_100_jpos.npz"
+},
+"stairs/KIT__downstairs_b02.csv": {
+"frames": 122,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/513/downstairs_b02_poses_100_jpos.npz"
+},
+"stairs/KIT__downstairs_b03.csv": {
+"frames": 113,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/513/downstairs_b03_poses_100_jpos.npz"
+},
+"stairs/KIT__downstairs_b01.csv": {
+"frames": 154,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "stairs",
+"source": "g1/KIT/513/downstairs_b01_poses_100_jpos.npz"
+},
+"jump/BioMotionLab_NTroje__0018_jumping1.csv": {
+"frames": 74,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/BioMotionLab_NTroje/rub001/0018_jumping1_poses_120_jpos.npz"
+},
+"jump/ACCAD__C19-runtohoptowalk.csv": {
+"frames": 127,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/ACCAD/Female1Running_c3d/C19-runtohoptowalk_poses_120_jpos.npz"
+},
+"jump/DFaust_67__50002_jumping_jacks.csv": {
+"frames": 231,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/DFaust_67/50002/50002_jumping_jacks_poses_60_jpos.npz"
+},
+"jump/KIT__jumping_jack01.csv": {
+"frames": 106,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/KIT/291/jumping_jack01_poses_100_jpos.npz"
+},
+"jump/GRAB__knife_chop_1.csv": {
+"frames": 260,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/GRAB/s8/knife_chop_1_stageii_120_jpos.npz"
+},
+"jump/HUMAN4D__INF_JumpingJack_S1_01.csv": {
+"frames": 438,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/HUMAN4D/Subject1_Karim/INF_JumpingJack_S1_01_poses_120_jpos.npz"
+},
+"jump/Eyes_Japan_Dataset__jump-11-warmup-aita.csv": {
+"frames": 900,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/Eyes_Japan_Dataset/aita/jump-11-warmup-aita_poses_120_jpos.npz"
+},
+"jump/MPI_mosh__jumping_jacks.csv": {
+"frames": 306,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/MPI_mosh/50009/jumping_jacks_poses_100_jpos.npz"
+},
+"jump/MOYO_smplh_gendered__221004_yogi_nexus_body_hands_03596_Random_Movements_Jumps.csv": {
+"frames": 409,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/MOYO_smplh_gendered/extra/221004/03596/221004_yogi_nexus_body_hands_03596_Random_Movements_Jumps_stageii_60_jpos.npz"
+},
+"jump/BioMotionLab_NTroje__0019_jumping2.csv": {
+"frames": 68,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/BioMotionLab_NTroje/rub001/0019_jumping2_poses_120_jpos.npz"
+},
+"jump/SOMA__jump_001.csv": {
+"frames": 382,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/SOMA/soma_subject2/jump_001_stageii_120_jpos.npz"
+},
+"jump/ACCAD__C20-runtojumptowalk.csv": {
+"frames": 120,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/ACCAD/Female1Running_c3d/C20-runtojumptowalk_poses_120_jpos.npz"
+},
+"jump/SSM_synced__side_hopping.csv": {
+"frames": 249,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/SSM_synced/20160330_03333/side_hopping_poses_59_jpos.npz"
+},
+"jump/Transitions_mocap__JOOF_longjump.csv": {
+"frames": 217,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/Transitions_mocap/mazen_c3d/JOOF_longjump_poses_120_jpos.npz"
+},
+"jump/SFU__0005_2FeetJump001.csv": {
+"frames": 644,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/SFU/0005/0005_2FeetJump001_poses_120_jpos.npz"
+},
+"jump/DFaust_67__50002_light_hopping_loose.csv": {
+"frames": 117,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/DFaust_67/50002/50002_light_hopping_loose_poses_60_jpos.npz"
+},
+"jump/Eyes_Japan_Dataset__jump-13-matrix-aita.csv": {
+"frames": 900,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/Eyes_Japan_Dataset/aita/jump-13-matrix-aita_poses_120_jpos.npz"
+},
+"jump/KIT__jumping_jack02.csv": {
+"frames": 77,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/KIT/291/jumping_jack02_poses_100_jpos.npz"
+},
+"jump/SFU__0005_JumpRope001.csv": {
+"frames": 239,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/SFU/0005/0005_JumpRope001_poses_120_jpos.npz"
+},
+"jump/SSM_synced__jumping_jacks_sync.csv": {
+"frames": 72,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/SSM_synced/20161014_50033/jumping_jacks_sync_poses_120_jpos.npz"
+},
+"jump/SOMA__jump_002.csv": {
+"frames": 440,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/SOMA/soma_subject2/jump_002_stageii_120_jpos.npz"
+},
+"jump/HUMAN4D__INF_JumpingJack_S2_01.csv": {
+"frames": 471,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/HUMAN4D/Subject2_Aude/INF_JumpingJack_S2_01_poses_120_jpos.npz"
+},
+"jump/MPI_mosh__light_hopping_stiff.csv": {
+"frames": 159,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/MPI_mosh/50025/light_hopping_stiff_poses_120_jpos.npz"
+},
+"jump/Transitions_mocap__dance_jumpinplace.csv": {
+"frames": 238,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/Transitions_mocap/mazen_c3d/dance_jumpinplace_poses_120_jpos.npz"
+},
+"jump/BioMotionLab_NTroje__0022_jumping1.csv": {
+"frames": 100,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/BioMotionLab_NTroje/rub006/0022_jumping1_poses_120_jpos.npz"
+},
+"jump/DFaust_67__50002_light_hopping_stiff.csv": {
+"frames": 107,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/DFaust_67/50002/50002_light_hopping_stiff_poses_60_jpos.npz"
+},
+"jump/ACCAD__B17-walktohoptowalk1.csv": {
+"frames": 189,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/ACCAD/Female1Walking_c3d/B17-walktohoptowalk1_poses_120_jpos.npz"
+},
+"jump/KIT__jumping_jumping_jack01.csv": {
+"frames": 67,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/KIT/291/jumping_jumping_jack01_poses_100_jpos.npz"
+},
+"jump/Eyes_Japan_Dataset__jump-01-normal-hamada.csv": {
+"frames": 883,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/Eyes_Japan_Dataset/hamada/jump-01-normal-hamada_poses_120_jpos.npz"
+},
+"jump/HUMAN4D__RGB_JumpingJack_S2_01.csv": {
+"frames": 482,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/HUMAN4D/Subject2_Aude/RGB_JumpingJack_S2_01_poses_120_jpos.npz"
+},
+"jump/SFU__0015_HopOverObstacle001.csv": {
+"frames": 261,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/SFU/0015/0015_HopOverObstacle001_poses_120_jpos.npz"
+},
+"jump/SSM_synced__light_hopping_loose_sync.csv": {
+"frames": 64,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/SSM_synced/20161014_50033/light_hopping_loose_sync_poses_120_jpos.npz"
+},
+"jump/ACCAD__B18-walktoleaptowalk.csv": {
+"frames": 171,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/ACCAD/Female1Walking_c3d/B18-walktoleaptowalk_poses_120_jpos.npz"
+},
+"jump/Transitions_mocap__dance_longjump.csv": {
+"frames": 256,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/Transitions_mocap/mazen_c3d/dance_longjump_poses_120_jpos.npz"
+},
+"jump/SOMA__jump_003.csv": {
+"frames": 454,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/SOMA/soma_subject2/jump_003_stageii_120_jpos.npz"
+},
+"jump/BioMotionLab_NTroje__0023_jumping2.csv": {
+"frames": 111,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/BioMotionLab_NTroje/rub006/0023_jumping2_poses_120_jpos.npz"
+},
+"jump/DFaust_67__50002_one_leg_jump.csv": {
+"frames": 271,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/DFaust_67/50002/50002_one_leg_jump_poses_60_jpos.npz"
+},
+"jump/Eyes_Japan_Dataset__jump-02-leap-hamada.csv": {
+"frames": 900,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/Eyes_Japan_Dataset/hamada/jump-02-leap-hamada_poses_120_jpos.npz"
+},
+"jump/KIT__jumping_jumping_jack02.csv": {
+"frames": 74,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/KIT/291/jumping_jumping_jack02_poses_100_jpos.npz"
+},
+"jump/HUMAN4D__INF_JumpingJack_S3_01.csv": {
+"frames": 378,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/HUMAN4D/Subject3_Medhi/INF_JumpingJack_S3_01_poses_120_jpos.npz"
+},
+"jump/MPI_mosh__light_hopping_loose.csv": {
+"frames": 214,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/MPI_mosh/50025/light_hopping_loose_poses_120_jpos.npz"
+},
+"jump/SSM_synced__hop_on_one_leg_sync.csv": {
+"frames": 60,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/SSM_synced/20161014_50033/hop_on_one_leg_sync_poses_120_jpos.npz"
+},
+"jump/SFU__0015_JumpOverObstacle001.csv": {
+"frames": 455,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/SFU/0015/0015_JumpOverObstacle001_poses_120_jpos.npz"
+},
+"jump/Transitions_mocap__devishdance_jumpinplace.csv": {
+"frames": 271,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/Transitions_mocap/mazen_c3d/devishdance_jumpinplace_poses_120_jpos.npz"
+},
+"jump/ACCAD__WalkB17-Walk2hop2walk.csv": {
+"frames": 245,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/ACCAD/Male1Walking_c3d/WalkB17-Walk2hop2walk_poses_120_jpos.npz"
+},
+"jump/DFaust_67__50004_jumping_jacks.csv": {
+"frames": 180,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/DFaust_67/50004/50004_jumping_jacks_poses_60_jpos.npz"
+},
+"jump/KIT__jump_back01.csv": {
+"frames": 89,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/KIT/3/jump_back01_poses_100_jpos.npz"
+},
+"jump/Eyes_Japan_Dataset__jump-04-horizontal-hamada.csv": {
+"frames": 900,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/Eyes_Japan_Dataset/hamada/jump-04-horizontal-hamada_poses_120_jpos.npz"
+},
+"jump/ACCAD__C18-runtohoptowalk.csv": {
+"frames": 136,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/ACCAD/Male2Running_c3d/C18-runtohoptowalk_poses_120_jpos.npz"
+},
+"jump/BioMotionLab_NTroje__0020_jumping1.csv": {
+"frames": 86,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/BioMotionLab_NTroje/rub004/0020_jumping1_poses_120_jpos.npz"
+},
+"jump/Transitions_mocap__devishdance_longjump.csv": {
+"frames": 307,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/Transitions_mocap/mazen_c3d/devishdance_longjump_poses_120_jpos.npz"
+},
+"jump/DFaust_67__50004_light_hopping_loose.csv": {
+"frames": 179,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/DFaust_67/50004/50004_light_hopping_loose_poses_60_jpos.npz"
+},
+"jump/Eyes_Japan_Dataset__jump-06-ropenormalrunfast-hamada.csv": {
+"frames": 900,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/Eyes_Japan_Dataset/hamada/jump-06-ropenormalrunfast-hamada_poses_120_jpos.npz"
+},
+"jump/KIT__jump_back02.csv": {
+"frames": 200,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/KIT/3/jump_back02_poses_100_jpos.npz"
+},
+"jump/HUMAN4D__INF_JumpingJack_S4_01.csv": {
+"frames": 461,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/HUMAN4D/Subject4_Carine/INF_JumpingJack_S4_01_poses_120_jpos.npz"
+},
+"jump/HUMAN4D__RGB_JumpingJack_S3_01.csv": {
+"frames": 461,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/HUMAN4D/Subject3_Medhi/RGB_JumpingJack_S3_01_poses_120_jpos.npz"
+},
+"jump/SFU__0017_JumpingOnBench001.csv": {
+"frames": 627,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/SFU/0017/0017_JumpingOnBench001_poses_120_jpos.npz"
+},
+"jump/ACCAD__C19-runtojumptowalk.csv": {
+"frames": 107,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/ACCAD/Male2Running_c3d/C19-runtojumptowalk_poses_120_jpos.npz"
+},
+"jump/BioMotionLab_NTroje__0021_jumping2.csv": {
+"frames": 95,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/BioMotionLab_NTroje/rub004/0021_jumping2_poses_120_jpos.npz"
+},
+"jump/Transitions_mocap__jumpingjacks_jumpingtwist360.csv": {
+"frames": 219,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/Transitions_mocap/mazen_c3d/jumpingjacks_jumpingtwist360_poses_120_jpos.npz"
+},
+"jump/DFaust_67__50004_light_hopping_stiff.csv": {
+"frames": 155,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/DFaust_67/50004/50004_light_hopping_stiff_poses_60_jpos.npz"
+},
+"jump/KIT__jump_back03.csv": {
+"frames": 171,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/KIT/3/jump_back03_poses_100_jpos.npz"
+},
+"jump/Eyes_Japan_Dataset__jump-07-ropedouble-hamada.csv": {
+"frames": 900,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/Eyes_Japan_Dataset/hamada/jump-07-ropedouble-hamada_poses_120_jpos.npz"
+},
+"jump/MPI_mosh__side_to_side_hop.csv": {
+"frames": 174,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/MPI_mosh/50022/side_to_side_hop_poses_100_jpos.npz"
+},
+"jump/ACCAD__B17-Walktohoptowalk.csv": {
+"frames": 165,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/ACCAD/Male2Walking_c3d/B17-Walktohoptowalk_poses_120_jpos.npz"
+},
+"jump/HUMAN4D__RGB_JumpingJack_S4_01.csv": {
+"frames": 570,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/HUMAN4D/Subject4_Carine/RGB_JumpingJack_S4_01_poses_120_jpos.npz"
+},
+"jump/BioMotionLab_NTroje__0021_jumping1.csv": {
+"frames": 95,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/BioMotionLab_NTroje/rub007/0021_jumping1_poses_120_jpos.npz"
+},
+"jump/Transitions_mocap__jumpingjacks_jumpinplace.csv": {
+"frames": 236,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/Transitions_mocap/mazen_c3d/jumpingjacks_jumpinplace_poses_120_jpos.npz"
+},
+"jump/DFaust_67__50004_one_leg_jump.csv": {
+"frames": 123,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/DFaust_67/50004/50004_one_leg_jump_poses_60_jpos.npz"
+},
+"jump/KIT__jump_back04.csv": {
+"frames": 145,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/KIT/3/jump_back04_poses_100_jpos.npz"
+},
+"jump/Eyes_Japan_Dataset__jump-09-ropecross-hamada.csv": {
+"frames": 900,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/Eyes_Japan_Dataset/hamada/jump-09-ropecross-hamada_poses_120_jpos.npz"
+},
+"jump/Transitions_mocap__jumpingjacks_longjump.csv": {
+"frames": 265,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/Transitions_mocap/mazen_c3d/jumpingjacks_longjump_poses_120_jpos.npz"
+},
+"jump/ACCAD__B17-Walktohoptowalka.csv": {
+"frames": 165,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/ACCAD/Male2Walking_c3d/B17-Walktohoptowalka_poses_120_jpos.npz"
+},
+"jump/DFaust_67__50007_jumping_jacks.csv": {
+"frames": 162,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/DFaust_67/50007/50007_jumping_jacks_poses_60_jpos.npz"
+},
+"jump/BioMotionLab_NTroje__0022_jumping2.csv": {
+"frames": 107,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/BioMotionLab_NTroje/rub005/0022_jumping2_poses_120_jpos.npz"
+},
+"jump/Eyes_Japan_Dataset__jump-10-ropelong-hamada.csv": {
+"frames": 900,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/Eyes_Japan_Dataset/hamada/jump-10-ropelong-hamada_poses_120_jpos.npz"
+},
+"jump/ACCAD__B18-Walktoleaptowalk.csv": {
+"frames": 86,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/ACCAD/Male2Walking_c3d/B18-Walktoleaptowalk_poses_120_jpos.npz"
+},
+"jump/KIT__jump_back05.csv": {
+"frames": 162,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/KIT/3/jump_back05_poses_100_jpos.npz"
+},
+"jump/Transitions_mocap__jumpingjacks_push.csv": {
+"frames": 214,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/Transitions_mocap/mazen_c3d/jumpingjacks_push_poses_120_jpos.npz"
+},
+"jump/DFaust_67__50007_light_hopping_loose.csv": {
+"frames": 148,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/DFaust_67/50007/50007_light_hopping_loose_poses_60_jpos.npz"
+},
+"jump/KIT__jump_forward02.csv": {
+"frames": 127,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/KIT/3/jump_forward02_poses_100_jpos.npz"
+},
+"jump/Eyes_Japan_Dataset__jump-11-warmup-hamada.csv": {
+"frames": 900,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/Eyes_Japan_Dataset/hamada/jump-11-warmup-hamada_poses_120_jpos.npz"
+},
+"jump/ACCAD__B18-Walktoleaptowalkt2.csv": {
+"frames": 142,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/ACCAD/Male2Walking_c3d/B18-Walktoleaptowalkt2_poses_120_jpos.npz"
+},
+"jump/MPI_mosh__side_to_side_hopping1.csv": {
+"frames": 228,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/MPI_mosh/50025/side_to_side_hopping1_poses_120_jpos.npz"
+},
+"jump/DFaust_67__50007_light_hopping_stiff.csv": {
+"frames": 192,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/DFaust_67/50007/50007_light_hopping_stiff_poses_60_jpos.npz"
+},
+"jump/Transitions_mocap__jumpingjacks_walk.csv": {
+"frames": 289,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/Transitions_mocap/mazen_c3d/jumpingjacks_walk_poses_120_jpos.npz"
+},
+"jump/Eyes_Japan_Dataset__jump-12-boxerstep-hamada.csv": {
+"frames": 900,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/Eyes_Japan_Dataset/hamada/jump-12-boxerstep-hamada_poses_120_jpos.npz"
+},
+"jump/KIT__jump_forward03.csv": {
+"frames": 135,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/KIT/3/jump_forward03_poses_100_jpos.npz"
+},
+"jump/MPI_mosh__jumping_jacks1.csv": {
+"frames": 391,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/MPI_mosh/50026/jumping_jacks1_poses_120_jpos.npz"
+},
+"jump/Transitions_mocap__jumpingtwist_jumpinplace.csv": {
+"frames": 198,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/Transitions_mocap/mazen_c3d/jumpingtwist_jumpinplace_poses_120_jpos.npz"
+},
+"jump/ACCAD__B18-Walktoleaptowalkt3.csv": {
+"frames": 184,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/ACCAD/Male2Walking_c3d/B18-Walktoleaptowalkt3_poses_120_jpos.npz"
+},
+"jump/DFaust_67__50007_one_leg_jump.csv": {
+"frames": 150,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/DFaust_67/50007/50007_one_leg_jump_poses_60_jpos.npz"
+},
+"jump/KIT__jump_forward04.csv": {
+"frames": 131,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/KIT/3/jump_forward04_poses_100_jpos.npz"
+},
+"jump/Eyes_Japan_Dataset__jump-13-matrix-hamada.csv": {
+"frames": 900,
+"fps": 30.0,
+"upright_frac": 1.0,
+"category": "jump",
+"source": "g1/Eyes_Japan_Dataset/hamada/jump-13-matrix-hamada_poses_120_jpos.npz"
+}
+}

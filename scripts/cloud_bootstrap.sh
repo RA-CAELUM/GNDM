@@ -57,6 +57,9 @@ if in_ctr "test -x .venv_train/bin/python"; then echo ".venv_train exists"; else
 in_ctr "LD_LIBRARY_PATH= nvidia-smi -L"
 
 step "4/6 datasets"
+# bucket first (licensed Mixamo clips can only come from there; AMASS / LAFAN1 copies save the download), then fill
+# any gaps from the public sources
+[ -n "${GNDM_BUCKET:-}" ] && { bash scripts/artifacts_gcs.sh pull datasets || echo "no datasets in the bucket yet"; }
 in_ctr "bash scripts/fetch_datasets.sh"
 
 step "5/6 artifacts from ${GNDM_BUCKET:-<no bucket>}"

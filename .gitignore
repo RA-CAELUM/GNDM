@@ -54,3 +54,8 @@ policies/checkpoints/gndm_unified/
 .env.agents
 .agents/supervisor/logs/
 .agents/supervisor/.lock
+
+# Motion datasets: licensed source files never go to git (Mixamo: no redistribution of raw animations; AMASS: non-
+# commercial, register to download). Converted CSVs are git-ignored by datasets/**/*.csv; move them via the bucket.
+*.fbx
+datasets/mixamo/joints/

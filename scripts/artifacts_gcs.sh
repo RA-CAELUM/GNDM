@@ -5,6 +5,7 @@
 # usage: scripts/artifacts_gcs.sh push|pull WHAT [ARGS]      (bucket: $GNDM_BUCKET, e.g. gs://my-gndm)
 #   WHAT
 #     policies          policies/checkpoints/ (ONNX + env/agent yaml, ~35 MB)
+#     datasets          datasets/ (licensed Mixamo FBX + all converted motion clips; private bucket only)
 #     run EXP GLOB      training/logs/rsl_rl/EXP/GLOB: params, ONNX, tensorboard events and only the NEWEST
 #                       model_*.pt per run (enough to resume or export)
 #     resume-set        every "EXP GLOB" line of configs/cloud/resume_runs.txt (what the cloud plan resumes from)
@@ -59,6 +60,9 @@ case "${what}" in
     policies)
         if [ "${dir}" = "push" ]; then gcloud storage rsync --recursive policies/checkpoints "${B}/policies/checkpoints"
         else mkdir -p policies/checkpoints; gcloud storage rsync --recursive "${B}/policies/checkpoints" policies/checkpoints; fi ;;
+    datasets)  # everything under datasets/ (Mixamo raw FBX + converted clips, AMASS / LAFAN1 CSVs)
+        if [ "${dir}" = "push" ]; then gcloud storage rsync --recursive datasets "${B}/datasets"
+        else mkdir -p datasets; gcloud storage rsync --recursive "${B}/datasets" datasets; fi ;;
     run) run_xfer "${3:?EXP}" "${4:?GLOB}" ;;
     resume-set)
         grep -v '^\s*#' configs/cloud/resume_runs.txt | while read -r exp glob; do

@@ -33,6 +33,7 @@ Code moves through git: commit and push first. Checkpoints move through the buck
 export GNDM_BUCKET=$BUCKET
 scripts/artifacts_gcs.sh push policies
 scripts/artifacts_gcs.sh push resume-set          # runs listed in configs/cloud/resume_runs.txt (newest .pt only)
+scripts/artifacts_gcs.sh push datasets            # Mixamo FBX + all converted motion clips (licensed: private bucket)
 ```
 
 ## 2. VM: clone, bootstrap, train
