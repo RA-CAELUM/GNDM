@@ -1,0 +1,2 @@
+# Stair Soldier v0b: resume v0 (iteration ~3500) with the tight level-pelvis reward (std 0.12 rad, weight 2.0).
+GNDM-StairSoldier-G1-v0|gndm_g1_stair_soldier|*_stair_soldier_v0-gcp_l4|stair_soldier_v0b|8000|0|gndm_g1_stair_soldier|8192

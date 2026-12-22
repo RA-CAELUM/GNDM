@@ -677,8 +677,11 @@ def gndm_stair_soldier_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
 
     # Rewards: level pelvis + leg posture (no crotch-out), steady barrel while stepping; drop unused modes
     up = cfg.rewards["upright"]
+    # tight tolerance: mjlab's upright std (0.45 rad) still paid 88% for the 9-13 deg posterior tilt (iteration-3000
+    # course check); std 0.12 rad pays ~30% at 9 deg
     cfg.rewards["pelvis_upright"] = RewardTermCfg(
-        func=up.func, weight=1.5, params={**up.params, "asset_cfg": SceneEntityCfg("robot", body_names=("pelvis",))}
+        func=up.func, weight=2.0,
+        params={**up.params, "std": 0.12, "asset_cfg": SceneEntityCfg("robot", body_names=("pelvis",))},
     )
     cfg.rewards["pose"].weight = 0.6
     cfg.rewards["rifle_barrel_stability"].weight = -0.5
