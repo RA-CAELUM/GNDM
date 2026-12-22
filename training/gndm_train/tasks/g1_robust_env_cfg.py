@@ -496,6 +496,42 @@ def gndm_athletic_v12_steady_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg
   return cfg
 
 
+def _datasets_dir(name: str) -> str:
+  from gndm_train.mdp import amp_style as _amp
+  return str(Path(_amp.__file__).resolve().parents[3] / "datasets" / name)
+
+
+def gndm_athletic_v13_stairs_amp_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
+  """v12 steady stairs + an AMP motion prior from human stair climbing: AMASS -> G1 (datasets/amass_g1) upstairs
+  clips (116, mostly KIT) mixed with level walking so flat-ground steps are not pushed toward a high-knee stair gait.
+  Legs + waist only (the arms carry the slung rifle). Weight 1.0, a third of v7's LAFAN prior, which overrode
+  velocity tracking."""
+  from gndm_train.mdp.amp_style import amp_style
+
+  cfg = gndm_athletic_v12_steady_env_cfg(play=play)
+  cfg.rewards["amp_stairs"] = RewardTermCfg(
+    func=amp_style, weight=1.0,
+    params={"clips": ("stairs/*[Uu]p*.csv", "walk/*.csv"), "dataset_dir": _datasets_dir("amass_g1"),
+            "lr": 1e-4, "gp_weight": 5.0, "update_every": 2},
+  )
+  return cfg
+
+
+def gndm_getup_amp_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
+  """Get-up on terrain + an AMP motion prior from LAFAN1 fallAndGetUp (-> G1, datasets/lafan1_g1), all 29 joints.
+  Course: falls followed by get-up attempts end in MuJoCo divergence (BADQACC) -- the learned get-up thrashes; a
+  human get-up prior favours the roll / kneel / push-up sequence over violent whole-body flailing."""
+  from gndm_train.mdp.amp_style import CSV_JOINTS, amp_style
+
+  cfg = gndm_getup_terrain_env_cfg(play=play)
+  cfg.rewards["amp_getup"] = RewardTermCfg(
+    func=amp_style, weight=1.0,
+    params={"clips": ("fallAndGetUp*.csv",), "dataset_dir": _datasets_dir("lafan1_g1"), "joints": CSV_JOINTS,
+            "lr": 1e-4, "gp_weight": 5.0, "update_every": 2},
+  )
+  return cfg
+
+
 def _terrain_from_athletic(subs: dict, size=(12.0, 12.0), curriculum: bool = False):
   from gndm_train.tasks.g1_athletic_env_cfg import gndm_athletic_stairs_env_cfg
 
@@ -708,6 +744,8 @@ def register_robust_tasks(register, runner_cfg, runner_cls) -> None:
     ("GNDM-Athletic-Descent-G1-v10", gndm_athletic_v10_descent_env_cfg, "gndm_g1_athletic_stairs", 1500, {}),
     ("GNDM-Athletic-BackAway-G1-v11", gndm_athletic_v11_backaway_env_cfg, "gndm_g1_athletic_stairs", 1500, {}),
     ("GNDM-Athletic-Steady-G1-v12", gndm_athletic_v12_steady_env_cfg, "gndm_g1_athletic_stairs", 3000, {}),
+    ("GNDM-Athletic-StairsAMP-G1-v13", gndm_athletic_v13_stairs_amp_env_cfg, "gndm_g1_athletic_stairs", 3000, {}),
+    ("GNDM-GetUp-AMP-G1-v3", gndm_getup_amp_env_cfg, "gndm_g1_getup", 2500, {"ent": 0.004}),
     ("GNDM-GetUp-Terrain-G1-v1", gndm_getup_terrain_env_cfg, "gndm_g1_getup", 2500, {"ent": 0.004}),
     ("GNDM-PalmPush-G1-v0", gndm_palm_push_env_cfg, "gndm_g1_palm_push", 3000, {"ent": 0.004}),
     ("GNDM-PalmPush-G1-v1", gndm_palm_push_v1_env_cfg, "gndm_g1_palm_push", 1500, {"ent": 0.004}),
