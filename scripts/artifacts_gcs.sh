@@ -46,12 +46,24 @@ pull_run_dir() {  # pull_run_dir <remote run dir url>
     echo "[gcs] pulled ${rel} ($(basename "${newest:-no checkpoint}"))"
 }
 
+remote_dirs() {  # remote_dirs <EXP or *> <RUN_GLOB>: matching run dirs in the bucket, one URL per line.
+    # (`gcloud storage ls` has no gsutil-style -d and does not glob prefixes, so list and match in bash.)
+    local exp_glob="$1" run_glob="$2" e r
+    for e in $(gcloud storage ls "${B}/${RUNS}/" 2>/dev/null); do
+        e="${e%/}"; [[ "$(basename "${e}")" == ${exp_glob} ]] || continue
+        for r in $(gcloud storage ls "${e}/" 2>/dev/null); do
+            r="${r%/}"; [[ "$(basename "${r}")" == ${run_glob} ]] && echo "${r}"
+        done
+    done
+    return 0
+}
+
 run_xfer() {  # run_xfer <EXP> <GLOB>
     local exp="$1" glob="$2" d u found=0
     if [ "${dir}" = "push" ]; then
         for d in ${RUNS}/${exp}/${glob}; do [ -d "${d}" ] && { push_run_dir "${d}"; found=1; }; done
     else
-        for u in $(gcloud storage ls -d "${B}/${RUNS}/${exp}/${glob}" 2>/dev/null); do pull_run_dir "${u}"; found=1; done
+        for u in $(remote_dirs "${exp}" "${glob}"); do pull_run_dir "${u}"; found=1; done
     fi
     [ "${found}" = 1 ] || echo "[gcs] WARNING: no run matches ${exp}/${glob}"
 }
@@ -74,7 +86,7 @@ case "${what}" in
         if [ "${dir}" = "push" ]; then
             for d in ${RUNS}/*/*-"${tag}"; do [ -d "${d}" ] && push_run_dir "${d}"; done
         else
-            for u in $(gcloud storage ls -d "${B}/${RUNS}/*/*-${tag}" 2>/dev/null); do pull_run_dir "${u}"; done
+            for u in $(remote_dirs "*" "*-${tag}"); do pull_run_dir "${u}"; done
         fi ;;
     *) echo "unknown WHAT '${what}'"; exit 2 ;;
 esac
