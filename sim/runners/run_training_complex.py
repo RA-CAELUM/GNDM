@@ -973,6 +973,8 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--getup-timeout", type=float, default=25.0, help="End the run if the robot is down this long")
     ap.add_argument("--debug-every", type=float, default=0.0, help="Print executive state every N sim seconds")
     ap.add_argument("--quiet", action="store_true")
+    ap.add_argument("--integrator", choices=("implicitfast", "euler"), default="implicitfast",
+                    help="MuJoCo integrator (implicitfast = mjlab training default; euler = the scene XML default)")
     ap.add_argument("--record", type=Path, default=None, help="Write an MP4 (H.264) of the run here (chase camera + HUD)")
     ap.add_argument("--record-fps", type=int, default=30)
     ap.add_argument("--record-speed", type=float, default=2.0, help="Playback speed-up (sim seconds per video second)")
@@ -1001,6 +1003,10 @@ def run(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
                                   rifle_collision=args.rifle_collision)
     sim_env, router, offhand, bullets, tel = rt["sim_env"], rt["stair_router"], rt["offhand"], rt["bullets"], rt["telemetry"]
     m, d = sim_env.mj_model, sim_env.mj_data
+    # Physics must match training: mjlab trains with the implicitfast integrator (the scene XML leaves MuJoCo's
+    # explicit Euler default, which diverged -- BADQACC -- in hard contacts: crate push, door kick, get-up).
+    m.opt.integrator = {"euler": mujoco.mjtIntegrator.mjINT_EULER,
+                        "implicitfast": mujoco.mjtIntegrator.mjINT_IMPLICITFAST}[args.integrator]
     movers = []
     if args.mover_seed is not None:
         from sim.training_complex_movers import randomize_moving_targets

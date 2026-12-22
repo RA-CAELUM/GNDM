@@ -63,3 +63,4 @@ datasets/mixamo/joints/
 # Motion library (AMASS -> G1 npz cache + packed library): bucket only
 datasets/.cache/
 datasets/motion_lib/*.npz
+datasets/motion_lib*/
