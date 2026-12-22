@@ -338,6 +338,17 @@ def build(seed: int = 42) -> TrainingComplexBuilder:
     b.route["segments"].append({"id": "zigzag", "type": "zigzag", "from": "wp_02", "to": zig[-1], "pylons": 4,
                                 "lateral_offset_m": 1.3, "pitch_m": 3.0})
 
+    # B2. CROUCH TUNNEL into C1 (x 33.3..34.7, y -7.0..-5.6): 1.20 m ceiling, standing head height ~1.3 m, so the
+    # soldier crouch-walks through it (COMBAT stance_height = crouch) straight into the crouch station.
+    TUN_Y0, TUN_Y1, TUN_H = -7.0, -5.6, 1.20
+    tyc, tyh = (TUN_Y0 + TUN_Y1) / 2, (TUN_Y1 - TUN_Y0) / 2
+    for xw, side in ((33.25, "w"), (34.75, "e")):
+        b.add_box(f"crouch_tunnel_wall_{side}", (xw, tyc, TUN_H / 2), (0.05, tyh, TUN_H / 2), "mat_barrier")
+    b.add_box("crouch_tunnel_roof", (34.0, tyc, TUN_H + 0.04), (0.80, tyh, 0.04), "mat_hazard")
+    b.wp(34.0, -7.6, Z1, "crouch_tunnel_in")
+    b.route["segments"].append({"id": "crouch_tunnel", "type": "crouch_tunnel", "y": [TUN_Y0, TUN_Y1],
+                                "ceiling_m": TUN_H, "width_m": 1.4})
+
     # =====================================================================================
     # C. STATION C1 - ground, CROUCH behind 0.70 m low cover, firing east 6..25 m (+ moving)
     # =====================================================================================
@@ -352,7 +363,14 @@ def build(seed: int = 42) -> TrainingComplexBuilder:
     # =====================================================================================
     # D. GROUND KILL HOUSE under the L2 deck (x 10..30, y -4..10), walls 2.8 m
     # =====================================================================================
-    b.wp(33.5, 3.0, Z1, "turn_left_90")
+    # C1b. STRAFE LANE (x 33.5, y -4 -> 3): leave C1 sideways, rifle held east on the C1 range (face=0 rad);
+    # lane markers + side posts. The executive strafes it when "strafe" is in route_executive.strafe_seg_types.
+    for k, ly in enumerate((-2.0, 0.0, 2.0)):
+        b.nc(b.add_box(f"strafe_lane_mark_{k + 1:02d}", (33.6, ly, 0.003), (0.55, 0.03, 0.002), "mat_marker"))
+    b.nc(b.add_box("strafe_lane_surface", (33.6, -0.5, 0.002), (0.6, 3.3, 0.002), "mat_lane"))
+    b.wp(33.5, 3.0, Z1, "strafe_end:face=0.0")
+    b.route["segments"].append({"id": "strafe", "type": "strafe", "from": "station_c1", "length_m": 7.0,
+                                "face_yaw": 0.0})
     # east wall with D1 hand door (y = 3), entered heading west
     b.door_wall((30.0, -4.0), (30.0, 10.0), Z1, WALL_H, 7.0, "hand", "door_hand_tc_g1", "kh_east_wall",
                 extra_openings=[{"center_dist": 11.5, "width": 1.4, "z_bottom": 0.95, "z_top": 1.85, "kind": "window"}])

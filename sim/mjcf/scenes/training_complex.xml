@@ -93,9 +93,13 @@
     <geom name="zig_pylon_04" type="cylinder" pos="34 -8.5 0.55" size="0.18 0.55" material="mat_barrel_orange" />
     <geom name="zig_pylon_band_04" type="box" pos="34 -8.5 0.9" size="0.19 0.19 0.06" material="mat_marker" contype="0" conaffinity="0" />
     <site name="wp_06" type="cylinder" pos="35.3 -8.5 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <geom name="crouch_tunnel_wall_w" type="box" pos="33.25 -6.3 0.6" size="0.05 0.7 0.6" material="mat_barrier" />
+    <geom name="crouch_tunnel_wall_e" type="box" pos="34.75 -6.3 0.6" size="0.05 0.7 0.6" material="mat_barrier" />
+    <geom name="crouch_tunnel_roof" type="box" pos="34 -6.3 1.24" size="0.8 0.7 0.04" material="mat_hazard" />
+    <site name="wp_07" type="cylinder" pos="34 -7.6 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
     <site name="station_c1" type="box" pos="34 -4 0.01" euler="0 0 0" size="0.35 0.35 0.005" rgba="0.95 0.85 0.10 0.6" />
     <geom name="cover_c1_low" type="box" pos="35 -4 0.35" size="0.15 1.5 0.35" material="mat_sandbag" />
-    <site name="wp_07" type="cylinder" pos="34 -4 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <site name="wp_08" type="cylinder" pos="34 -4 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
     <geom name="target_plate_c1_01" type="box" pos="40 -6 0.6" size="0.03 0.28 0.28" material="mat_target" euler="0 0 2.8198" />
     <geom name="target_stand_c1_01" type="box" pos="40.0759 -6.0253 0.16" size="0.04 0.05 0.16" material="mat_steel" euler="0 0 2.8198" />
     <geom name="target_plate_c1_02" type="box" pos="46 -2 1.6" size="0.03 0.28 0.28" material="mat_target" euler="0 0 -2.9764" />
@@ -112,7 +116,11 @@
       <geom name="target_plate_c1_mv_01" type="box" size="0.03 0.28 0.28" euler="0 0 3.1416" material="mat_target_mv" mass="2.000" contype="0" conaffinity="0" />
     </body>
     <geom name="backstop_east_0003" type="box" pos="62 -0.75 2" size="9.25 0.25 2" material="mat_wall_ext" euler="0 0 1.5708" />
-    <site name="wp_08" type="cylinder" pos="33.5 3 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <geom name="strafe_lane_mark_01" type="box" pos="33.6 -2 0.003" size="0.55 0.03 0.002" material="mat_marker" contype="0" conaffinity="0" />
+    <geom name="strafe_lane_mark_02" type="box" pos="33.6 0 0.003" size="0.55 0.03 0.002" material="mat_marker" contype="0" conaffinity="0" />
+    <geom name="strafe_lane_mark_03" type="box" pos="33.6 2 0.003" size="0.55 0.03 0.002" material="mat_marker" contype="0" conaffinity="0" />
+    <geom name="strafe_lane_surface" type="box" pos="33.6 -0.5 0.002" size="0.6 3.3 0.002" material="mat_lane" contype="0" conaffinity="0" />
+    <site name="wp_09" type="cylinder" pos="33.5 3 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
     <geom name="kh_east_wall_0004" type="box" pos="30 -0.9 1.4" size="3.1 0.11 1.4" material="mat_wall_ext" euler="0 0 1.5708" />
     <geom name="kh_east_wall_lintel_0005" type="box" pos="30 3 2.475" size="0.8 0.11 0.325" material="mat_wall_ext" euler="0 0 1.5708" />
     <geom name="kh_east_wall_0006" type="box" pos="30 5.3 1.4" size="1.5 0.11 1.4" material="mat_wall_ext" euler="0 0 1.5708" />
@@ -132,8 +140,8 @@
       <geom name="door_hand_tc_g1_handle_neg" type="box" pos="1.34 -0.075 0.96" size="0.075 0.018 0.018" mass="0.06" material="mat_hazard" contype="1" conaffinity="1" />
       <site name="door_handle_door_hand_tc_g1_neg" pos="1.34 -0.0862 0.96" size="0.03" rgba="0.95 0.78 0.15 0.55" />
     </body>
-    <site name="wp_09" type="cylinder" pos="31.3 3 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
-    <site name="wp_10" type="cylinder" pos="28.3 3 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <site name="wp_10" type="cylinder" pos="31.3 3 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <site name="wp_11" type="cylinder" pos="28.3 3 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
     <body name="movable_crate_tc_01" pos="26.6 3 0.42">
       <inertial pos="0 0 0" mass="6.00" diaginertia="0.8400 0.8400 0.8400" />
       <joint name="movable_crate_tc_01_slide_x" type="slide" axis="1 0 0" limited="true" range="-4.2 4.2" damping="8.50" />
@@ -143,8 +151,8 @@
     </body>
     <geom name="crate_bay_outline" type="box" pos="23 3 0.003" size="0.55 0.7 0.002" material="mat_hazard" contype="0" conaffinity="0" />
     <site name="crate_goal_tc_01" type="cylinder" pos="23 3 0.02" size="0.15 0.02" rgba="0.95 0.7 0.1 0.6" />
-    <site name="wp_11" type="cylinder" pos="27.6 3 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
-    <site name="wp_12" type="cylinder" pos="24.2 7 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <site name="wp_12" type="cylinder" pos="27.6 3 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <site name="wp_13" type="cylinder" pos="24.2 7 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
     <geom name="kh_partition_0013" type="box" pos="20 1.1 1.4" size="5.1 0.11 1.4" material="mat_wall_ext" euler="0 0 1.5708" />
     <geom name="kh_partition_lintel_0014" type="box" pos="20 7 2.475" size="0.8 0.11 0.325" material="mat_wall_ext" euler="0 0 1.5708" />
     <geom name="kh_partition_0015" type="box" pos="20 8.9 1.4" size="1.1 0.11 1.4" material="mat_wall_ext" euler="0 0 1.5708" />
@@ -161,8 +169,8 @@
       </body>
       <site name="kick_zone_door_kick_tc_g1" pos="0.8352 -0.04 0.28" size="0.06" rgba="0.95 0.25 0.15 0.70" />
     </body>
-    <site name="wp_13" type="cylinder" pos="21.3 7 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
-    <site name="wp_14" type="cylinder" pos="18.3 7 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <site name="wp_14" type="cylinder" pos="21.3 7 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <site name="wp_15" type="cylinder" pos="18.3 7 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
     <geom name="kh_west_wall_0016" type="box" pos="10 -3.35 1.4" size="0.65 0.11 1.4" material="mat_wall_ext" euler="0 0 1.5708" />
     <geom name="kh_west_wall_sill_0017" type="box" pos="10 -1.5 0.475" size="1.2 0.11 0.475" material="mat_wall_ext" euler="0 0 1.5708" />
     <geom name="window_sill_trim_0018" type="box" pos="10 -1.5 0.975" size="1.23 0.15 0.025" material="mat_window_frame" euler="0 0 1.5708" />
@@ -187,7 +195,7 @@
     <geom name="kh_north_wall_lintel_0037" type="box" pos="16.5 10 2.475" size="0.8 0.11 0.325" material="mat_wall_ext" euler="0 0 0" />
     <geom name="kh_north_wall_0038" type="box" pos="23.65 10 1.4" size="6.35 0.11 1.4" material="mat_wall_ext" euler="0 0 0" />
     <site name="station_c2" type="box" pos="11.4 -1.5 0.01" euler="0 0 3.1416" size="0.35 0.35 0.005" rgba="0.95 0.85 0.10 0.6" />
-    <site name="wp_15" type="cylinder" pos="11.4 -1.5 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <site name="wp_16" type="cylinder" pos="11.4 -1.5 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
     <geom name="target_plate_c2_01" type="box" pos="2 -1.6 0.55" size="0.03 0.28 0.28" material="mat_target" euler="0 0 0.0106" />
     <geom name="target_stand_c2_01" type="box" pos="1.92 -1.6009 0.135" size="0.04 0.05 0.135" material="mat_steel" euler="0 0 0.0106" />
     <geom name="target_plate_c2_02" type="box" pos="-4 0.5 1.8" size="0.03 0.28 0.28" material="mat_target" euler="0 0 -0.1291" />
@@ -195,24 +203,24 @@
     <geom name="target_plate_c2_03" type="box" pos="-9 -3.5 0.5" size="0.03 0.28 0.28" material="mat_target" euler="0 0 0.0977" />
     <geom name="target_stand_c2_03" type="box" pos="-9.0796 -3.5078 0.11" size="0.04 0.05 0.11" material="mat_steel" euler="0 0 0.0977" />
     <geom name="backstop_west_0039" type="box" pos="-15 0.25 3" size="12.25 0.25 3" material="mat_wall_ext" euler="0 0 1.5708" />
-    <site name="wp_16" type="cylinder" pos="16.5 8.6 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
-    <site name="wp_17" type="cylinder" pos="16.5 10.9 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <site name="wp_17" type="cylinder" pos="16.5 8.6 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <site name="wp_18" type="cylinder" pos="16.5 10.9 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
     <geom name="cqb_lane_wall_w" type="box" pos="15.8 15.4 0.6" size="0.06 3 0.6" material="mat_barrier" />
     <geom name="cqb_lane_wall_e" type="box" pos="17.2 15.4 0.6" size="0.06 3 0.6" material="mat_barrier" />
     <geom name="lane_hurdle_01" type="box" pos="16.5 14.2 0.06" size="0.64 0.05 0.06" material="mat_hazard" />
     <geom name="lane_hurdle_02" type="box" pos="16.5 16.6 0.075" size="0.64 0.05 0.075" material="mat_hazard" />
-    <site name="wp_18" type="cylinder" pos="16.5 11.9 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
-    <site name="wp_19" type="cylinder" pos="16.5 18.9 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <site name="wp_19" type="cylinder" pos="16.5 11.9 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <site name="wp_20" type="cylinder" pos="16.5 18.9 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
     <site name="station_c7" type="box" pos="20 18.9 0.01" euler="0 0 -1.5708" size="0.35 0.35 0.005" rgba="0.95 0.85 0.10 0.6" />
     <geom name="cover_c7_low" type="box" pos="20 18.2 0.35" size="1.2 0.15 0.35" material="mat_sandbag" />
-    <site name="wp_20" type="cylinder" pos="20 18.9 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <site name="wp_21" type="cylinder" pos="20 18.9 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
     <geom name="target_plate_c7_01" type="box" pos="18.5 12.8 0.6" size="0.03 0.28 0.28" material="mat_target" euler="0 0 1.3297" />
     <geom name="target_stand_c7_01" type="box" pos="18.4809 12.7223 0.16" size="0.04 0.05 0.16" material="mat_steel" euler="0 0 1.3297" />
     <geom name="target_plate_c7_02" type="box" pos="20.6 12 1.4" size="0.03 0.28 0.28" material="mat_target" euler="0 0 1.6575" />
     <geom name="target_stand_c7_02" type="box" pos="20.6069 11.9203 0.56" size="0.04 0.05 0.56" material="mat_steel" euler="0 0 1.6575" />
     <geom name="target_plate_c7_03" type="box" pos="22.2 13.6 0.45" size="0.03 0.28 0.28" material="mat_target" euler="0 0 1.9642" />
     <geom name="target_stand_c7_03" type="box" pos="22.2307 13.5261 0.085" size="0.04 0.05 0.085" material="mat_steel" euler="0 0 1.9642" />
-    <site name="wp_21" type="cylinder" pos="22 18.9 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <site name="wp_22" type="cylinder" pos="22 18.9 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
     <geom name="rubble_0_0" type="box" pos="22.75 17.95 0.022" size="0.3 0.3 0.042" material="mat_rubble" euler="0.0063 -0.0391 0.8839" friction="0.9 0.005 0.0001" />
     <geom name="rubble_0_1" type="box" pos="22.75 18.57 0.0268" size="0.3 0.3 0.0468" material="mat_rubble" euler="-0.0691 0.0428 1.0472" friction="0.9 0.005 0.0001" />
     <geom name="rubble_0_2" type="box" pos="22.75 19.19 0.0127" size="0.3 0.3 0.0327" material="mat_rubble" euler="-0.0482 0.064 0.5049" friction="0.9 0.005 0.0001" />
@@ -237,8 +245,8 @@
     <geom name="rubble_5_1" type="box" pos="25.85 18.57 0.0316" size="0.3 0.3 0.0516" material="mat_rubble" euler="0.0505 -0.0684 1.0811" friction="0.9 0.005 0.0001" />
     <geom name="rubble_5_2" type="box" pos="25.85 19.19 0.023" size="0.3 0.3 0.043" material="mat_rubble" euler="0.0052 -0.0326 0.9614" friction="0.9 0.005 0.0001" />
     <geom name="rubble_5_3" type="box" pos="25.85 19.81 0.0058" size="0.3 0.3 0.0258" material="mat_rubble" euler="-0.0091 -0.0065 1.4307" friction="0.9 0.005 0.0001" />
-    <site name="wp_22" type="cylinder" pos="26.8 18.9 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
-    <site name="wp_23" type="cylinder" pos="29 17.4 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <site name="wp_23" type="cylinder" pos="26.8 18.9 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <site name="wp_24" type="cylinder" pos="29 17.4 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
     <geom name="s1_step_0040" type="box" pos="29 15.85 0.075" size="0.154 0.8 0.075" material="mat_stair" euler="0 0 -1.5708" friction="1.0 0.005 0.0001" />
     <geom name="s1_step_0041" type="box" pos="29 15.55 0.15" size="0.154 0.8 0.15" material="mat_stair" euler="0 0 -1.5708" friction="1.0 0.005 0.0001" />
     <geom name="s1_step_0042" type="box" pos="29 15.25 0.225" size="0.154 0.8 0.225" material="mat_stair" euler="0 0 -1.5708" friction="1.0 0.005 0.0001" />
@@ -271,7 +279,7 @@
     <geom name="s1_hrail_post_0069" type="box" pos="29.85 14 1.475" size="0.03 0.03 0.475" material="mat_steel" euler="0 0 -1.5708" />
     <geom name="s1_hrail_post_0070" type="box" pos="29.85 12 2.475" size="0.03 0.03 0.475" material="mat_steel" euler="0 0 -1.5708" />
     <geom name="s1_hrail_post_0071" type="box" pos="29.85 10 3.475" size="0.03 0.03 0.475" material="mat_steel" euler="0 0 -1.5708" />
-    <site name="wp_24" type="cylinder" pos="29 9.4 3.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <site name="wp_25" type="cylinder" pos="29 9.4 3.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
     <geom name="deck_l2" type="box" pos="20 3 2.9" size="10.11 7.11 0.1" material="mat_l2" friction="1.0 0.005 0.0001" />
     <geom name="rail_l2_n_post_0072" type="box" pos="20.1 10 3.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 0" />
     <geom name="rail_l2_n_post_0073" type="box" pos="22.1 10 3.5" size="0.035 0.035 0.5" material="mat_steel" euler="0 0 0" />
@@ -322,7 +330,7 @@
     <geom name="rail_l2_e2_bar_0118" type="box" pos="30 6.8 3.97" size="3.2 0.025 0.025" material="mat_hazard" euler="0 0 1.5708" />
     <geom name="cover_c3_parapet" type="box" pos="29.92 1.5 3.4" size="0.08 2.1 0.4" material="mat_barrier" />
     <site name="station_c3" type="box" pos="29.3 1.5 3.01" euler="0 0 0" size="0.35 0.35 0.005" rgba="0.95 0.85 0.10 0.6" />
-    <site name="wp_25" type="cylinder" pos="29.3 1.5 3.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <site name="wp_26" type="cylinder" pos="29.3 1.5 3.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
     <geom name="target_plate_c3_01" type="box" pos="40 3 0.5" size="0.03 0.28 0.28" material="mat_target" euler="0 0 -3.0023" />
     <geom name="target_stand_c3_01" type="box" pos="40.0792 3.0111 0.11" size="0.04 0.05 0.11" material="mat_steel" euler="0 0 -3.0023" />
     <geom name="target_plate_c3_02" type="box" pos="43 5.5 1.2" size="0.03 0.28 0.28" material="mat_target" euler="0 0 -2.8575" />
@@ -344,7 +352,7 @@
     <geom name="window_jamb_0126" type="box" pos="12.3 10 4.4" size="0.03 0.135 0.45" material="mat_window_frame" euler="0 0 0" />
     <geom name="window_jamb_0127" type="box" pos="13.7 10 4.4" size="0.03 0.135 0.45" material="mat_window_frame" euler="0 0 0" />
     <geom name="l2_north_wall_0128" type="box" pos="16.85 10 4.4" size="3.15 0.11 1.4" material="mat_wall_ext" euler="0 0 0" />
-    <site name="wp_26" type="cylinder" pos="23 6 3.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <site name="wp_27" type="cylinder" pos="23 6 3.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
     <geom name="l2_east_wall_0129" type="box" pos="20 3.6 4.4" size="1.6 0.11 1.4" material="mat_wall_ext" euler="0 0 1.5708" />
     <geom name="l2_east_wall_lintel_0130" type="box" pos="20 6 5.475" size="0.8 0.11 0.325" material="mat_wall_ext" euler="0 0 1.5708" />
     <geom name="l2_east_wall_0131" type="box" pos="20 8.4 4.4" size="1.6 0.11 1.4" material="mat_wall_ext" euler="0 0 1.5708" />
@@ -358,10 +366,10 @@
       <geom name="door_hand_tc_l2_handle_neg" type="box" pos="1.34 -0.075 0.96" size="0.075 0.018 0.018" mass="0.06" material="mat_hazard" contype="1" conaffinity="1" />
       <site name="door_handle_door_hand_tc_l2_neg" pos="1.34 -0.0862 0.96" size="0.03" rgba="0.95 0.78 0.15 0.55" />
     </body>
-    <site name="wp_27" type="cylinder" pos="21.4 6 3.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
-    <site name="wp_28" type="cylinder" pos="18.3 6 3.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <site name="wp_28" type="cylinder" pos="21.4 6 3.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <site name="wp_29" type="cylinder" pos="18.3 6 3.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
     <site name="station_c4" type="box" pos="17.6 6 3.01" euler="0 0 3.1416" size="0.35 0.35 0.005" rgba="0.95 0.85 0.10 0.6" />
-    <site name="wp_29" type="cylinder" pos="17.6 6 3.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <site name="wp_30" type="cylinder" pos="17.6 6 3.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
     <geom name="target_plate_c4_01" type="box" pos="12 8.4 4.55" size="0.03 0.22 0.22" material="mat_target" euler="0 0 -0.4049" />
     <geom name="target_stand_c4_01" type="box" pos="11.9265 8.4315 3.665" size="0.04 0.05 0.665" material="mat_steel" euler="0 0 -0.4049" />
     <geom name="target_plate_c4_02" type="box" pos="11.5 4.3 3.45" size="0.03 0.22 0.22" material="mat_target" euler="0 0 0.2718" />
@@ -384,10 +392,10 @@
       </body>
       <site name="kick_zone_door_kick_tc_l2" pos="0.8352 -0.04 0.28" size="0.06" rgba="0.95 0.25 0.15 0.70" />
     </body>
-    <site name="wp_30" type="cylinder" pos="14 3.35 3.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
-    <site name="wp_31" type="cylinder" pos="13.9 -0.2 3.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
-    <site name="wp_32" type="cylinder" pos="20.25 -0.3 3.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
-    <site name="wp_33" type="cylinder" pos="20.25 -3 3.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <site name="wp_31" type="cylinder" pos="14 3.35 3.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <site name="wp_32" type="cylinder" pos="13.9 -0.2 3.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <site name="wp_33" type="cylinder" pos="20.25 -0.3 3.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <site name="wp_34" type="cylinder" pos="20.25 -3 3.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
     <geom name="s2a_step_0135" type="box" pos="19.35 -3 3.075" size="0.154 0.6 0.075" material="mat_stair" euler="0 0 3.1416" friction="1.0 0.005 0.0001" />
     <geom name="s2a_step_0136" type="box" pos="19.05 -3 3.15" size="0.154 0.6 0.15" material="mat_stair" euler="0 0 3.1416" friction="1.0 0.005 0.0001" />
     <geom name="s2a_step_0137" type="box" pos="18.75 -3 3.225" size="0.154 0.6 0.225" material="mat_stair" euler="0 0 3.1416" friction="1.0 0.005 0.0001" />
@@ -416,7 +424,7 @@
     <geom name="rail_landing_n_bar_0158" type="box" pos="15.525 -1.15 5.02" size="0.925 0.025 0.025" material="mat_steel" euler="0 0 0" />
     <geom name="rail_landing_n_bar_0159" type="box" pos="15.525 -1.15 5.42" size="0.925 0.025 0.025" material="mat_hazard" euler="0 0 0" />
     <site name="station_c5" type="box" pos="15.3 -2.4 4.51" euler="0 0 3.1416" size="0.35 0.35 0.005" rgba="0.95 0.85 0.10 0.6" />
-    <site name="wp_34" type="cylinder" pos="15.3 -2.4 4.52" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <site name="wp_35" type="cylinder" pos="15.3 -2.4 4.52" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
     <geom name="target_plate_c5_01" type="box" pos="-2 -8 1.5" size="0.03 0.28 0.28" material="mat_target" euler="0 0 0.3131" />
     <geom name="target_stand_c5_01" type="box" pos="-2.0761 -8.0246 0.61" size="0.04 0.05 0.61" material="mat_steel" euler="0 0 0.3131" />
     <geom name="target_plate_c5_02" type="box" pos="-6 -6 2.5" size="0.03 0.28 0.28" material="mat_target" euler="0 0 0.1674" />
@@ -428,7 +436,7 @@
       <joint name="target_mover_c5_mv_01_slide" type="slide" axis="0 1 0" stiffness="0.41796" springref="1.7500" damping="0" limited="false" />
       <geom name="target_plate_c5_mv_01" type="box" size="0.03 0.28 0.28" euler="0 0 0" material="mat_target_mv" mass="2.000" contype="0" conaffinity="0" />
     </body>
-    <site name="wp_35" type="cylinder" pos="16.2 -1.8 4.52" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <site name="wp_36" type="cylinder" pos="16.2 -1.8 4.52" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
     <geom name="s2b_step_0162" type="box" pos="16.65 -1.8 3.825" size="0.154 0.6 0.825" material="mat_stair" euler="0 0 0" friction="1.0 0.005 0.0001" />
     <geom name="s2b_step_0163" type="box" pos="16.95 -1.8 3.9" size="0.154 0.6 0.9" material="mat_stair" euler="0 0 0" friction="1.0 0.005 0.0001" />
     <geom name="s2b_step_0164" type="box" pos="17.25 -1.8 3.975" size="0.154 0.6 0.975" material="mat_stair" euler="0 0 0" friction="1.0 0.005 0.0001" />
@@ -468,7 +476,7 @@
     <geom name="rail_top_w_bar_0197" type="box" pos="19.5 0.375 6.12" size="1.625 0.025 0.025" material="mat_steel" euler="0 0 1.5708" />
     <geom name="rail_top_w_bar_0198" type="box" pos="19.5 0.375 6.52" size="1.625 0.025 0.025" material="mat_steel" euler="0 0 1.5708" />
     <geom name="rail_top_w_bar_0199" type="box" pos="19.5 0.375 6.97" size="1.625 0.025 0.025" material="mat_hazard" euler="0 0 1.5708" />
-    <site name="wp_36" type="cylinder" pos="20.25 -1.8 6.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <site name="wp_37" type="cylinder" pos="20.25 -1.8 6.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
     <geom name="deck_l3" type="box" pos="15.445 6 5.9" size="5.555 4.11 0.1" material="mat_l3" friction="1.0 0.005 0.0001" />
     <geom name="column_0200" type="box" pos="20.85 9.85 4.4" size="0.09 0.09 1.4" material="mat_steel" />
     <geom name="column_0201" type="box" pos="20.85 2.15 4.4" size="0.09 0.09 1.4" material="mat_steel" />
@@ -514,9 +522,9 @@
     <geom name="rail_l3_n_bar_0240" type="box" pos="16.8 10 6.12" size="4.2 0.025 0.025" material="mat_steel" euler="0 0 0" />
     <geom name="rail_l3_n_bar_0241" type="box" pos="16.8 10 6.52" size="4.2 0.025 0.025" material="mat_steel" euler="0 0 0" />
     <geom name="rail_l3_n_bar_0242" type="box" pos="16.8 10 6.97" size="4.2 0.025 0.025" material="mat_hazard" euler="0 0 0" />
-    <site name="wp_37" type="cylinder" pos="20.25 3 6.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <site name="wp_38" type="cylinder" pos="20.25 3 6.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
     <site name="station_c6" type="box" pos="10.7 7 6.01" euler="0 0 3.1416" size="0.35 0.35 0.005" rgba="0.95 0.85 0.10 0.6" />
-    <site name="wp_38" type="cylinder" pos="10.7 7 6.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <site name="wp_39" type="cylinder" pos="10.7 7 6.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
     <geom name="target_plate_c6_01" type="box" pos="-8 8.5 3.5" size="0.03 0.28 0.28" material="mat_target" euler="0 0 -0.08" />
     <geom name="target_stand_c6_01" type="box" pos="-8.0797 8.5064 1.61" size="0.04 0.05 1.61" material="mat_steel" euler="0 0 -0.08" />
     <geom name="target_plate_c6_02" type="box" pos="-13 3 4" size="0.03 0.28 0.28" material="mat_target" euler="0 0 0.1672" />
@@ -528,7 +536,7 @@
       <joint name="target_mover_c6_mv_01_slide" type="slide" axis="0 1 0" stiffness="0.39506" springref="2.2500" damping="0" limited="false" />
       <geom name="target_plate_c6_mv_01" type="box" size="0.03 0.28 0.28" euler="0 0 0" material="mat_target_mv" mass="2.000" contype="0" conaffinity="0" />
     </body>
-    <site name="wp_39" type="cylinder" pos="11.5 9.3 6.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <site name="wp_40" type="cylinder" pos="11.5 9.3 6.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
     <geom name="ramp15_deck" type="box" pos="11.5 15.5748 4.4131" size="5.7956 1 0.09" material="mat_ramp" quat="0.7011 -0.0923 0.0923 0.7011" friction="1.0 0.005 0.0001" />
     <geom name="column_0245" type="box" pos="12.35 13.11 2.4833" size="0.09 0.09 2.4833" material="mat_steel" />
     <geom name="column_0246" type="box" pos="10.65 13.11 2.4833" size="0.09 0.09 2.4833" material="mat_steel" />
@@ -593,8 +601,8 @@
     <geom name="rail_nl_e2_bar_0304" type="box" pos="15.5 24.2 3.12" size="0.4 0.025 0.025" material="mat_steel" euler="0 0 1.5708" />
     <geom name="rail_nl_e2_bar_0305" type="box" pos="15.5 24.2 3.52" size="0.4 0.025 0.025" material="mat_steel" euler="0 0 1.5708" />
     <geom name="rail_nl_e2_bar_0306" type="box" pos="15.5 24.2 3.97" size="0.4 0.025 0.025" material="mat_hazard" euler="0 0 1.5708" />
-    <site name="wp_40" type="cylinder" pos="11.5 21.796 3.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
-    <site name="wp_41" type="cylinder" pos="15 23 3.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <site name="wp_41" type="cylinder" pos="11.5 21.796 3.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <site name="wp_42" type="cylinder" pos="15 23 3.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
     <geom name="s3_step_0307" type="box" pos="18.35 23 0.825" size="0.154 0.8 0.825" material="mat_stair" euler="0 0 3.1416" friction="1.0 0.005 0.0001" />
     <geom name="s3_step_0308" type="box" pos="18.05 23 0.9" size="0.154 0.8 0.9" material="mat_stair" euler="0 0 3.1416" friction="1.0 0.005 0.0001" />
     <geom name="s3_step_0309" type="box" pos="17.75 23 0.975" size="0.154 0.8 0.975" material="mat_stair" euler="0 0 3.1416" friction="1.0 0.005 0.0001" />
@@ -648,8 +656,8 @@
     <geom name="rail_mz_e2_bar_0356" type="box" pos="22.5 24.21 1.62" size="0.19 0.025 0.025" material="mat_steel" euler="0 0 1.5708" />
     <geom name="rail_mz_e2_bar_0357" type="box" pos="22.5 24.21 2.02" size="0.19 0.025 0.025" material="mat_steel" euler="0 0 1.5708" />
     <geom name="rail_mz_e2_bar_0358" type="box" pos="22.5 24.21 2.47" size="0.19 0.025 0.025" material="mat_hazard" euler="0 0 1.5708" />
-    <site name="wp_42" type="cylinder" pos="19 23 1.52" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
-    <site name="wp_43" type="cylinder" pos="22.2 23 1.52" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <site name="wp_43" type="cylinder" pos="19 23 1.52" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <site name="wp_44" type="cylinder" pos="22.2 23 1.52" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
     <geom name="ramp8_deck" type="box" pos="27.824 23 0.6609" size="5.389 1 0.09" material="mat_ramp" quat="0.9976 0 0.0698 0" friction="1.0 0.005 0.0001" />
     <geom name="column_0359" type="box" pos="25.4647 22.15 0.4417" size="0.09 0.09 0.4417" material="mat_steel" />
     <geom name="column_0360" type="box" pos="25.4647 23.85 0.4417" size="0.09 0.09 0.4417" material="mat_steel" />
@@ -671,9 +679,9 @@
     <geom name="ramp8_rail_post_0376" type="box" pos="28.9038 24.05 1.1" size="0.03 0.03 0.5" material="mat_steel" euler="0 0 0" />
     <geom name="ramp8_rail_post_0377" type="box" pos="31.0384 24.05 0.8" size="0.03 0.03 0.5" material="mat_steel" euler="0 0 0" />
     <geom name="ramp8_rail_post_0378" type="box" pos="33.1731 24.05 0.5" size="0.03 0.03 0.5" material="mat_steel" euler="0 0 0" />
-    <site name="wp_44" type="cylinder" pos="33.773 23 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <site name="wp_45" type="cylinder" pos="33.773 23 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
     <geom name="finish_pad" type="box" pos="36 16 0.01" size="1.2 1.2 0.01" material="mat_hazard" />
-    <site name="wp_45" type="cylinder" pos="36 16 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
+    <site name="wp_46" type="cylinder" pos="36 16 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
     <geom name="ramp12_deck" type="box" pos="28 -11.0382 1.412" size="7.2146 1 0.09" material="mat_ramp" quat="0.7032 0.0739 -0.0739 0.7032" friction="1.0 0.005 0.0001" />
     <geom name="column_0379" type="box" pos="28.85 -15.0457 0.2261" size="0.09 0.09 0.2261" material="mat_steel" />
     <geom name="column_0380" type="box" pos="27.15 -15.0457 0.2261" size="0.09 0.09 0.2261" material="mat_steel" />

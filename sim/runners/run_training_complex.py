@@ -390,7 +390,7 @@ class CourseMetrics:
         # path tracking on flat legs
         yaw = math.atan2(float(d.xmat[self.pelvis][3]), float(d.xmat[self.pelvis][0]))
         speed = float(np.linalg.norm(d.qvel[0:2]))
-        if sol.cur_leg is not None and sol.cur_leg[2] in ("sprint", "zigzag", "flat", "door_approach", "general"):
+        if sol.cur_leg is not None and sol.cur_leg[2] in ("sprint", "zigzag", "flat", "door_approach", "general", "strafe", "crouch_tunnel"):
             a, b = sol.wp[sol.cur_leg[0]], sol.wp[sol.cur_leg[1]]
             ab = b[:2] - a[:2]
             L2 = float(ab @ ab)

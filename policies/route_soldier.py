@@ -93,6 +93,8 @@ class RouteSoldierConfig:
     v_rubble: float = 0.50
     v_hurdles: float = 0.50
     v_general: float = 0.50
+    v_tunnel: float = 0.35             # crouch-walk through the crouch tunnel (stance_height = crouch_height)
+    v_strafe_lane: float = 0.45        # strafe lane speed cap (when "strafe" is in strafe_seg_types)
     v_sprint: float = 3.6              # requested; clipped to the router's sprint limit (v1 1.45, v2 3.5)
     a_decel: float = 0.8               # [m/s^2] planned deceleration before turns / stops
     line_gain: float = 1.4
@@ -326,6 +328,10 @@ class RouteSoldierPolicy:
         za, zb = self.wp[a][2], self.wp[b][2]
         if a == "wp_00":
             return "sprint"
+        if ta.startswith("crouch_tunnel") or tb.startswith("crouch_tunnel"):
+            return "crouch_tunnel"
+        if tb.startswith("strafe_end"):
+            return "strafe"
         if a in ("wp_02", "wp_03", "wp_04", "wp_05"):
             return "zigzag"
         if ta.startswith("beam_start"):
@@ -486,13 +492,24 @@ class RouteSoldierPolicy:
         self._turn = float(np.clip(cmd, -max_rate, max_rate))
         return err
 
+    def _tag_face(self, wp: str) -> float | None:
+        """Facing yaw [rad] from a waypoint tag such as 'strafe_end:face=0.0' (None when the tag has none)."""
+        for part in self.wp_tag.get(wp, "").split(":")[1:]:
+            if part.startswith("face="):
+                try:
+                    return float(part[5:])
+                except ValueError:
+                    return None
+        return None
+
     def _strafe_line(self, yaw: float, u: np.ndarray, n: np.ndarray, rem: float, lat: float, v_max: float, *,
                      stop: bool) -> tuple[float, float, float]:
         """Translate along the line with vx / vy while holding the heading the robot had on entering the strafe
         segments (rifle stays on the course direction / targets; no turn-point-walk through the slalom)."""
         c = self.cfg
         if getattr(self, "_strafe_hdg", None) is None:
-            self._strafe_hdg = yaw
+            face = self._tag_face(self.cur_leg[1]) if self.cur_leg is not None else None
+            self._strafe_hdg = yaw if face is None else face
         hdg_err = self._face(yaw, self._strafe_hdg)
         v = v_max if not stop else min(v_max, 0.12 + math.sqrt(max(0.0, 2.0 * c.a_decel * max(rem - 0.05, 0.0))))
         v_w = v * u - float(np.clip(c.line_gain * lat, -0.4, 0.4)) * n   # along the line + back onto it
@@ -567,6 +584,7 @@ class RouteSoldierPolicy:
             "sprint": c.v_sprint, "zigzag": c.v_zigzag, "door_approach": c.v_door, "stairs_up": c.v_stairs,
             "stairs_down": c.v_stairs, "ramp_down": c.v_ramp_down, "ramp_up": c.v_stairs, "beam": c.v_beam,
             "stones": c.v_stones, "rubble": c.v_rubble, "hurdles": c.v_hurdles, "step_up": c.v_step_up, "general": c.v_general,
+            "crouch_tunnel": c.v_tunnel, "strafe": c.v_strafe_lane,
         }.get(seg, c.v_flat)
 
     def _terrain_for(self, seg: str) -> str:
@@ -702,6 +720,12 @@ class RouteSoldierPolicy:
         last = k + 1 == len(pts) - 1
         self.cur_leg = (a, b, seg)
         self.terrain_label = self._terrain_for(seg)
+        if seg == "crouch_tunnel":           # crouch-walk under the tunnel roof
+            self._stance = self.cfg.crouch_height
+            self._tunnel_crouch = True
+        elif getattr(self, "_tunnel_crouch", False):
+            self._stance = self.stand_h
+            self._tunnel_crouch = False
         p, yaw = self._pose(d)
 
         # recovery manoeuvre in progress

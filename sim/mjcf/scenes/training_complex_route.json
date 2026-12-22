@@ -67,22 +67,31 @@
    "name": "wp_07",
    "pos": [
     34.0,
+    -7.6,
+    0.0
+   ],
+   "tag": "crouch_tunnel_in"
+  },
+  {
+   "name": "wp_08",
+   "pos": [
+    34.0,
     -4.0,
     0.0
    ],
    "tag": "station_c1"
   },
   {
-   "name": "wp_08",
+   "name": "wp_09",
    "pos": [
     33.5,
     3.0,
     0.0
    ],
-   "tag": "turn_left_90"
+   "tag": "strafe_end:face=0.0"
   },
   {
-   "name": "wp_09",
+   "name": "wp_10",
    "pos": [
     31.3,
     3.0,
@@ -91,7 +100,7 @@
    "tag": "hand_door_approach:door_hand_tc_g1"
   },
   {
-   "name": "wp_10",
+   "name": "wp_11",
    "pos": [
     28.3,
     3.0,
@@ -100,7 +109,7 @@
    "tag": "hand_door_exit:door_hand_tc_g1"
   },
   {
-   "name": "wp_11",
+   "name": "wp_12",
    "pos": [
     27.6,
     3.0,
@@ -109,7 +118,7 @@
    "tag": "crate_push:movable_crate_tc_01"
   },
   {
-   "name": "wp_12",
+   "name": "wp_13",
    "pos": [
     24.2,
     7.0,
@@ -118,7 +127,7 @@
    "tag": "turn"
   },
   {
-   "name": "wp_13",
+   "name": "wp_14",
    "pos": [
     21.3,
     7.0,
@@ -127,7 +136,7 @@
    "tag": "kick_door_approach:door_kick_tc_g1"
   },
   {
-   "name": "wp_14",
+   "name": "wp_15",
    "pos": [
     18.3,
     7.0,
@@ -136,7 +145,7 @@
    "tag": "kick_door_exit:door_kick_tc_g1"
   },
   {
-   "name": "wp_15",
+   "name": "wp_16",
    "pos": [
     11.4,
     -1.5,
@@ -145,7 +154,7 @@
    "tag": "station_c2"
   },
   {
-   "name": "wp_16",
+   "name": "wp_17",
    "pos": [
     16.5,
     8.6,
@@ -154,7 +163,7 @@
    "tag": "doorway_approach"
   },
   {
-   "name": "wp_17",
+   "name": "wp_18",
    "pos": [
     16.5,
     10.9,
@@ -163,7 +172,7 @@
    "tag": "doorway_exit"
   },
   {
-   "name": "wp_18",
+   "name": "wp_19",
    "pos": [
     16.5,
     11.9,
@@ -172,7 +181,7 @@
    "tag": "hurdle_lane"
   },
   {
-   "name": "wp_19",
+   "name": "wp_20",
    "pos": [
     16.5,
     18.9,
@@ -181,7 +190,7 @@
    "tag": "hurdle_lane_end"
   },
   {
-   "name": "wp_20",
+   "name": "wp_21",
    "pos": [
     20.0,
     18.9,
@@ -190,7 +199,7 @@
    "tag": "station_c7"
   },
   {
-   "name": "wp_21",
+   "name": "wp_22",
    "pos": [
     22.0,
     18.9,
@@ -199,7 +208,7 @@
    "tag": "rubble_start"
   },
   {
-   "name": "wp_22",
+   "name": "wp_23",
    "pos": [
     26.8,
     18.9,
@@ -208,7 +217,7 @@
    "tag": "rubble_end"
   },
   {
-   "name": "wp_23",
+   "name": "wp_24",
    "pos": [
     29.0,
     17.4,
@@ -217,7 +226,7 @@
    "tag": "stairs_up_bottom:S1"
   },
   {
-   "name": "wp_24",
+   "name": "wp_25",
    "pos": [
     29.0,
     9.4,
@@ -226,7 +235,7 @@
    "tag": "stairs_up_top:S1"
   },
   {
-   "name": "wp_25",
+   "name": "wp_26",
    "pos": [
     29.3,
     1.5,
@@ -235,7 +244,7 @@
    "tag": "station_c3"
   },
   {
-   "name": "wp_26",
+   "name": "wp_27",
    "pos": [
     23.0,
     6.0,
@@ -244,7 +253,7 @@
    "tag": "turn"
   },
   {
-   "name": "wp_27",
+   "name": "wp_28",
    "pos": [
     21.4,
     6.0,
@@ -253,7 +262,7 @@
    "tag": "hand_door_approach:door_hand_tc_l2"
   },
   {
-   "name": "wp_28",
+   "name": "wp_29",
    "pos": [
     18.3,
     6.0,
@@ -262,7 +271,7 @@
    "tag": "hand_door_exit:door_hand_tc_l2"
   },
   {
-   "name": "wp_29",
+   "name": "wp_30",
    "pos": [
     17.6,
     6.0,
@@ -271,7 +280,7 @@
    "tag": "station_c4"
   },
   {
-   "name": "wp_30",
+   "name": "wp_31",
    "pos": [
     14.0,
     3.35,
@@ -280,7 +289,7 @@
    "tag": "kick_door_approach:door_kick_tc_l2"
   },
   {
-   "name": "wp_31",
+   "name": "wp_32",
    "pos": [
     13.9,
     -0.2,
@@ -289,7 +298,7 @@
    "tag": "kick_door_exit:door_kick_tc_l2"
   },
   {
-   "name": "wp_32",
+   "name": "wp_33",
    "pos": [
     20.25,
     -0.3,
@@ -298,7 +307,7 @@
    "tag": "turn"
   },
   {
-   "name": "wp_33",
+   "name": "wp_34",
    "pos": [
     20.25,
     -3.0,
@@ -307,7 +316,7 @@
    "tag": "stairs_up_bottom:S2A"
   },
   {
-   "name": "wp_34",
+   "name": "wp_35",
    "pos": [
     15.3,
     -2.4,
@@ -316,7 +325,7 @@
    "tag": "station_c5:landing"
   },
   {
-   "name": "wp_35",
+   "name": "wp_36",
    "pos": [
     16.2,
     -1.8,
@@ -325,7 +334,7 @@
    "tag": "stairs_up_bottom:S2B"
   },
   {
-   "name": "wp_36",
+   "name": "wp_37",
    "pos": [
     20.25,
     -1.8,
@@ -334,7 +343,7 @@
    "tag": "stairs_up_top:S2B"
   },
   {
-   "name": "wp_37",
+   "name": "wp_38",
    "pos": [
     20.25,
     3.0,
@@ -343,7 +352,7 @@
    "tag": "turn"
   },
   {
-   "name": "wp_38",
+   "name": "wp_39",
    "pos": [
     10.7,
     7.0,
@@ -352,7 +361,7 @@
    "tag": "station_c6"
   },
   {
-   "name": "wp_39",
+   "name": "wp_40",
    "pos": [
     11.5,
     9.3,
@@ -361,7 +370,7 @@
    "tag": "ramp_down_top:R15"
   },
   {
-   "name": "wp_40",
+   "name": "wp_41",
    "pos": [
     11.5,
     21.796,
@@ -370,7 +379,7 @@
    "tag": "ramp_down_bottom:R15"
   },
   {
-   "name": "wp_41",
+   "name": "wp_42",
    "pos": [
     15.0,
     23.0,
@@ -379,7 +388,7 @@
    "tag": "stairs_down_top:S3"
   },
   {
-   "name": "wp_42",
+   "name": "wp_43",
    "pos": [
     19.0,
     23.0,
@@ -388,7 +397,7 @@
    "tag": "stairs_down_bottom:S3"
   },
   {
-   "name": "wp_43",
+   "name": "wp_44",
    "pos": [
     22.2,
     23.0,
@@ -397,7 +406,7 @@
    "tag": "ramp_down_top:R8"
   },
   {
-   "name": "wp_44",
+   "name": "wp_45",
    "pos": [
     33.773,
     23.0,
@@ -406,7 +415,7 @@
    "tag": "ramp_down_bottom:R8"
   },
   {
-   "name": "wp_45",
+   "name": "wp_46",
    "pos": [
     36.0,
     16.0,
@@ -464,6 +473,23 @@
    "pylons": 4,
    "lateral_offset_m": 1.3,
    "pitch_m": 3.0
+  },
+  {
+   "id": "crouch_tunnel",
+   "type": "crouch_tunnel",
+   "y": [
+    -7.0,
+    -5.6
+   ],
+   "ceiling_m": 1.2,
+   "width_m": 1.4
+  },
+  {
+   "id": "strafe",
+   "type": "strafe",
+   "from": "station_c1",
+   "length_m": 7.0,
+   "face_yaw": 0.0
   },
   {
    "id": "hurdle_lane",
@@ -1175,7 +1201,7 @@
    "h_max_m": 0.085
   }
  },
- "primary_length_m": 241.7,
+ "primary_length_m": 242.2,
  "counts": {
   "target_static": 20,
   "target_moving": 4,
