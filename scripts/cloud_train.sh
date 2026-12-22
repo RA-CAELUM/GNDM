@@ -11,6 +11,7 @@
 #   GNDM_BUCKET=gs://<bucket> MAX_HOURS=24 SHUTDOWN_WHEN_DONE=1 ./scripts/cloud_train.sh
 #   tmux attach -t gndm-train          # watch;  Ctrl-b d to detach
 #   ./scripts/cloud_train.sh --stop    # stop the plan and any training it started
+#   PARALLEL=4 ./scripts/cloud_train.sh   # train 4 stages at once on the one GPU (round-robin lanes)
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "${ROOT}"
@@ -18,7 +19,7 @@ S=gndm-train
 BUDGET=training/logs/queue/budget.env   # DEADLINE_EPOCH + SHUTDOWN_WHEN_DONE of the current plan
 if [ "${1:-}" = "--stop" ]; then
     tmux kill-session -t "${S}" 2>/dev/null || true
-    ./scripts/dev.sh exec bash -lc "pkill -f 'scripts/train_queue.sh' ; pkill -f 'train_gndm.py train'" || true
+    ./scripts/dev.sh exec bash -lc "pkill -f '[s]cripts/train_queue.sh' ; pkill -f '[t]rain_gndm.py train'" || true
     echo "stopped"; exit 0
 fi
 if [ "${1:-}" = "--run" ]; then  # body, executed inside tmux
@@ -39,11 +40,28 @@ if [ "${1:-}" = "--run" ]; then  # body, executed inside tmux
         ( sleep $((mins * 60))
           echo "[cloud_train] deadline reached: stopping training, skipping remaining stages"
           touch training/logs/queue/DEADLINE
-          ./scripts/dev.sh exec bash -lc "pkill -f 'scripts/train_queue.sh' ; pkill -f 'train_gndm.py train'" || true
+          ./scripts/dev.sh exec bash -lc "pkill -f '[s]cripts/train_queue.sh' ; pkill -f '[t]rain_gndm.py train'" || true
         ) &
         wd=$!
     fi
-    ./scripts/dev.sh exec bash /workspace/scripts/train_queue.sh "${stages[@]}" || rc=$?
+    if [ "${PARALLEL:-1}" -gt 1 ]; then
+        # PARALLEL=N: stages are dealt round-robin into N lanes; each lane is its own sequential queue, all lanes
+        # share the GPU at once (one training per lane). The plan ends when every lane has finished.
+        echo "[cloud_train] ${PARALLEL} parallel lanes"
+        pids=()
+        for ((i = 0; i < PARALLEL; i++)); do
+            lane=()
+            for ((j = i; j < ${#stages[@]}; j += PARALLEL)); do lane+=("${stages[$j]}"); done
+            [ "${#lane[@]}" -gt 0 ] || continue
+            ./scripts/dev.sh exec env GNDM_MAX_CONCURRENT="${PARALLEL_MAX:-${PARALLEL}}" \
+                bash /workspace/scripts/train_queue.sh "${lane[@]}" &
+            pids+=($!)
+            sleep 30   # stagger start-up (compilation, GPU memory)
+        done
+        for p in "${pids[@]}"; do wait "${p}" || rc=$?; done
+    else
+        ./scripts/dev.sh exec bash /workspace/scripts/train_queue.sh "${stages[@]}" || rc=$?
+    fi
     [ -n "${wd}" ] && kill "${wd}" 2>/dev/null || true
     echo "[cloud_train] queue finished rc=${rc} at $(date -u +%F_%T)"
     if [ -n "${GNDM_BUCKET:-}" ]; then
@@ -71,6 +89,6 @@ if [ -n "${MAX_HOURS:-}" ]; then   # a new budget; without MAX_HOURS a restart k
         "$(( $(date +%s) + $(awk -v h="${MAX_HOURS}" 'BEGIN{printf "%d", h*3600}') ))" "${SHUTDOWN_WHEN_DONE:-0}" > "${BUDGET}"
 fi
 tmux new-session -d -s "${S}" \
-    "GNDM_BUCKET='${GNDM_BUCKET:-}' SHUTDOWN_WHEN_DONE='${SHUTDOWN_WHEN_DONE:-0}' PLAN='${PLAN:-}' \
+    "GNDM_BUCKET='${GNDM_BUCKET:-}' SHUTDOWN_WHEN_DONE='${SHUTDOWN_WHEN_DONE:-0}' PLAN='${PLAN:-}' PARALLEL='${PARALLEL:-1}' PARALLEL_MAX='${PARALLEL_MAX:-}' \
      bash scripts/cloud_train.sh --run 2>&1 | tee -a training/logs/queue/cloud_train.log"
 echo "plan started in tmux session '${S}'  (tmux attach -t ${S}; status: ./scripts/train_status.sh)"

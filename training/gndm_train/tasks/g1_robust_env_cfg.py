@@ -471,6 +471,31 @@ def gndm_athletic_v11_backaway_env_cfg(play: bool = False) -> ManagerBasedRlEnvC
   return cfg
 
 
+def gndm_athletic_v12_steady_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
+  """v11 + steady stair climbing. Course stairs (2026-12-22 user review): GENERAL climbs shaky / floppy / unreliable.
+  v11 has no joint-acceleration or action-jerk cost, a weak foot-slip cost and large hurdle / box-jump rewards that
+  favour springy hops. v12: joint-acc (legs + waist) and action-acc costs, 2x action rate / body ang-vel /
+  angular momentum, 4x foot slip, 10x soft landing, firmer upright, and the stair share raised at the expense of
+  the hurdle / box parkour terrains. Observations / actions unchanged -> drop-in for the GENERAL slot."""
+  cfg = gndm_athletic_v11_backaway_env_cfg(play=play)
+  r = cfg.rewards
+  r["joint_acc_l2"] = RewardTermCfg(
+    func=envs_mdp.joint_acc_l2, weight=-2.5e-7,
+    params={"asset_cfg": SceneEntityCfg("robot", joint_names=(r".*_hip_.*", r".*_knee_joint", r".*_ankle_.*",
+                                                              r"waist_.*"))},
+  )
+  r["action_acc_l2"] = RewardTermCfg(func=envs_mdp.action_acc_l2, weight=-0.02)
+  r["action_rate_l2"].weight *= 2.0
+  r["body_ang_vel"].weight *= 2.0
+  r["angular_momentum"].weight *= 2.0
+  r["foot_slip"].weight *= 4.0
+  r["soft_landing"].weight *= 10.0
+  r["upright"].weight *= 1.25
+  _set_terrains(cfg, {"tc_stairs_up": 0.12, "tc_stairs_railed": 0.24, "linear_stairs_up": 0.10,
+                      "hurdle_course": 0.05, "climb_boxes": 0.05})
+  return cfg
+
+
 def _terrain_from_athletic(subs: dict, size=(12.0, 12.0), curriculum: bool = False):
   from gndm_train.tasks.g1_athletic_env_cfg import gndm_athletic_stairs_env_cfg
 
@@ -682,6 +707,7 @@ def register_robust_tasks(register, runner_cfg, runner_cls) -> None:
     ("GNDM-Athletic-Rails-G1-v9", gndm_athletic_v9_rails_env_cfg, "gndm_g1_athletic_stairs", 2000, {}),
     ("GNDM-Athletic-Descent-G1-v10", gndm_athletic_v10_descent_env_cfg, "gndm_g1_athletic_stairs", 1500, {}),
     ("GNDM-Athletic-BackAway-G1-v11", gndm_athletic_v11_backaway_env_cfg, "gndm_g1_athletic_stairs", 1500, {}),
+    ("GNDM-Athletic-Steady-G1-v12", gndm_athletic_v12_steady_env_cfg, "gndm_g1_athletic_stairs", 3000, {}),
     ("GNDM-GetUp-Terrain-G1-v1", gndm_getup_terrain_env_cfg, "gndm_g1_getup", 2500, {"ent": 0.004}),
     ("GNDM-PalmPush-G1-v0", gndm_palm_push_env_cfg, "gndm_g1_palm_push", 3000, {"ent": 0.004}),
     ("GNDM-PalmPush-G1-v1", gndm_palm_push_v1_env_cfg, "gndm_g1_palm_push", 1500, {"ent": 0.004}),

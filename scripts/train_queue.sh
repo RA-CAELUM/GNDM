@@ -22,6 +22,7 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # shellcheck disable=SC1091
 source "${ROOT}/scripts/machine_env.sh" || exit 1
+MAX_CONCURRENT_TRAININGS="${GNDM_MAX_CONCURRENT:-${MAX_CONCURRENT_TRAININGS}}"  # parallel lanes (cloud_train PARALLEL)
 cd "${ROOT}" || exit 1
 PY="${GNDM_TRAIN_PY:-${ROOT}/.venv_train/bin/python}"
 L="${ROOT}/training/logs/queue"; mkdir -p "${L}"
@@ -40,8 +41,8 @@ first=1
 for st in "$@"; do
     IFS='|' read -r task exp glob run iters add srcexp nenv <<< "${st}"
     srcexp="${srcexp:-${exp}}"; add="${add:-0}"; nenv="${nenv:-${NUM_ENVS}}"
-    # concurrency limit (counts every train_gndm.py train process on this machine)
-    while [ "$(pgrep -fc '[t]rain_gndm.py train')" -ge "${MAX_CONCURRENT_TRAININGS}" ]; do sleep 60; done
+    # concurrency limit (counts every train_gndm.py python process on this machine, not its `timeout` wrapper)
+    while [ "$(pgrep -fc '^[^ ]*python[^ ]* training/scripts/train_gndm.py train')" -ge "${MAX_CONCURRENT_TRAININGS}" ]; do sleep 60; done
     if [ "${first}" -eq 0 ] && [ "${THERMAL_PAUSE_S:-0}" -gt 0 ]; then
         log "thermal pause ${THERMAL_PAUSE_S}s"; sleep "${THERMAL_PAUSE_S}"
     fi

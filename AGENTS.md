@@ -38,7 +38,8 @@ is one short session: look, act if needed, write one journal entry, exit. Keep t
 | Spot VM was preempted and restarted | Same as idle: resume unfinished stages from their newest checkpoints |
 
 Never: edit task / reward / environment configs, delete runs or checkpoints, change the plan's tasks, create or
-delete cloud resources, change billing, or run more than one training at a time on one GPU. Evaluation and
+delete cloud resources, change billing, or run more trainings at once on one GPU than the running plan's PARALLEL lanes (default 1; restart a
+parallel plan with the same `PARALLEL=N` noted in the journal). Evaluation and
 deciding which policy is better happen on the laptop, not here.
 
 Journal format (append to `.agents/supervisor/journal.md`, newest at the bottom, max ~5 lines per wake-up):
