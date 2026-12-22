@@ -72,6 +72,16 @@ policies:
     host: ''
     registered: '2026-12-20'
     notes: 'candidate; S1 railed flight 4/5 (flight_vy_gain 1.0: 0 falls); fwd gate +2.78 m'
+  gndm_athletic_v12:
+    path: policies/checkpoints/gndm_athletic_v12/policy.onnx
+    sha256: 3f50c79fef10ceb25791ba1d77af02b355d5952a1d8656060bc478989717cb6e
+    role: general
+    obs_dim: null
+    act_dim: null
+    source_run: gndm_g1_athletic_stairs/2026-12-22_09-37-28_athletic_steady_v12_4k-gcp_l4
+    host: ''
+    registered: '2026-12-22'
+    notes: steady stairs (joint/action-acc, foot slip, soft landing); course 100 % route (soldier-2026-12-22)
 stacks:
   soldier-2026-12-17:
     config: sim/configs/stacks/soldier_2026-12-17.yaml
@@ -95,3 +105,14 @@ stacks:
     published: '2026-12-20'
     host: ''
     notes: 'v21: first complete course run (100 %, score 61.57, 0 falls)'
+  soldier-2026-12-22:
+    config: sim/configs/stacks/soldier_2026-12-22.yaml
+    config_sha256: f54430b0dd928120bbf1fc02d93d7188cb15c72a1fd425b112b9500df4e3d1ec
+    policies:
+      combat: gndm_unified_v4
+      general: gndm_athletic_v12
+      kick: gndm_soldier_kick
+      getup: gndm_getup
+    published: '2026-12-22'
+    host: ''
+    notes: 'new course v1: 100 % route, raw 50.68, 1 fall recovered, crate 0.34 m, 4 doors'
