@@ -167,30 +167,39 @@
    "pos": [
     16.5,
     11.9,
-    0.15
+    0.0
    ],
-   "tag": "beam_start"
+   "tag": "hurdle_lane"
   },
   {
    "name": "wp_19",
    "pos": [
     16.5,
     18.9,
-    0.15
+    0.0
    ],
-   "tag": "beam_end"
+   "tag": "hurdle_lane_end"
   },
   {
    "name": "wp_20",
+   "pos": [
+    20.0,
+    18.9,
+    0.0
+   ],
+   "tag": "station_c7"
+  },
+  {
+   "name": "wp_21",
    "pos": [
     22.0,
     18.9,
     0.0
    ],
-   "tag": "stones_end"
+   "tag": "rubble_start"
   },
   {
-   "name": "wp_21",
+   "name": "wp_22",
    "pos": [
     26.8,
     18.9,
@@ -199,7 +208,7 @@
    "tag": "rubble_end"
   },
   {
-   "name": "wp_22",
+   "name": "wp_23",
    "pos": [
     29.0,
     17.4,
@@ -208,7 +217,7 @@
    "tag": "stairs_up_bottom:S1"
   },
   {
-   "name": "wp_23",
+   "name": "wp_24",
    "pos": [
     29.0,
     9.4,
@@ -217,7 +226,7 @@
    "tag": "stairs_up_top:S1"
   },
   {
-   "name": "wp_24",
+   "name": "wp_25",
    "pos": [
     29.3,
     1.5,
@@ -226,7 +235,7 @@
    "tag": "station_c3"
   },
   {
-   "name": "wp_25",
+   "name": "wp_26",
    "pos": [
     23.0,
     6.0,
@@ -235,7 +244,7 @@
    "tag": "turn"
   },
   {
-   "name": "wp_26",
+   "name": "wp_27",
    "pos": [
     21.4,
     6.0,
@@ -244,7 +253,7 @@
    "tag": "hand_door_approach:door_hand_tc_l2"
   },
   {
-   "name": "wp_27",
+   "name": "wp_28",
    "pos": [
     18.3,
     6.0,
@@ -253,7 +262,7 @@
    "tag": "hand_door_exit:door_hand_tc_l2"
   },
   {
-   "name": "wp_28",
+   "name": "wp_29",
    "pos": [
     17.6,
     6.0,
@@ -262,7 +271,7 @@
    "tag": "station_c4"
   },
   {
-   "name": "wp_29",
+   "name": "wp_30",
    "pos": [
     14.0,
     3.35,
@@ -271,7 +280,7 @@
    "tag": "kick_door_approach:door_kick_tc_l2"
   },
   {
-   "name": "wp_30",
+   "name": "wp_31",
    "pos": [
     13.9,
     -0.2,
@@ -280,7 +289,7 @@
    "tag": "kick_door_exit:door_kick_tc_l2"
   },
   {
-   "name": "wp_31",
+   "name": "wp_32",
    "pos": [
     20.25,
     -0.3,
@@ -289,7 +298,7 @@
    "tag": "turn"
   },
   {
-   "name": "wp_32",
+   "name": "wp_33",
    "pos": [
     20.25,
     -3.0,
@@ -298,7 +307,7 @@
    "tag": "stairs_up_bottom:S2A"
   },
   {
-   "name": "wp_33",
+   "name": "wp_34",
    "pos": [
     15.3,
     -2.4,
@@ -307,7 +316,7 @@
    "tag": "station_c5:landing"
   },
   {
-   "name": "wp_34",
+   "name": "wp_35",
    "pos": [
     16.2,
     -1.8,
@@ -316,7 +325,7 @@
    "tag": "stairs_up_bottom:S2B"
   },
   {
-   "name": "wp_35",
+   "name": "wp_36",
    "pos": [
     20.25,
     -1.8,
@@ -325,7 +334,7 @@
    "tag": "stairs_up_top:S2B"
   },
   {
-   "name": "wp_36",
+   "name": "wp_37",
    "pos": [
     20.25,
     3.0,
@@ -334,7 +343,7 @@
    "tag": "turn"
   },
   {
-   "name": "wp_37",
+   "name": "wp_38",
    "pos": [
     10.7,
     7.0,
@@ -343,7 +352,7 @@
    "tag": "station_c6"
   },
   {
-   "name": "wp_38",
+   "name": "wp_39",
    "pos": [
     11.5,
     9.3,
@@ -352,7 +361,7 @@
    "tag": "ramp_down_top:R15"
   },
   {
-   "name": "wp_39",
+   "name": "wp_40",
    "pos": [
     11.5,
     21.796,
@@ -361,7 +370,7 @@
    "tag": "ramp_down_bottom:R15"
   },
   {
-   "name": "wp_40",
+   "name": "wp_41",
    "pos": [
     15.0,
     23.0,
@@ -370,7 +379,7 @@
    "tag": "stairs_down_top:S3"
   },
   {
-   "name": "wp_41",
+   "name": "wp_42",
    "pos": [
     19.0,
     23.0,
@@ -379,7 +388,7 @@
    "tag": "stairs_down_bottom:S3"
   },
   {
-   "name": "wp_42",
+   "name": "wp_43",
    "pos": [
     22.2,
     23.0,
@@ -388,7 +397,7 @@
    "tag": "ramp_down_top:R8"
   },
   {
-   "name": "wp_43",
+   "name": "wp_44",
    "pos": [
     33.773,
     23.0,
@@ -397,7 +406,7 @@
    "tag": "ramp_down_bottom:R8"
   },
   {
-   "name": "wp_44",
+   "name": "wp_45",
    "pos": [
     36.0,
     16.0,
@@ -457,16 +466,14 @@
    "pitch_m": 3.0
   },
   {
-   "id": "beam",
-   "type": "beam",
-   "length_m": 6.0,
-   "width_m": "0.30 then 0.20"
-  },
-  {
-   "id": "stones",
-   "type": "stepping_stones",
-   "count": 7,
-   "pitch_m": 0.58
+   "id": "hurdle_lane",
+   "type": "hurdles",
+   "length_m": 7.0,
+   "corridor_m": 1.4,
+   "hurdle_h_m": [
+    0.12,
+    0.15
+   ]
   },
   {
    "id": "rubble",
@@ -663,6 +670,55 @@
      "half": 0.28,
      "range_m": 20.5,
      "height_rel_muzzle_m": -0.7,
+     "moving": null
+    }
+   ]
+  },
+  "c7": {
+   "pos": [
+    20.0,
+    18.9,
+    0.0
+   ],
+   "yaw": -1.5708,
+   "stance": "crouch",
+   "cover": "low wall 0.70 m @ y=18.2",
+   "muzzle_z": 1.0,
+   "targets": [
+    {
+     "geom": "target_plate_c7_01",
+     "center": [
+      18.5,
+      12.8,
+      0.6
+     ],
+     "half": 0.28,
+     "range_m": 6.28,
+     "height_rel_muzzle_m": -0.4,
+     "moving": null
+    },
+    {
+     "geom": "target_plate_c7_02",
+     "center": [
+      20.6,
+      12.0,
+      1.4
+     ],
+     "half": 0.28,
+     "range_m": 6.93,
+     "height_rel_muzzle_m": 0.4,
+     "moving": null
+    },
+    {
+     "geom": "target_plate_c7_03",
+     "center": [
+      22.2,
+      13.6,
+      0.45
+     ],
+     "half": 0.28,
+     "range_m": 5.74,
+     "height_rel_muzzle_m": -0.55,
      "moving": null
     }
    ]
@@ -1107,94 +1163,6 @@
   }
  },
  "precision": {
-  "beam_01": {
-   "axis_from": [
-    16.5,
-    12.4
-   ],
-   "axis_to": [
-    16.5,
-    18.4
-   ],
-   "top_z": 0.15,
-   "width_m": [
-    [
-     12.4,
-     16.4,
-     0.3
-    ],
-    [
-     16.4,
-     18.4,
-     0.2
-    ]
-   ]
-  },
-  "stones": [
-   {
-    "name": "stone_01",
-    "center": [
-     17.75,
-     18.945
-    ],
-    "top_z": 0.083,
-    "half": 0.21
-   },
-   {
-    "name": "stone_02",
-    "center": [
-     18.33,
-     18.828
-    ],
-    "top_z": 0.107,
-    "half": 0.19
-   },
-   {
-    "name": "stone_03",
-    "center": [
-     18.91,
-     18.976
-    ],
-    "top_z": 0.161,
-    "half": 0.19
-   },
-   {
-    "name": "stone_04",
-    "center": [
-     19.49,
-     19.025
-    ],
-    "top_z": 0.09,
-    "half": 0.21
-   },
-   {
-    "name": "stone_05",
-    "center": [
-     20.07,
-     18.875
-    ],
-    "top_z": 0.084,
-    "half": 0.19
-   },
-   {
-    "name": "stone_06",
-    "center": [
-     20.65,
-     18.81
-    ],
-    "top_z": 0.141,
-    "half": 0.19
-   },
-   {
-    "name": "stone_07",
-    "center": [
-     21.23,
-     18.748
-    ],
-    "top_z": 0.104,
-    "half": 0.21
-   }
-  ],
   "rubble": {
    "x": [
     22.45,
@@ -1209,7 +1177,7 @@
  },
  "primary_length_m": 241.7,
  "counts": {
-  "target_static": 17,
+  "target_static": 20,
   "target_moving": 4,
   "hand_door": 2,
   "kick_door": 2,

@@ -394,35 +394,59 @@ def build(seed: int = 42) -> TrainingComplexBuilder:
 
     # =====================================================================================
     # E. PRECISION YARD (north): narrow beam -> stepping stones -> rubble
+    # The beam + stepping stones are OFF by default (general soldier first; balance skills are trained later):
+    # in their place a CQB hurdle lane (north leg) and firing station C7 (east leg). --precision-yard restores them.
     # =====================================================================================
     hb = 0.15
-    b.add_box("beam_platform_start", (16.5, 11.9, hb / 2), (0.6, 0.5, hb / 2), "mat_stair", friction="1.0 0.005 0.0001")
-    b.add_box("beam_01_wide", (16.5, 14.4, hb / 2), (0.15, 2.0, hb / 2), "mat_beam", friction="1.0 0.005 0.0001")
-    b.add_box("beam_01_narrow", (16.5, 17.4, hb / 2), (0.10, 1.0, hb / 2), "mat_beam", friction="1.0 0.005 0.0001")
-    b.add_box("beam_platform_end", (16.5, 18.9, hb / 2), (0.6, 0.5, hb / 2), "mat_stair", friction="1.0 0.005 0.0001")
-    b.add_site("beam_01_start", (16.5, 12.4, hb + 0.01), (0.2, 0.6, 0.95, 0.8), size=0.05, site_type="sphere")
-    b.add_site("beam_01_end", (16.5, 18.4, hb + 0.01), (0.2, 0.6, 0.95, 0.8), size=0.05, site_type="sphere")
-    b.wp(16.5, 11.9, hb, "beam_start")
-    b.wp(16.5, 18.9, hb, "beam_end")
-    b.route["precision"]["beam_01"] = {"axis_from": [16.5, 12.4], "axis_to": [16.5, 18.4], "top_z": hb,
-                                       "width_m": [[12.4, 16.4, 0.30], [16.4, 18.4, 0.20]]}
-    b.route["segments"].append({"id": "beam", "type": "beam", "length_m": 6.0, "width_m": "0.30 then 0.20"})
+    if PRECISION_YARD:
+        b.add_box("beam_platform_start", (16.5, 11.9, hb / 2), (0.6, 0.5, hb / 2), "mat_stair", friction="1.0 0.005 0.0001")
+        b.add_box("beam_01_wide", (16.5, 14.4, hb / 2), (0.15, 2.0, hb / 2), "mat_beam", friction="1.0 0.005 0.0001")
+        b.add_box("beam_01_narrow", (16.5, 17.4, hb / 2), (0.10, 1.0, hb / 2), "mat_beam", friction="1.0 0.005 0.0001")
+        b.add_box("beam_platform_end", (16.5, 18.9, hb / 2), (0.6, 0.5, hb / 2), "mat_stair", friction="1.0 0.005 0.0001")
+        b.add_site("beam_01_start", (16.5, 12.4, hb + 0.01), (0.2, 0.6, 0.95, 0.8), size=0.05, site_type="sphere")
+        b.add_site("beam_01_end", (16.5, 18.4, hb + 0.01), (0.2, 0.6, 0.95, 0.8), size=0.05, site_type="sphere")
+        b.wp(16.5, 11.9, hb, "beam_start")
+        b.wp(16.5, 18.9, hb, "beam_end")
+        b.route["precision"]["beam_01"] = {"axis_from": [16.5, 12.4], "axis_to": [16.5, 18.4], "top_z": hb,
+                                           "width_m": [[12.4, 16.4, 0.30], [16.4, 18.4, 0.20]]}
+        b.route["segments"].append({"id": "beam", "type": "beam", "length_m": 6.0, "width_m": "0.30 then 0.20"})
+    else:
+        # CQB hurdle lane: 1.4 m corridor (1.2 m walls) with two low barrier hurdles (0.12, 0.15 m; the blind COMBAT gait stalls at 0.22 m)
+        for xw, side in ((15.8, "w"), (17.2, "e")):
+            b.add_box(f"cqb_lane_wall_{side}", (xw, 15.4, 0.6), (0.06, 3.0, 0.6), "mat_barrier")
+        for k, (yh, hh) in enumerate(((14.2, 0.12), (16.6, 0.15)), 1):
+            b.add_box(f"lane_hurdle_{k:02d}", (16.5, yh, hh / 2), (0.64, 0.05, hh / 2), "mat_hazard")
+        b.wp(16.5, 11.9, Z1, "hurdle_lane")
+        b.wp(16.5, 18.9, Z1, "hurdle_lane_end")
+        b.route["segments"].append({"id": "hurdle_lane", "type": "hurdles", "length_m": 7.0, "corridor_m": 1.4,
+                                    "hurdle_h_m": [0.12, 0.15]})
 
     stones = []
     sx = 17.75
-    for i in range(7):
+    for i in range(7):  # rng is drawn either way, so the rest of the course is identical with or without the yard
         sxy = (sx, 18.9 + rng.uniform(-0.16, 0.16))
         top = round(rng.uniform(0.08, 0.20), 3)
         half = 0.19 if i % 3 else 0.21
-        b.add_box(f"stone_{i + 1:02d}", (sxy[0], sxy[1], top / 2), (half, half, top / 2), "mat_stone",
-                  friction="1.0 0.005 0.0001")
-        b.add_site(f"stone_site_{i + 1:02d}", (sxy[0], sxy[1], top + 0.005), (0.95, 0.95, 0.2, 0.8), size=0.04,
-                   site_type="sphere")
-        stones.append({"name": f"stone_{i + 1:02d}", "center": [round(sxy[0], 3), round(sxy[1], 3)], "top_z": top, "half": half})
+        if PRECISION_YARD:
+            b.add_box(f"stone_{i + 1:02d}", (sxy[0], sxy[1], top / 2), (half, half, top / 2), "mat_stone",
+                      friction="1.0 0.005 0.0001")
+            b.add_site(f"stone_site_{i + 1:02d}", (sxy[0], sxy[1], top + 0.005), (0.95, 0.95, 0.2, 0.8), size=0.04,
+                       site_type="sphere")
+            stones.append({"name": f"stone_{i + 1:02d}", "center": [round(sxy[0], 3), round(sxy[1], 3)], "top_z": top,
+                           "half": half})
         sx += 0.58
-    b.route["precision"]["stones"] = stones
-    b.wp(22.0, 18.9, Z1, "stones_end")
-    b.route["segments"].append({"id": "stones", "type": "stepping_stones", "count": len(stones), "pitch_m": 0.58})
+    if PRECISION_YARD:
+        b.route["precision"]["stones"] = stones
+        b.wp(22.0, 18.9, Z1, "stones_end")
+        b.route["segments"].append({"id": "stones", "type": "stepping_stones", "count": len(stones), "pitch_m": 0.58})
+    else:
+        # STATION C7: crouch behind 0.70 m low cover, engaging south into the open yard (6..9 m)
+        b.station("c7", 20.0, 18.9, Z1, -math.pi / 2, "crouch", "low wall 0.70 m @ y=18.2")
+        b.add_box("cover_c7_low", (20.0, 18.2, 0.35), (1.2, 0.15, 0.35), "mat_sandbag")
+        b.wp(20.0, 18.9, Z1, "station_c7")
+        for i, (tx, ty, tz) in enumerate([(18.5, 12.8, 0.60), (20.6, 12.0, 1.40), (22.2, 13.6, 0.45)], 1):
+            b.target("c7", i, tx, ty, tz, math.atan2(18.9 - ty, 20.0 - tx))
+        b.wp(22.0, 18.9, Z1, "rubble_start")
 
     rub = []
     for ix in range(6):
@@ -598,11 +622,17 @@ def build(seed: int = 42) -> TrainingComplexBuilder:
     return b
 
 
+PRECISION_YARD = False  # beam + stepping stones (see section E); set by --precision-yard
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--precision-yard", action="store_true", help="include the beam + stepping stones (off by default)")
     ap.add_argument("--output-dir", type=Path, default=Path(__file__).resolve().parent / "scenes")
     args = ap.parse_args()
+    global PRECISION_YARD
+    PRECISION_YARD = args.precision_yard
     b = build(args.seed)
     out = args.output_dir / "training_complex.xml"
     b.write_all(out)

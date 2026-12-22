@@ -116,14 +116,16 @@ class CourseMetrics:
         for s in range(m.nsite):
             if nm(mujoco.mjtObj.mjOBJ_SITE, s).startswith("stone_site_"):
                 self.stone_sites.append(s)
-        self.stones = route["precision"]["stones"]
-        beam = route["precision"]["beam_01"]
-        self.beam_a = np.array(beam["axis_from"], dtype=float)
-        self.beam_b = np.array(beam["axis_to"], dtype=float)
-        self.beam_widths = beam["width_m"]
+        # beam + stones are optional (the default course has no precision yard): their metrics are then None / 0
+        self.stones = route["precision"].get("stones", [])
+        beam = route["precision"].get("beam_01")
+        self.beam_a = np.array(beam["axis_from"], dtype=float) if beam else None
+        self.beam_b = np.array(beam["axis_to"], dtype=float) if beam else None
+        self.beam_widths = beam["width_m"] if beam else None
         rb = route["precision"]["rubble"]
-        self.stone_box = (min(s["center"][0] for s in self.stones) - 0.35, max(s["center"][0] for s in self.stones) + 0.35,
-                          min(s["center"][1] for s in self.stones) - 0.45, max(s["center"][1] for s in self.stones) + 0.45)
+        self.stone_box = ((min(s["center"][0] for s in self.stones) - 0.35, max(s["center"][0] for s in self.stones) + 0.35,
+                           min(s["center"][1] for s in self.stones) - 0.45, max(s["center"][1] for s in self.stones) + 0.45)
+                          if self.stones else (np.inf, -np.inf, np.inf, -np.inf))
         self.rubble = rb
         # doors / crate
         self.doors = {}
@@ -553,6 +555,11 @@ class CourseMetrics:
         sol, route = self.sol, self.route
         T = self.wp_t
         names = [w for w, _ in self.wps]
+        tag_wp = {w["tag"]: w["name"] for w in route["waypoints"]}  # waypoints by tag: robust to course edits
+        FINISH_WP = route["waypoints"][-1]["name"]
+
+        def TG(tag: str) -> str:
+            return tag_wp.get(tag, "")
 
         def seg_t(a: str, b: str) -> float | None:
             return round(T[b] - T[a], 3) if a in T and b in T else None
@@ -588,12 +595,15 @@ class CourseMetrics:
             "zigzag_mean_mps": (round(sum(float(np.linalg.norm(pos[names[k + 1]][:2] - pos[names[k]][:2]))
                                           for k in range(2, 6)) / seg_t("wp_02", "wp_06"), 3)
                                 if seg_t("wp_02", "wp_06") else None),
-            "stairs_up_vz": {"S1": vz("wp_22", "wp_23"), "S2A": vz("wp_32", "wp_33"), "S2B": vz("wp_34", "wp_35")},
-            "stairs_down_vz": {"S3": vz("wp_40", "wp_41")},
-            "ramp_speed": {"R15": mean_speed("wp_38", "wp_39"), "R8": mean_speed("wp_42", "wp_43"), "R12": None},
+            "stairs_up_vz": {"S1": vz(TG("stairs_up_bottom:S1"), TG("stairs_up_top:S1")),
+                             "S2A": vz(TG("stairs_up_bottom:S2A"), TG("station_c5:landing")),
+                             "S2B": vz(TG("stairs_up_bottom:S2B"), TG("stairs_up_top:S2B"))},
+            "stairs_down_vz": {"S3": vz(TG("stairs_down_top:S3"), TG("stairs_down_bottom:S3"))},
+            "ramp_speed": {"R15": mean_speed(TG("ramp_down_top:R15"), TG("ramp_down_bottom:R15")),
+                           "R8": mean_speed(TG("ramp_down_top:R8"), TG("ramp_down_bottom:R8")), "R12": None},
             "t_door": {},
             "t_station": {},
-            "course_time": seg_t("wp_00", "wp_44"),
+            "course_time": seg_t("wp_00", FINISH_WP),
         }
         speed["course_mean_mps"] = round(route["primary_length_m"] / speed["course_time"], 3) if speed["course_time"] else None
         for w, tag in ((w["name"], w["tag"]) for w in route["waypoints"]):
@@ -676,19 +686,20 @@ class CourseMetrics:
             "miss_distance_m_mean": round(float(np.mean([s["miss_dist_m"] for s in shots])), 4) if shots else None,
         })
         # ---------------- precision ----------------
-        u = self.beam_b - self.beam_a
+        has_beam = self.beam_a is not None
+        u = (self.beam_b - self.beam_a) if has_beam else np.array([1.0, 0.0])
         Lb = float(np.linalg.norm(u))
         u /= Lb
         nb = np.array([-u[1], u[0]])
         beam_lat, beam_off, edge_risk = [], 0, 0
         stone_err, stone_miss, stone_n = [], 0, 0
-        stone_xy = np.array([s["center"] for s in self.stones])
+        stone_xy = np.array([s["center"] for s in self.stones]).reshape(-1, 2)
         stone_half = np.array([s["half"] for s in self.stones])
         for stc in self.stances:
             xy = stc["xy"]
-            rel = xy - self.beam_a
+            rel = xy - (self.beam_a if has_beam else 0.0)
             along, lat = float(rel @ u), float(rel @ nb)
-            in_beam_zone = 0.0 <= along <= Lb and abs(lat) < 1.2 and not any("platform" in g for g in stc["geoms"])
+            in_beam_zone = has_beam and 0.0 <= along <= Lb and abs(lat) < 1.2 and not any("platform" in g for g in stc["geoms"])
             on_beam = any(g.startswith("beam_01") for g in stc["geoms"])
             if in_beam_zone and (on_beam or "floor" in stc["geoms"] or stc["geom"] == "floor"):
                 y_world = self.beam_a[1] + along * u[1]
@@ -1060,7 +1071,8 @@ def run(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
     cheat = exit_code == EXIT_CHEAT
     if exit_code == EXIT_OK and (args.start_wp or args.spawn != "start"):
         exit_code, reason = EXIT_INCOMPLETE, "segment evaluation (partial start) never counts as completion"
-    if exit_code == EXIT_OK and (failed_tasks or stations_skipped or "wp_44" not in mt["waypoints"]["capture_t"]):
+    FINISH_WP = route["waypoints"][-1]["name"]
+    if exit_code == EXIT_OK and (failed_tasks or stations_skipped or FINISH_WP not in mt["waypoints"]["capture_t"]):
         exit_code, reason = EXIT_INCOMPLETE, (f"finished with failed tasks {[t['label'] for t in failed_tasks]} / "
                                               f"skipped stations {stations_skipped} / finish not captured")
     completed = exit_code == EXIT_OK

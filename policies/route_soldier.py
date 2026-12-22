@@ -2,9 +2,9 @@
 """Route Soldier: route-following autonomous executive for the GNDM Training Complex.
 
 Drives the Unitree G1 along the machine-readable route `sim/mjcf/scenes/training_complex_route.json`
-(`wp_00` -> `wp_44`): sprint lane, zig-zag, six firing stations (stand / crouch / kneel, static and moving
+(`wp_00` -> finish): sprint lane, zig-zag, seven firing stations (stand / crouch / kneel, static and moving
 targets), two hand-push doors (`OffhandManipulator` palm contact), two foot-kick doors (29-DOF KICK skill),
-the movable crate push into its bay, beam, stepping stones, rubble, three stair flights (up, switchback, down)
+the movable crate push into its bay, CQB hurdle lane (beam + stepping stones with --precision-yard), rubble, three stair flights (up, switchback, down)
 and two ramps down.
 
 Layering (same as `policies/general_soldier.py`, whose helpers this module reuses):
@@ -91,6 +91,7 @@ class RouteSoldierConfig:
     v_step_up: float = 0.35
     v_stones: float = 0.30
     v_rubble: float = 0.50
+    v_hurdles: float = 0.50
     v_general: float = 0.50
     v_sprint: float = 3.6              # requested; clipped to the router's sprint limit (v1 1.45, v2 3.5)
     a_decel: float = 0.8               # [m/s^2] planned deceleration before turns / stops
@@ -329,9 +330,11 @@ class RouteSoldierPolicy:
             return "zigzag"
         if ta.startswith("beam_start"):
             return "beam"
+        if ta.startswith("hurdle_lane") and not ta.startswith("hurdle_lane_end"):
+            return "hurdles"
         if ta.startswith("beam_end"):
             return "stones"
-        if ta.startswith("stones_end"):
+        if ta.startswith(("stones_end", "rubble_start")):
             return "rubble"
         if tb.startswith("beam_start"):
             return "step_up"
@@ -563,7 +566,7 @@ class RouteSoldierPolicy:
         return {
             "sprint": c.v_sprint, "zigzag": c.v_zigzag, "door_approach": c.v_door, "stairs_up": c.v_stairs,
             "stairs_down": c.v_stairs, "ramp_down": c.v_ramp_down, "ramp_up": c.v_stairs, "beam": c.v_beam,
-            "stones": c.v_stones, "rubble": c.v_rubble, "step_up": c.v_step_up, "general": c.v_general,
+            "stones": c.v_stones, "rubble": c.v_rubble, "hurdles": c.v_hurdles, "step_up": c.v_step_up, "general": c.v_general,
         }.get(seg, c.v_flat)
 
     def _terrain_for(self, seg: str) -> str:
