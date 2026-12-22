@@ -338,9 +338,9 @@ def build(seed: int = 42) -> TrainingComplexBuilder:
     b.route["segments"].append({"id": "zigzag", "type": "zigzag", "from": "wp_02", "to": zig[-1], "pylons": 4,
                                 "lateral_offset_m": 1.3, "pitch_m": 3.0})
 
-    # B2. CROUCH TUNNEL into C1 (x 33.3..34.7, y -7.0..-5.6): 1.20 m ceiling, standing head height ~1.3 m, so the
+    # B2. CROUCH TUNNEL into C1 (x 33.3..34.7, y -7.0..-5.6): 1.22 m ceiling, standing head height ~1.3 m, so the
     # soldier crouch-walks through it (COMBAT stance_height = crouch) straight into the crouch station.
-    TUN_Y0, TUN_Y1, TUN_H = -7.0, -5.6, 1.20
+    TUN_Y0, TUN_Y1, TUN_H = -7.0, -5.6, 1.22
     tyc, tyh = (TUN_Y0 + TUN_Y1) / 2, (TUN_Y1 - TUN_Y0) / 2
     for xw, side in ((33.25, "w"), (34.75, "e")):
         b.add_box(f"crouch_tunnel_wall_{side}", (xw, tyc, TUN_H / 2), (0.05, tyh, TUN_H / 2), "mat_barrier")

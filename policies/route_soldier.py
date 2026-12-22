@@ -93,7 +93,8 @@ class RouteSoldierConfig:
     v_rubble: float = 0.50
     v_hurdles: float = 0.50
     v_general: float = 0.50
-    v_tunnel: float = 0.35             # crouch-walk through the crouch tunnel (stance_height = crouch_height)
+    v_tunnel: float = 0.35             # crouch-walk through the crouch tunnel
+    tunnel_stance_h: float = 0.55      # pelvis height in the tunnel (head ~1.08 m under the 1.22 m roof)
     v_strafe_lane: float = 0.45        # strafe lane speed cap (when "strafe" is in strafe_seg_types)
     v_sprint: float = 3.6              # requested; clipped to the router's sprint limit (v1 1.45, v2 3.5)
     a_decel: float = 0.8               # [m/s^2] planned deceleration before turns / stops
@@ -721,7 +722,7 @@ class RouteSoldierPolicy:
         self.cur_leg = (a, b, seg)
         self.terrain_label = self._terrain_for(seg)
         if seg == "crouch_tunnel":           # crouch-walk under the tunnel roof
-            self._stance = self.cfg.crouch_height
+            self._stance = self.cfg.tunnel_stance_h
             self._tunnel_crouch = True
         elif getattr(self, "_tunnel_crouch", False):
             self._stance = self.stand_h

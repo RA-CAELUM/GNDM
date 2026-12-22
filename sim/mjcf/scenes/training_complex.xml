@@ -93,9 +93,9 @@
     <geom name="zig_pylon_04" type="cylinder" pos="34 -8.5 0.55" size="0.18 0.55" material="mat_barrel_orange" />
     <geom name="zig_pylon_band_04" type="box" pos="34 -8.5 0.9" size="0.19 0.19 0.06" material="mat_marker" contype="0" conaffinity="0" />
     <site name="wp_06" type="cylinder" pos="35.3 -8.5 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
-    <geom name="crouch_tunnel_wall_w" type="box" pos="33.25 -6.3 0.6" size="0.05 0.7 0.6" material="mat_barrier" />
-    <geom name="crouch_tunnel_wall_e" type="box" pos="34.75 -6.3 0.6" size="0.05 0.7 0.6" material="mat_barrier" />
-    <geom name="crouch_tunnel_roof" type="box" pos="34 -6.3 1.24" size="0.8 0.7 0.04" material="mat_hazard" />
+    <geom name="crouch_tunnel_wall_w" type="box" pos="33.25 -6.3 0.61" size="0.05 0.7 0.61" material="mat_barrier" />
+    <geom name="crouch_tunnel_wall_e" type="box" pos="34.75 -6.3 0.61" size="0.05 0.7 0.61" material="mat_barrier" />
+    <geom name="crouch_tunnel_roof" type="box" pos="34 -6.3 1.26" size="0.8 0.7 0.04" material="mat_hazard" />
     <site name="wp_07" type="cylinder" pos="34 -7.6 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
     <site name="station_c1" type="box" pos="34 -4 0.01" euler="0 0 0" size="0.35 0.35 0.005" rgba="0.95 0.85 0.10 0.6" />
     <geom name="cover_c1_low" type="box" pos="35 -4 0.35" size="0.15 1.5 0.35" material="mat_sandbag" />
