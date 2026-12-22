@@ -40,13 +40,14 @@ uv pip install --python "${VENV_DIR}/bin/python" \
     "wandb>=0.22.3" \
     "pyyaml>=6.0"
 
-# 2. Install mjlab (no-deps so it uses our cached torch==2.11.0+cu128 cleanly) + local gndm-train
+# 2. Install mjlab, pinned to the commit every machine trains with (MJLAB_REV overrides; upstream main moves fast
+#    and broke the raycast sensor against mujoco-warp 4.0.1) (no-deps so it uses our cached torch==2.11.0+cu128 cleanly) + local gndm-train
 echo "[setup-train] Installing mjlab & gndm-train..."
 UV_HTTP_TIMEOUT=300 \
 uv pip install --python "${VENV_DIR}/bin/python" \
     --link-mode=copy \
     --no-deps \
-    "mjlab @ git+https://github.com/mujocolab/mjlab.git" \
+    "mjlab @ git+https://github.com/mujocolab/mjlab.git@${MJLAB_REV:-447b0edb93844cc6ea25ff1a0aab8dd8ee173730}" \
     -e "${REPO_ROOT}/training"
 
 echo ""
