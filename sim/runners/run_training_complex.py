@@ -24,6 +24,8 @@ import argparse
 import json
 import math
 import os
+
+import yaml as _yaml_mod
 from pathlib import Path
 import random
 import sys
@@ -1066,6 +1068,11 @@ def run(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
     if jitter > 0.0:
         dx, dy, dyaw = (float(v) for v in np.random.default_rng(args.seed).uniform(-jitter, jitter, size=3))
         log(f"[run_training_complex] spawn jitter dx={dx:+.3f} dy={dy:+.3f} dyaw={dyaw:+.3f} (seed {args.seed})")
+    # robot model the stack's policies were trained on (`course_model: train`); GNDM_COURSE_MODEL overrides
+    _cm = (_yaml_mod.safe_load(Path(args.policy_config).read_text(encoding="utf-8")) or {}).get("course_model")
+    if _cm and "GNDM_COURSE_MODEL" not in os.environ:
+        os.environ["GNDM_COURSE_MODEL"] = str(_cm)
+    log(f"[run_training_complex] robot model: {os.environ.get('GNDM_COURSE_MODEL', 'legacy')}")
     rt = create_paintball_runtime(scene="training-complex", spawn=args.spawn,
                                   spawn_override=(sx + dx, sy + dy, sz, syaw + dyaw), no_band=True, with_rifle=True,
                                   headless=True, stair_config=args.policy_config, enable_telemetry=True,

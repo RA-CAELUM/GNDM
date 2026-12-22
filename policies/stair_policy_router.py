@@ -169,10 +169,13 @@ class StairPolicyRouter:
         # Optional strafe COMBAT variant (same obs / act / config as the main COMBAT policy, e.g. unified v7c): the
         # executive swaps it in on strafe legs only (`use_strafe_combat`), the main COMBAT policy runs everywhere else.
         self._base_policy = self.policy
-        # Implicit PD (set by the course runner): leave the -kd*dq term out of the Python torques and report the
-        # blended kd in `last_kd_29`; the sim applies it as MuJoCo joint damping (integrated implicitly = stable).
-        self.implicit_damping = False
+        # Implicit PD (default): the -kd*dq term is left out of the Python torques and written into the model's joint
+        # damping (base + blended kd) by `blend_torques`, so MuJoCo integrates it implicitly, like the position
+        # actuators the policies trained with. The explicit form (kd from the previous step's velocity) wobbles on
+        # light joints at 200 Hz once the passive damping/friction is the training model's.
+        self.implicit_damping = True
         self.last_kd_29 = np.zeros(29, dtype=np.float64)
+        self._base_damping_29: np.ndarray | None = None  # captured on the first blend_torques call
         self.strafe_policy: LoadedRLPolicy | None = None
         self.strafe_combat_active = False
         sp_path = self.cfg.get("strafe_checkpoint_path", None)
@@ -1458,7 +1461,17 @@ class StairPolicyRouter:
         return np.clip(obs, -100.0, 100.0)
 
     def blend_torques(self, mj_data: mujoco.MjData, sonic_torques_29: np.ndarray, sim_dt: float) -> np.ndarray:
-        """Blend GEAR-SONIC torques with stair/unified policy torques inside 500 Hz `compute_body_torques()`."""
+        """Blend GEAR-SONIC torques with stair/unified policy torques inside 500 Hz `compute_body_torques()`.
+
+        With implicit_damping the motor's -kd*dq is applied as joint damping on `self.mj_model` (set here)."""
+        if self._base_damping_29 is None:
+            self._base_damping_29 = self.mj_model.dof_damping[self._qvel_adr].copy()
+        tau = self._blend_torques(mj_data, sonic_torques_29, sim_dt)
+        kd = self.last_kd_29 if self.implicit_damping else 0.0
+        self.mj_model.dof_damping[self._qvel_adr] = self._base_damping_29 + kd
+        return tau
+
+    def _blend_torques(self, mj_data: mujoco.MjData, sonic_torques_29: np.ndarray, sim_dt: float) -> np.ndarray:
         with self._lock:
             self._sim_time += sim_dt
             want_stair = (self.policy is not None) and (self.active_policy == "STAIR")

@@ -581,31 +581,140 @@ def _inject_foot_toe_colliders(pelvis_el: ET.Element) -> None:
         )
 
 
-# mjlab G1 actuator armature (reflected rotor inertia) per joint, as used in training. The GR00T model uses a
-# uniform 0.01 + damping 0.05 + frictionloss 0.2. GNDM_TRAIN_ARMATURE=1 switches the course robot to the
-# training values (model fidelity only: the robot still moves only through its own joint torques).
-_TRAIN_ARMATURE = (
-    (("hip_roll", "knee"), 0.0251),
-    (("hip_pitch", "hip_yaw", "waist_yaw"), 0.0102),
-    (("waist_pitch", "waist_roll", "ankle"), 0.0072),
-    (("wrist_pitch", "wrist_yaw"), 0.00425),
-    (("shoulder", "elbow", "wrist_roll"), 0.0036),
+# ---------------------------------------------------------------------------------------------------------------
+# Training-match robot model: stacks opt in with `course_model: train` (or GNDM_COURSE_MODEL=train).
+# Every GNDM policy was trained on the mjlab G1 (training/gndm_train/tasks, compiled from the task cfg with
+# .agents/tmp/dump_train_robot.py). The GR00T deployment MJCF differs in ways that matter on stairs:
+#   * contact: mesh/box collision with friction 0.8 on every link vs mjlab's frictionless (condim 1) capsules and
+#     seven 1 cm sole capsules per foot (condim 3, priority 1, friction 0.6; foot friction randomised 0.3-1.2);
+#   * joints: uniform armature ~0.01 + damping 0.05 + frictionloss 0.2 vs per-actuator reflected inertia; passive
+#     damping/frictionloss only on the legs, randomised 0-0.08 / 0-0.25 (we use the mid-points);
+#   * torso/wrist mass and 1-2 cm waist/shoulder frame offsets (GR00T G1 revision) are left: training adds 1.5-4.5 kg
+#     to the torso and 0.5-2 kg to the right wrist (rifle payload) and shifts the torso COM +-2.5-3 cm, which covers them.
+#   * hip-roll effort 88 N m vs 139 N m (Unitree g1_29dof URDF and the COMBAT training cfg).
+# Model fidelity only: the robot still moves only through its own joint torques. The palm/finger boxes and the
+# rifle are added after this and keep their own collision (doors, crate, sling).
+_TRAIN_ARMATURE = {
+    "left_hip_pitch_joint": 0.012,
+    "left_hip_roll_joint": 0.02,
+    "left_hip_yaw_joint": 0.012,
+    "left_knee_joint": 0.02,
+    "left_ankle_pitch_joint": 0.01,
+    "left_ankle_roll_joint": 0.01,
+    "right_hip_pitch_joint": 0.012,
+    "right_hip_roll_joint": 0.02,
+    "right_hip_yaw_joint": 0.012,
+    "right_knee_joint": 0.02,
+    "right_ankle_pitch_joint": 0.01,
+    "right_ankle_roll_joint": 0.01,
+    "waist_yaw_joint": 0.012,
+    "waist_roll_joint": 0.01,
+    "waist_pitch_joint": 0.01,
+    "left_shoulder_pitch_joint": 0.006,
+    "left_shoulder_roll_joint": 0.006,
+    "left_shoulder_yaw_joint": 0.006,
+    "left_elbow_joint": 0.006,
+    "left_wrist_roll_joint": 0.004,
+    "left_wrist_pitch_joint": 0.003,
+    "left_wrist_yaw_joint": 0.003,
+    "right_shoulder_pitch_joint": 0.006,
+    "right_shoulder_roll_joint": 0.006,
+    "right_shoulder_yaw_joint": 0.006,
+    "right_elbow_joint": 0.006,
+    "right_wrist_roll_joint": 0.004,
+    "right_wrist_pitch_joint": 0.003,
+    "right_wrist_yaw_joint": 0.003,
+}
+_LEG_JOINT_KEYS = ("hip_", "knee", "ankle")
+_TRAIN_SELF_EXCLUDES = (("pelvis", "left_hip_roll_link"), ("pelvis", "right_hip_roll_link"),
+                        ("left_elbow_link", "left_wrist_pitch_link"), ("right_elbow_link", "right_wrist_pitch_link"))
+_TRAIN_LEG_FRICTIONLOSS = 0.125  # leg_friction_dr 0-0.25 mid-point
+_TRAIN_FOOT_FRICTION = 0.75  # foot_friction DR 0.3-1.2 mid-point (feet have contact priority, so this is the grip)
+_TRAIN_LEG_DAMPING = 0.04  # leg_damping_dr 0-0.08 mid-point (the PD kd is added on top, implicitly)
+_TRAIN_EFFORT_OVERRIDES = {"left_hip_roll": 139.0, "right_hip_roll": 139.0}  # actuator name -> N m
+# (name, body, type, size, pos, quat) of the training collision geoms (mjlab G1, compiled); hand capsules omitted
+_TRAIN_COLLISION = (
+    ("pelvis_collision", "pelvis", "sphere", "0.07", "0 0 -0.08", "1 0 0 0"),
+    ("left_hip_collision", "left_hip_roll_link", "capsule", "0.06 0.04", "0.02 0 -0.04", "1 0 0 0"),
+    ("left_thigh_collision", "left_hip_yaw_link", "capsule", "0.055 0.0761577", "-0.03 0 -0.1", "0.979578 0 0.201066 0"),
+    ("left_shin_collision", "left_knee_link", "capsule", "0.045 0.075", "0.01 0 -0.075", "1 0 0 0"),
+    ("left_linkage_brace_collision", "left_knee_link", "capsule", "0.03 0.04", "0.01 0 -0.24", "1 0 0 0"),
+    ("left_foot1_collision", "left_ankle_roll_link", "capsule", "0.01 0.025005", "0.075 -0.0265 -0.025", "0.707107 -0.0141393 0.706965 0"),
+    ("left_foot2_collision", "left_ankle_roll_link", "capsule", "0.01 0.0835", "0.0395 -0.018 -0.025", "0.707107 0 -0.707107 0"),
+    ("left_foot3_collision", "left_ankle_roll_link", "capsule", "0.01 0.091", "0.039 -0.01 -0.025", "0.707107 0 -0.707107 0"),
+    ("left_foot4_collision", "left_ankle_roll_link", "capsule", "0.01 0.093", "0.039 0 -0.025", "0.707107 0 -0.707107 0"),
+    ("left_foot5_collision", "left_ankle_roll_link", "capsule", "0.01 0.091", "0.039 0.01 -0.025", "0.707107 0 -0.707107 0"),
+    ("left_foot6_collision", "left_ankle_roll_link", "capsule", "0.01 0.0835", "0.0395 0.018 -0.025", "0.707107 0 -0.707107 0"),
+    ("left_foot7_collision", "left_ankle_roll_link", "capsule", "0.01 0.025", "0.075 0.026 -0.025", "0.707107 0 0.707107 0"),
+    ("right_hip_collision", "right_hip_roll_link", "capsule", "0.06 0.04", "0.02 0 -0.04", "1 0 0 0"),
+    ("right_thigh_collision", "right_hip_yaw_link", "capsule", "0.055 0.0761577", "-0.03 0 -0.1", "0.979578 0 0.201066 0"),
+    ("right_shin_collision", "right_knee_link", "capsule", "0.045 0.075", "0.01 0 -0.075", "1 0 0 0"),
+    ("right_linkage_brace_collision", "right_knee_link", "capsule", "0.03 0.04", "0.01 0 -0.24", "1 0 0 0"),
+    ("right_foot1_collision", "right_ankle_roll_link", "capsule", "0.01 0.025", "0.075 -0.026 -0.025", "0.707107 0 0.707107 0"),
+    ("right_foot2_collision", "right_ankle_roll_link", "capsule", "0.01 0.0835", "0.0395 -0.018 -0.025", "0.707107 0 -0.707107 0"),
+    ("right_foot3_collision", "right_ankle_roll_link", "capsule", "0.01 0.091", "0.039 -0.01 -0.025", "0.707107 0 -0.707107 0"),
+    ("right_foot4_collision", "right_ankle_roll_link", "capsule", "0.01 0.093", "0.039 0 -0.025", "0.707107 0 -0.707107 0"),
+    ("right_foot5_collision", "right_ankle_roll_link", "capsule", "0.01 0.091", "0.039 0.01 -0.025", "0.707107 0 -0.707107 0"),
+    ("right_foot6_collision", "right_ankle_roll_link", "capsule", "0.01 0.0835", "0.0395 0.018 -0.025", "0.707107 0 -0.707107 0"),
+    ("right_foot7_collision", "right_ankle_roll_link", "capsule", "0.01 0.025", "0.075 0.026 -0.025", "0.707107 0 0.707107 0"),
+    ("torso_collision", "torso_link", "capsule", "0.09 0.06", "0.01 0 0.14", "6.12323e-17 1 0 0"),
+    ("head_collision", "torso_link", "sphere", "0.06", "0 0 0.43", "1 0 0 0"),
+    ("left_shoulder_yaw_collision", "left_shoulder_yaw_link", "capsule", "0.035 0.065", "0 0 -0.015", "6.12323e-17 1 0 0"),
+    ("left_elbow_yaw_collision", "left_elbow_link", "capsule", "0.035 0.045", "0.035 0 -0.01", "0.707107 0 -0.707107 0"),
+    ("left_wrist_collision", "left_wrist_pitch_link", "capsule", "0.035 0.035", "0.025 0 0", "0.707107 0 -0.707107 0"),
+    ("right_shoulder_yaw_collision", "right_shoulder_yaw_link", "capsule", "0.035 0.065", "0 0 -0.015", "6.12323e-17 1 0 0"),
+    ("right_elbow_yaw_collision", "right_elbow_link", "capsule", "0.035 0.045", "0.035 0 -0.01", "0.707107 0 -0.707107 0"),
+    ("right_wrist_collision", "right_wrist_pitch_link", "capsule", "0.035 0.035", "0.025 0 0", "0.707107 0 -0.707107 0"),
 )
 
 
-def _apply_training_armature(pelvis_el: ET.Element) -> None:
-    fric = os.environ.get("GNDM_TRAIN_FRICTIONLOSS")
-    for j in pelvis_el.iter("joint"):
+def course_model_mode() -> str:
+    # default legacy: stacks opt in with `course_model: train` (run_training_complex exports it); old configs were
+    # tuned on the GR00T model and keep it
+    return os.environ.get("GNDM_COURSE_MODEL", "legacy").strip().lower()
+
+
+def _tm(part: str) -> bool:
+    """Is training-model part ('joints', 'collision', 'effort') on? GNDM_COURSE_MODEL = train (all) | legacy (none)
+    | a comma list of parts (diagnostics)."""
+    mode = course_model_mode()
+    return mode == "train" or (mode != "legacy" and part in {x.strip() for x in mode.split(",")})
+
+
+def _apply_training_model(pelvis_el: ET.Element) -> None:
+    """Switch the G1 subtree to the mjlab training model: joints, and robot collision geometry."""
+    bodies = {b.attrib.get("name", ""): b for b in pelvis_el.iter("body")}
+    bodies[pelvis_el.attrib.get("name", "pelvis")] = pelvis_el
+    for j in pelvis_el.iter("joint") if _tm("joints") else ():
         n = j.attrib.get("name", "")
-        if not n.endswith("_joint"):
-            continue
-        for keys, arm in _TRAIN_ARMATURE:
-            if any(k in n for k in keys):
-                j.set("armature", f"{arm}")
-                if fric is not None:
-                    j.set("frictionloss", fric)
-                    j.set("damping", "0")
-                break
+        if n in _TRAIN_ARMATURE:
+            j.set("armature", f"{_TRAIN_ARMATURE[n]:.6g}")
+            leg = any(k in n for k in _LEG_JOINT_KEYS)
+            j.set("damping", f"{_TRAIN_LEG_DAMPING:g}" if leg else "0")
+            j.set("frictionloss", f"{_TRAIN_LEG_FRICTIONLOSS:g}" if leg else "0")
+    if not _tm("collision"):
+        return
+    for g in pelvis_el.iter("geom"):  # GR00T meshes/boxes stay as visuals only
+        g.set("contype", "0")
+        g.set("conaffinity", "0")
+    for name, body, gtype, size, pos, quat in _TRAIN_COLLISION:
+        b = bodies.get(body)
+        if b is None:
+            raise RuntimeError(f"training collision geom {name}: body {body} not in the G1 model")
+        foot = "_foot" in name
+        ET.SubElement(b, "geom", name=name, type=gtype, size=size, pos=pos, quat=quat, contype="1", conaffinity="1",
+                      condim="3" if foot else "1", priority="1" if foot else "0",
+                      friction=f"{_TRAIN_FOOT_FRICTION:g} 0.005 0.0001" if foot else "1 0.005 0.0001", density="0", group="3",
+                      rgba="0.9 0.2 0.2 0")
+
+
+def _apply_training_efforts(actuator_el: ET.Element | None) -> None:
+    if actuator_el is None:
+        return
+    for a in actuator_el:
+        lim = _TRAIN_EFFORT_OVERRIDES.get(a.attrib.get("name", ""))
+        if lim is not None:
+            a.set("ctrlrange", f"{-lim:g} {lim:g}")
 
 
 def compose_g1_arena_xml(
@@ -712,9 +821,10 @@ def compose_g1_arena_xml(
         world_el.append(dyn_body)
 
     if pelvis_el is not None:
+        if course_model_mode() != "legacy":
+            _apply_training_model(pelvis_el)
+        # toe caps (kick contact on doors): 5 mm above the sole, so they never touch flat ground
         _inject_foot_toe_colliders(pelvis_el)
-        if os.environ.get("GNDM_TRAIN_ARMATURE", "0") == "1":
-            _apply_training_armature(pelvis_el)
 
     if with_rifle:
         if pelvis_el is None:
@@ -737,6 +847,9 @@ def compose_g1_arena_xml(
             elem = src.find(tag)
             if elem is not None:
                 merged.append(elem)
+    if _tm("collision"):
+        for act_el in merged.findall("actuator"):
+            _apply_training_efforts(act_el)
 
     # Prevent foot toe colliders from self-colliding against the shin cylinder during deep ankle dorsiflexion.
     contact_el = merged.find("contact")
@@ -756,6 +869,11 @@ def compose_g1_arena_xml(
             for other in robot_names:
                 if other and other != rname:
                     ET.SubElement(contact_el, "exclude", body1=rname, body2=other)
+    if _tm("effort"):
+        # the mjlab G1's own self-contact excludes: without them the pelvis sphere presses on both hip capsules and
+        # each elbow capsule overlaps its wrist (2 cm) all the time -- a constant internal shove training never had
+        for b1, b2 in _TRAIN_SELF_EXCLUDES:
+            ET.SubElement(contact_el, "exclude", body1=b1, body2=b2)
     for side in ("left", "right"):
         ET.SubElement(
             contact_el,
@@ -1039,16 +1157,12 @@ def create_paintball_runtime(
         orig_compute_body_torques = sim_env.compute_body_torques
         router_dt = float(sim_env.mj_model.opt.timestep)
 
-        body_dof = np.asarray(sim_env.body_joint_index) + 6 - 1     # qvel index of each body motor
-        base_damping = sim_env.mj_model.dof_damping[body_dof].copy()
+        if stair_router.mj_model is not sim_env.mj_model:
+            raise RuntimeError("StairPolicyRouter must be built on the simulated model (it writes the implicit PD damping)")
 
         def _routed_compute_body_torques() -> np.ndarray:
-            sonic_torques = orig_compute_body_torques()
-            tau = stair_router.blend_torques(sim_env.mj_data, sonic_torques, router_dt)
-            if stair_router.implicit_damping:
-                # the motor's own -kd*dq, applied as joint damping so MuJoCo integrates it implicitly (stable)
-                sim_env.mj_model.dof_damping[body_dof] = base_damping + stair_router.last_kd_29
-            return tau
+            # the router also writes the motor's -kd*dq as joint damping (implicit PD, see StairPolicyRouter)
+            return stair_router.blend_torques(sim_env.mj_data, orig_compute_body_torques(), router_dt)
 
         sim_env.compute_body_torques = _routed_compute_body_torques
 
@@ -1060,6 +1174,18 @@ def create_paintball_runtime(
             sim_env.fall = bool(sim_env.mj_data.qpos[2] < 0.2)
 
         sim_env.check_fall = _check_fall_no_reset
+
+    # GEAR-SONIC clips torques to its own effort list (hip roll 88 N m) before writing ctrl: raise it to the training /
+    # URDF value too, or the ctrlrange override would never be reached.
+    if _tm("effort"):
+        lim = np.asarray(sim_env.torque_limit, dtype=np.float64).copy()
+        for aname, val in _TRAIN_EFFORT_OVERRIDES.items():
+            jid = mujoco.mj_name2id(sim_env.mj_model, mujoco.mjtObj.mjOBJ_JOINT, f"{aname}_joint")
+            idx = int(sim_env.mj_model.jnt_dofadr[jid]) - 6  # body motors are ordered like the body dofs after the free joint
+            if jid < 0 or not (0 <= idx < len(lim)) or abs(lim[idx] - 88.0) > 1e-6:
+                raise RuntimeError(f"torque_limit layout unexpected for {aname}: idx={idx}")
+            lim[idx] = val
+        sim_env.torque_limit = lim
 
     # Unified sim_step wrapper: zero external xfrc_applied / qfrc_applied!
     # In headless mode, advances BulletSystem & 30 Hz CPU LiDAR; always feeds telemetry if enabled.
