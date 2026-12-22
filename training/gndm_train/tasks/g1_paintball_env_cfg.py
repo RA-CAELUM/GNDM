@@ -859,4 +859,8 @@ def register_gndm_tasks() -> None:
     from gndm_train.tasks.g1_robust_env_cfg import register_robust_tasks
 
     register_robust_tasks(register_mjlab_task, gndm_paintball_ppo_runner_cfg, VelocityOnPolicyRunner)
+    # General motion tracker over the whole AMASS -> G1 motion library (datasets/motion_lib)
+    from gndm_train.tasks.g1_motion_library_cfg import register_motion_library_tasks
+
+    register_motion_library_tasks(register_mjlab_task)
     _TASKS_REGISTERED = True
