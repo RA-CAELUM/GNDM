@@ -13,6 +13,8 @@ them on a multi-storey course in MuJoCo. Overview: `README.md`, `PROJECT.md`, `d
   trailers to commits or PRs.
 - **Robot sims run one at a time:** wrap them in `flock /workspace/.agents/sim.lock`.
 - **Secrets:** never print, commit or upload API keys, `.env*` files or credentials.
+- **Milestone footage:** after every milestone (a new policy/stack that beats the previous best, or a first-ever
+  capability), run `scripts/milestone_media.sh NAME "note"` on the laptop: MP4 + GIF + PNG stills go to the GNDMF repo.
 - **Stop only processes you started**, except as the supervisor playbook below allows.
 
 ## Supervising cloud training (`scripts/supervise.sh` runs you on a timer)
@@ -30,6 +32,7 @@ is one short session: look, act if needed, write one journal entry, exit. Keep t
 | `PROBLEM: traceback/oom` and the training process is gone | Look at the run log tail. OOM: re-run the failed stage via `scripts/train_queue.sh` with NUM_ENVS halved (8th stage field), resuming from the partial run's glob. Other crashes: NEEDS HUMAN |
 | `PROBLEM: run log stale` (hung > 15 min) | `./scripts/cloud_train.sh --stop`, then restart the remaining stages (resume the hung run from its newest checkpoint) |
 | NaN rewards | `--stop`; resume the stage from the checkpoint 400-800 iterations before the NaN; if it repeats, NEEDS HUMAN |
+| `training/logs/queue/DEADLINE` exists (the MAX_HOURS budget ran out) | Nothing: never restart stages after the deadline; the VM is shutting itself down. Journal the final summary |
 | Idle (exit 1) but plan stages remain and no PLAN_DONE | Restart the remaining stages with `./scripts/cloud_train.sh` (edit a copy of the plan via `PLAN=<file>` to skip finished stages) |
 | Plan done (exit 2) | Verify the bucket push in `training/logs/queue/cloud_train.log`; if it failed, re-run `scripts/artifacts_gcs.sh push mine`. Write a final summary (per run: final reward, episode length, steps/s) |
 | Spot VM was preempted and restarted | Same as idle: resume unfinished stages from their newest checkpoints |

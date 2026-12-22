@@ -59,3 +59,4 @@ policies/checkpoints/gndm_unified/
 # commercial, register to download). Converted CSVs are git-ignored by datasets/**/*.csv; move them via the bucket.
 *.fbx
 datasets/mixamo/joints/
+.agents/milestones/

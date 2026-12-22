@@ -97,3 +97,25 @@ CLI flags and endpoints change. Check each tool's `--help` and docs before relyi
 - **The VM is disposable**: no personal credentials beyond a read-only deploy key and the agent keys.
 - **Shut down when done.** `SHUTDOWN_WHEN_DONE=1` powers the VM off after the plan and the bucket push; a stopped
   VM bills only its disk.
+
+## 24-hour runs: Claude and Gemini taking turns
+
+`./scripts/supervise.sh claude,gemini 30` alternates the two agents on every wake-up, and if one fails or reports a
+usage/rate limit (Claude's 5-hour window, Gemini's daily quota), the other takes that same wake-up. They share
+context through `.agents/supervisor/journal.md`, so neither needs the other's chat history.
+
+One-time setup on the VM host (not in the container):
+
+```bash
+curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash - && sudo apt-get install -y nodejs
+sudo npm install -g @anthropic-ai/claude-code @google/gemini-cli
+# Claude: on the laptop run `claude setup-token` (subscription login), then on the VM:
+echo 'CLAUDE_CODE_OAUTH_TOKEN=<token>' >> .env.agents
+# Gemini: free API key from https://aistudio.google.com/apikey
+echo 'GEMINI_API_KEY=<key>' >> .env.agents
+chmod 600 .env.agents
+tmux new -d -s gndm-sup './scripts/supervise.sh claude,gemini 30'
+```
+
+Each wake-up costs a few thousand tokens, so 48 wake-ups a day fit comfortably. The Claude wake-ups count against
+the same subscription limit as your interactive Claude sessions.

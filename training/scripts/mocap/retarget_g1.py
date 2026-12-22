@@ -39,6 +39,11 @@ SOLE_Z = -0.035                       # foot capsules: centre z -0.025, radius 0
 TOE_LOCAL = np.array([0.13, 0.0, SOLE_Z])
 HEEL_LOCAL = np.array([-0.05, 0.0, SOLE_Z])
 OUT_FPS = 30.0
+# Retargeted (kept for later), but marked "train": false in manifest.json so AMP/style configs skip them.
+NO_TRAIN = {
+    "hit_reaction": "damage-taking reaction: not a behaviour the policy should imitate",
+    "reloading": "reload deferred to a future manipulation skill",
+}
 
 
 def _unit(v: np.ndarray) -> np.ndarray:
@@ -296,6 +301,9 @@ def main() -> None:
         out, info = rt.retarget([str(b) for b in z["bones"]], z["pos"], float(z["fps"]))
         name = fn[:-4]
         np.savetxt(os.path.join(a.dst, name + ".csv"), out, delimiter=",", fmt="%.6f")
+        info["train"] = name not in NO_TRAIN
+        if name in NO_TRAIN:
+            info["exclude_reason"] = NO_TRAIN[name]
         manifest[name] = info
         if a.preview:
             preview(out, os.path.join(a.preview, name + ".png"))

@@ -28,8 +28,19 @@ if [ "${drv:-0}" -lt 570 ]; then
     echo "WARNING: driver ${drv} < 570. The CUDA 12.8 image + MuJoCo-Warp JIT may fail to load kernels."
     echo "         Use a cu128+ Deep Learning VM image family or upgrade the driver (the smoke test will tell)."
 fi
-command -v docker >/dev/null || { echo "Docker missing: https://docs.docker.com/engine/install/ubuntu/"; exit 1; }
-docker info >/dev/null 2>&1 || { echo "Docker needs sudo: sudo usermod -aG docker \$USER && newgrp docker"; exit 1; }
+if ! command -v docker >/dev/null; then
+    echo "Docker missing -> installing Docker Engine (get.docker.com)"
+    curl -fsSL https://get.docker.com | sudo sh
+    sudo usermod -aG docker "$USER"
+fi
+if ! docker info >/dev/null 2>&1; then
+    if sudo docker info >/dev/null 2>&1 && ! id -nG | grep -qw docker; then
+        sudo usermod -aG docker "$USER"
+        echo "Re-running with the new docker group membership"
+        exec sg docker -c "$(printf '%q ' "$0" "$@")"
+    fi
+    echo "Docker daemon not reachable (docker info failed)"; exit 1
+fi
 if ! docker run --rm --gpus all ubuntu:22.04 bash -c 'ls /dev/nvidia0' >/dev/null 2>&1; then
     echo "GPU not visible in Docker -> installing nvidia-container-toolkit"
     curl -fsSL https://nvidia.github.io/libnvidia-container/gpgkey \

@@ -37,7 +37,8 @@ roll (the G1's range is only +-0.26 rad). Kinematic only: an AMP style prior, no
 | Turn in place | `turn_left`, `turning_right_45_degrees`, `rifle_turn` |
 | Kick | `rifle_turn_and_kick` |
 | Jump | `rifle_jump` |
-| Upper body / idle | `rifle_aiming_idle`, `firing_rifle`, `reloading`, `toss_grenade`, `hit_reaction` |
+| Upper body / idle | `rifle_aiming_idle`, `firing_rifle`, `toss_grenade` |
+| **Not for training** (`"train": false` in `manifest.json`) | `hit_reaction` (damage-taking), `reloading` (deferred to a future skill) |
 
 `x_bot.fbx` is the character in T-pose (no animation); it is skipped.
 

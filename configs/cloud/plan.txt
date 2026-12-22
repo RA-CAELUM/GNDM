@@ -9,4 +9,16 @@ GNDM-Athletic-BackAway-G1-v11|gndm_g1_athletic_stairs|2026-12-20_02-45-27_athlet
 # 2. Athletic v11 at 4096 envs (laptop version used 2048): same task, more samples per iteration.
 GNDM-Athletic-BackAway-G1-v11|gndm_g1_athletic_stairs|2026-12-20_02-45-27_athletic_rails_v9-rtx5070_laptop|athletic_backaway_v11_4k|1500
 
-# 3. Next: kick-skill retrain (falls mid-kick, L2 misses) -- add its stage here once the task is registered.
+# Sized for ~24 h on one L4 at ~5 s/iteration (4096 envs). Re-size from the bench's s/iteration if it differs a lot.
+
+# 3. KICK skill (biggest course blocker: falls mid-kick, misses on the L2 door): longer robust fine-tune, 4096 envs.
+GNDM-Soldier-Kick-Robust-G1-v0|gndm_g1_soldier_kick|2026-12-17_16-52-37_kick_v4_uneven|kick_robust_v5_4k|3000
+
+# 4. COMBAT v7c (strafe right still weak, fell on the stepping stones): continue at 4096 envs.
+GNDM-Paintball-Decoupled-G1-v7c|gndm_g1_paintball_decoupled_v3|2026-12-20_06-32-38_v7c_strafe-rtx5070_laptop|v7c_strafe_4k|3000
+
+# 5. GET-UP on terrain: continue (course get-ups sometimes diverge).
+GNDM-GetUp-Terrain-G1-v1|gndm_g1_getup|2026-12-17_14-52-07_getup_terrain_v1|getup_terrain_v2_4k|2500
+
+# 6. Athletic v11: long continuation of stage 2's run (resumes its newest checkpoint).
+GNDM-Athletic-BackAway-G1-v11|gndm_g1_athletic_stairs|*athletic_backaway_v11_4k-gcp_l4|athletic_backaway_v11_4k_long|5000

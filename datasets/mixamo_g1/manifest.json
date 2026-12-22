@@ -6,7 +6,8 @@
   "fit_err_max_m": 0.0389,
   "fit_err_mean_m": 0.038,
   "limit_hits": 0,
-  "pelvis_height_median_m": 0.773
+  "pelvis_height_median_m": 0.773,
+  "train": true
  },
  "hit_reaction": {
   "frames": 14,
@@ -15,7 +16,9 @@
   "fit_err_max_m": 0.0429,
   "fit_err_mean_m": 0.0402,
   "limit_hits": 0,
-  "pelvis_height_median_m": 0.775
+  "pelvis_height_median_m": 0.775,
+  "train": false,
+  "exclude_reason": "damage-taking reaction: not a behaviour the policy should imitate"
  },
  "reloading": {
   "frames": 100,
@@ -24,7 +27,9 @@
   "fit_err_max_m": 0.0507,
   "fit_err_mean_m": 0.0371,
   "limit_hits": 0,
-  "pelvis_height_median_m": 0.779
+  "pelvis_height_median_m": 0.779,
+  "train": false,
+  "exclude_reason": "reload deferred to a future manipulation skill"
  },
  "rifle_aiming_idle": {
   "frames": 93,
@@ -33,7 +38,8 @@
   "fit_err_max_m": 0.0385,
   "fit_err_mean_m": 0.0379,
   "limit_hits": 0,
-  "pelvis_height_median_m": 0.774
+  "pelvis_height_median_m": 0.774,
+  "train": true
  },
  "rifle_jump": {
   "frames": 19,
@@ -42,7 +48,8 @@
   "fit_err_max_m": 0.0994,
   "fit_err_mean_m": 0.0602,
   "limit_hits": 26,
-  "pelvis_height_median_m": 0.961
+  "pelvis_height_median_m": 0.961,
+  "train": true
  },
  "rifle_run": {
   "frames": 22,
@@ -51,7 +58,8 @@
   "fit_err_max_m": 0.115,
   "fit_err_mean_m": 0.0788,
   "limit_hits": 24,
-  "pelvis_height_median_m": 0.739
+  "pelvis_height_median_m": 0.739,
+  "train": true
  },
  "rifle_turn": {
   "frames": 52,
@@ -60,7 +68,8 @@
   "fit_err_max_m": 0.0729,
   "fit_err_mean_m": 0.0366,
   "limit_hits": 7,
-  "pelvis_height_median_m": 0.8
+  "pelvis_height_median_m": 0.8,
+  "train": true
  },
  "rifle_turn_and_kick": {
   "frames": 84,
@@ -69,7 +78,8 @@
   "fit_err_max_m": 0.1647,
   "fit_err_mean_m": 0.0512,
   "limit_hits": 30,
-  "pelvis_height_median_m": 0.797
+  "pelvis_height_median_m": 0.797,
+  "train": true
  },
  "run_backwards": {
   "frames": 17,
@@ -78,7 +88,8 @@
   "fit_err_max_m": 0.0945,
   "fit_err_mean_m": 0.0619,
   "limit_hits": 6,
-  "pelvis_height_median_m": 0.783
+  "pelvis_height_median_m": 0.783,
+  "train": true
  },
  "sprint_backward": {
   "frames": 16,
@@ -87,7 +98,8 @@
   "fit_err_max_m": 0.0644,
   "fit_err_mean_m": 0.0354,
   "limit_hits": 10,
-  "pelvis_height_median_m": 0.774
+  "pelvis_height_median_m": 0.774,
+  "train": true
  },
  "strafe": {
   "frames": 21,
@@ -96,7 +108,8 @@
   "fit_err_max_m": 0.105,
   "fit_err_mean_m": 0.0677,
   "limit_hits": 22,
-  "pelvis_height_median_m": 0.759
+  "pelvis_height_median_m": 0.759,
+  "train": true
  },
  "strafe_2": {
   "frames": 17,
@@ -105,7 +118,8 @@
   "fit_err_max_m": 0.0978,
   "fit_err_mean_m": 0.0598,
   "limit_hits": 12,
-  "pelvis_height_median_m": 0.78
+  "pelvis_height_median_m": 0.78,
+  "train": true
  },
  "strafe_left": {
   "frames": 30,
@@ -114,7 +128,8 @@
   "fit_err_max_m": 0.0537,
   "fit_err_mean_m": 0.0388,
   "limit_hits": 18,
-  "pelvis_height_median_m": 0.792
+  "pelvis_height_median_m": 0.792,
+  "train": true
  },
  "strafe_right": {
   "frames": 44,
@@ -123,7 +138,8 @@
   "fit_err_max_m": 0.0545,
   "fit_err_mean_m": 0.0392,
   "limit_hits": 18,
-  "pelvis_height_median_m": 0.787
+  "pelvis_height_median_m": 0.787,
+  "train": true
  },
  "toss_grenade": {
   "frames": 97,
@@ -132,7 +148,8 @@
   "fit_err_max_m": 0.0642,
   "fit_err_mean_m": 0.0396,
   "limit_hits": 30,
-  "pelvis_height_median_m": 0.8
+  "pelvis_height_median_m": 0.8,
+  "train": true
  },
  "turn_left": {
   "frames": 28,
@@ -141,7 +158,8 @@
   "fit_err_max_m": 0.0613,
   "fit_err_mean_m": 0.0351,
   "limit_hits": 0,
-  "pelvis_height_median_m": 0.793
+  "pelvis_height_median_m": 0.793,
+  "train": true
  },
  "turning_right_45_degrees": {
   "frames": 31,
@@ -150,7 +168,8 @@
   "fit_err_max_m": 0.0398,
   "fit_err_mean_m": 0.0277,
   "limit_hits": 1,
-  "pelvis_height_median_m": 0.791
+  "pelvis_height_median_m": 0.791,
+  "train": true
  },
  "walking": {
   "frames": 42,
@@ -159,7 +178,8 @@
   "fit_err_max_m": 0.1011,
   "fit_err_mean_m": 0.0609,
   "limit_hits": 21,
-  "pelvis_height_median_m": 0.782
+  "pelvis_height_median_m": 0.782,
+  "train": true
  },
  "walking_backwards": {
   "frames": 43,
@@ -168,6 +188,7 @@
   "fit_err_max_m": 0.1041,
   "fit_err_mean_m": 0.0591,
   "limit_hits": 25,
-  "pelvis_height_median_m": 0.772
+  "pelvis_height_median_m": 0.772,
+  "train": true
  }
 }

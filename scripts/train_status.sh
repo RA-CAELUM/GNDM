@@ -21,6 +21,8 @@ if pgrep -f 'train_gndm.py train' >/dev/null; then running=1; fi
 echo "training process: $([ ${running} = 1 ] && echo RUNNING || echo none)"
 pgrep -f 'scripts/train_queue.sh' >/dev/null && echo "queue: active" || echo "queue: not running"
 [ -f "${L}/PLAN_DONE" ] && echo "plan: DONE ($(date -u -r "${L}/PLAN_DONE" +%F_%T))"
+[ -f "${L}/budget.env" ] && { . "${L}/budget.env"; echo "budget: deadline $(date -u -d "@${DEADLINE_EPOCH}" +%F_%TZ), $(( (DEADLINE_EPOCH - $(date +%s)) / 3600 ))h left, shutdown_when_done=${SHUTDOWN_WHEN_DONE}"; }
+[ -f "${L}/DEADLINE" ] && echo "budget: DEADLINE reached ($(date -u -r "${L}/DEADLINE" +%F_%T)) -- do not restart stages"
 
 echo "-- queue log (${QLOG}) --"
 [ -f "${QLOG}" ] && tail -4 "${QLOG}" || echo "(none yet)"
