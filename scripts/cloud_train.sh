@@ -26,7 +26,7 @@ if [ "${1:-}" = "--run" ]; then  # body, executed inside tmux
     mapfile -t stages < <(grep -v '^\s*#' "${PLAN}" | sed '/^\s*$/d')
     [ "${#stages[@]}" -gt 0 ] || { echo "no stages in ${PLAN}"; exit 1; }
     echo "[cloud_train] ${#stages[@]} stage(s) from ${PLAN}"
-    rc=0; wd=""
+    rc=0; wd=""; t_start=$(date +%s)
     # The deadline lives in a file, so a restart (e.g. by a supervisor agent after a crash) keeps the original one.
     if [ -f "${BUDGET}" ]; then . "${BUDGET}"; fi
     if [ -n "${DEADLINE_EPOCH:-}" ]; then
@@ -50,7 +50,11 @@ if [ "${1:-}" = "--run" ]; then  # body, executed inside tmux
         bash scripts/artifacts_gcs.sh push mine || echo "[cloud_train] WARNING: artifact push failed"
     fi
     touch training/logs/queue/PLAN_DONE
-    if [ "${SHUTDOWN_WHEN_DONE:-0}" = 1 ]; then
+    ran_min=$(( ($(date +%s) - t_start) / 60 ))
+    if [ "${SHUTDOWN_WHEN_DONE:-0}" = 1 ] && [ "${rc}" != 0 ] && [ "${ran_min}" -lt 30 ] && [ ! -f training/logs/queue/DEADLINE ]; then
+        # an early failure (bad setup, missing checkpoint) must stay debuggable: keep the VM up, but keep the backstop
+        echo "[cloud_train] plan failed after ${ran_min} min (rc=${rc}): NOT shutting down; see the log above"
+    elif [ "${SHUTDOWN_WHEN_DONE:-0}" = 1 ]; then
         echo "[cloud_train] shutting down in 2 min (cancel: sudo shutdown -c)"; sudo shutdown -c 2>/dev/null || true; sudo shutdown -h +2
     fi
     exit "${rc}"
