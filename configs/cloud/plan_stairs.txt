@@ -1,0 +1,3 @@
+# Stair Soldier v0 (from scratch): COMBAT-interface stair specialist -- rifle held + aiming/shooting on the flights,
+# rifle slung; level-pelvis posture reward. 8192 envs; the MAX_HOURS budget stops it (checkpoints + ONNX every 500 it).
+GNDM-StairSoldier-G1-v0|gndm_g1_stair_soldier|-|stair_soldier_v0|10000|0|gndm_g1_stair_soldier|8192

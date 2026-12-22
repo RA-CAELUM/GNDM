@@ -601,6 +601,94 @@ def gndm_paintball_decoupled_v4_env_cfg(play: bool = False) -> ManagerBasedRlEnv
     return add_rifle_collision(gndm_paintball_decoupled_v3_env_cfg(play=play), slung=False)
 
 
+def gndm_stair_soldier_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
+    """Stair Soldier v0: a FROM-SCRATCH stair specialist with the COMBAT interface (297-D obs, 12 leg DOFs; same
+    router slot as unified v4, swapped in on stair legs).
+
+    Why (laptop course analysis 2026-12-22): every deployed walker leans on a torso-only `upright` reward, so the
+    policies learned a posterior pelvic tilt (pelvis -10..-23 deg, hips nearly straight, waist folded forward:
+    "crotch out"), worst on stairs; fine-tunes cannot unlearn it. This task:
+      * terrain: the Training Complex flights (20-step up, 10-step down, switchbacks; riser 0.15 / tread 0.30) plus
+        generic stairs and a little flat ground -- no hurdles / ramps / sprint;
+      * both rifle cases: ~55% rifle HELD (C-clamp aim pose, aim pitch/yaw over the full range while climbing and
+        descending, recoil kicks = shooting on the stairs), ~45% rifle SLUNG (neutral ready arms, rifle_hold_flag 0,
+        torso COM shifted back for the rifle on the back);
+      * posture: a level-PELVIS reward next to the torso one and a 4x stronger standing leg-posture term;
+      * no kneel / jump / cover-lean / sprint modes.
+    """
+    import copy
+
+    from gndm_train.terrains.training_complex_terrains import TcStraightStairsTerrainCfg, TcSwitchbackStairsTerrainCfg
+
+    cfg = gndm_paintball_decoupled_v4_env_cfg(play=play)
+
+    # Terrain: stairs only (+10% flat to start and stop on)
+    if cfg.scene.terrain is not None and cfg.scene.terrain.terrain_generator is not None:
+        gen = copy.deepcopy(cfg.scene.terrain.terrain_generator)
+        cfg.scene.terrain.terrain_generator = gen
+        old = gen.sub_terrains
+        sub = {
+            "tc_stairs_up": TcStraightStairsTerrainCfg(proportion=0.25, num_steps=20),
+            "tc_stairs_down": TcStraightStairsTerrainCfg(proportion=0.22, num_steps=10, descend=True),
+            "tc_switchback": TcSwitchbackStairsTerrainCfg(proportion=0.15),
+        }
+        for k, prop in (("linear_stairs_up", 0.10), ("pyramid_stairs_inv", 0.09), ("pyramid_stairs", 0.09), ("flat", 0.10)):
+            if k in old:
+                sub[k] = old[k]
+                sub[k].proportion = prop
+        if "linear_stairs_up" in sub:
+            sub["linear_stairs_up"].step_height_range = (0.08, 0.18)
+        for k in ("pyramid_stairs_inv", "pyramid_stairs"):
+            if k in sub:
+                sub[k].step_height_range = (0.06, 0.18)
+        gen.sub_terrains = sub
+        for c in sub.values():
+            c.size = gen.size
+        gen.num_cols = len(sub)
+
+    # Commands: walking speeds for stairs; stand / light crouch only; rifle held vs slung; aim while moving
+    twist_cmd = cfg.commands["twist"]
+    assert isinstance(twist_cmd, UniformVelocityCommandCfg)
+    twist_cmd.ranges.lin_vel_x = (-0.4, 1.0)
+    twist_cmd.ranges.lin_vel_y = (-0.3, 0.3)
+    twist_cmd.ranges.ang_vel_z = (-0.6, 0.6)
+    twist_cmd.rel_standing_envs = 0.10
+    cfg.curriculum.pop("command_vel", None)
+
+    aim = cfg.commands["rifle_aim"]
+    assert isinstance(aim, RifleAimStanceCommandCfg)
+    aim.rel_standing_height_envs = 0.90  # rest: light crouch-walk
+    aim.rel_kneel_envs = 0.0
+    aim.crouch_height_range = (0.62, 0.68)
+    aim.sprint_prob = 0.0
+    aim.crouch_run_prob = 0.0
+    aim.rifle_hold_prob = 0.55
+    aim.lean_prob = 0.05
+    aim.enable_jump_pulses = False
+    aim.offhand_reach_prob = 0.10
+    aim.aim_extreme_prob = 0.25
+    aim.turn_in_place_prob = 0.15
+
+    if not play:
+        # slung rifle hangs on the back: let the torso COM sit up to 7 cm behind nominal (was +-2.5 cm)
+        com = cfg.events.get("base_com")
+        if com is not None and isinstance(com.params.get("ranges"), dict) and 0 in com.params["ranges"]:
+            com.params["ranges"][0] = (-0.07, 0.025)
+
+    # Rewards: level pelvis + leg posture (no crotch-out), steady barrel while stepping; drop unused modes
+    up = cfg.rewards["upright"]
+    cfg.rewards["pelvis_upright"] = RewardTermCfg(
+        func=up.func, weight=1.5, params={**up.params, "asset_cfg": SceneEntityCfg("robot", body_names=("pelvis",))}
+    )
+    cfg.rewards["pose"].weight = 0.6
+    cfg.rewards["rifle_barrel_stability"].weight = -0.5
+    for k in ("track_kneel_pose", "kneel_ground_contact", "track_cover_lean", "jump_barrier_clearance",
+              "sprint_progress", "kneel_torso_upright", "crouch_knee_contact"):
+        if k in cfg.rewards:
+            cfg.rewards[k].weight = 0.0
+    return cfg
+
+
 def gndm_paintball_rough_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
     """Full 29-DOF whole-body RL trained on rough terrain + stairs + crouch + rifle aiming + recoil."""
     cfg = unitree_g1_rough_env_cfg(play=play)
@@ -748,6 +836,18 @@ def register_gndm_tasks() -> None:
         env_cfg=gndm_paintball_decoupled_v4_env_cfg(play=False),
         play_env_cfg=gndm_paintball_decoupled_v4_env_cfg(play=True),
         rl_cfg=v4_rl_cfg,
+        runner_cls=VelocityOnPolicyRunner,
+    )
+
+    # Stair Soldier v0: from-scratch stair specialist (rifle held + aiming / slung), COMBAT interface
+    stair_rl_cfg = gndm_paintball_ppo_runner_cfg("gndm_g1_stair_soldier")
+    stair_rl_cfg.save_interval = 500
+    stair_rl_cfg.max_iterations = 10_000
+    register_mjlab_task(
+        task_id="GNDM-StairSoldier-G1-v0",
+        env_cfg=gndm_stair_soldier_env_cfg(play=False),
+        play_env_cfg=gndm_stair_soldier_env_cfg(play=True),
+        rl_cfg=stair_rl_cfg,
         runner_cls=VelocityOnPolicyRunner,
     )
 

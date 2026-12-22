@@ -27,6 +27,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 import json
 import math
+import os
 from pathlib import Path
 from typing import Any, Callable
 
@@ -1655,7 +1656,31 @@ class RouteSoldierPolicy:
                 f"up={R[2, 2]:.2f} cmd=({self._mx:+.2f},{self._my:+.2f},{self._turn:+.2f}{',S' if self._sprint else ''}) "
                 f"h={self._stance:.2f} aim=({self._aim_pitch:+.2f},{self._aim_yaw:+.2f}) {self.router.status_summary()} "
                 f"off={self.offhand.mode} waist_yaw={float(d.qpos[self.router._qpos_adr[12]]):+.2f}"
-                f"{self._door_dbg(d)}{self._contact_dbg(d)}")
+                f"{self._door_dbg(d)}{self._posture_dbg(d)}{self._contact_dbg(d)}")
+
+    def _posture_dbg(self, d: mujoco.MjData) -> str:
+        """Posture diagnostics: pelvis / torso pitch (deg, + = leaning forward), hip/knee/waist pitch (rad) and the
+        whole-robot COM offset from the mid-foot along the heading (m, + = ahead)."""
+        if os.environ.get("GNDM_POSTURE_DBG", "0") != "1":
+            return ""
+        m = self.m
+        def pitch(bid):
+            R = d.xmat[bid].reshape(3, 3)
+            return math.degrees(math.atan2(R[0, 2] * math.cos(yaw) + R[1, 2] * math.sin(yaw), R[2, 2]))
+        _, yaw = self._pose(d)
+        tid = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, "torso_link")
+        q = lambda n: float(d.qpos[m.jnt_qposadr[mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_JOINT, n)]])
+        root = int(m.body_rootid[self.pelvis_id])
+        ids = [b for b in range(m.nbody) if int(m.body_rootid[b]) == root]
+        mass = m.body_mass[ids]
+        com = (d.xipos[ids] * mass[:, None]).sum(0) / mass.sum()
+        feet = [mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, f"{s}_ankle_roll_link") for s in ("left", "right")]
+        mid = d.xpos[feet].mean(0)
+        dx = float((com[0] - mid[0]) * math.cos(yaw) + (com[1] - mid[1]) * math.sin(yaw))
+        hp = 0.5 * (q("left_hip_pitch_joint") + q("right_hip_pitch_joint"))
+        kn = 0.5 * (q("left_knee_joint") + q("right_knee_joint"))
+        return (f" post=[pel={pitch(self.pelvis_id):+.1f} tor={pitch(tid):+.1f} hip={hp:+.2f} knee={kn:+.2f} "
+                f"waistP={q('waist_pitch_joint'):+.2f} comX={dx:+.3f}]")
 
     def _contact_dbg(self, d: mujoco.MjData) -> str:
         """Robot contacts with anything but the ground plane (diagnostics only): ' touch=[robot_geom>other_geom ...]'."""
