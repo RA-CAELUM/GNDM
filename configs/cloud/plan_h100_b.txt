@@ -1,7 +1,6 @@
-# H100 run 2 (2026-12-22 ~14:00Z, 8.5 h budget): continue today's cloud runs. Stairs first (course climbing is
-# shaky / floppy; v12 = steadier-stairs rewards), then get-up (physics divergence on the course after falls),
-# kick, strafe.
-GNDM-Athletic-Steady-G1-v12|gndm_g1_athletic_stairs|2026-12-22_09-37-28_athletic_steady_v12_4k-gcp_l4|athletic_steady_v12b_4k|5000
-GNDM-GetUp-Terrain-G1-v1|gndm_g1_getup|2026-12-22_12-28-02_getup_terrain_v2_4k-gcp_l4|getup_terrain_v3_4k|3000
+# H100 run 2 (2026-12-22, deadline 22:29Z): stairs AMP prior v13 (from v12b's partial run), get-up AMP prior v3,
+# then kick and strafe continuations. (v12b = v12 +5000 was stopped at ~28200 to switch to the AMP variants.)
+GNDM-Athletic-StairsAMP-G1-v13|gndm_g1_athletic_stairs|*_athletic_steady_v12b_4k-gcp_l4|athletic_stairs_amp_v13_4k|4000
+GNDM-GetUp-AMP-G1-v3|gndm_g1_getup|2026-12-22_12-28-02_getup_terrain_v2_4k-gcp_l4|getup_amp_v3_4k|3000
 GNDM-Soldier-Kick-Robust-G1-v0|gndm_g1_soldier_kick|2026-12-22_08-34-41_kick_robust_v5_4k-gcp_l4|kick_robust_v6_4k|3000
 GNDM-Paintball-Decoupled-G1-v7c|gndm_g1_paintball_decoupled_v3|2026-12-22_11-18-03_v7c_strafe_4k_cont-gcp_l4|v7c_strafe_4k_b|3000
