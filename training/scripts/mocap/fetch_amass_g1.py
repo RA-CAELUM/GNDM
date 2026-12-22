@@ -7,7 +7,7 @@ order; retarget from fleaven/Retargeted_AMASS_for_robotics). Licence: the retarg
 underlying AMASS motion capture is for NON-COMMERCIAL research only (amass.is.tue.mpg.de licence).
 
 Clips are picked by keywords in their file names (categories below), spread evenly across the AMASS sub-datasets,
-capped per category. Output: <out>/<category>/<subset>__<clip>.csv (30 FPS, 36 columns: root xyz, root quat
+capped per category. Output: <out>/<category>/<subset>__<subject>__<clip>.csv (30 FPS, 36 columns: root xyz, root quat
 x y z w, 29 joints in amp_style.CSV_JOINTS order) + <out>/manifest.json. Re-running skips finished clips.
 """
 from __future__ import annotations
@@ -94,6 +94,13 @@ def convert(npz_bytes: bytes) -> tuple[np.ndarray, dict]:
     return out, {"frames": int(out.shape[0]), "fps": fps, "upright_frac": round(float(np.mean(up_z > 0.7)), 3)}
 
 
+def clip_rel(cat: str, parts: list[str], stem: str) -> str:
+    """<cat>/<subset>__<subject>__<clip>.csv -- the subject folder keeps same-named clips of different
+    performers (e.g. BMLrub 0016_kicking1) from overwriting each other."""
+    safe = lambda x: re.sub(r"[^A-Za-z0-9_.-]+", "_", x)  # noqa: E731
+    return os.path.join(cat, "__".join([parts[1], *(safe(x) for x in parts[2:-1]), safe(stem)]) + ".csv")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=os.path.join(os.path.dirname(__file__), "..", "..", "..", "datasets", "amass_g1"))
@@ -115,7 +122,7 @@ def main() -> None:
         for f in fs:
             parts = f.split("/")
             stem = re.sub(r"_poses_\d+_jpos|_stageii.*_jpos|_jpos", "", parts[-1][:-4])
-            rel = os.path.join(c, f"{parts[1]}__{re.sub(r'[^A-Za-z0-9_.-]+', '_', stem)}.csv")
+            rel = clip_rel(c, parts, stem)
             if rel in manifest and os.path.exists(os.path.join(out_dir, rel)):
                 continue
             jobs.append((c, f, rel))

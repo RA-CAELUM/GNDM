@@ -9,7 +9,7 @@ research only** (amass.is.tue.mpg.de). Fine for this project; do not ship it in 
 Fetch / refresh (idempotent; skips finished clips): `just fetch-datasets`, or
 `.venv_train/bin/python training/scripts/mocap/fetch_amass_g1.py [--cap walk=500 kick=0 ...]`.
 
-Layout: `<category>/<AMASS subset>__<clip>.csv` in the LAFAN1-G1 CSV layout (root xyz, root quat x y z w, 29 joints in
+Layout: `<category>/<AMASS subset>__<subject>__<clip>.csv` in the LAFAN1-G1 CSV layout (root xyz, root quat x y z w, 29 joints in
 `gndm_train.mdp.amp_style.CSV_JOINTS` order) + `manifest.json` (frames, source file, upright fraction).
 
 Categories are picked from AMASS file names, first match wins, spread across sub-datasets, capped:
