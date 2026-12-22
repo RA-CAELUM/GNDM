@@ -721,6 +721,8 @@ class RouteSoldierPolicy:
         last = k + 1 == len(pts) - 1
         self.cur_leg = (a, b, seg)
         self.terrain_label = self._terrain_for(seg)
+        if hasattr(self.router, "use_strafe_combat"):
+            self.router.use_strafe_combat(seg == "strafe" and "strafe" in self.cfg.strafe_seg_types)
         if seg == "crouch_tunnel":           # crouch-walk under the tunnel roof
             self._stance = self.cfg.tunnel_stance_h
             self._tunnel_crouch = True

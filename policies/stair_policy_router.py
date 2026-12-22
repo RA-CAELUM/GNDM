@@ -166,6 +166,24 @@ class StairPolicyRouter:
                 flush=True,
             )
 
+        # Optional strafe COMBAT variant (same obs / act / config as the main COMBAT policy, e.g. unified v7c): the
+        # executive swaps it in on strafe legs only (`use_strafe_combat`), the main COMBAT policy runs everywhere else.
+        self._base_policy = self.policy
+        self.strafe_policy: LoadedRLPolicy | None = None
+        self.strafe_combat_active = False
+        sp_path = self.cfg.get("strafe_checkpoint_path", None)
+        if sp_path and self.policy is not None:
+            try:
+                sp = LoadedRLPolicy(_resolve_path(sp_path))
+                if (sp.expected_obs_dim, sp.expected_act_dim) == (self.policy.expected_obs_dim, self.policy.expected_act_dim):
+                    self.strafe_policy = sp
+                    print(f"[StairRouter] Loaded strafe COMBAT variant: {_resolve_path(sp_path).parent.name}", flush=True)
+                else:
+                    print(f"[StairRouter] WARNING: strafe policy dims {sp.expected_obs_dim}/{sp.expected_act_dim} != COMBAT "
+                          f"{self.policy.expected_obs_dim}/{self.policy.expected_act_dim}; ignored", flush=True)
+            except Exception as exc:
+                print(f"[StairRouter] WARNING: failed to load strafe policy {sp_path}: {exc}", flush=True)
+
         # Optional specialist pure-RL hurdling policy (12-DOF legacy fallback)
         self.athletic_policy: LoadedRLPolicy | None = None
         self._athletic_scale_29 = np.array([0.25] * 15 + [0.35] * 4 + [0.15] * 3 + [0.35] * 4 + [0.15] * 3, dtype=np.float64)
@@ -1369,6 +1387,14 @@ class StairPolicyRouter:
             return np.concatenate(ordered)
 
         return np.concatenate([np.concatenate(frame) for frame in self._obs_history])
+
+    def use_strafe_combat(self, on: bool) -> None:
+        """Swap the COMBAT network to the strafe variant (on) or back to the main one (off). No-op without one."""
+        if self.strafe_policy is None or bool(on) == self.strafe_combat_active:
+            return
+        self.policy = self.strafe_policy if on else self._base_policy
+        self.strafe_combat_active = bool(on)
+        print(f"[StairRouter] COMBAT network -> {'strafe variant' if on else 'main'}", flush=True)
 
     def set_palm_push_crate(self, body_id: int | None) -> None:
         """Route executive: crate body to push with the learned PalmPush skill (None = off)."""
