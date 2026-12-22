@@ -1052,6 +1052,15 @@ def create_paintball_runtime(
 
         sim_env.compute_body_torques = _routed_compute_body_torques
 
+        # GEAR-SONIC's sim_step calls check_fall() after every mj_step and *resets the whole simulation* when the
+        # pelvis is below 0.2 m (world z): a robot lying on the ground floor was teleported back to the spawn, which
+        # looked like a physics divergence (time -> 0). GNDM handles falls itself (fall detection + GET-UP skill), so
+        # keep the flag but never reset.
+        def _check_fall_no_reset() -> None:
+            sim_env.fall = bool(sim_env.mj_data.qpos[2] < 0.2)
+
+        sim_env.check_fall = _check_fall_no_reset
+
     # Unified sim_step wrapper: zero external xfrc_applied / qfrc_applied!
     # In headless mode, advances BulletSystem & 30 Hz CPU LiDAR; always feeds telemetry if enabled.
     if sim_env is not None and (telemetry is not None or (with_rifle and not use_gameplay_viewer)):

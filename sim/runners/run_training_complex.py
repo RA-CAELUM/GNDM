@@ -899,6 +899,11 @@ class _DivergenceDiag:
                 or f"{mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_BODY, int(m.geom_bodyid[g]))}/g{g}")
 
     def step(self, k: int, d: mujoco.MjData, stage: str) -> None:
+        if d.time > 0.0:   # keep the last good full state + ctrl (dumped to .agents/tmp/diverge_state.npz on divergence)
+            spec = mujoco.mjtState.mjSTATE_INTEGRATION
+            st = np.empty(mujoco.mj_stateSize(self.m, spec))
+            mujoco.mj_getState(self.m, d, st, spec)
+            self.prev, self.last = getattr(self, "last", None), (st, self.m.dof_damping.copy())
         if k % 2:
             return
         qa, qv = np.abs(d.qacc), np.abs(d.qvel)
@@ -916,6 +921,26 @@ class _DivergenceDiag:
                         f"tau_max={abs(tq[it]) if it >= 0 else 0:.1f}@act{it} solver_iter={int(d.solver_niter[0])}")
 
     def dump(self, log) -> None:
+        if getattr(self, "prev", None) is not None:
+            os.makedirs(".agents/tmp", exist_ok=True)
+            np.savez(".agents/tmp/diverge_state.npz", state=self.prev[0], damping=self.prev[1],
+                     state_last=self.last[0], damping_last=self.last[1])
+            log("[diag] saved .agents/tmp/diverge_state.npz (state 2 steps and 1 step before the divergence)")
+        tq = getattr(self.sim_env, "torques", None)
+        if tq is not None:
+            log(f"[diag] torques at the diverging step: finite={bool(np.all(np.isfinite(tq)))} "
+                f"max|tau|={np.nanmax(np.abs(tq)) if np.any(np.isfinite(tq)) else float('nan'):.1f} "
+                f"nan_idx={np.where(~np.isfinite(tq))[0].tolist()}")
+        d = getattr(self.sim_env, "mj_data", None)
+        if d is not None:
+            w = {mujoco.mjtWarning(i).name: (int(d.warning[i].number), int(d.warning[i].lastinfo)) for i in range(len(d.warning))
+                 if d.warning[i].number > 0}
+            log(f"[diag] warnings={w} time={d.time}")
+        r = getattr(self, "router", None)
+        if r is not None:
+            log(f"[diag] router: {r.status_summary()} getup={getattr(r, '_getup_mode', None)} slung={r.rifle_slung} "
+                f"sling_anim={getattr(r, '_sling_anim_rem', None)} alpha={r.blend_alpha:.3f}")
+        log(f"[diag] dof_damping finite={bool(np.all(np.isfinite(self.m.dof_damping)))} max={np.nanmax(self.m.dof_damping):.2f}")
         log("[diag] last physics summaries before divergence:")
         for line in self.buf:
             log("[diag] " + line)
@@ -1075,6 +1100,8 @@ def run(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
     steps = 0
     t_prev = float(d.time)
     diag = _DivergenceDiag(m, sim_env) if os.environ.get("GNDM_DIAG", "0") == "1" else None
+    if diag is not None:
+        diag.router = router
     if diag is not None:
         print(f"[diag] integrator={int(m.opt.integrator)} stepped_model_is_m={sim_env.mj_model is m} "
             f"dt={m.opt.timestep} iterations={m.opt.iterations} solver={int(m.opt.solver)} cone={int(m.opt.cone)}", flush=True)
