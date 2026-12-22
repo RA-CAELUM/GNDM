@@ -1,0 +1,5 @@
+# General motion tracker over the whole AMASS -> G1 library (17.7k clips, 60.7 h; datasets/motion_lib from the
+# bucket: gcloud storage cp gs://<bucket>/gndm/datasets/motion_lib/* datasets/motion_lib/). YAHMP-style scale:
+# 8192 envs, 20k PPO iterations (the MAX_HOURS budget stops it earlier; checkpoints every 500 it). Resume later
+# runs with RESUME_GLOB *_motion_tracker_v0-gcp_l4.
+GNDM-Tracking-AllMotions-G1-v0|gndm_g1_motion_library|-|motion_tracker_v0|20000|0|gndm_g1_motion_library|8192
