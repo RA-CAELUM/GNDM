@@ -331,3 +331,15 @@ def athletic_shin_contact_penalty(
     if cs.data.found is None:
         return torch.zeros(env.num_envs, device=env.device)
     return (cs.data.found.sum(dim=-1) > 0).float()
+
+
+def feet_stumble(env: ManagerBasedRlEnv, sensor_name: str = "feet_ground_contact", ratio: float = 2.0,
+                 min_force: float = 20.0) -> torch.Tensor:
+  """Number of feet hitting something sideways (legged_gym "stumble"): horizontal contact force > ratio x vertical
+  and > min_force N. On stairs this is the toe / shin striking a riser or nosing instead of landing on the tread
+  (course v12: 133 stair-edge scuffs, toe clearance -2.6 cm)."""
+  sensor = env.scene[sensor_name]
+  f = sensor.data.force  # [B, feet, 3]
+  fxy = torch.norm(f[..., :2], dim=-1)
+  fz = torch.abs(f[..., 2])
+  return ((fxy > ratio * fz) & (fxy > min_force)).float().sum(dim=-1)

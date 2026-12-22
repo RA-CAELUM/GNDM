@@ -517,6 +517,27 @@ def gndm_athletic_v13_stairs_amp_env_cfg(play: bool = False) -> ManagerBasedRlEn
   return cfg
 
 
+def gndm_athletic_v14_stairs_clear_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
+  """v13 (steady + stair AMP prior) + foot clearance over stair nosings. Course diagnosis (v9 deployed and v12):
+  110-133 stair-edge scuffs per run, min toe clearance -1.5 / -2.6 cm, peak foot force 10-20 body weights: the
+  swing foot is driven forward before it clears the next riser, catches the nosing and the robot lurches / stomps.
+  The training clearance terms measure height above the terrain *under* the foot (target 0.10 m), so clearing the
+  next step's edge was never rewarded. v14: stumble penalty (horizontal foot contact force > 2x vertical, i.e. toe /
+  shin into a riser), swing-height target 0.10 -> 0.14 m, air-time reward 0.7 -> 0.3 (long airborne swings made
+  steps springy), and forward commands capped at 1.2 m/s (GENERAL climbs; COMBAT sprints)."""
+  from gndm_train.mdp.athletic_rewards import feet_stumble
+
+  cfg = gndm_athletic_v13_stairs_amp_env_cfg(play=play)
+  r = cfg.rewards
+  r["feet_stumble"] = RewardTermCfg(func=feet_stumble, weight=-1.5, params={"sensor_name": "feet_ground_contact"})
+  r["foot_swing_height"].params["target_height"] = 0.14
+  r["foot_clearance"].params["target_height"] = 0.14
+  r["air_time"].weight = 0.3
+  tw = cfg.commands["twist"]
+  tw.ranges.lin_vel_x = (tw.ranges.lin_vel_x[0], 1.2)
+  return cfg
+
+
 def gndm_getup_amp_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
   """Get-up on terrain + an AMP motion prior from LAFAN1 fallAndGetUp (-> G1, datasets/lafan1_g1), all 29 joints.
   Course: falls followed by get-up attempts end in MuJoCo divergence (BADQACC) -- the learned get-up thrashes; a
@@ -745,6 +766,7 @@ def register_robust_tasks(register, runner_cfg, runner_cls) -> None:
     ("GNDM-Athletic-BackAway-G1-v11", gndm_athletic_v11_backaway_env_cfg, "gndm_g1_athletic_stairs", 1500, {}),
     ("GNDM-Athletic-Steady-G1-v12", gndm_athletic_v12_steady_env_cfg, "gndm_g1_athletic_stairs", 3000, {}),
     ("GNDM-Athletic-StairsAMP-G1-v13", gndm_athletic_v13_stairs_amp_env_cfg, "gndm_g1_athletic_stairs", 3000, {}),
+    ("GNDM-Athletic-StairsClear-G1-v14", gndm_athletic_v14_stairs_clear_env_cfg, "gndm_g1_athletic_stairs", 3000, {}),
     ("GNDM-GetUp-AMP-G1-v3", gndm_getup_amp_env_cfg, "gndm_g1_getup", 2500, {"ent": 0.004}),
     ("GNDM-GetUp-Terrain-G1-v1", gndm_getup_terrain_env_cfg, "gndm_g1_getup", 2500, {"ent": 0.004}),
     ("GNDM-PalmPush-G1-v0", gndm_palm_push_env_cfg, "gndm_g1_palm_push", 3000, {"ent": 0.004}),
