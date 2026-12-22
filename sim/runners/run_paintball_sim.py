@@ -1039,9 +1039,16 @@ def create_paintball_runtime(
         orig_compute_body_torques = sim_env.compute_body_torques
         router_dt = float(sim_env.mj_model.opt.timestep)
 
+        body_dof = np.asarray(sim_env.body_joint_index) + 6 - 1     # qvel index of each body motor
+        base_damping = sim_env.mj_model.dof_damping[body_dof].copy()
+
         def _routed_compute_body_torques() -> np.ndarray:
             sonic_torques = orig_compute_body_torques()
-            return stair_router.blend_torques(sim_env.mj_data, sonic_torques, router_dt)
+            tau = stair_router.blend_torques(sim_env.mj_data, sonic_torques, router_dt)
+            if stair_router.implicit_damping:
+                # the motor's own -kd*dq, applied as joint damping so MuJoCo integrates it implicitly (stable)
+                sim_env.mj_model.dof_damping[body_dof] = base_damping + stair_router.last_kd_29
+            return tau
 
         sim_env.compute_body_torques = _routed_compute_body_torques
 

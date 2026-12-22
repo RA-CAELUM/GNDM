@@ -23,6 +23,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 from pathlib import Path
 import random
 import sys
@@ -879,6 +880,46 @@ def composite_score(mt: dict[str, Any], *, completed: bool, fell: bool, cheat: b
                       "no_fall": st_fall, "tilt": round(st_tilt, 3), "spikes": round(st_spk, 3), "rail": round(st_rail, 3)}}
 
 
+class _DivergenceDiag:
+    """GNDM_DIAG=1: ring buffer of per-step physics summaries, dumped when the sim diverges (BADQACC)."""
+
+    def __init__(self, m: mujoco.MjModel, sim_env, n: int = 60) -> None:
+        import collections
+        self.m, self.sim_env, self.buf = m, sim_env, collections.deque(maxlen=n)
+        self.jn = {}
+        for j in range(m.njnt):
+            nm = mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_JOINT, j) or f"j{j}"
+            nd = {0: 6, 1: 3, 2: 1, 3: 1}[int(m.jnt_type[j])]
+            for k in range(nd):
+                self.jn[int(m.jnt_dofadr[j]) + k] = nm + (f"[{k}]" if nd > 1 else "")
+
+    def _geom(self, g: int) -> str:
+        m = self.m
+        return (mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_GEOM, g)
+                or f"{mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_BODY, int(m.geom_bodyid[g]))}/g{g}")
+
+    def step(self, k: int, d: mujoco.MjData, stage: str) -> None:
+        if k % 2:
+            return
+        qa, qv = np.abs(d.qacc), np.abs(d.qvel)
+        ia, iv = int(np.argmax(qa)), int(np.argmax(qv))
+        pen, pair = 0.0, ""
+        if d.ncon:
+            dist = d.contact.dist[:d.ncon]
+            c = int(np.argmin(dist))
+            pen = float(-dist[c])
+            pair = f"{self._geom(int(d.contact.geom1[c]))}|{self._geom(int(d.contact.geom2[c]))}"
+        tq = getattr(self.sim_env, "torques", None)
+        it = int(np.argmax(np.abs(tq))) if tq is not None and len(tq) else -1
+        self.buf.append(f"step {k} t={d.time:.3f} [{stage}] ncon={d.ncon} |qacc|max={qa[ia]:.3g}@{self.jn.get(ia, ia)} "
+                        f"|qvel|max={qv[iv]:.3g}@{self.jn.get(iv, iv)} pen={pen:.4f} {pair} "
+                        f"tau_max={abs(tq[it]) if it >= 0 else 0:.1f}@act{it} solver_iter={int(d.solver_niter[0])}")
+
+    def dump(self, log) -> None:
+        log("[diag] last physics summaries before divergence:")
+        for line in self.buf:
+            log("[diag] " + line)
+
 class _Recorder:
     """Offscreen chase-camera MP4 of a live rollout (mujoco.Renderer -> ffmpeg libx264). Rendering only reads state."""
 
@@ -975,6 +1016,9 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--quiet", action="store_true")
     ap.add_argument("--integrator", choices=("implicitfast", "euler"), default="implicitfast",
                     help="MuJoCo integrator (implicitfast = mjlab training default; euler = the scene XML default)")
+    ap.add_argument("--pd", choices=("implicit", "explicit"), default="implicit",
+                    help="joint PD damping: implicit = kd as MuJoCo joint damping (stable, like mjlab's position "
+                         "actuators); explicit = GR00T's Python -kd*dq torque (diverged: BADQACC hip-yaw oscillation)")
     ap.add_argument("--record", type=Path, default=None, help="Write an MP4 (H.264) of the run here (chase camera + HUD)")
     ap.add_argument("--record-fps", type=int, default=30)
     ap.add_argument("--record-speed", type=float, default=2.0, help="Playback speed-up (sim seconds per video second)")
@@ -1007,6 +1051,7 @@ def run(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
     # explicit Euler default, which diverged -- BADQACC -- in hard contacts: crate push, door kick, get-up).
     m.opt.integrator = {"euler": mujoco.mjtIntegrator.mjINT_EULER,
                         "implicitfast": mujoco.mjtIntegrator.mjINT_IMPLICITFAST}[args.integrator]
+    router.implicit_damping = args.pd == "implicit"
     movers = []
     if args.mover_seed is not None:
         from sim.training_complex_movers import randomize_moving_targets
@@ -1029,6 +1074,10 @@ def run(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
     t_wall = time.time()
     steps = 0
     t_prev = float(d.time)
+    diag = _DivergenceDiag(m, sim_env) if os.environ.get("GNDM_DIAG", "0") == "1" else None
+    if diag is not None:
+        print(f"[diag] integrator={int(m.opt.integrator)} stepped_model_is_m={sim_env.mj_model is m} "
+            f"dt={m.opt.timestep} iterations={m.opt.iterations} solver={int(m.opt.solver)} cone={int(m.opt.cone)}", flush=True)
     for steps in range(1, int(args.max_steps) + 1):
         soldier.step(d)
         sim_env.sim_step()
@@ -1039,6 +1088,10 @@ def run(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
             log(soldier.debug_line(d))
         t_now = float(d.time)
         diverged = t_now + 1e-9 < t_prev or d.warning[mujoco.mjtWarning.mjWARN_BADQACC].number > 0
+        if diag is not None:
+            diag.step(steps, d, soldier.stage)
+            if diverged:
+                diag.dump(lambda x: print(x, flush=True))
         t_prev = t_now
         if diverged:
             # MuJoCo auto-resets mjData on divergence (state + time back to the model defaults): everything after

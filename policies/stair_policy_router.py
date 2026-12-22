@@ -169,6 +169,10 @@ class StairPolicyRouter:
         # Optional strafe COMBAT variant (same obs / act / config as the main COMBAT policy, e.g. unified v7c): the
         # executive swaps it in on strafe legs only (`use_strafe_combat`), the main COMBAT policy runs everywhere else.
         self._base_policy = self.policy
+        # Implicit PD (set by the course runner): leave the -kd*dq term out of the Python torques and report the
+        # blended kd in `last_kd_29`; the sim applies it as MuJoCo joint damping (integrated implicitly = stable).
+        self.implicit_damping = False
+        self.last_kd_29 = np.zeros(29, dtype=np.float64)
         self.strafe_policy: LoadedRLPolicy | None = None
         self.strafe_combat_active = False
         sp_path = self.cfg.get("strafe_checkpoint_path", None)
@@ -618,7 +622,7 @@ class StairPolicyRouter:
                 self._last_action[:] = 0.0
                 print(f"[StairRouter] GET-UP complete after {self._getup_t:.2f}s -> GENERAL (rifle slung)", flush=True)
         self._target_29 = self._getup_target_29.copy()
-        return self._getup_kps_29 * (self._getup_target_29 - q) - self._getup_kds_29 * dq
+        return self._pd(self._getup_kps_29, self._getup_target_29, q, self._getup_kds_29, dq)
 
     def _parse_kick_metadata(self, meta: dict[str, str]) -> None:
         """Read the KICK skill's exact 29-DOF action_scale, PD gains and default pose from ONNX metadata."""
@@ -1388,6 +1392,12 @@ class StairPolicyRouter:
 
         return np.concatenate([np.concatenate(frame) for frame in self._obs_history])
 
+    def _pd(self, kp: np.ndarray, target: np.ndarray, q: np.ndarray, kd: np.ndarray, dq: np.ndarray) -> np.ndarray:
+        """Joint PD torque. With implicit_damping the -kd*dq term is left to MuJoCo joint damping (see last_kd_29)."""
+        if self.implicit_damping:
+            return kp * (target - q)
+        return kp * (target - q) - kd * dq
+
     def use_strafe_combat(self, on: bool) -> None:
         """Swap the COMBAT network to the strafe variant (on) or back to the main one (off). No-op without one."""
         if self.strafe_policy is None or bool(on) == self.strafe_combat_active:
@@ -1460,6 +1470,7 @@ class StairPolicyRouter:
 
             alpha = self.blend_alpha
             if alpha <= 1e-4 or self.policy is None:
+                self.last_kd_29 = self.last_kd_29 * 0.0
                 return sonic_torques_29
 
             # 1. Advance animated M4A1 sling / draw transition (atomically swaps visual + 1.5 kg mass at midpoint!)
@@ -1491,6 +1502,7 @@ class StairPolicyRouter:
                         self._enter_getup_locked(mj_data)
                 if self._getup_mode:
                     tau_g = self._getup_torques_locked(mj_data, sim_dt)
+                    self.last_kd_29 = alpha * self._getup_kds_29 if self.implicit_damping else self.last_kd_29 * 0.0
                     return (1.0 - alpha) * sonic_torques_29 + alpha * tau_g
 
             # 1a. Physical KICK skill owns all 29 actuators (pure actuator PD torques, zero external forces)
@@ -1505,10 +1517,11 @@ class StairPolicyRouter:
                     self._kick_target_29 = def_k + act_k * self._kick_scale_29
                 q_k = mj_data.qpos[self._qpos_adr]
                 dq_k = mj_data.qvel[self._qvel_adr]
-                tau_k = self._kick_kps_29 * (self._kick_target_29 - q_k) - self._kick_kds_29 * dq_k
+                tau_k = self._pd(self._kick_kps_29, self._kick_target_29, q_k, self._kick_kds_29, dq_k)
                 self._target_29 = self._kick_target_29.copy()
                 if self._kick_t >= self._kick_trigger_t + self._kick_duration_s + self._kick_post_s:
                     self._end_kick_locked()
+                self.last_kd_29 = alpha * self._kick_kds_29 if self.implicit_damping else self.last_kd_29 * 0.0
                 return (1.0 - alpha) * sonic_torques_29 + alpha * tau_k
 
             # 1b. Automatic hinged-door breaching (1-arm in COMBAT, 2-arm in GENERAL) + 2-arm crate push!
@@ -1802,6 +1815,7 @@ class StairPolicyRouter:
                         self.policy = None
                         self.active_policy = "SONIC"
                         self.blend_alpha = 0.0
+                        self.last_kd_29 = self.last_kd_29 * 0.0
                         return sonic_torques_29
 
                     active_pol = (
@@ -1885,7 +1899,8 @@ class StairPolicyRouter:
                     comp = 0.80 + 0.20 * (recoil_age / 0.16)
                     kps[15] *= comp
                     kps[22] *= comp
-            stair_torques = kps * (self._target_29 - q_29) - kds * dq_29
+            stair_torques = self._pd(kps, self._target_29, q_29, kds, dq_29)
+            self.last_kd_29 = alpha * kds if self.implicit_damping else self.last_kd_29 * 0.0
             return (1.0 - alpha) * sonic_torques_29 + alpha * stair_torques
 
     def status_summary(self) -> str:
