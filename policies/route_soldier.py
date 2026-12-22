@@ -115,6 +115,7 @@ class RouteSoldierConfig:
     flight_vy_gain: float = 0.0        # GENERAL on stair flights: strafe back to the line (vy = -gain * lat), since the
     flight_vy_max: float = 0.25        # athletic policy barely yaws on stairs and drifts into the handrail posts
     stairs_general: bool = True        # climb / descend stair flights in GENERAL (rifle slung, athletic policy)
+    stair_skill: bool = False          # stair legs: swap in the router's stair COMBAT specialist (stair_checkpoint_path)
     stairs_down_general: bool = True   # False: descend in COMBAT (athletic v7 / v9 freeze at the top of course S3;
                                        # COMBAT v4 walks it) while still climbing in GENERAL
     turn_gain: float = 1.6
@@ -725,6 +726,8 @@ class RouteSoldierPolicy:
         self.terrain_label = self._terrain_for(seg)
         if hasattr(self.router, "use_strafe_combat"):
             self.router.use_strafe_combat(seg == "strafe" and "strafe" in self.cfg.strafe_seg_types)
+        if hasattr(self.router, "use_stair_skill"):
+            self.router.use_stair_skill(self.cfg.stair_skill and seg in ("stairs_up", "stairs_down"))
         if seg == "crouch_tunnel":           # crouch-walk under the tunnel roof
             self._stance = self.cfg.tunnel_stance_h
             self._tunnel_crouch = True
