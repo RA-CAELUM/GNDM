@@ -32,6 +32,6 @@ fi
 
 # mixamo_g1: licensed FBX cannot be downloaded here. Converted clips come from your bucket
 # (scripts/artifacts_gcs.sh pull datasets) or are rebuilt from datasets/mixamo/raw/*.fbx with `just mixamo-build`.
-n_mx=$(ls "${ROOT}"/datasets/mixamo_g1/*.csv 2>/dev/null | wc -l)
-n_fbx=$(ls "${ROOT}"/datasets/mixamo/raw/*.fbx 2>/dev/null | wc -l)
+n_mx=$( (ls "${ROOT}"/datasets/mixamo_g1/*.csv 2>/dev/null || true) | wc -l)
+n_fbx=$( (ls "${ROOT}"/datasets/mixamo/raw/*.fbx 2>/dev/null || true) | wc -l)
 echo "[datasets] mixamo_g1: ${n_mx} clips (raw FBX present: ${n_fbx})$([ "${n_mx}" = 0 ] && echo ' -> pull from your bucket or just mixamo-build')"
