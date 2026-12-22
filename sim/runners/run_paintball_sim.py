@@ -23,6 +23,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 from pathlib import Path
 import sys
 import tempfile
@@ -580,6 +581,33 @@ def _inject_foot_toe_colliders(pelvis_el: ET.Element) -> None:
         )
 
 
+# mjlab G1 actuator armature (reflected rotor inertia) per joint, as used in training. The GR00T model uses a
+# uniform 0.01 + damping 0.05 + frictionloss 0.2. GNDM_TRAIN_ARMATURE=1 switches the course robot to the
+# training values (model fidelity only: the robot still moves only through its own joint torques).
+_TRAIN_ARMATURE = (
+    (("hip_roll", "knee"), 0.0251),
+    (("hip_pitch", "hip_yaw", "waist_yaw"), 0.0102),
+    (("waist_pitch", "waist_roll", "ankle"), 0.0072),
+    (("wrist_pitch", "wrist_yaw"), 0.00425),
+    (("shoulder", "elbow", "wrist_roll"), 0.0036),
+)
+
+
+def _apply_training_armature(pelvis_el: ET.Element) -> None:
+    fric = os.environ.get("GNDM_TRAIN_FRICTIONLOSS")
+    for j in pelvis_el.iter("joint"):
+        n = j.attrib.get("name", "")
+        if not n.endswith("_joint"):
+            continue
+        for keys, arm in _TRAIN_ARMATURE:
+            if any(k in n for k in keys):
+                j.set("armature", f"{arm}")
+                if fric is not None:
+                    j.set("frictionloss", fric)
+                    j.set("damping", "0")
+                break
+
+
 def compose_g1_arena_xml(
     arena_xml_path: Path,
     spawn_xyz: tuple[float, float, float],
@@ -685,6 +713,8 @@ def compose_g1_arena_xml(
 
     if pelvis_el is not None:
         _inject_foot_toe_colliders(pelvis_el)
+        if os.environ.get("GNDM_TRAIN_ARMATURE", "0") == "1":
+            _apply_training_armature(pelvis_el)
 
     if with_rifle:
         if pelvis_el is None:
