@@ -75,8 +75,17 @@ def categorize(rel: str) -> str:
     return "other"
 
 
+def _auth() -> dict[str, str]:
+    """Hugging Face token (raises the anonymous rate limit): $HF_TOKEN or ~/.cache/huggingface/token."""
+    tok = os.environ.get("HF_TOKEN", "")
+    p = Path.home() / ".cache" / "huggingface" / "token"
+    if not tok and p.exists():
+        tok = p.read_text().strip()
+    return {"Authorization": f"Bearer {tok}"} if tok else {}
+
+
 def list_files() -> list[str]:
-    with urllib.request.urlopen(API, timeout=120) as r:
+    with urllib.request.urlopen(urllib.request.Request(API, headers=_auth()), timeout=120) as r:
         sib = json.load(r)["siblings"]
     return sorted(s["rfilename"] for s in sib if s["rfilename"].endswith(".npz"))
 
@@ -89,7 +98,9 @@ def fetch(rel: str, cache: Path) -> Path:
     tmp = dst.with_suffix(".part")
     for attempt in range(10):  # Hugging Face rate-limits bursts (HTTP 429): back off and retry
         try:
-            urllib.request.urlretrieve(RAW + rel, tmp)
+            req = urllib.request.Request(RAW + rel, headers=_auth())
+            with urllib.request.urlopen(req, timeout=120) as r, open(tmp, "wb") as fo:
+                fo.write(r.read())
             break
         except urllib.error.HTTPError as e:
             if e.code not in (429, 500, 502, 503, 504) or attempt == 9:
