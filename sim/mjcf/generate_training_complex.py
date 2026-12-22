@@ -609,7 +609,7 @@ def build(seed: int = 42) -> TrainingComplexBuilder:
     b.ramp((22.5, 23.0), (22.5 + r8_run, 23.0), ZMEZZ, Z1, 2.0, "ramp8")
     b.wp(22.5 + r8_run + 0.6, 23.0, Z1, "ramp_down_bottom:R8")
     b.route["segments"].append({"id": "R8", "type": "ramp_down", "deg": 8.0, "rise_m": 1.5, "run_m": round(r8_run, 2)})
-    b.add_box("finish_pad", (36.0, 16.0, 0.01), (1.2, 1.2, 0.01), "mat_hazard")
+    b.nc(b.add_box("finish_pad", (36.0, 16.0, 0.003), (1.2, 1.2, 0.002), "mat_hazard"))  # decal: a 2 cm collidable slab snagged the feet
     b.wp(36.0, 16.0, Z1, "finish")
 
     # =====================================================================================

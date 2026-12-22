@@ -86,6 +86,7 @@ class RouteSoldierConfig:
     v_zigzag: float = 0.80
     v_door: float = 0.55
     v_stairs: float = 0.55
+    v_stairs_down: float | None = None  # descent speed (None = v_stairs); a firmer command commits over the top edge
     v_ramp_down: float = 0.55
     v_beam: float = 0.30
     v_step_up: float = 0.35
@@ -583,7 +584,7 @@ class RouteSoldierPolicy:
         c = self.cfg
         return {
             "sprint": c.v_sprint, "zigzag": c.v_zigzag, "door_approach": c.v_door, "stairs_up": c.v_stairs,
-            "stairs_down": c.v_stairs, "ramp_down": c.v_ramp_down, "ramp_up": c.v_stairs, "beam": c.v_beam,
+            "stairs_down": c.v_stairs if c.v_stairs_down is None else c.v_stairs_down, "ramp_down": c.v_ramp_down, "ramp_up": c.v_stairs, "beam": c.v_beam,
             "stones": c.v_stones, "rubble": c.v_rubble, "hurdles": c.v_hurdles, "step_up": c.v_step_up, "general": c.v_general,
             "crouch_tunnel": c.v_tunnel, "strafe": c.v_strafe_lane,
         }.get(seg, c.v_flat)
@@ -1654,7 +1655,26 @@ class RouteSoldierPolicy:
                 f"up={R[2, 2]:.2f} cmd=({self._mx:+.2f},{self._my:+.2f},{self._turn:+.2f}{',S' if self._sprint else ''}) "
                 f"h={self._stance:.2f} aim=({self._aim_pitch:+.2f},{self._aim_yaw:+.2f}) {self.router.status_summary()} "
                 f"off={self.offhand.mode} waist_yaw={float(d.qpos[self.router._qpos_adr[12]]):+.2f}"
-                f"{self._door_dbg(d)}")
+                f"{self._door_dbg(d)}{self._contact_dbg(d)}")
+
+    def _contact_dbg(self, d: mujoco.MjData) -> str:
+        """Robot contacts with anything but the ground plane (diagnostics only): ' touch=[robot_geom>other_geom ...]'."""
+        m = self.m if hasattr(self, "m") else None
+        if m is None:
+            return ""
+        root = int(m.body_rootid[self.pelvis_id])
+        out = []
+        for i in range(d.ncon):
+            c = d.contact[i]
+            g1, g2 = int(c.geom1), int(c.geom2)
+            r1 = int(m.body_rootid[m.geom_bodyid[g1]]) == root
+            r2 = int(m.body_rootid[m.geom_bodyid[g2]]) == root
+            if r1 == r2 or m.geom_type[g2 if r1 else g1] == mujoco.mjtGeom.mjGEOM_PLANE:
+                continue
+            rg, og = (g1, g2) if r1 else (g2, g1)
+            name = lambda g: mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_GEOM, g) or f"g{g}"
+            out.append(f"{name(rg)}>{name(og)}")
+        return f" touch=[{' '.join(sorted(set(out))[:6])}]" if out else ""
 
     def _door_dbg(self, d: mujoco.MjData) -> str:
         """During a door task, append the door hinge angle and the active sub-phase (diagnostics only)."""

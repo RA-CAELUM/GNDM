@@ -680,7 +680,7 @@
     <geom name="ramp8_rail_post_0377" type="box" pos="31.0384 24.05 0.8" size="0.03 0.03 0.5" material="mat_steel" euler="0 0 0" />
     <geom name="ramp8_rail_post_0378" type="box" pos="33.1731 24.05 0.5" size="0.03 0.03 0.5" material="mat_steel" euler="0 0 0" />
     <site name="wp_45" type="cylinder" pos="33.773 23 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
-    <geom name="finish_pad" type="box" pos="36 16 0.01" size="1.2 1.2 0.01" material="mat_hazard" />
+    <geom name="finish_pad" type="box" pos="36 16 0.003" size="1.2 1.2 0.002" material="mat_hazard" contype="0" conaffinity="0" />
     <site name="wp_46" type="cylinder" pos="36 16 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
     <geom name="ramp12_deck" type="box" pos="28 -11.0382 1.412" size="7.2146 1 0.09" material="mat_ramp" quat="0.7032 0.0739 -0.0739 0.7032" friction="1.0 0.005 0.0001" />
     <geom name="column_0379" type="box" pos="28.85 -15.0457 0.2261" size="0.09 0.09 0.2261" material="mat_steel" />
