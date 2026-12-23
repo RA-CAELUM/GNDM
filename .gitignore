@@ -66,3 +66,4 @@ datasets/reload_video/
 .agents/
 .vscode/
 sim/mjcf/scenes/ops_compound_breach.xml
+sim/mjcf/scenes/theater/

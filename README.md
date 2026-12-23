@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/gndm.jpeg" alt="gndm" width="400">
+  <img src="sim/assets/classes_thumbnail_breakstuff.png" alt="gndm">
 </p>
 
 
@@ -425,6 +425,54 @@ just ops-breach-demo                       # RPG / grenade breach footage with a
 just ops-mbt-demo                          # unmanned MBT test drive (tracks, suspension, stabilised gun, gun pod)
 just ops-compound west                     # play with the G1 stack: west | east | b-door | b-stairs | t-door | t-stairs | c-bay
 python3 -m unittest tests.test_ops_compound tests.test_mbt
+```
+
+### Procedural Theater (company-scale battles)
+
+`sim/mjcf/generate_theater.py` generates open-country maps for large engagements, for example 128 v 128 infantry
+plus tanks and drones. A new seed gives a new map, so tactics can be trained across many maps instead of
+overfitting one.
+
+**Map size from the order of battle.** `TheaterConfig.for_forces(infantry, mbt, drones)` sizes the map from the
+force on each side:
+
+- **Frontage** (north–south) allows about 7 m per rifleman and 60 m per tank.
+- **Depth** (east–west) is two bases plus a no-man's land of 600 m, plus 3 m per rifleman and 80 m per tank.
+- **Drones:** each one gets about 0.12 km² of sky to itself.
+- **Settlements, relief and the heightfield cell** (2 m, or 4 m past 3 km) scale with the area.
+- **Bases** grow until they hold every infantry spawn, tank slot and drone pad.
+
+| Per side | Map | Settlements |
+|---|---|---|
+| 16 inf, 2 drones | 1.2 x 0.8 km | 3 |
+| 128 inf, 8 MBT, 6 drones | 2.2 x 1.7 km | 8 |
+| 256 inf, 16 MBT, 24 drones | 3.2 x 3.0 km | 21 |
+| 512 inf, 32 MBT, 64 drones | 5.4 x 5.8 km | 61 |
+
+**What gets generated.**
+
+- **Terrain:** fBm and ridged-noise terrain, and a meandering river with fords.
+- **Settlements:** a town by the river plus villages, with street grids of houses and warehouses that have enterable
+  floors.
+- **Roads:** A* routes graded to 10%, with bridges where they cross water.
+- **Cover:** forests, hedgerows and hull-down berms.
+- **Team bases:** HESCO walls and a gate, with infantry spawns, tank slots and drone pads.
+- **Objectives:** the town and villages, the bridges, and the highest hill.
+
+**Outputs.**
+
+- the MJCF and its heightfield;
+- a semantic JSON;
+- 4 m tactical grids for fast unit-level training: height, slope, cover class, infantry and vehicle passability,
+  roads and water.
+
+Generated maps are not tracked in git.
+
+```bash
+just generate-theater 3                    # 128 v 128 + 8 MBT + 6 X2 per side (defaults)
+just generate-theater 7 "--infantry 256 --mbt 16 --drones 24"
+python sim/mjcf/generate_theater.py --seed 7 --layout-only   # semantic map + grids only, about 1 s per map
+python3 -m unittest tests.test_theater
 ```
 
 ### Inside the Container

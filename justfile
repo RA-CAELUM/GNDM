@@ -470,6 +470,14 @@ ops-mbt-demo out="/workspace/.agents/tmp/mbt_demo.mp4":
         ./scripts/dev.sh exec just ops-mbt-demo {{out}}; \
     fi
 
+# Procedural theater sized to the force mix (per side), e.g. just generate-theater 7 "--infantry 256 --mbt 16 --drones 24"
+generate-theater seed="0" args="":
+    @if [ -f /.dockerenv ]; then \
+        /workspace/thirdparty/GR00T-WholeBodyControl/.venv_sim/bin/python /workspace/sim/mjcf/generate_theater.py --seed {{seed}} {{args}}; \
+    else \
+        ./scripts/dev.sh exec just generate-theater {{seed}} "{{args}}"; \
+    fi
+
 # Play the Ops Compound with the G1 stack: 2-pane tmux (policies + WASD/mouse controller)
 # spawn: west | east | b-door | b-stairs | t-door | t-stairs | c-bay
 ops-compound spawn="west":
