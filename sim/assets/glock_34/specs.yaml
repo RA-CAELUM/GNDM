@@ -1,0 +1,86 @@
+id: glock_34
+name: Glock 34 Gen6
+class: Recon
+eligible_classes:
+- Recon
+- Assault
+slot: secondary
+category: pistol
+grasp_style: pistol_two_hand
+coordinate_frame:
+  origin: main_grip
+  x_axis: forward (toward muzzle)
+  y_axis: left
+  z_axis: up (toward top rail / optics)
+  units: meters
+g1_scaling:
+  robot_model: Unitree G1 (1.32 m, 35 kg)
+  real_length_m: 0.224
+  scaled_length_m: 0.21
+  length_scale_ratio: 0.938
+  real_mass_kg: 0.94
+  scaled_mass_kg: 0.49
+  mass_scale_ratio: 0.521
+physics:
+  mass_kg: 0.49
+  center_of_mass_m:
+  - 0.063
+  - 0.0
+  - 0.0275
+  diag_inertia_kgm2:
+  - 0.000839
+  - 0.002575
+  - 0.001865
+  bbox_min_m:
+  - -0.042
+  - -0.0199
+  - -0.0413
+  bbox_max_m:
+  - 0.168
+  - 0.0199
+  - 0.0964
+ballistics:
+  caliber_real: 9x19mm Parabellum
+  caliber_g1: 7.5mm G1-Sub
+  projectile_mass_kg: 0.0048
+  muzzle_velocity_mps: 330.0
+  muzzle_energy_j: 261.4
+  rate_of_fire_rpm: 360
+  magazine_capacity: 17
+  fire_modes:
+  - semi
+recoil:
+  gas_recoil_factor: 1.15
+  recoil_impulse_ns: 1.822
+  recoil_duration_s: 0.008
+  avg_recoil_force_n: 227.7
+  peak_recoil_force_n: 364.3
+  free_recoil_energy_j: 3.39
+landmarks:
+  main_grip:
+  - 0.0
+  - 0.0
+  - 0.0
+  support_grip:
+  - 0.021
+  - 0.0
+  - -0.0028
+  buttstock: null
+  muzzle:
+  - 0.168
+  - 0.0
+  - 0.0688
+  top_rail: &id001
+  - 0.0798
+  - 0.0
+  - 0.0909
+fire_control_mount:
+  mount_point: top_rail
+  position_m: *id001
+  sensors:
+  - gun_camera_rgb
+  - laser_rangefinder
+  boresight_axis:
+  - 1.0
+  - 0.0
+  - 0.0

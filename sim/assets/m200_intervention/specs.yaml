@@ -1,0 +1,88 @@
+id: m200_intervention
+name: CheyTac M200 Intervention
+class: Recon
+eligible_classes:
+- Recon
+slot: primary
+category: sniper
+grasp_style: rifle_two_hand
+coordinate_frame:
+  origin: main_grip
+  x_axis: forward (toward muzzle)
+  y_axis: left
+  z_axis: up (toward top rail / optics)
+  units: meters
+g1_scaling:
+  robot_model: Unitree G1 (1.32 m, 35 kg)
+  real_length_m: 1.346
+  scaled_length_m: 0.96
+  length_scale_ratio: 0.713
+  real_mass_kg: 14.1
+  scaled_mass_kg: 2.8
+  mass_scale_ratio: 0.199
+physics:
+  mass_kg: 2.8
+  center_of_mass_m:
+  - 0.2765
+  - -0.0
+  - 0.0559
+  diag_inertia_kgm2:
+  - 0.011609
+  - 0.225038
+  - 0.216651
+  bbox_min_m:
+  - -0.2035
+  - -0.0416
+  - -0.0476
+  bbox_max_m:
+  - 0.7565
+  - 0.0415
+  - 0.1594
+ballistics:
+  caliber_real: .408 CheyTac
+  caliber_g1: 6.5mm G1-LongRange
+  projectile_mass_kg: 0.0072
+  muzzle_velocity_mps: 780.0
+  muzzle_energy_j: 2190.2
+  rate_of_fire_rpm: 20
+  magazine_capacity: 7
+  fire_modes:
+  - bolt
+recoil:
+  gas_recoil_factor: 1.25
+  recoil_impulse_ns: 7.02
+  recoil_duration_s: 0.015
+  avg_recoil_force_n: 468.0
+  peak_recoil_force_n: 748.8
+  free_recoil_energy_j: 8.8
+landmarks:
+  main_grip:
+  - 0.0
+  - 0.0
+  - 0.0
+  support_grip:
+  - 0.2381
+  - 0.0
+  - 0.0228
+  buttstock:
+  - -0.1891
+  - 0.0
+  - 0.0518
+  muzzle:
+  - 0.7565
+  - 0.0
+  - 0.0642
+  top_rail: &id001
+  - 0.1229
+  - 0.0
+  - 0.1429
+fire_control_mount:
+  mount_point: top_rail
+  position_m: *id001
+  sensors:
+  - gun_camera_rgb
+  - laser_rangefinder
+  boresight_axis:
+  - 1.0
+  - 0.0
+  - 0.0

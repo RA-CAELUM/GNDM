@@ -1,0 +1,80 @@
+# GNDM Unitree G1 Combat Classes & Weapon Loadout Catalog
+# All masses, lengths, muzzle energies, and recoil impulses are scaled realistically
+# for the Unitree G1 humanoid (1.32 m tall, 35 kg mass, ~2 kg nominal / 3 kg peak arm payload).
+
+robot_platform:
+  model: Unitree G1 (29-DOF body + 5-finger Inspire DFQ hands)
+  height_m: 1.32
+  mass_kg: 35.0
+  arm_payload_nominal_kg: 2.0
+  arm_payload_peak_kg: 3.0
+
+coordinate_frame:
+  origin: main_grip
+  x_axis: "+X forward (toward muzzle)"
+  y_axis: "+Y left"
+  z_axis: "+Z up (toward top rail / fire-control optics)"
+  units: meters
+
+classes:
+  Assault:
+    role: Frontline breacher & mid-range rifleman
+    loadout:
+      primary_type: assault_rifle
+      secondary_type: pistol
+    default_primary: sig_mcx_spear
+    default_secondary: sig_sauer_m17
+    weapons:
+      primary:
+        - sig_mcx_spear
+        - m4a1
+        - gd_rm277
+        - xm29_oicw
+      secondary:
+        - sig_sauer_m17
+        - beretta_93r
+
+  Support:
+    role: Close-quarters breacher & suppressive fire
+    loadout:
+      primary_type: shotgun
+      secondary_type: pistol
+    default_primary: uts_15
+    default_secondary: beretta_93r
+    weapons:
+      primary:
+        - uts_15
+        - sig_sauer_mg338
+      secondary:
+        - beretta_93r
+        - sig_sauer_m17
+
+  Engineer:
+    role: Mobility, CQB & anti-armor / explosive ordinance
+    loadout:
+      primary_type: smg
+      secondary_type: launcher
+    default_primary: kriss_vector
+    default_secondary: mk153_smaw
+    weapons:
+      primary:
+        - kriss_vector
+        - bt_apc9
+      secondary:
+        - mk153_smaw
+        - milkor_mgl_mk_1s
+
+  Recon:
+    role: Long-range precision fire & target designation
+    loadout:
+      primary_type: sniper
+      secondary_type: pistol
+    default_primary: m200_intervention
+    default_secondary: rsh_12
+    weapons:
+      primary:
+        - m200_intervention
+        - barrett_mrad_elr
+      secondary:
+        - rsh_12
+        - sig_sauer_m17

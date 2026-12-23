@@ -1,0 +1,372 @@
+{
+  "id": "xm29_oicw",
+  "source": "sim/assets/low-poly_xm-29_oicw.glb",
+  "target_length_m": 0.7,
+  "bbox_min": [
+    -0.3192,
+    -0.0289,
+    -0.0898
+  ],
+  "bbox_max": [
+    0.3808,
+    0.047,
+    0.2095
+  ],
+  "landmarks": {
+    "main_grip": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "support_grip": [
+      0.2303,
+      0.0,
+      0.0569
+    ],
+    "buttstock": [
+      -0.3087,
+      0.0,
+      0.0658
+    ],
+    "muzzle": [
+      0.3808,
+      0.0,
+      0.0658
+    ],
+    "top_rail": [
+      -0.0042,
+      0.0,
+      0.1915
+    ],
+    "grip": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "foregrip": [
+      0.2303,
+      0.0,
+      0.0569
+    ],
+    "stock": [
+      -0.3087,
+      0.0,
+      0.0658
+    ]
+  },
+  "marked_glb": "xm29_oicw_marked.glb",
+  "parts": [
+    {
+      "name": "xm29_oicw_part_00",
+      "source_node": "Object_35",
+      "file": "xm29_oicw_part_00.obj",
+      "rgba": [
+        0.1924,
+        0.2665,
+        0.2718,
+        1.0
+      ],
+      "n_verts": 36,
+      "n_tris": 12
+    },
+    {
+      "name": "xm29_oicw_part_01",
+      "source_node": "Object_34",
+      "file": "xm29_oicw_part_01.obj",
+      "rgba": [
+        0.1129,
+        0.1076,
+        0.1076,
+        1.0
+      ],
+      "n_verts": 994,
+      "n_tris": 382
+    },
+    {
+      "name": "xm29_oicw_part_02",
+      "source_node": "Object_33",
+      "file": "xm29_oicw_part_02.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 3876,
+      "n_tris": 1424
+    },
+    {
+      "name": "xm29_oicw_part_03",
+      "source_node": "Object_32",
+      "file": "xm29_oicw_part_03.obj",
+      "rgba": [
+        0.2082,
+        0.1818,
+        0.1341,
+        1.0
+      ],
+      "n_verts": 140,
+      "n_tris": 48
+    },
+    {
+      "name": "xm29_oicw_part_04",
+      "source_node": "Object_31",
+      "file": "xm29_oicw_part_04.obj",
+      "rgba": [
+        0.1924,
+        0.1341,
+        0.1076,
+        1.0
+      ],
+      "n_verts": 354,
+      "n_tris": 120
+    },
+    {
+      "name": "xm29_oicw_part_05",
+      "source_node": "Object_30",
+      "file": "xm29_oicw_part_05.obj",
+      "rgba": [
+        0.33,
+        0.2294,
+        0.1341,
+        1.0
+      ],
+      "n_verts": 1116,
+      "n_tris": 396
+    },
+    {
+      "name": "xm29_oicw_part_06",
+      "source_node": "Object_29",
+      "file": "xm29_oicw_part_06.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 188,
+      "n_tris": 72
+    },
+    {
+      "name": "xm29_oicw_part_07",
+      "source_node": "Object_28",
+      "file": "xm29_oicw_part_07.obj",
+      "rgba": [
+        0.1024,
+        0.1024,
+        0.1024,
+        1.0
+      ],
+      "n_verts": 369,
+      "n_tris": 172
+    },
+    {
+      "name": "xm29_oicw_part_08",
+      "source_node": "Object_27",
+      "file": "xm29_oicw_part_08.obj",
+      "rgba": [
+        0.1765,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 36,
+      "n_tris": 20
+    },
+    {
+      "name": "xm29_oicw_part_09",
+      "source_node": "Object_26",
+      "file": "xm29_oicw_part_09.obj",
+      "rgba": [
+        0.1235,
+        0.1182,
+        0.1076,
+        1.0
+      ],
+      "n_verts": 116,
+      "n_tris": 44
+    },
+    {
+      "name": "xm29_oicw_part_10",
+      "source_node": "Object_25",
+      "file": "xm29_oicw_part_10.obj",
+      "rgba": [
+        0.1129,
+        0.1076,
+        0.1,
+        1.0
+      ],
+      "n_verts": 1268,
+      "n_tris": 448
+    },
+    {
+      "name": "xm29_oicw_part_11",
+      "source_node": "Object_24",
+      "file": "xm29_oicw_part_11.obj",
+      "rgba": [
+        0.1659,
+        0.1076,
+        0.1076,
+        1.0
+      ],
+      "n_verts": 412,
+      "n_tris": 140
+    },
+    {
+      "name": "xm29_oicw_part_12",
+      "source_node": "Object_23",
+      "file": "xm29_oicw_part_12.obj",
+      "rgba": [
+        0.2082,
+        0.1924,
+        0.1129,
+        1.0
+      ],
+      "n_verts": 570,
+      "n_tris": 192
+    },
+    {
+      "name": "xm29_oicw_part_13",
+      "source_node": "Object_22",
+      "file": "xm29_oicw_part_13.obj",
+      "rgba": [
+        0.1447,
+        0.1447,
+        0.1447,
+        1.0
+      ],
+      "n_verts": 647,
+      "n_tris": 236
+    },
+    {
+      "name": "xm29_oicw_part_14",
+      "source_node": "Object_21",
+      "file": "xm29_oicw_part_14.obj",
+      "rgba": [
+        0.1182,
+        0.1129,
+        0.1129,
+        1.0
+      ],
+      "n_verts": 292,
+      "n_tris": 108
+    },
+    {
+      "name": "xm29_oicw_part_15",
+      "source_node": "Object_20",
+      "file": "xm29_oicw_part_15.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 1871,
+      "n_tris": 848
+    },
+    {
+      "name": "xm29_oicw_part_16",
+      "source_node": "Object_19",
+      "file": "xm29_oicw_part_16.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 1134,
+      "n_tris": 412
+    },
+    {
+      "name": "xm29_oicw_part_17",
+      "source_node": "Object_18",
+      "file": "xm29_oicw_part_17.obj",
+      "rgba": [
+        0.1076,
+        0.1076,
+        0.1076,
+        1.0
+      ],
+      "n_verts": 1289,
+      "n_tris": 476
+    },
+    {
+      "name": "xm29_oicw_part_18",
+      "source_node": "Object_17",
+      "file": "xm29_oicw_part_18.obj",
+      "rgba": [
+        0.1076,
+        0.1076,
+        0.1024,
+        1.0
+      ],
+      "n_verts": 123,
+      "n_tris": 68
+    },
+    {
+      "name": "xm29_oicw_part_19",
+      "source_node": "Object_16",
+      "file": "xm29_oicw_part_19.obj",
+      "rgba": [
+        0.1182,
+        0.1182,
+        0.1182,
+        1.0
+      ],
+      "n_verts": 45,
+      "n_tris": 16
+    },
+    {
+      "name": "xm29_oicw_part_20",
+      "source_node": "Object_15",
+      "file": "xm29_oicw_part_20.obj",
+      "rgba": [
+        0.1235,
+        0.1182,
+        0.1182,
+        1.0
+      ],
+      "n_verts": 570,
+      "n_tris": 196
+    },
+    {
+      "name": "xm29_oicw_part_21",
+      "source_node": "Object_14",
+      "file": "xm29_oicw_part_21.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 1918,
+      "n_tris": 728
+    },
+    {
+      "name": "xm29_oicw_part_22",
+      "source_node": "Object_13",
+      "file": "xm29_oicw_part_22.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 4913,
+      "n_tris": 2027
+    },
+    {
+      "name": "xm29_oicw_part_23",
+      "source_node": "Object_12",
+      "file": "xm29_oicw_part_23.obj",
+      "rgba": [
+        0.1235,
+        0.1235,
+        0.1235,
+        1.0
+      ],
+      "n_verts": 2978,
+      "n_tris": 1172
+    }
+  ]
+}

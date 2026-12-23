@@ -1,0 +1,182 @@
+{
+  "id": "rsh_12",
+  "source": "sim/assets/low-poly_rsh-12.glb",
+  "target_length_m": 0.29,
+  "bbox_min": [
+    -0.0406,
+    -0.0173,
+    -0.0329
+  ],
+  "bbox_max": [
+    0.2494,
+    0.0173,
+    0.1042
+  ],
+  "landmarks": {
+    "main_grip": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "support_grip": [
+      0.0145,
+      0.0,
+      0.0
+    ],
+    "buttstock": null,
+    "muzzle": [
+      0.2494,
+      0.0,
+      0.0603
+    ],
+    "top_rail": [
+      0.1508,
+      0.0,
+      0.1014
+    ],
+    "grip": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "foregrip": [
+      0.0145,
+      0.0,
+      0.0
+    ],
+    "stock": null
+  },
+  "marked_glb": "rsh_12_marked.glb",
+  "parts": [
+    {
+      "name": "rsh_12_part_00",
+      "source_node": "Object_16",
+      "file": "rsh_12_part_00.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 688,
+      "n_tris": 319
+    },
+    {
+      "name": "rsh_12_part_01",
+      "source_node": "Object_15",
+      "file": "rsh_12_part_01.obj",
+      "rgba": [
+        1.0,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 132,
+      "n_tris": 60
+    },
+    {
+      "name": "rsh_12_part_02",
+      "source_node": "Object_14",
+      "file": "rsh_12_part_02.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 108,
+      "n_tris": 52
+    },
+    {
+      "name": "rsh_12_part_03",
+      "source_node": "Object_13",
+      "file": "rsh_12_part_03.obj",
+      "rgba": [
+        0.2876,
+        0.1765,
+        0.1341,
+        1.0
+      ],
+      "n_verts": 766,
+      "n_tris": 260
+    },
+    {
+      "name": "rsh_12_part_04",
+      "source_node": "Object_12",
+      "file": "rsh_12_part_04.obj",
+      "rgba": [
+        0.1924,
+        0.1871,
+        0.1818,
+        1.0
+      ],
+      "n_verts": 180,
+      "n_tris": 80
+    },
+    {
+      "name": "rsh_12_part_05",
+      "source_node": "Object_11",
+      "file": "rsh_12_part_05.obj",
+      "rgba": [
+        0.3247,
+        0.2241,
+        0.1341,
+        1.0
+      ],
+      "n_verts": 2240,
+      "n_tris": 860
+    },
+    {
+      "name": "rsh_12_part_06",
+      "source_node": "Object_10",
+      "file": "rsh_12_part_06.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 627,
+      "n_tris": 280
+    },
+    {
+      "name": "rsh_12_part_07",
+      "source_node": "Object_9",
+      "file": "rsh_12_part_07.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 436,
+      "n_tris": 184
+    },
+    {
+      "name": "rsh_12_part_08",
+      "source_node": "Object_8",
+      "file": "rsh_12_part_08.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 392,
+      "n_tris": 164
+    },
+    {
+      "name": "rsh_12_part_09",
+      "source_node": "Object_7",
+      "file": "rsh_12_part_09.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 4911,
+      "n_tris": 2151
+    }
+  ]
+}

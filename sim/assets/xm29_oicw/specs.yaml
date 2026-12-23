@@ -1,0 +1,90 @@
+id: xm29_oicw
+name: XM29 OICW
+class: Assault
+eligible_classes:
+- Assault
+slot: primary
+category: assault_rifle
+grasp_style: rifle_two_hand
+coordinate_frame:
+  origin: main_grip
+  x_axis: forward (toward muzzle)
+  y_axis: left
+  z_axis: up (toward top rail / optics)
+  units: meters
+g1_scaling:
+  robot_model: Unitree G1 (1.32 m, 35 kg)
+  real_length_m: 0.89
+  scaled_length_m: 0.7
+  length_scale_ratio: 0.787
+  real_mass_kg: 6.8
+  scaled_mass_kg: 2.15
+  mass_scale_ratio: 0.316
+physics:
+  mass_kg: 2.15
+  center_of_mass_m:
+  - 0.0308
+  - 0.0091
+  - 0.0598
+  diag_inertia_kgm2:
+  - 0.017082
+  - 0.103842
+  - 0.088824
+  bbox_min_m:
+  - -0.3192
+  - -0.0289
+  - -0.0898
+  bbox_max_m:
+  - 0.3808
+  - 0.047
+  - 0.2095
+ballistics:
+  caliber_real: 5.56mm + 20mm HEAB
+  caliber_g1: 4.6mm G1 + 15mm Micro-HE
+  projectile_mass_kg: 0.0036
+  muzzle_velocity_mps: 640.0
+  muzzle_energy_j: 737.3
+  rate_of_fire_rpm: 700
+  magazine_capacity: 30
+  fire_modes:
+  - semi
+  - burst
+  - auto
+recoil:
+  gas_recoil_factor: 1.28
+  recoil_impulse_ns: 2.949
+  recoil_duration_s: 0.012
+  avg_recoil_force_n: 245.8
+  peak_recoil_force_n: 393.2
+  free_recoil_energy_j: 2.02
+landmarks:
+  main_grip:
+  - 0.0
+  - 0.0
+  - 0.0
+  support_grip:
+  - 0.2303
+  - 0.0
+  - 0.0569
+  buttstock:
+  - -0.3087
+  - 0.0
+  - 0.0658
+  muzzle:
+  - 0.3808
+  - 0.0
+  - 0.0658
+  top_rail: &id001
+  - -0.0042
+  - 0.0
+  - 0.1915
+fire_control_mount:
+  mount_point: top_rail
+  position_m: *id001
+  sensors:
+  - gun_camera_rgb
+  - laser_rangefinder
+  boresight_axis:
+  - 1.0
+  - 0.0
+  - 0.0

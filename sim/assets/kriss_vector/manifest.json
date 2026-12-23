@@ -1,0 +1,320 @@
+{
+  "id": "kriss_vector",
+  "source": "sim/assets/low-poly_kriss_vector.glb",
+  "target_length_m": 0.54,
+  "bbox_min": [
+    -0.2376,
+    -0.0234,
+    -0.1134
+  ],
+  "bbox_max": [
+    0.3024,
+    0.029,
+    0.1565
+  ],
+  "landmarks": {
+    "main_grip": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "support_grip": [
+      0.1728,
+      0.0,
+      0.0054
+    ],
+    "buttstock": [
+      -0.2241,
+      0.0,
+      0.0162
+    ],
+    "muzzle": [
+      0.3024,
+      0.0,
+      0.0621
+    ],
+    "top_rail": [
+      0.0972,
+      0.0,
+      0.1188
+    ],
+    "grip": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "foregrip": [
+      0.1728,
+      0.0,
+      0.0054
+    ],
+    "stock": [
+      -0.2241,
+      0.0,
+      0.0162
+    ]
+  },
+  "marked_glb": "kriss_vector_marked.glb",
+  "parts": [
+    {
+      "name": "kriss_vector_part_00",
+      "source_node": "Cylinder_Material.016_0",
+      "file": "kriss_vector_part_00.obj",
+      "rgba": [
+        0.1712,
+        0.1712,
+        0.1712,
+        1.0
+      ],
+      "n_verts": 60,
+      "n_tris": 20
+    },
+    {
+      "name": "kriss_vector_part_01",
+      "source_node": "Cylinder_Material.017_0",
+      "file": "kriss_vector_part_01.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 522,
+      "n_tris": 190
+    },
+    {
+      "name": "kriss_vector_part_02",
+      "source_node": "Cylinder_Material.018_0",
+      "file": "kriss_vector_part_02.obj",
+      "rgba": [
+        0.1076,
+        0.1076,
+        0.1076,
+        1.0
+      ],
+      "n_verts": 698,
+      "n_tris": 246
+    },
+    {
+      "name": "kriss_vector_part_03",
+      "source_node": "Cylinder_Material.019_0",
+      "file": "kriss_vector_part_03.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 425,
+      "n_tris": 144
+    },
+    {
+      "name": "kriss_vector_part_04",
+      "source_node": "Cylinder.001_Material.013_0",
+      "file": "kriss_vector_part_04.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 370,
+      "n_tris": 132
+    },
+    {
+      "name": "kriss_vector_part_05",
+      "source_node": "Cylinder.001_Material.014_0",
+      "file": "kriss_vector_part_05.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 433,
+      "n_tris": 180
+    },
+    {
+      "name": "kriss_vector_part_06",
+      "source_node": "Cylinder.001_Material.015_0",
+      "file": "kriss_vector_part_06.obj",
+      "rgba": [
+        0.1076,
+        0.1076,
+        0.1076,
+        1.0
+      ],
+      "n_verts": 88,
+      "n_tris": 32
+    },
+    {
+      "name": "kriss_vector_part_07",
+      "source_node": "Cube.005_Material.012_0",
+      "file": "kriss_vector_part_07.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 573,
+      "n_tris": 202
+    },
+    {
+      "name": "kriss_vector_part_08",
+      "source_node": "Cube.005_Material.003_0",
+      "file": "kriss_vector_part_08.obj",
+      "rgba": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "n_verts": 136,
+      "n_tris": 48
+    },
+    {
+      "name": "kriss_vector_part_09",
+      "source_node": "Cube.005_Material.001_0",
+      "file": "kriss_vector_part_09.obj",
+      "rgba": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "n_verts": 920,
+      "n_tris": 324
+    },
+    {
+      "name": "kriss_vector_part_10",
+      "source_node": "Cube.005_Material.002_0",
+      "file": "kriss_vector_part_10.obj",
+      "rgba": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "n_verts": 463,
+      "n_tris": 156
+    },
+    {
+      "name": "kriss_vector_part_11",
+      "source_node": "Cube.005_Material.011_0",
+      "file": "kriss_vector_part_11.obj",
+      "rgba": [
+        0.1182,
+        0.1129,
+        0.1129,
+        1.0
+      ],
+      "n_verts": 585,
+      "n_tris": 222
+    },
+    {
+      "name": "kriss_vector_part_12",
+      "source_node": "Cube.005_Material.010_0",
+      "file": "kriss_vector_part_12.obj",
+      "rgba": [
+        0.1182,
+        0.1129,
+        0.1129,
+        1.0
+      ],
+      "n_verts": 235,
+      "n_tris": 112
+    },
+    {
+      "name": "kriss_vector_part_13",
+      "source_node": "Cube.005_Material.009_0",
+      "file": "kriss_vector_part_13.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 1680,
+      "n_tris": 589
+    },
+    {
+      "name": "kriss_vector_part_14",
+      "source_node": "Cube.005_Material.008_0",
+      "file": "kriss_vector_part_14.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 1138,
+      "n_tris": 500
+    },
+    {
+      "name": "kriss_vector_part_15",
+      "source_node": "Cube.005_Material.007_0",
+      "file": "kriss_vector_part_15.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 2014,
+      "n_tris": 696
+    },
+    {
+      "name": "kriss_vector_part_16",
+      "source_node": "Cube.005_Material.005_0",
+      "file": "kriss_vector_part_16.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 1532,
+      "n_tris": 634
+    },
+    {
+      "name": "kriss_vector_part_17",
+      "source_node": "Cube.005_Material.006_0",
+      "file": "kriss_vector_part_17.obj",
+      "rgba": [
+        0.1076,
+        0.1076,
+        0.1076,
+        1.0
+      ],
+      "n_verts": 979,
+      "n_tris": 366
+    },
+    {
+      "name": "kriss_vector_part_18",
+      "source_node": "Cube.005_Material_0",
+      "file": "kriss_vector_part_18.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 4168,
+      "n_tris": 1550
+    },
+    {
+      "name": "kriss_vector_part_19",
+      "source_node": "Cube.005_Material.004_0",
+      "file": "kriss_vector_part_19.obj",
+      "rgba": [
+        0.2982,
+        0.2188,
+        0.1712,
+        1.0
+      ],
+      "n_verts": 2616,
+      "n_tris": 1076
+    }
+  ]
+}

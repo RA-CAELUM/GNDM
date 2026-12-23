@@ -1,0 +1,281 @@
+{
+  "id": "barrett_mrad_elr",
+  "source": "sim/assets/low-poly_barrett_mradelr.glb",
+  "target_length_m": 0.96,
+  "bbox_min": [
+    -0.1968,
+    -0.0568,
+    -0.0297
+  ],
+  "bbox_max": [
+    0.7632,
+    0.0299,
+    0.0941
+  ],
+  "landmarks": {
+    "main_grip": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "support_grip": [
+      0.3216,
+      0.0,
+      0.0508
+    ],
+    "buttstock": [
+      -0.1824,
+      0.0,
+      0.0495
+    ],
+    "muzzle": [
+      0.7632,
+      0.0,
+      0.0669
+    ],
+    "top_rail": [
+      0.168,
+      0.0,
+      0.0879
+    ],
+    "grip": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "foregrip": [
+      0.3216,
+      0.0,
+      0.0508
+    ],
+    "stock": [
+      -0.1824,
+      0.0,
+      0.0495
+    ]
+  },
+  "marked_glb": "barrett_mrad_elr_marked.glb",
+  "parts": [
+    {
+      "name": "barrett_mrad_elr_part_00",
+      "source_node": "Cube.001_Material.053_0",
+      "file": "barrett_mrad_elr_part_00.obj",
+      "rgba": [
+        0.1,
+        0.1341,
+        0.15,
+        1.0
+      ],
+      "n_verts": 24,
+      "n_tris": 12
+    },
+    {
+      "name": "barrett_mrad_elr_part_01",
+      "source_node": "Cube.001_Material.052_0",
+      "file": "barrett_mrad_elr_part_01.obj",
+      "rgba": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "n_verts": 729,
+      "n_tris": 252
+    },
+    {
+      "name": "barrett_mrad_elr_part_02",
+      "source_node": "Cube.001_Material.049_0",
+      "file": "barrett_mrad_elr_part_02.obj",
+      "rgba": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "n_verts": 1020,
+      "n_tris": 384
+    },
+    {
+      "name": "barrett_mrad_elr_part_03",
+      "source_node": "Cube.001_Material.051_0",
+      "file": "barrett_mrad_elr_part_03.obj",
+      "rgba": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "n_verts": 852,
+      "n_tris": 316
+    },
+    {
+      "name": "barrett_mrad_elr_part_04",
+      "source_node": "Cube.001_Material.050_0",
+      "file": "barrett_mrad_elr_part_04.obj",
+      "rgba": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "n_verts": 893,
+      "n_tris": 316
+    },
+    {
+      "name": "barrett_mrad_elr_part_05",
+      "source_node": "Cube.001_Material.048_0",
+      "file": "barrett_mrad_elr_part_05.obj",
+      "rgba": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "n_verts": 2964,
+      "n_tris": 1144
+    },
+    {
+      "name": "barrett_mrad_elr_part_06",
+      "source_node": "Object_22",
+      "file": "barrett_mrad_elr_part_06.obj",
+      "rgba": [
+        0.1024,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 172,
+      "n_tris": 80
+    },
+    {
+      "name": "barrett_mrad_elr_part_07",
+      "source_node": "Object_21",
+      "file": "barrett_mrad_elr_part_07.obj",
+      "rgba": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "n_verts": 6329,
+      "n_tris": 2470
+    },
+    {
+      "name": "barrett_mrad_elr_part_08",
+      "source_node": "Object_20",
+      "file": "barrett_mrad_elr_part_08.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 415,
+      "n_tris": 220
+    },
+    {
+      "name": "barrett_mrad_elr_part_09",
+      "source_node": "Object_19",
+      "file": "barrett_mrad_elr_part_09.obj",
+      "rgba": [
+        0.3935,
+        0.2241,
+        0.1394,
+        1.0
+      ],
+      "n_verts": 119,
+      "n_tris": 44
+    },
+    {
+      "name": "barrett_mrad_elr_part_10",
+      "source_node": "Object_18",
+      "file": "barrett_mrad_elr_part_10.obj",
+      "rgba": [
+        0.3565,
+        0.2082,
+        0.1076,
+        1.0
+      ],
+      "n_verts": 991,
+      "n_tris": 352
+    },
+    {
+      "name": "barrett_mrad_elr_part_11",
+      "source_node": "Object_17",
+      "file": "barrett_mrad_elr_part_11.obj",
+      "rgba": [
+        0.2982,
+        0.2453,
+        0.1235,
+        1.0
+      ],
+      "n_verts": 560,
+      "n_tris": 204
+    },
+    {
+      "name": "barrett_mrad_elr_part_12",
+      "source_node": "Object_16",
+      "file": "barrett_mrad_elr_part_12.obj",
+      "rgba": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "n_verts": 46,
+      "n_tris": 20
+    },
+    {
+      "name": "barrett_mrad_elr_part_13",
+      "source_node": "Object_15",
+      "file": "barrett_mrad_elr_part_13.obj",
+      "rgba": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "n_verts": 263,
+      "n_tris": 90
+    },
+    {
+      "name": "barrett_mrad_elr_part_14",
+      "source_node": "Object_14",
+      "file": "barrett_mrad_elr_part_14.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 7184,
+      "n_tris": 2632
+    },
+    {
+      "name": "barrett_mrad_elr_part_15",
+      "source_node": "Object_13",
+      "file": "barrett_mrad_elr_part_15.obj",
+      "rgba": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "n_verts": 162,
+      "n_tris": 56
+    },
+    {
+      "name": "barrett_mrad_elr_part_16",
+      "source_node": "Object_12",
+      "file": "barrett_mrad_elr_part_16.obj",
+      "rgba": [
+        0.1341,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 11694,
+      "n_tris": 4722
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+id: m4a1
+name: M4A1 Carbine
+class: Assault
+eligible_classes:
+- Assault
+slot: primary
+category: assault_rifle
+grasp_style: rifle_two_hand
+coordinate_frame:
+  origin: main_grip
+  x_axis: forward (toward muzzle)
+  y_axis: left
+  z_axis: up (toward top rail / optics)
+  units: meters
+g1_scaling:
+  robot_model: Unitree G1 (1.32 m, 35 kg)
+  real_length_m: 0.838
+  scaled_length_m: 0.74
+  length_scale_ratio: 0.883
+  real_mass_kg: 3.4
+  scaled_mass_kg: 1.65
+  mass_scale_ratio: 0.485
+physics:
+  mass_kg: 1.65
+  center_of_mass_m:
+  - 0.1369
+  - 0.0
+  - 0.042
+  diag_inertia_kgm2:
+  - 0.007615
+  - 0.082145
+  - 0.07606
+  bbox_min_m:
+  - -0.2331
+  - -0.0373
+  - -0.0696
+  bbox_max_m:
+  - 0.5069
+  - 0.0373
+  - 0.1536
+ballistics:
+  caliber_real: 5.56x45mm NATO
+  caliber_g1: 4.6mm G1-Reduced
+  projectile_mass_kg: 0.0034
+  muzzle_velocity_mps: 650.0
+  muzzle_energy_j: 718.2
+  rate_of_fire_rpm: 750
+  magazine_capacity: 30
+  fire_modes:
+  - semi
+  - auto
+recoil:
+  gas_recoil_factor: 1.28
+  recoil_impulse_ns: 2.829
+  recoil_duration_s: 0.012
+  avg_recoil_force_n: 235.7
+  peak_recoil_force_n: 377.2
+  free_recoil_energy_j: 2.42
+landmarks:
+  main_grip:
+  - 0.0
+  - 0.0
+  - 0.0
+  support_grip:
+  - 0.2257
+  - 0.0
+  - 0.045
+  buttstock:
+  - -0.2331
+  - 0.0
+  - 0.065
+  muzzle:
+  - 0.5069
+  - 0.0
+  - 0.078
+  top_rail: &id001
+  - 0.095
+  - 0.0
+  - 0.128
+fire_control_mount:
+  mount_point: top_rail
+  position_m: *id001
+  sensors:
+  - gun_camera_rgb
+  - laser_rangefinder
+  boresight_axis:
+  - 1.0
+  - 0.0
+  - 0.0

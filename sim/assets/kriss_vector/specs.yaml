@@ -1,0 +1,90 @@
+id: kriss_vector
+name: KRISS Vector SMG
+class: Engineer
+eligible_classes:
+- Engineer
+slot: primary
+category: smg
+grasp_style: rifle_two_hand
+coordinate_frame:
+  origin: main_grip
+  x_axis: forward (toward muzzle)
+  y_axis: left
+  z_axis: up (toward top rail / optics)
+  units: meters
+g1_scaling:
+  robot_model: Unitree G1 (1.32 m, 35 kg)
+  real_length_m: 0.617
+  scaled_length_m: 0.54
+  length_scale_ratio: 0.875
+  real_mass_kg: 2.7
+  scaled_mass_kg: 1.3
+  mass_scale_ratio: 0.481
+physics:
+  mass_kg: 1.3
+  center_of_mass_m:
+  - 0.0324
+  - 0.0028
+  - 0.0215
+  diag_inertia_kgm2:
+  - 0.008189
+  - 0.039482
+  - 0.031887
+  bbox_min_m:
+  - -0.2376
+  - -0.0234
+  - -0.1134
+  bbox_max_m:
+  - 0.3024
+  - 0.029
+  - 0.1565
+ballistics:
+  caliber_real: .45 ACP / 9mm
+  caliber_g1: 7.5mm G1-SMG
+  projectile_mass_kg: 0.0052
+  muzzle_velocity_mps: 330.0
+  muzzle_energy_j: 283.1
+  rate_of_fire_rpm: 1000
+  magazine_capacity: 30
+  fire_modes:
+  - semi
+  - 2-round_burst
+  - auto
+recoil:
+  gas_recoil_factor: 1.12
+  recoil_impulse_ns: 1.922
+  recoil_duration_s: 0.009
+  avg_recoil_force_n: 213.5
+  peak_recoil_force_n: 341.7
+  free_recoil_energy_j: 1.42
+landmarks:
+  main_grip:
+  - 0.0
+  - 0.0
+  - 0.0
+  support_grip:
+  - 0.1728
+  - 0.0
+  - 0.0054
+  buttstock:
+  - -0.2241
+  - 0.0
+  - 0.0162
+  muzzle:
+  - 0.3024
+  - 0.0
+  - 0.0621
+  top_rail: &id001
+  - 0.0972
+  - 0.0
+  - 0.1188
+fire_control_mount:
+  mount_point: top_rail
+  position_m: *id001
+  sensors:
+  - gun_camera_rgb
+  - laser_rangefinder
+  boresight_axis:
+  - 1.0
+  - 0.0
+  - 0.0

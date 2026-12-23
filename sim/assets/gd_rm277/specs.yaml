@@ -1,0 +1,89 @@
+id: gd_rm277
+name: General Dynamics RM277
+class: Assault
+eligible_classes:
+- Assault
+slot: primary
+category: assault_rifle
+grasp_style: rifle_two_hand
+coordinate_frame:
+  origin: main_grip
+  x_axis: forward (toward muzzle)
+  y_axis: left
+  z_axis: up (toward top rail / optics)
+  units: meters
+g1_scaling:
+  robot_model: Unitree G1 (1.32 m, 35 kg)
+  real_length_m: 0.825
+  scaled_length_m: 0.68
+  length_scale_ratio: 0.824
+  real_mass_kg: 4.3
+  scaled_mass_kg: 1.78
+  mass_scale_ratio: 0.414
+physics:
+  mass_kg: 1.78
+  center_of_mass_m:
+  - 0.0782
+  - 0.0
+  - 0.0607
+  diag_inertia_kgm2:
+  - 0.017667
+  - 0.085526
+  - 0.06932
+  bbox_min_m:
+  - -0.2618
+  - -0.0351
+  - -0.1082
+  bbox_max_m:
+  - 0.4182
+  - 0.0351
+  - 0.2297
+ballistics:
+  caliber_real: 6.8mm TVCM
+  caliber_g1: 5.0mm G1-Composite
+  projectile_mass_kg: 0.004
+  muzzle_velocity_mps: 665.0
+  muzzle_energy_j: 884.5
+  rate_of_fire_rpm: 600
+  magazine_capacity: 20
+  fire_modes:
+  - semi
+  - auto
+recoil:
+  gas_recoil_factor: 1.28
+  recoil_impulse_ns: 3.405
+  recoil_duration_s: 0.012
+  avg_recoil_force_n: 283.7
+  peak_recoil_force_n: 454.0
+  free_recoil_energy_j: 3.26
+landmarks:
+  main_grip:
+  - 0.0
+  - 0.0
+  - 0.0
+  support_grip:
+  - 0.1802
+  - 0.0
+  - 0.0689
+  buttstock:
+  - -0.2516
+  - 0.0
+  - 0.0295
+  muzzle:
+  - 0.4182
+  - 0.0
+  - 0.0689
+  top_rail: &id001
+  - 0.1326
+  - 0.0
+  - 0.1279
+fire_control_mount:
+  mount_point: top_rail
+  position_m: *id001
+  sensors:
+  - gun_camera_rgb
+  - laser_rangefinder
+  boresight_axis:
+  - 1.0
+  - 0.0
+  - 0.0

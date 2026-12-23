@@ -1,0 +1,234 @@
+{
+  "id": "sig_sauer_m17",
+  "source": "sim/assets/low-poly_sig_sauer_m17.glb",
+  "target_length_m": 0.19,
+  "bbox_min": [
+    -0.0418,
+    -0.015,
+    -0.0399
+  ],
+  "bbox_max": [
+    0.1482,
+    0.0145,
+    0.0932
+  ],
+  "landmarks": {
+    "main_grip": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "support_grip": [
+      0.019,
+      0.0,
+      -0.0027
+    ],
+    "buttstock": null,
+    "muzzle": [
+      0.1482,
+      0.0,
+      0.0666
+    ],
+    "top_rail": [
+      0.0684,
+      0.0,
+      0.0879
+    ],
+    "grip": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "foregrip": [
+      0.019,
+      0.0,
+      -0.0027
+    ],
+    "stock": null
+  },
+  "marked_glb": "sig_sauer_m17_marked.glb",
+  "parts": [
+    {
+      "name": "sig_sauer_m17_part_00",
+      "source_node": "Object_33",
+      "file": "sig_sauer_m17_part_00.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 370,
+      "n_tris": 180
+    },
+    {
+      "name": "sig_sauer_m17_part_01",
+      "source_node": "Object_31",
+      "file": "sig_sauer_m17_part_01.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 262,
+      "n_tris": 124
+    },
+    {
+      "name": "sig_sauer_m17_part_02",
+      "source_node": "Object_29",
+      "file": "sig_sauer_m17_part_02.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 392,
+      "n_tris": 188
+    },
+    {
+      "name": "sig_sauer_m17_part_03",
+      "source_node": "Object_27",
+      "file": "sig_sauer_m17_part_03.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 676,
+      "n_tris": 323
+    },
+    {
+      "name": "sig_sauer_m17_part_04",
+      "source_node": "Object_26",
+      "file": "sig_sauer_m17_part_04.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 198,
+      "n_tris": 94
+    },
+    {
+      "name": "sig_sauer_m17_part_05",
+      "source_node": "Object_25",
+      "file": "sig_sauer_m17_part_05.obj",
+      "rgba": [
+        0.3353,
+        0.3353,
+        0.3353,
+        1.0
+      ],
+      "n_verts": 674,
+      "n_tris": 338
+    },
+    {
+      "name": "sig_sauer_m17_part_06",
+      "source_node": "Object_24",
+      "file": "sig_sauer_m17_part_06.obj",
+      "rgba": [
+        1.0,
+        0.7482,
+        0.3935,
+        1.0
+      ],
+      "n_verts": 3012,
+      "n_tris": 1357
+    },
+    {
+      "name": "sig_sauer_m17_part_07",
+      "source_node": "Object_22",
+      "file": "sig_sauer_m17_part_07.obj",
+      "rgba": [
+        0.1,
+        1.0,
+        0.1,
+        1.0
+      ],
+      "n_verts": 24,
+      "n_tris": 18
+    },
+    {
+      "name": "sig_sauer_m17_part_08",
+      "source_node": "Object_21",
+      "file": "sig_sauer_m17_part_08.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 633,
+      "n_tris": 371
+    },
+    {
+      "name": "sig_sauer_m17_part_09",
+      "source_node": "Object_20",
+      "file": "sig_sauer_m17_part_09.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 262,
+      "n_tris": 148
+    },
+    {
+      "name": "sig_sauer_m17_part_10",
+      "source_node": "Object_19",
+      "file": "sig_sauer_m17_part_10.obj",
+      "rgba": [
+        0.6106,
+        0.3618,
+        0.2029,
+        1.0
+      ],
+      "n_verts": 1907,
+      "n_tris": 1185
+    },
+    {
+      "name": "sig_sauer_m17_part_11",
+      "source_node": "Object_17",
+      "file": "sig_sauer_m17_part_11.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 575,
+      "n_tris": 270
+    },
+    {
+      "name": "sig_sauer_m17_part_12",
+      "source_node": "Object_5",
+      "file": "sig_sauer_m17_part_12.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 534,
+      "n_tris": 252
+    },
+    {
+      "name": "sig_sauer_m17_part_13",
+      "source_node": "Object_4",
+      "file": "sig_sauer_m17_part_13.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 1314,
+      "n_tris": 594
+    }
+  ]
+}

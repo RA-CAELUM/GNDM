@@ -1,0 +1,385 @@
+{
+  "id": "sig_sauer_mg338",
+  "source": "sim/assets/low-poly_sig_sauer_mg-338.glb",
+  "target_length_m": 0.92,
+  "bbox_min": [
+    -0.2254,
+    -0.0928,
+    -0.0555
+  ],
+  "bbox_max": [
+    0.6946,
+    0.0885,
+    0.158
+  ],
+  "landmarks": {
+    "main_grip": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "support_grip": [
+      0.3082,
+      0.0,
+      0.0619
+    ],
+    "buttstock": [
+      -0.2116,
+      0.0,
+      0.0513
+    ],
+    "muzzle": [
+      0.6946,
+      0.0,
+      0.0683
+    ],
+    "top_rail": [
+      0.1058,
+      0.0,
+      0.1239
+    ],
+    "grip": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "foregrip": [
+      0.3082,
+      0.0,
+      0.0619
+    ],
+    "stock": [
+      -0.2116,
+      0.0,
+      0.0513
+    ]
+  },
+  "marked_glb": "sig_sauer_mg338_marked.glb",
+  "parts": [
+    {
+      "name": "sig_sauer_mg338_part_00",
+      "source_node": "Object_29",
+      "file": "sig_sauer_mg338_part_00.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 1314,
+      "n_tris": 486
+    },
+    {
+      "name": "sig_sauer_mg338_part_01",
+      "source_node": "Object_28",
+      "file": "sig_sauer_mg338_part_01.obj",
+      "rgba": [
+        0.1129,
+        0.1129,
+        0.1129,
+        1.0
+      ],
+      "n_verts": 1602,
+      "n_tris": 588
+    },
+    {
+      "name": "sig_sauer_mg338_part_02",
+      "source_node": "Object_27",
+      "file": "sig_sauer_mg338_part_02.obj",
+      "rgba": [
+        0.2453,
+        0.3247,
+        0.3459,
+        1.0
+      ],
+      "n_verts": 30,
+      "n_tris": 12
+    },
+    {
+      "name": "sig_sauer_mg338_part_03",
+      "source_node": "Object_26",
+      "file": "sig_sauer_mg338_part_03.obj",
+      "rgba": [
+        0.2453,
+        0.3247,
+        0.3459,
+        1.0
+      ],
+      "n_verts": 17,
+      "n_tris": 10
+    },
+    {
+      "name": "sig_sauer_mg338_part_04",
+      "source_node": "Object_25",
+      "file": "sig_sauer_mg338_part_04.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 6746,
+      "n_tris": 2438
+    },
+    {
+      "name": "sig_sauer_mg338_part_05",
+      "source_node": "Object_24",
+      "file": "sig_sauer_mg338_part_05.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 1978,
+      "n_tris": 842
+    },
+    {
+      "name": "sig_sauer_mg338_part_06",
+      "source_node": "Object_22",
+      "file": "sig_sauer_mg338_part_06.obj",
+      "rgba": [
+        0.2135,
+        0.15,
+        0.1182,
+        1.0
+      ],
+      "n_verts": 1523,
+      "n_tris": 520
+    },
+    {
+      "name": "sig_sauer_mg338_part_07",
+      "source_node": "Object_21",
+      "file": "sig_sauer_mg338_part_07.obj",
+      "rgba": [
+        0.2188,
+        0.1871,
+        0.1288,
+        1.0
+      ],
+      "n_verts": 637,
+      "n_tris": 260
+    },
+    {
+      "name": "sig_sauer_mg338_part_08",
+      "source_node": "Object_20",
+      "file": "sig_sauer_mg338_part_08.obj",
+      "rgba": [
+        0.1024,
+        0.1024,
+        0.1024,
+        1.0
+      ],
+      "n_verts": 706,
+      "n_tris": 236
+    },
+    {
+      "name": "sig_sauer_mg338_part_09",
+      "source_node": "Object_19",
+      "file": "sig_sauer_mg338_part_09.obj",
+      "rgba": [
+        0.3247,
+        0.2506,
+        0.1447,
+        1.0
+      ],
+      "n_verts": 4674,
+      "n_tris": 1716
+    },
+    {
+      "name": "sig_sauer_mg338_part_10",
+      "source_node": "Object_18",
+      "file": "sig_sauer_mg338_part_10.obj",
+      "rgba": [
+        0.1024,
+        0.1024,
+        0.1024,
+        1.0
+      ],
+      "n_verts": 477,
+      "n_tris": 172
+    },
+    {
+      "name": "sig_sauer_mg338_part_11",
+      "source_node": "Object_17",
+      "file": "sig_sauer_mg338_part_11.obj",
+      "rgba": [
+        0.4041,
+        0.2294,
+        0.1712,
+        1.0
+      ],
+      "n_verts": 92,
+      "n_tris": 36
+    },
+    {
+      "name": "sig_sauer_mg338_part_12",
+      "source_node": "Object_16",
+      "file": "sig_sauer_mg338_part_12.obj",
+      "rgba": [
+        0.1765,
+        0.1765,
+        0.1765,
+        1.0
+      ],
+      "n_verts": 607,
+      "n_tris": 216
+    },
+    {
+      "name": "sig_sauer_mg338_part_13",
+      "source_node": "Object_15",
+      "file": "sig_sauer_mg338_part_13.obj",
+      "rgba": [
+        0.5047,
+        0.4412,
+        0.3618,
+        1.0
+      ],
+      "n_verts": 2069,
+      "n_tris": 700
+    },
+    {
+      "name": "sig_sauer_mg338_part_14",
+      "source_node": "Object_14",
+      "file": "sig_sauer_mg338_part_14.obj",
+      "rgba": [
+        0.1024,
+        0.1024,
+        0.1024,
+        1.0
+      ],
+      "n_verts": 212,
+      "n_tris": 72
+    },
+    {
+      "name": "sig_sauer_mg338_part_15",
+      "source_node": "Object_13",
+      "file": "sig_sauer_mg338_part_15.obj",
+      "rgba": [
+        0.3141,
+        0.2347,
+        0.1606,
+        1.0
+      ],
+      "n_verts": 460,
+      "n_tris": 158
+    },
+    {
+      "name": "sig_sauer_mg338_part_16",
+      "source_node": "Object_12",
+      "file": "sig_sauer_mg338_part_16.obj",
+      "rgba": [
+        0.2347,
+        0.1818,
+        0.1288,
+        1.0
+      ],
+      "n_verts": 596,
+      "n_tris": 202
+    },
+    {
+      "name": "sig_sauer_mg338_part_17",
+      "source_node": "Object_11",
+      "file": "sig_sauer_mg338_part_17.obj",
+      "rgba": [
+        0.1129,
+        0.1129,
+        0.1129,
+        1.0
+      ],
+      "n_verts": 1241,
+      "n_tris": 448
+    },
+    {
+      "name": "sig_sauer_mg338_part_18",
+      "source_node": "Object_10",
+      "file": "sig_sauer_mg338_part_18.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 5053,
+      "n_tris": 1742
+    },
+    {
+      "name": "sig_sauer_mg338_part_19",
+      "source_node": "Object_9",
+      "file": "sig_sauer_mg338_part_19.obj",
+      "rgba": [
+        0.4041,
+        0.3035,
+        0.2135,
+        1.0
+      ],
+      "n_verts": 4154,
+      "n_tris": 1454
+    },
+    {
+      "name": "sig_sauer_mg338_part_20",
+      "source_node": "Object_8",
+      "file": "sig_sauer_mg338_part_20.obj",
+      "rgba": [
+        0.4041,
+        0.2771,
+        0.1924,
+        1.0
+      ],
+      "n_verts": 6892,
+      "n_tris": 2446
+    },
+    {
+      "name": "sig_sauer_mg338_part_21",
+      "source_node": "Object_7",
+      "file": "sig_sauer_mg338_part_21.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 1144,
+      "n_tris": 446
+    },
+    {
+      "name": "sig_sauer_mg338_part_22",
+      "source_node": "Object_6",
+      "file": "sig_sauer_mg338_part_22.obj",
+      "rgba": [
+        0.3088,
+        0.2347,
+        0.1712,
+        1.0
+      ],
+      "n_verts": 5109,
+      "n_tris": 1986
+    },
+    {
+      "name": "sig_sauer_mg338_part_23",
+      "source_node": "Object_5",
+      "file": "sig_sauer_mg338_part_23.obj",
+      "rgba": [
+        0.2453,
+        0.1924,
+        0.1447,
+        1.0
+      ],
+      "n_verts": 864,
+      "n_tris": 294
+    },
+    {
+      "name": "sig_sauer_mg338_part_24",
+      "source_node": "Object_4",
+      "file": "sig_sauer_mg338_part_24.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 4460,
+      "n_tris": 1628
+    }
+  ]
+}

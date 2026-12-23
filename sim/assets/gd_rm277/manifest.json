@@ -1,0 +1,281 @@
+{
+  "id": "gd_rm277",
+  "source": "sim/assets/low-poly_gd_rm277.glb",
+  "target_length_m": 0.68,
+  "bbox_min": [
+    -0.2618,
+    -0.0351,
+    -0.1082
+  ],
+  "bbox_max": [
+    0.4182,
+    0.0351,
+    0.2297
+  ],
+  "landmarks": {
+    "main_grip": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "support_grip": [
+      0.1802,
+      0.0,
+      0.0689
+    ],
+    "buttstock": [
+      -0.2516,
+      0.0,
+      0.0295
+    ],
+    "muzzle": [
+      0.4182,
+      0.0,
+      0.0689
+    ],
+    "top_rail": [
+      0.1326,
+      0.0,
+      0.1279
+    ],
+    "grip": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "foregrip": [
+      0.1802,
+      0.0,
+      0.0689
+    ],
+    "stock": [
+      -0.2516,
+      0.0,
+      0.0295
+    ]
+  },
+  "marked_glb": "gd_rm277_marked.glb",
+  "parts": [
+    {
+      "name": "gd_rm277_part_00",
+      "source_node": "Object_34",
+      "file": "gd_rm277_part_00.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 1803,
+      "n_tris": 664
+    },
+    {
+      "name": "gd_rm277_part_01",
+      "source_node": "Object_33",
+      "file": "gd_rm277_part_01.obj",
+      "rgba": [
+        0.1182,
+        0.1182,
+        0.1182,
+        1.0
+      ],
+      "n_verts": 92,
+      "n_tris": 32
+    },
+    {
+      "name": "gd_rm277_part_02",
+      "source_node": "Object_32",
+      "file": "gd_rm277_part_02.obj",
+      "rgba": [
+        0.3671,
+        0.7906,
+        1.0,
+        1.0
+      ],
+      "n_verts": 36,
+      "n_tris": 12
+    },
+    {
+      "name": "gd_rm277_part_03",
+      "source_node": "Object_31",
+      "file": "gd_rm277_part_03.obj",
+      "rgba": [
+        0.1288,
+        0.1288,
+        0.1288,
+        1.0
+      ],
+      "n_verts": 224,
+      "n_tris": 80
+    },
+    {
+      "name": "gd_rm277_part_04",
+      "source_node": "Object_30",
+      "file": "gd_rm277_part_04.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 872,
+      "n_tris": 336
+    },
+    {
+      "name": "gd_rm277_part_05",
+      "source_node": "Object_29",
+      "file": "gd_rm277_part_05.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 684,
+      "n_tris": 268
+    },
+    {
+      "name": "gd_rm277_part_06",
+      "source_node": "Object_17",
+      "file": "gd_rm277_part_06.obj",
+      "rgba": [
+        0.2929,
+        0.1871,
+        0.1606,
+        1.0
+      ],
+      "n_verts": 354,
+      "n_tris": 120
+    },
+    {
+      "name": "gd_rm277_part_07",
+      "source_node": "Object_16",
+      "file": "gd_rm277_part_07.obj",
+      "rgba": [
+        0.1182,
+        0.1182,
+        0.1182,
+        1.0
+      ],
+      "n_verts": 404,
+      "n_tris": 180
+    },
+    {
+      "name": "gd_rm277_part_08",
+      "source_node": "Object_15",
+      "file": "gd_rm277_part_08.obj",
+      "rgba": [
+        0.4412,
+        0.4306,
+        0.3988,
+        1.0
+      ],
+      "n_verts": 712,
+      "n_tris": 252
+    },
+    {
+      "name": "gd_rm277_part_09",
+      "source_node": "Object_14",
+      "file": "gd_rm277_part_09.obj",
+      "rgba": [
+        0.1447,
+        0.1394,
+        0.1394,
+        1.0
+      ],
+      "n_verts": 136,
+      "n_tris": 48
+    },
+    {
+      "name": "gd_rm277_part_10",
+      "source_node": "Object_13",
+      "file": "gd_rm277_part_10.obj",
+      "rgba": [
+        0.1129,
+        0.1129,
+        0.1129,
+        1.0
+      ],
+      "n_verts": 167,
+      "n_tris": 62
+    },
+    {
+      "name": "gd_rm277_part_11",
+      "source_node": "Object_12",
+      "file": "gd_rm277_part_11.obj",
+      "rgba": [
+        0.1024,
+        0.1024,
+        0.1024,
+        1.0
+      ],
+      "n_verts": 502,
+      "n_tris": 222
+    },
+    {
+      "name": "gd_rm277_part_12",
+      "source_node": "Object_11",
+      "file": "gd_rm277_part_12.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 3042,
+      "n_tris": 1110
+    },
+    {
+      "name": "gd_rm277_part_13",
+      "source_node": "Object_10",
+      "file": "gd_rm277_part_13.obj",
+      "rgba": [
+        0.2135,
+        0.1871,
+        0.1447,
+        1.0
+      ],
+      "n_verts": 560,
+      "n_tris": 226
+    },
+    {
+      "name": "gd_rm277_part_14",
+      "source_node": "Object_9",
+      "file": "gd_rm277_part_14.obj",
+      "rgba": [
+        0.1288,
+        0.1235,
+        0.1076,
+        1.0
+      ],
+      "n_verts": 389,
+      "n_tris": 152
+    },
+    {
+      "name": "gd_rm277_part_15",
+      "source_node": "Object_8",
+      "file": "gd_rm277_part_15.obj",
+      "rgba": [
+        0.3671,
+        0.2665,
+        0.1818,
+        1.0
+      ],
+      "n_verts": 8117,
+      "n_tris": 2993
+    },
+    {
+      "name": "gd_rm277_part_16",
+      "source_node": "Object_7",
+      "file": "gd_rm277_part_16.obj",
+      "rgba": [
+        0.2771,
+        0.2082,
+        0.15,
+        1.0
+      ],
+      "n_verts": 5825,
+      "n_tris": 2126
+    }
+  ]
+}

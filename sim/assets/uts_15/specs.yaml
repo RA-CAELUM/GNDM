@@ -1,0 +1,88 @@
+id: uts_15
+name: UTAS UTS-15 Shotgun
+class: Support
+eligible_classes:
+- Support
+slot: primary
+category: shotgun
+grasp_style: rifle_two_hand
+coordinate_frame:
+  origin: main_grip
+  x_axis: forward (toward muzzle)
+  y_axis: left
+  z_axis: up (toward top rail / optics)
+  units: meters
+g1_scaling:
+  robot_model: Unitree G1 (1.32 m, 35 kg)
+  real_length_m: 0.72
+  scaled_length_m: 0.64
+  length_scale_ratio: 0.889
+  real_mass_kg: 3.1
+  scaled_mass_kg: 1.8
+  mass_scale_ratio: 0.581
+physics:
+  mass_kg: 1.8
+  center_of_mass_m:
+  - 0.1184
+  - 0.0
+  - 0.0624
+  diag_inertia_kgm2:
+  - 0.007599
+  - 0.068893
+  - 0.061586
+  bbox_min_m:
+  - -0.2016
+  - -0.0156
+  - -0.049
+  bbox_max_m:
+  - 0.4384
+  - 0.0156
+  - 0.1739
+ballistics:
+  caliber_real: 12-Gauge Buckshot
+  caliber_g1: 20-Gauge G1-Reduced
+  projectile_mass_kg: 0.014
+  muzzle_velocity_mps: 320.0
+  muzzle_energy_j: 716.8
+  rate_of_fire_rpm: 75
+  magazine_capacity: 14
+  fire_modes:
+  - pump
+recoil:
+  gas_recoil_factor: 1.22
+  recoil_impulse_ns: 5.466
+  recoil_duration_s: 0.015
+  avg_recoil_force_n: 364.4
+  peak_recoil_force_n: 583.0
+  free_recoil_energy_j: 8.3
+landmarks:
+  main_grip:
+  - 0.0
+  - 0.0
+  - 0.0
+  support_grip:
+  - 0.2848
+  - 0.0
+  - 0.0624
+  buttstock:
+  - -0.192
+  - 0.0
+  - 0.0847
+  muzzle:
+  - 0.4384
+  - 0.0
+  - 0.0847
+  top_rail: &id001
+  - 0.1952
+  - 0.0
+  - 0.1405
+fire_control_mount:
+  mount_point: top_rail
+  position_m: *id001
+  sensors:
+  - gun_camera_rgb
+  - laser_rangefinder
+  boresight_axis:
+  - 1.0
+  - 0.0
+  - 0.0

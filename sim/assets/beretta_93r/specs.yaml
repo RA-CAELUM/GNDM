@@ -1,0 +1,87 @@
+id: beretta_93r
+name: Beretta 93R
+class: Support
+eligible_classes:
+- Support
+- Assault
+slot: secondary
+category: pistol
+grasp_style: pistol_foregrip
+coordinate_frame:
+  origin: main_grip
+  x_axis: forward (toward muzzle)
+  y_axis: left
+  z_axis: up (toward top rail / optics)
+  units: meters
+g1_scaling:
+  robot_model: Unitree G1 (1.32 m, 35 kg)
+  real_length_m: 0.24
+  scaled_length_m: 0.23
+  length_scale_ratio: 0.958
+  real_mass_kg: 1.17
+  scaled_mass_kg: 0.54
+  mass_scale_ratio: 0.462
+physics:
+  mass_kg: 0.54
+  center_of_mass_m:
+  - 0.0782
+  - 0.0004
+  - 0.0226
+  diag_inertia_kgm2:
+  - 0.00121
+  - 0.003551
+  - 0.00242
+  bbox_min_m:
+  - -0.0368
+  - -0.0144
+  - -0.0581
+  bbox_max_m:
+  - 0.1932
+  - 0.0153
+  - 0.1032
+ballistics:
+  caliber_real: 9x19mm Parabellum
+  caliber_g1: 7.5mm G1-Sub
+  projectile_mass_kg: 0.0048
+  muzzle_velocity_mps: 325.0
+  muzzle_energy_j: 253.5
+  rate_of_fire_rpm: 1100
+  magazine_capacity: 20
+  fire_modes:
+  - semi
+  - 3-round_burst
+recoil:
+  gas_recoil_factor: 1.16
+  recoil_impulse_ns: 1.81
+  recoil_duration_s: 0.008
+  avg_recoil_force_n: 226.2
+  peak_recoil_force_n: 361.9
+  free_recoil_energy_j: 3.03
+landmarks:
+  main_grip:
+  - 0.0
+  - 0.0
+  - 0.0
+  support_grip:
+  - 0.1104
+  - 0.0
+  - 0.0323
+  buttstock: null
+  muzzle:
+  - 0.1932
+  - 0.0
+  - 0.0871
+  top_rail: &id001
+  - 0.0828
+  - 0.0
+  - 0.1
+fire_control_mount:
+  mount_point: top_rail
+  position_m: *id001
+  sensors:
+  - gun_camera_rgb
+  - laser_rangefinder
+  boresight_axis:
+  - 1.0
+  - 0.0
+  - 0.0

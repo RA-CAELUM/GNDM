@@ -1,0 +1,195 @@
+{
+  "id": "beretta_93r",
+  "source": "sim/assets/low-poly_beretta_93r.glb",
+  "target_length_m": 0.23,
+  "bbox_min": [
+    -0.0368,
+    -0.0144,
+    -0.0581
+  ],
+  "bbox_max": [
+    0.1932,
+    0.0153,
+    0.1032
+  ],
+  "landmarks": {
+    "main_grip": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "support_grip": [
+      0.1104,
+      0.0,
+      0.0323
+    ],
+    "buttstock": null,
+    "muzzle": [
+      0.1932,
+      0.0,
+      0.0871
+    ],
+    "top_rail": [
+      0.0828,
+      0.0,
+      0.1
+    ],
+    "grip": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "foregrip": [
+      0.1104,
+      0.0,
+      0.0323
+    ],
+    "stock": null
+  },
+  "marked_glb": "beretta_93r_marked.glb",
+  "parts": [
+    {
+      "name": "beretta_93r_part_00",
+      "source_node": "Object_35",
+      "file": "beretta_93r_part_00.obj",
+      "rgba": [
+        0.2188,
+        0.1924,
+        0.1606,
+        1.0
+      ],
+      "n_verts": 46,
+      "n_tris": 16
+    },
+    {
+      "name": "beretta_93r_part_01",
+      "source_node": "Object_34",
+      "file": "beretta_93r_part_01.obj",
+      "rgba": [
+        0.2029,
+        0.1447,
+        0.1182,
+        1.0
+      ],
+      "n_verts": 154,
+      "n_tris": 52
+    },
+    {
+      "name": "beretta_93r_part_02",
+      "source_node": "Object_33",
+      "file": "beretta_93r_part_02.obj",
+      "rgba": [
+        0.2612,
+        0.1924,
+        0.1129,
+        1.0
+      ],
+      "n_verts": 316,
+      "n_tris": 108
+    },
+    {
+      "name": "beretta_93r_part_03",
+      "source_node": "Object_32",
+      "file": "beretta_93r_part_03.obj",
+      "rgba": [
+        0.2453,
+        0.1659,
+        0.1341,
+        1.0
+      ],
+      "n_verts": 1225,
+      "n_tris": 448
+    },
+    {
+      "name": "beretta_93r_part_04",
+      "source_node": "Object_31",
+      "file": "beretta_93r_part_04.obj",
+      "rgba": [
+        0.1818,
+        0.1818,
+        0.1818,
+        1.0
+      ],
+      "n_verts": 905,
+      "n_tris": 312
+    },
+    {
+      "name": "beretta_93r_part_05",
+      "source_node": "Object_30",
+      "file": "beretta_93r_part_05.obj",
+      "rgba": [
+        0.15,
+        0.15,
+        0.15,
+        1.0
+      ],
+      "n_verts": 379,
+      "n_tris": 136
+    },
+    {
+      "name": "beretta_93r_part_06",
+      "source_node": "Object_29",
+      "file": "beretta_93r_part_06.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 2466,
+      "n_tris": 881
+    },
+    {
+      "name": "beretta_93r_part_07",
+      "source_node": "Object_28",
+      "file": "beretta_93r_part_07.obj",
+      "rgba": [
+        0.1553,
+        0.1553,
+        0.1553,
+        1.0
+      ],
+      "n_verts": 796,
+      "n_tris": 304
+    },
+    {
+      "name": "beretta_93r_part_08",
+      "source_node": "Object_27",
+      "file": "beretta_93r_part_08.obj",
+      "rgba": [
+        0.1235,
+        0.1235,
+        0.1235,
+        1.0
+      ],
+      "n_verts": 1653,
+      "n_tris": 687
+    },
+    {
+      "name": "beretta_93r_part_09",
+      "source_node": "Object_26",
+      "file": "beretta_93r_part_09.obj",
+      "rgba": [
+        0.1076,
+        0.1076,
+        0.1076,
+        1.0
+      ],
+      "n_verts": 357,
+      "n_tris": 134
+    },
+    {
+      "name": "beretta_93r_part_10",
+      "source_node": "Object_25",
+      "file": "beretta_93r_part_10.obj",
+      "rgba": [
+        0.1447,
+        0.1447,
+        0.1447,
+        1.0
+      ],
+      "n_verts": 1976,
+      "n_tris": 822
+    }
+  ]
+}

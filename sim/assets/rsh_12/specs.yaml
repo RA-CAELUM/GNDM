@@ -1,0 +1,86 @@
+id: rsh_12
+name: RSh-12 Heavy Revolver
+class: Recon
+eligible_classes:
+- Recon
+- Support
+slot: secondary
+category: pistol
+grasp_style: pistol_two_hand
+coordinate_frame:
+  origin: main_grip
+  x_axis: forward (toward muzzle)
+  y_axis: left
+  z_axis: up (toward top rail / optics)
+  units: meters
+g1_scaling:
+  robot_model: Unitree G1 (1.32 m, 35 kg)
+  real_length_m: 0.357
+  scaled_length_m: 0.29
+  length_scale_ratio: 0.812
+  real_mass_kg: 2.2
+  scaled_mass_kg: 0.68
+  mass_scale_ratio: 0.309
+physics:
+  mass_kg: 0.68
+  center_of_mass_m:
+  - 0.1044
+  - 0.0
+  - 0.0357
+  diag_inertia_kgm2:
+  - 0.001133
+  - 0.005831
+  - 0.004834
+  bbox_min_m:
+  - -0.0406
+  - -0.0173
+  - -0.0329
+  bbox_max_m:
+  - 0.2494
+  - 0.0173
+  - 0.1042
+ballistics:
+  caliber_real: 12.7x55mm STs-130
+  caliber_g1: 9.0mm G1-Heavy
+  projectile_mass_kg: 0.0085
+  muzzle_velocity_mps: 295.0
+  muzzle_energy_j: 369.9
+  rate_of_fire_rpm: 140
+  magazine_capacity: 5
+  fire_modes:
+  - semi
+recoil:
+  gas_recoil_factor: 1.2
+  recoil_impulse_ns: 3.009
+  recoil_duration_s: 0.009
+  avg_recoil_force_n: 334.3
+  peak_recoil_force_n: 534.9
+  free_recoil_energy_j: 6.66
+landmarks:
+  main_grip:
+  - 0.0
+  - 0.0
+  - 0.0
+  support_grip:
+  - 0.0145
+  - 0.0
+  - 0.0
+  buttstock: null
+  muzzle:
+  - 0.2494
+  - 0.0
+  - 0.0603
+  top_rail: &id001
+  - 0.1508
+  - 0.0
+  - 0.1014
+fire_control_mount:
+  mount_point: top_rail
+  position_m: *id001
+  sensors:
+  - gun_camera_rgb
+  - laser_rangefinder
+  boresight_axis:
+  - 1.0
+  - 0.0
+  - 0.0

@@ -1,0 +1,203 @@
+{
+  "id": "m200_intervention",
+  "source": "sim/assets/m200_intervention_low-poly.glb",
+  "target_length_m": 0.96,
+  "bbox_min": [
+    -0.2035,
+    -0.0416,
+    -0.0476
+  ],
+  "bbox_max": [
+    0.7565,
+    0.0415,
+    0.1594
+  ],
+  "landmarks": {
+    "main_grip": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "support_grip": [
+      0.2381,
+      0.0,
+      0.0228
+    ],
+    "buttstock": [
+      -0.1891,
+      0.0,
+      0.0518
+    ],
+    "muzzle": [
+      0.7565,
+      0.0,
+      0.0642
+    ],
+    "top_rail": [
+      0.1229,
+      0.0,
+      0.1429
+    ],
+    "grip": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "foregrip": [
+      0.2381,
+      0.0,
+      0.0228
+    ],
+    "stock": [
+      -0.1891,
+      0.0,
+      0.0518
+    ]
+  },
+  "marked_glb": "m200_intervention_marked.glb",
+  "parts": [
+    {
+      "name": "m200_intervention_part_00",
+      "source_node": "Object_12",
+      "file": "m200_intervention_part_00.obj",
+      "rgba": [
+        0.6741,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "n_verts": 96,
+      "n_tris": 56
+    },
+    {
+      "name": "m200_intervention_part_01",
+      "source_node": "Object_11",
+      "file": "m200_intervention_part_01.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 428,
+      "n_tris": 238
+    },
+    {
+      "name": "m200_intervention_part_02",
+      "source_node": "Object_10",
+      "file": "m200_intervention_part_02.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 900,
+      "n_tris": 548
+    },
+    {
+      "name": "m200_intervention_part_03",
+      "source_node": "Object_9",
+      "file": "m200_intervention_part_03.obj",
+      "rgba": [
+        0.1659,
+        0.1659,
+        0.1659,
+        1.0
+      ],
+      "n_verts": 1481,
+      "n_tris": 912
+    },
+    {
+      "name": "m200_intervention_part_04",
+      "source_node": "Object_8",
+      "file": "m200_intervention_part_04.obj",
+      "rgba": [
+        0.1076,
+        0.1076,
+        0.1076,
+        1.0
+      ],
+      "n_verts": 4872,
+      "n_tris": 3253
+    },
+    {
+      "name": "m200_intervention_part_05",
+      "source_node": "Object_7",
+      "file": "m200_intervention_part_05.obj",
+      "rgba": [
+        0.2929,
+        0.2929,
+        0.2929,
+        1.0
+      ],
+      "n_verts": 1184,
+      "n_tris": 694
+    },
+    {
+      "name": "m200_intervention_part_06",
+      "source_node": "Object_6",
+      "file": "m200_intervention_part_06.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 32,
+      "n_tris": 16
+    },
+    {
+      "name": "m200_intervention_part_07",
+      "source_node": "Object_5",
+      "file": "m200_intervention_part_07.obj",
+      "rgba": [
+        0.1394,
+        0.1394,
+        0.1394,
+        1.0
+      ],
+      "n_verts": 32,
+      "n_tris": 16
+    },
+    {
+      "name": "m200_intervention_part_08",
+      "source_node": "Object_4",
+      "file": "m200_intervention_part_08.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 1400,
+      "n_tris": 884
+    },
+    {
+      "name": "m200_intervention_part_09",
+      "source_node": "Object_3",
+      "file": "m200_intervention_part_09.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 678,
+      "n_tris": 412
+    },
+    {
+      "name": "m200_intervention_part_10",
+      "source_node": "Object_2",
+      "file": "m200_intervention_part_10.obj",
+      "rgba": [
+        0.8647,
+        0.8647,
+        0.8647,
+        1.0
+      ],
+      "n_verts": 282,
+      "n_tris": 150
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+id: bt_apc9
+name: B&T APC9 SMG
+class: Engineer
+eligible_classes:
+- Engineer
+slot: primary
+category: smg
+grasp_style: rifle_two_hand
+coordinate_frame:
+  origin: main_grip
+  x_axis: forward (toward muzzle)
+  y_axis: left
+  z_axis: up (toward top rail / optics)
+  units: meters
+g1_scaling:
+  robot_model: Unitree G1 (1.32 m, 35 kg)
+  real_length_m: 0.597
+  scaled_length_m: 0.52
+  length_scale_ratio: 0.871
+  real_mass_kg: 2.5
+  scaled_mass_kg: 1.22
+  mass_scale_ratio: 0.488
+physics:
+  mass_kg: 1.22
+  center_of_mass_m:
+  - 0.0208
+  - 0.0056
+  - 0.038
+  diag_inertia_kgm2:
+  - 0.006059
+  - 0.03322
+  - 0.02782
+  bbox_min_m:
+  - -0.2392
+  - -0.0228
+  - -0.0807
+  bbox_max_m:
+  - 0.2808
+  - 0.0341
+  - 0.1567
+ballistics:
+  caliber_real: 9x19mm Parabellum
+  caliber_g1: 7.5mm G1-SMG
+  projectile_mass_kg: 0.0048
+  muzzle_velocity_mps: 345.0
+  muzzle_energy_j: 285.7
+  rate_of_fire_rpm: 900
+  magazine_capacity: 30
+  fire_modes:
+  - semi
+  - auto
+recoil:
+  gas_recoil_factor: 1.15
+  recoil_impulse_ns: 1.904
+  recoil_duration_s: 0.009
+  avg_recoil_force_n: 211.6
+  peak_recoil_force_n: 338.6
+  free_recoil_energy_j: 1.49
+landmarks:
+  main_grip:
+  - 0.0
+  - 0.0
+  - 0.0
+  support_grip:
+  - 0.1716
+  - 0.0
+  - 0.076
+  buttstock:
+  - -0.2288
+  - 0.0
+  - 0.057
+  muzzle:
+  - 0.2808
+  - 0.0
+  - 0.095
+  top_rail: &id001
+  - 0.0468
+  - 0.0
+  - 0.133
+fire_control_mount:
+  mount_point: top_rail
+  position_m: *id001
+  sensors:
+  - gun_camera_rgb
+  - laser_rangefinder
+  boresight_axis:
+  - 1.0
+  - 0.0
+  - 0.0

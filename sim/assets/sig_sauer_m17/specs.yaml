@@ -1,0 +1,87 @@
+id: sig_sauer_m17
+name: SIG Sauer M17
+class: Assault
+eligible_classes:
+- Assault
+- Recon
+- Support
+slot: secondary
+category: pistol
+grasp_style: pistol_two_hand
+coordinate_frame:
+  origin: main_grip
+  x_axis: forward (toward muzzle)
+  y_axis: left
+  z_axis: up (toward top rail / optics)
+  units: meters
+g1_scaling:
+  robot_model: Unitree G1 (1.32 m, 35 kg)
+  real_length_m: 0.203
+  scaled_length_m: 0.19
+  length_scale_ratio: 0.936
+  real_mass_kg: 0.84
+  scaled_mass_kg: 0.44
+  mass_scale_ratio: 0.524
+physics:
+  mass_kg: 0.44
+  center_of_mass_m:
+  - 0.0532
+  - -0.0002
+  - 0.0267
+  diag_inertia_kgm2:
+  - 0.000681
+  - 0.001973
+  - 0.001356
+  bbox_min_m:
+  - -0.0418
+  - -0.015
+  - -0.0399
+  bbox_max_m:
+  - 0.1482
+  - 0.0145
+  - 0.0932
+ballistics:
+  caliber_real: 9x19mm Parabellum
+  caliber_g1: 7.5mm G1-Sub
+  projectile_mass_kg: 0.0048
+  muzzle_velocity_mps: 310.0
+  muzzle_energy_j: 230.6
+  rate_of_fire_rpm: 360
+  magazine_capacity: 17
+  fire_modes:
+  - semi
+recoil:
+  gas_recoil_factor: 1.15
+  recoil_impulse_ns: 1.711
+  recoil_duration_s: 0.008
+  avg_recoil_force_n: 213.9
+  peak_recoil_force_n: 342.2
+  free_recoil_energy_j: 3.33
+landmarks:
+  main_grip:
+  - 0.0
+  - 0.0
+  - 0.0
+  support_grip:
+  - 0.019
+  - 0.0
+  - -0.0027
+  buttstock: null
+  muzzle:
+  - 0.1482
+  - 0.0
+  - 0.0666
+  top_rail: &id001
+  - 0.0684
+  - 0.0
+  - 0.0879
+fire_control_mount:
+  mount_point: top_rail
+  position_m: *id001
+  sensors:
+  - gun_camera_rgb
+  - laser_rangefinder
+  boresight_axis:
+  - 1.0
+  - 0.0
+  - 0.0

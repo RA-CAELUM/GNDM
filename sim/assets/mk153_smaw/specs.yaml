@@ -1,0 +1,88 @@
+id: mk153_smaw
+name: Mk 153 SMAW Launcher
+class: Engineer
+eligible_classes:
+- Engineer
+slot: secondary
+category: launcher
+grasp_style: shoulder_launcher
+coordinate_frame:
+  origin: main_grip
+  x_axis: forward (toward muzzle)
+  y_axis: left
+  z_axis: up (toward top rail / optics)
+  units: meters
+g1_scaling:
+  robot_model: Unitree G1 (1.32 m, 35 kg)
+  real_length_m: 1.37
+  scaled_length_m: 0.98
+  length_scale_ratio: 0.715
+  real_mass_kg: 7.52
+  scaled_mass_kg: 2.6
+  mass_scale_ratio: 0.346
+physics:
+  mass_kg: 2.6
+  center_of_mass_m:
+  - -0.1323
+  - -0.0117
+  - 0.0975
+  diag_inertia_kgm2:
+  - 0.020382
+  - 0.223964
+  - 0.212592
+  bbox_min_m:
+  - -0.6223
+  - -0.0838
+  - -0.0379
+  bbox_max_m:
+  - 0.3577
+  - 0.0604
+  - 0.2328
+ballistics:
+  caliber_real: 83mm Rocket
+  caliber_g1: 50mm G1-Recoilless Micro-Rocket
+  projectile_mass_kg: 0.35
+  muzzle_velocity_mps: 135.0
+  muzzle_energy_j: 3189.4
+  rate_of_fire_rpm: 6
+  magazine_capacity: 1
+  fire_modes:
+  - single
+recoil:
+  gas_recoil_factor: 0.16
+  recoil_impulse_ns: 7.56
+  recoil_duration_s: 0.045
+  avg_recoil_force_n: 168.0
+  peak_recoil_force_n: 268.8
+  free_recoil_energy_j: 10.99
+landmarks:
+  main_grip:
+  - 0.0
+  - 0.0
+  - 0.0
+  support_grip:
+  - 0.1225
+  - 0.0
+  - 0.0271
+  buttstock:
+  - -0.1911
+  - 0.0
+  - 0.0839
+  muzzle:
+  - 0.3577
+  - 0.0
+  - 0.1462
+  top_rail: &id001
+  - -0.0343
+  - 0.0
+  - 0.2111
+fire_control_mount:
+  mount_point: top_rail
+  position_m: *id001
+  sensors:
+  - gun_camera_rgb
+  - laser_rangefinder
+  boresight_axis:
+  - 1.0
+  - 0.0
+  - 0.0

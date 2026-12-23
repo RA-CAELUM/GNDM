@@ -1,0 +1,208 @@
+{
+  "id": "glock_34",
+  "source": "sim/assets/low-poly_g34_gen6.glb",
+  "target_length_m": 0.21,
+  "bbox_min": [
+    -0.042,
+    -0.0199,
+    -0.0413
+  ],
+  "bbox_max": [
+    0.168,
+    0.0199,
+    0.0964
+  ],
+  "landmarks": {
+    "main_grip": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "support_grip": [
+      0.021,
+      0.0,
+      -0.0028
+    ],
+    "buttstock": null,
+    "muzzle": [
+      0.168,
+      0.0,
+      0.0688
+    ],
+    "top_rail": [
+      0.0798,
+      0.0,
+      0.0909
+    ],
+    "grip": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "foregrip": [
+      0.021,
+      0.0,
+      -0.0028
+    ],
+    "stock": null
+  },
+  "marked_glb": "glock_34_marked.glb",
+  "parts": [
+    {
+      "name": "glock_34_part_00",
+      "source_node": "Object_31",
+      "file": "glock_34_part_00.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 620,
+      "n_tris": 274
+    },
+    {
+      "name": "glock_34_part_01",
+      "source_node": "Object_29",
+      "file": "glock_34_part_01.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 554,
+      "n_tris": 262
+    },
+    {
+      "name": "glock_34_part_02",
+      "source_node": "Object_27",
+      "file": "glock_34_part_02.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 675,
+      "n_tris": 324
+    },
+    {
+      "name": "glock_34_part_03",
+      "source_node": "Object_20",
+      "file": "glock_34_part_03.obj",
+      "rgba": [
+        0.3353,
+        0.3353,
+        0.3353,
+        1.0
+      ],
+      "n_verts": 1433,
+      "n_tris": 695
+    },
+    {
+      "name": "glock_34_part_04",
+      "source_node": "Object_19",
+      "file": "glock_34_part_04.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 1384,
+      "n_tris": 663
+    },
+    {
+      "name": "glock_34_part_05",
+      "source_node": "Object_17",
+      "file": "glock_34_part_05.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 1272,
+      "n_tris": 610
+    },
+    {
+      "name": "glock_34_part_06",
+      "source_node": "Object_16",
+      "file": "glock_34_part_06.obj",
+      "rgba": [
+        0.3353,
+        0.3353,
+        0.3353,
+        1.0
+      ],
+      "n_verts": 548,
+      "n_tris": 283
+    },
+    {
+      "name": "glock_34_part_07",
+      "source_node": "Object_15",
+      "file": "glock_34_part_07.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 3363,
+      "n_tris": 1530
+    },
+    {
+      "name": "glock_34_part_08",
+      "source_node": "Object_8",
+      "file": "glock_34_part_08.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 514,
+      "n_tris": 244
+    },
+    {
+      "name": "glock_34_part_09",
+      "source_node": "Object_6",
+      "file": "glock_34_part_09.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 235,
+      "n_tris": 119
+    },
+    {
+      "name": "glock_34_part_10",
+      "source_node": "Object_5",
+      "file": "glock_34_part_10.obj",
+      "rgba": [
+        1.0,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 56,
+      "n_tris": 28
+    },
+    {
+      "name": "glock_34_part_11",
+      "source_node": "Object_4",
+      "file": "glock_34_part_11.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 3661,
+      "n_tris": 1760
+    }
+  ]
+}

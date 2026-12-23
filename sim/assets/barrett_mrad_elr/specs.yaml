@@ -1,0 +1,88 @@
+id: barrett_mrad_elr
+name: Barrett MRAD ELR
+class: Recon
+eligible_classes:
+- Recon
+slot: primary
+category: sniper
+grasp_style: rifle_two_hand
+coordinate_frame:
+  origin: main_grip
+  x_axis: forward (toward muzzle)
+  y_axis: left
+  z_axis: up (toward top rail / optics)
+  units: meters
+g1_scaling:
+  robot_model: Unitree G1 (1.32 m, 35 kg)
+  real_length_m: 1.44
+  scaled_length_m: 0.96
+  length_scale_ratio: 0.667
+  real_mass_kg: 10.4
+  scaled_mass_kg: 2.65
+  mass_scale_ratio: 0.255
+physics:
+  mass_kg: 2.65
+  center_of_mass_m:
+  - 0.2832
+  - -0.0135
+  - 0.0322
+  diag_inertia_kgm2:
+  - 0.005045
+  - 0.206905
+  - 0.20518
+  bbox_min_m:
+  - -0.1968
+  - -0.0568
+  - -0.0297
+  bbox_max_m:
+  - 0.7632
+  - 0.0299
+  - 0.0941
+ballistics:
+  caliber_real: .416 Barrett
+  caliber_g1: 6.5mm G1-Precision
+  projectile_mass_kg: 0.0068
+  muzzle_velocity_mps: 760.0
+  muzzle_energy_j: 1963.8
+  rate_of_fire_rpm: 24
+  magazine_capacity: 5
+  fire_modes:
+  - bolt
+recoil:
+  gas_recoil_factor: 1.25
+  recoil_impulse_ns: 6.46
+  recoil_duration_s: 0.015
+  avg_recoil_force_n: 430.7
+  peak_recoil_force_n: 689.1
+  free_recoil_energy_j: 7.87
+landmarks:
+  main_grip:
+  - 0.0
+  - 0.0
+  - 0.0
+  support_grip:
+  - 0.3216
+  - 0.0
+  - 0.0508
+  buttstock:
+  - -0.1824
+  - 0.0
+  - 0.0495
+  muzzle:
+  - 0.7632
+  - 0.0
+  - 0.0669
+  top_rail: &id001
+  - 0.168
+  - 0.0
+  - 0.0879
+fire_control_mount:
+  mount_point: top_rail
+  position_m: *id001
+  sensors:
+  - gun_camera_rgb
+  - laser_rangefinder
+  boresight_axis:
+  - 1.0
+  - 0.0
+  - 0.0

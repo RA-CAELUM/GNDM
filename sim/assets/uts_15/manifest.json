@@ -1,0 +1,125 @@
+{
+  "id": "uts_15",
+  "source": "sim/assets/low-poly_uts-15.glb",
+  "target_length_m": 0.64,
+  "bbox_min": [
+    -0.2016,
+    -0.0156,
+    -0.049
+  ],
+  "bbox_max": [
+    0.4384,
+    0.0156,
+    0.1739
+  ],
+  "landmarks": {
+    "main_grip": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "support_grip": [
+      0.2848,
+      0.0,
+      0.0624
+    ],
+    "buttstock": [
+      -0.192,
+      0.0,
+      0.0847
+    ],
+    "muzzle": [
+      0.4384,
+      0.0,
+      0.0847
+    ],
+    "top_rail": [
+      0.1952,
+      0.0,
+      0.1405
+    ],
+    "grip": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "foregrip": [
+      0.2848,
+      0.0,
+      0.0624
+    ],
+    "stock": [
+      -0.192,
+      0.0,
+      0.0847
+    ]
+  },
+  "marked_glb": "uts_15_marked.glb",
+  "parts": [
+    {
+      "name": "uts_15_part_00",
+      "source_node": "Cube.007_7",
+      "file": "uts_15_part_00.obj",
+      "rgba": [
+        0.1024,
+        0.1024,
+        0.1024,
+        1.0
+      ],
+      "n_verts": 728,
+      "n_tris": 536
+    },
+    {
+      "name": "uts_15_part_01",
+      "source_node": "Cube.007_6",
+      "file": "uts_15_part_01.obj",
+      "rgba": [
+        0.1288,
+        0.1288,
+        0.1288,
+        1.0
+      ],
+      "n_verts": 682,
+      "n_tris": 376
+    },
+    {
+      "name": "uts_15_part_02",
+      "source_node": "Cube.007_2",
+      "file": "uts_15_part_02.obj",
+      "rgba": [
+        0.1288,
+        0.1288,
+        0.1288,
+        1.0
+      ],
+      "n_verts": 4316,
+      "n_tris": 2676
+    },
+    {
+      "name": "uts_15_part_03",
+      "source_node": "Cube.007_1",
+      "file": "uts_15_part_03.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 645,
+      "n_tris": 404
+    },
+    {
+      "name": "uts_15_part_04",
+      "source_node": "Cube.007_0",
+      "file": "uts_15_part_04.obj",
+      "rgba": [
+        1.0,
+        0.6847,
+        0.3776,
+        1.0
+      ],
+      "n_verts": 5969,
+      "n_tris": 3883
+    }
+  ]
+}

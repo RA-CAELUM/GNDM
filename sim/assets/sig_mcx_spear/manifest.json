@@ -1,0 +1,528 @@
+{
+  "id": "sig_mcx_spear",
+  "source": "sim/assets/low-poly_sig_mcx_spear.glb",
+  "target_length_m": 0.74,
+  "bbox_min": [
+    -0.2627,
+    -0.0288,
+    -0.0546
+  ],
+  "bbox_max": [
+    0.4773,
+    0.0224,
+    0.1637
+  ],
+  "landmarks": {
+    "main_grip": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "support_grip": [
+      0.2627,
+      0.0,
+      0.0808
+    ],
+    "buttstock": [
+      -0.2516,
+      0.0,
+      0.0677
+    ],
+    "muzzle": [
+      0.4773,
+      0.0,
+      0.0764
+    ],
+    "top_rail": [
+      0.1221,
+      0.0,
+      0.1201
+    ],
+    "grip": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "foregrip": [
+      0.2627,
+      0.0,
+      0.0808
+    ],
+    "stock": [
+      -0.2516,
+      0.0,
+      0.0677
+    ]
+  },
+  "marked_glb": "sig_mcx_spear_marked.glb",
+  "parts": [
+    {
+      "name": "sig_mcx_spear_part_00",
+      "source_node": "Object_67",
+      "file": "sig_mcx_spear_part_00.obj",
+      "rgba": [
+        0.3512,
+        0.2188,
+        0.1235,
+        1.0
+      ],
+      "n_verts": 38,
+      "n_tris": 22
+    },
+    {
+      "name": "sig_mcx_spear_part_01",
+      "source_node": "Object_66",
+      "file": "sig_mcx_spear_part_01.obj",
+      "rgba": [
+        0.3512,
+        0.2188,
+        0.1235,
+        1.0
+      ],
+      "n_verts": 3466,
+      "n_tris": 1946
+    },
+    {
+      "name": "sig_mcx_spear_part_02",
+      "source_node": "Object_61",
+      "file": "sig_mcx_spear_part_02.obj",
+      "rgba": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "n_verts": 24,
+      "n_tris": 20
+    },
+    {
+      "name": "sig_mcx_spear_part_03",
+      "source_node": "Object_60",
+      "file": "sig_mcx_spear_part_03.obj",
+      "rgba": [
+        0.22,
+        0.23,
+        0.26,
+        1.0
+      ],
+      "n_verts": 48,
+      "n_tris": 40
+    },
+    {
+      "name": "sig_mcx_spear_part_04",
+      "source_node": "Object_59",
+      "file": "sig_mcx_spear_part_04.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 1704,
+      "n_tris": 1008
+    },
+    {
+      "name": "sig_mcx_spear_part_05",
+      "source_node": "Object_58",
+      "file": "sig_mcx_spear_part_05.obj",
+      "rgba": [
+        0.1024,
+        0.1024,
+        0.1024,
+        1.0
+      ],
+      "n_verts": 2160,
+      "n_tris": 1300
+    },
+    {
+      "name": "sig_mcx_spear_part_06",
+      "source_node": "Object_56",
+      "file": "sig_mcx_spear_part_06.obj",
+      "rgba": [
+        0.7324,
+        0.4624,
+        0.2612,
+        1.0
+      ],
+      "n_verts": 340,
+      "n_tris": 208
+    },
+    {
+      "name": "sig_mcx_spear_part_07",
+      "source_node": "Object_55",
+      "file": "sig_mcx_spear_part_07.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 48,
+      "n_tris": 28
+    },
+    {
+      "name": "sig_mcx_spear_part_08",
+      "source_node": "Object_53",
+      "file": "sig_mcx_spear_part_08.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 188,
+      "n_tris": 118
+    },
+    {
+      "name": "sig_mcx_spear_part_09",
+      "source_node": "Object_52",
+      "file": "sig_mcx_spear_part_09.obj",
+      "rgba": [
+        0.3512,
+        0.2188,
+        0.1235,
+        1.0
+      ],
+      "n_verts": 24,
+      "n_tris": 12
+    },
+    {
+      "name": "sig_mcx_spear_part_10",
+      "source_node": "Object_50",
+      "file": "sig_mcx_spear_part_10.obj",
+      "rgba": [
+        0.3512,
+        0.2188,
+        0.1235,
+        1.0
+      ],
+      "n_verts": 160,
+      "n_tris": 96
+    },
+    {
+      "name": "sig_mcx_spear_part_11",
+      "source_node": "Object_49",
+      "file": "sig_mcx_spear_part_11.obj",
+      "rgba": [
+        0.3512,
+        0.2188,
+        0.1235,
+        1.0
+      ],
+      "n_verts": 2310,
+      "n_tris": 1406
+    },
+    {
+      "name": "sig_mcx_spear_part_12",
+      "source_node": "Object_48",
+      "file": "sig_mcx_spear_part_12.obj",
+      "rgba": [
+        0.22,
+        0.23,
+        0.26,
+        1.0
+      ],
+      "n_verts": 180,
+      "n_tris": 108
+    },
+    {
+      "name": "sig_mcx_spear_part_13",
+      "source_node": "Object_47",
+      "file": "sig_mcx_spear_part_13.obj",
+      "rgba": [
+        0.1024,
+        0.1024,
+        0.1024,
+        1.0
+      ],
+      "n_verts": 106,
+      "n_tris": 66
+    },
+    {
+      "name": "sig_mcx_spear_part_14",
+      "source_node": "Object_46",
+      "file": "sig_mcx_spear_part_14.obj",
+      "rgba": [
+        0.7324,
+        0.4624,
+        0.2612,
+        1.0
+      ],
+      "n_verts": 3145,
+      "n_tris": 1946
+    },
+    {
+      "name": "sig_mcx_spear_part_15",
+      "source_node": "Object_45",
+      "file": "sig_mcx_spear_part_15.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 4264,
+      "n_tris": 2518
+    },
+    {
+      "name": "sig_mcx_spear_part_16",
+      "source_node": "Object_44",
+      "file": "sig_mcx_spear_part_16.obj",
+      "rgba": [
+        1.0,
+        0.8382,
+        0.6053,
+        1.0
+      ],
+      "n_verts": 5485,
+      "n_tris": 3758
+    },
+    {
+      "name": "sig_mcx_spear_part_17",
+      "source_node": "Object_42",
+      "file": "sig_mcx_spear_part_17.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 644,
+      "n_tris": 368
+    },
+    {
+      "name": "sig_mcx_spear_part_18",
+      "source_node": "Object_40",
+      "file": "sig_mcx_spear_part_18.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 149,
+      "n_tris": 89
+    },
+    {
+      "name": "sig_mcx_spear_part_19",
+      "source_node": "Object_39",
+      "file": "sig_mcx_spear_part_19.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 100,
+      "n_tris": 64
+    },
+    {
+      "name": "sig_mcx_spear_part_20",
+      "source_node": "Object_38",
+      "file": "sig_mcx_spear_part_20.obj",
+      "rgba": [
+        0.3512,
+        0.2188,
+        0.1235,
+        1.0
+      ],
+      "n_verts": 929,
+      "n_tris": 581
+    },
+    {
+      "name": "sig_mcx_spear_part_21",
+      "source_node": "Object_36",
+      "file": "sig_mcx_spear_part_21.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 377,
+      "n_tris": 235
+    },
+    {
+      "name": "sig_mcx_spear_part_22",
+      "source_node": "Object_34",
+      "file": "sig_mcx_spear_part_22.obj",
+      "rgba": [
+        0.7324,
+        0.4624,
+        0.2612,
+        1.0
+      ],
+      "n_verts": 168,
+      "n_tris": 96
+    },
+    {
+      "name": "sig_mcx_spear_part_23",
+      "source_node": "Object_33",
+      "file": "sig_mcx_spear_part_23.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 218,
+      "n_tris": 134
+    },
+    {
+      "name": "sig_mcx_spear_part_24",
+      "source_node": "Object_31",
+      "file": "sig_mcx_spear_part_24.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 62,
+      "n_tris": 32
+    },
+    {
+      "name": "sig_mcx_spear_part_25",
+      "source_node": "Object_29",
+      "file": "sig_mcx_spear_part_25.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 356,
+      "n_tris": 222
+    },
+    {
+      "name": "sig_mcx_spear_part_26",
+      "source_node": "Object_27",
+      "file": "sig_mcx_spear_part_26.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 345,
+      "n_tris": 201
+    },
+    {
+      "name": "sig_mcx_spear_part_27",
+      "source_node": "Object_25",
+      "file": "sig_mcx_spear_part_27.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 198,
+      "n_tris": 122
+    },
+    {
+      "name": "sig_mcx_spear_part_28",
+      "source_node": "Object_23",
+      "file": "sig_mcx_spear_part_28.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 228,
+      "n_tris": 124
+    },
+    {
+      "name": "sig_mcx_spear_part_29",
+      "source_node": "Object_21",
+      "file": "sig_mcx_spear_part_29.obj",
+      "rgba": [
+        0.3512,
+        0.2188,
+        0.1235,
+        1.0
+      ],
+      "n_verts": 658,
+      "n_tris": 416
+    },
+    {
+      "name": "sig_mcx_spear_part_30",
+      "source_node": "Object_19",
+      "file": "sig_mcx_spear_part_30.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 2938,
+      "n_tris": 1532
+    },
+    {
+      "name": "sig_mcx_spear_part_31",
+      "source_node": "Object_17",
+      "file": "sig_mcx_spear_part_31.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 1182,
+      "n_tris": 698
+    },
+    {
+      "name": "sig_mcx_spear_part_32",
+      "source_node": "Object_11",
+      "file": "sig_mcx_spear_part_32.obj",
+      "rgba": [
+        0.7059,
+        0.2929,
+        0.1024,
+        1.0
+      ],
+      "n_verts": 456,
+      "n_tris": 246
+    },
+    {
+      "name": "sig_mcx_spear_part_33",
+      "source_node": "Object_10",
+      "file": "sig_mcx_spear_part_33.obj",
+      "rgba": [
+        0.6635,
+        0.5524,
+        0.1288,
+        1.0
+      ],
+      "n_verts": 408,
+      "n_tris": 210
+    },
+    {
+      "name": "sig_mcx_spear_part_34",
+      "source_node": "Object_9",
+      "file": "sig_mcx_spear_part_34.obj",
+      "rgba": [
+        0.22,
+        0.23,
+        0.26,
+        1.0
+      ],
+      "n_verts": 1468,
+      "n_tris": 892
+    },
+    {
+      "name": "sig_mcx_spear_part_35",
+      "source_node": "Object_8",
+      "file": "sig_mcx_spear_part_35.obj",
+      "rgba": [
+        0.1924,
+        0.1606,
+        0.1235,
+        1.0
+      ],
+      "n_verts": 2754,
+      "n_tris": 1628
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+id: milkor_mgl_mk_1s
+name: Milkor MGL Mk 1S Launcher
+class: Engineer
+eligible_classes:
+- Engineer
+slot: secondary
+category: launcher
+grasp_style: rifle_two_hand
+coordinate_frame:
+  origin: main_grip
+  x_axis: forward (toward muzzle)
+  y_axis: left
+  z_axis: up (toward top rail / optics)
+  units: meters
+g1_scaling:
+  robot_model: Unitree G1 (1.32 m, 35 kg)
+  real_length_m: 0.778
+  scaled_length_m: 0.64
+  length_scale_ratio: 0.823
+  real_mass_kg: 5.3
+  scaled_mass_kg: 2.25
+  mass_scale_ratio: 0.425
+physics:
+  mass_kg: 2.25
+  center_of_mass_m:
+  - 0.1088
+  - 0.0
+  - 0.045
+  diag_inertia_kgm2:
+  - 0.007781
+  - 0.083399
+  - 0.077982
+  bbox_min_m:
+  - -0.2112
+  - -0.0397
+  - -0.0488
+  bbox_max_m:
+  - 0.4288
+  - 0.0397
+  - 0.1388
+ballistics:
+  caliber_real: 40x46mm LV Grenade
+  caliber_g1: 25mm G1-LV Grenade
+  projectile_mass_kg: 0.075
+  muzzle_velocity_mps: 68.0
+  muzzle_energy_j: 173.4
+  rate_of_fire_rpm: 120
+  magazine_capacity: 6
+  fire_modes:
+  - semi
+recoil:
+  gas_recoil_factor: 1.18
+  recoil_impulse_ns: 6.018
+  recoil_duration_s: 0.022
+  avg_recoil_force_n: 273.5
+  peak_recoil_force_n: 437.7
+  free_recoil_energy_j: 8.05
+landmarks:
+  main_grip:
+  - 0.0
+  - 0.0
+  - 0.0
+  support_grip:
+  - 0.288
+  - 0.0
+  - -0.0075
+  buttstock:
+  - -0.1984
+  - 0.0
+  - 0.0563
+  muzzle:
+  - 0.4288
+  - 0.0
+  - 0.0675
+  top_rail: &id001
+  - 0.1344
+  - 0.0
+  - 0.1238
+fire_control_mount:
+  mount_point: top_rail
+  position_m: *id001
+  sensors:
+  - gun_camera_rgb
+  - laser_rangefinder
+  boresight_axis:
+  - 1.0
+  - 0.0
+  - 0.0

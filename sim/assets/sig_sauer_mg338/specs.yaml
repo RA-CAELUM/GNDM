@@ -1,0 +1,88 @@
+id: sig_sauer_mg338
+name: SIG Sauer MG 338
+class: Support
+eligible_classes:
+- Support
+slot: primary
+category: lmg
+grasp_style: rifle_two_hand
+coordinate_frame:
+  origin: main_grip
+  x_axis: forward (toward muzzle)
+  y_axis: left
+  z_axis: up (toward top rail / optics)
+  units: meters
+g1_scaling:
+  robot_model: Unitree G1 (1.32 m, 35 kg)
+  real_length_m: 1.34
+  scaled_length_m: 0.92
+  length_scale_ratio: 0.687
+  real_mass_kg: 9.66
+  scaled_mass_kg: 2.75
+  mass_scale_ratio: 0.285
+physics:
+  mass_kg: 2.75
+  center_of_mass_m:
+  - 0.2346
+  - -0.0021
+  - 0.0513
+  diag_inertia_kgm2:
+  - 0.017979
+  - 0.204413
+  - 0.201499
+  bbox_min_m:
+  - -0.2254
+  - -0.0928
+  - -0.0555
+  bbox_max_m:
+  - 0.6946
+  - 0.0885
+  - 0.158
+ballistics:
+  caliber_real: .338 Norma Magnum
+  caliber_g1: 6.0mm G1-Sustained
+  projectile_mass_kg: 0.0058
+  muzzle_velocity_mps: 690.0
+  muzzle_energy_j: 1380.7
+  rate_of_fire_rpm: 600
+  magazine_capacity: 50
+  fire_modes:
+  - auto
+recoil:
+  gas_recoil_factor: 1.32
+  recoil_impulse_ns: 5.283
+  recoil_duration_s: 0.013
+  avg_recoil_force_n: 406.4
+  peak_recoil_force_n: 650.2
+  free_recoil_energy_j: 5.07
+landmarks:
+  main_grip:
+  - 0.0
+  - 0.0
+  - 0.0
+  support_grip:
+  - 0.3082
+  - 0.0
+  - 0.0619
+  buttstock:
+  - -0.2116
+  - 0.0
+  - 0.0513
+  muzzle:
+  - 0.6946
+  - 0.0
+  - 0.0683
+  top_rail: &id001
+  - 0.1058
+  - 0.0
+  - 0.1239
+fire_control_mount:
+  mount_point: top_rail
+  position_m: *id001
+  sensors:
+  - gun_camera_rgb
+  - laser_rangefinder
+  boresight_axis:
+  - 1.0
+  - 0.0
+  - 0.0

@@ -1,0 +1,229 @@
+{
+  "id": "milkor_mgl_mk_1s",
+  "source": "sim/assets/low-poly_milkor_mgl_mk_1s.glb",
+  "target_length_m": 0.64,
+  "bbox_min": [
+    -0.2112,
+    -0.0397,
+    -0.0488
+  ],
+  "bbox_max": [
+    0.4288,
+    0.0397,
+    0.1388
+  ],
+  "landmarks": {
+    "main_grip": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "support_grip": [
+      0.288,
+      0.0,
+      -0.0075
+    ],
+    "buttstock": [
+      -0.1984,
+      0.0,
+      0.0563
+    ],
+    "muzzle": [
+      0.4288,
+      0.0,
+      0.0675
+    ],
+    "top_rail": [
+      0.1344,
+      0.0,
+      0.1238
+    ],
+    "grip": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "foregrip": [
+      0.288,
+      0.0,
+      -0.0075
+    ],
+    "stock": [
+      -0.1984,
+      0.0,
+      0.0563
+    ]
+  },
+  "marked_glb": "milkor_mgl_mk_1s_marked.glb",
+  "parts": [
+    {
+      "name": "milkor_mgl_mk_1s_part_00",
+      "source_node": "Cylinder_Material.011_0",
+      "file": "milkor_mgl_mk_1s_part_00.obj",
+      "rgba": [
+        0.1606,
+        0.1606,
+        0.1606,
+        1.0
+      ],
+      "n_verts": 60,
+      "n_tris": 20
+    },
+    {
+      "name": "milkor_mgl_mk_1s_part_01",
+      "source_node": "Cylinder_Material.012_0",
+      "file": "milkor_mgl_mk_1s_part_01.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 522,
+      "n_tris": 190
+    },
+    {
+      "name": "milkor_mgl_mk_1s_part_02",
+      "source_node": "Cylinder_Material.013_0",
+      "file": "milkor_mgl_mk_1s_part_02.obj",
+      "rgba": [
+        0.1235,
+        0.1235,
+        0.1235,
+        1.0
+      ],
+      "n_verts": 698,
+      "n_tris": 246
+    },
+    {
+      "name": "milkor_mgl_mk_1s_part_03",
+      "source_node": "Cylinder_Material.014_0",
+      "file": "milkor_mgl_mk_1s_part_03.obj",
+      "rgba": [
+        0.1076,
+        0.1076,
+        0.1076,
+        1.0
+      ],
+      "n_verts": 425,
+      "n_tris": 144
+    },
+    {
+      "name": "milkor_mgl_mk_1s_part_04",
+      "source_node": "Object_32",
+      "file": "milkor_mgl_mk_1s_part_04.obj",
+      "rgba": [
+        0.2506,
+        0.2082,
+        0.1288,
+        1.0
+      ],
+      "n_verts": 710,
+      "n_tris": 288
+    },
+    {
+      "name": "milkor_mgl_mk_1s_part_05",
+      "source_node": "Object_31",
+      "file": "milkor_mgl_mk_1s_part_05.obj",
+      "rgba": [
+        0.1076,
+        0.1024,
+        0.1,
+        1.0
+      ],
+      "n_verts": 2558,
+      "n_tris": 900
+    },
+    {
+      "name": "milkor_mgl_mk_1s_part_06",
+      "source_node": "Object_30",
+      "file": "milkor_mgl_mk_1s_part_06.obj",
+      "rgba": [
+        0.15,
+        0.15,
+        0.1341,
+        1.0
+      ],
+      "n_verts": 368,
+      "n_tris": 132
+    },
+    {
+      "name": "milkor_mgl_mk_1s_part_07",
+      "source_node": "Object_29",
+      "file": "milkor_mgl_mk_1s_part_07.obj",
+      "rgba": [
+        0.1712,
+        0.1712,
+        0.1712,
+        1.0
+      ],
+      "n_verts": 813,
+      "n_tris": 292
+    },
+    {
+      "name": "milkor_mgl_mk_1s_part_08",
+      "source_node": "Object_28",
+      "file": "milkor_mgl_mk_1s_part_08.obj",
+      "rgba": [
+        0.7059,
+        0.4306,
+        0.2718,
+        1.0
+      ],
+      "n_verts": 8903,
+      "n_tris": 3240
+    },
+    {
+      "name": "milkor_mgl_mk_1s_part_09",
+      "source_node": "Object_27",
+      "file": "milkor_mgl_mk_1s_part_09.obj",
+      "rgba": [
+        0.6953,
+        0.4306,
+        0.2824,
+        1.0
+      ],
+      "n_verts": 1888,
+      "n_tris": 702
+    },
+    {
+      "name": "milkor_mgl_mk_1s_part_10",
+      "source_node": "Object_26",
+      "file": "milkor_mgl_mk_1s_part_10.obj",
+      "rgba": [
+        0.1129,
+        0.1129,
+        0.1129,
+        1.0
+      ],
+      "n_verts": 736,
+      "n_tris": 284
+    },
+    {
+      "name": "milkor_mgl_mk_1s_part_11",
+      "source_node": "Object_25",
+      "file": "milkor_mgl_mk_1s_part_11.obj",
+      "rgba": [
+        0.1235,
+        0.1235,
+        0.1235,
+        1.0
+      ],
+      "n_verts": 2904,
+      "n_tris": 1030
+    },
+    {
+      "name": "milkor_mgl_mk_1s_part_12",
+      "source_node": "Object_24",
+      "file": "milkor_mgl_mk_1s_part_12.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 4485,
+      "n_tris": 1666
+    }
+  ]
+}

@@ -1,0 +1,229 @@
+{
+  "id": "mk153_smaw",
+  "source": "sim/assets/mk_153_smaw_low-poly.glb",
+  "target_length_m": 0.98,
+  "bbox_min": [
+    -0.6223,
+    -0.0838,
+    -0.0379
+  ],
+  "bbox_max": [
+    0.3577,
+    0.0604,
+    0.2328
+  ],
+  "landmarks": {
+    "main_grip": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "support_grip": [
+      0.1225,
+      0.0,
+      0.0271
+    ],
+    "buttstock": [
+      -0.1911,
+      0.0,
+      0.0839
+    ],
+    "muzzle": [
+      0.3577,
+      0.0,
+      0.1462
+    ],
+    "top_rail": [
+      -0.0343,
+      0.0,
+      0.2111
+    ],
+    "grip": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "foregrip": [
+      0.1225,
+      0.0,
+      0.0271
+    ],
+    "stock": [
+      -0.1911,
+      0.0,
+      0.0839
+    ]
+  },
+  "marked_glb": "mk153_smaw_marked.glb",
+  "parts": [
+    {
+      "name": "mk153_smaw_part_00",
+      "source_node": "Object_14",
+      "file": "mk153_smaw_part_00.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 2423,
+      "n_tris": 1458
+    },
+    {
+      "name": "mk153_smaw_part_01",
+      "source_node": "Object_13",
+      "file": "mk153_smaw_part_01.obj",
+      "rgba": [
+        0.1341,
+        0.1341,
+        0.1341,
+        1.0
+      ],
+      "n_verts": 432,
+      "n_tris": 272
+    },
+    {
+      "name": "mk153_smaw_part_02",
+      "source_node": "Object_12",
+      "file": "mk153_smaw_part_02.obj",
+      "rgba": [
+        0.3988,
+        0.3988,
+        0.3988,
+        1.0
+      ],
+      "n_verts": 492,
+      "n_tris": 260
+    },
+    {
+      "name": "mk153_smaw_part_03",
+      "source_node": "Object_11",
+      "file": "mk153_smaw_part_03.obj",
+      "rgba": [
+        0.2135,
+        0.2135,
+        0.2135,
+        1.0
+      ],
+      "n_verts": 264,
+      "n_tris": 152
+    },
+    {
+      "name": "mk153_smaw_part_04",
+      "source_node": "Object_10",
+      "file": "mk153_smaw_part_04.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 7003,
+      "n_tris": 4417
+    },
+    {
+      "name": "mk153_smaw_part_05",
+      "source_node": "Object_9",
+      "file": "mk153_smaw_part_05.obj",
+      "rgba": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "n_verts": 168,
+      "n_tris": 86
+    },
+    {
+      "name": "mk153_smaw_part_06",
+      "source_node": "Object_8",
+      "file": "mk153_smaw_part_06.obj",
+      "rgba": [
+        0.2135,
+        0.3035,
+        0.1394,
+        1.0
+      ],
+      "n_verts": 184,
+      "n_tris": 102
+    },
+    {
+      "name": "mk153_smaw_part_07",
+      "source_node": "Object_7",
+      "file": "mk153_smaw_part_07.obj",
+      "rgba": [
+        1.0,
+        0.9865,
+        0.1,
+        1.0
+      ],
+      "n_verts": 32,
+      "n_tris": 16
+    },
+    {
+      "name": "mk153_smaw_part_08",
+      "source_node": "Object_6",
+      "file": "mk153_smaw_part_08.obj",
+      "rgba": [
+        0.1182,
+        0.1182,
+        0.1182,
+        1.0
+      ],
+      "n_verts": 426,
+      "n_tris": 232
+    },
+    {
+      "name": "mk153_smaw_part_09",
+      "source_node": "Object_5",
+      "file": "mk153_smaw_part_09.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 304,
+      "n_tris": 176
+    },
+    {
+      "name": "mk153_smaw_part_10",
+      "source_node": "Object_4",
+      "file": "mk153_smaw_part_10.obj",
+      "rgba": [
+        0.7906,
+        0.4306,
+        0.1024,
+        1.0
+      ],
+      "n_verts": 120,
+      "n_tris": 70
+    },
+    {
+      "name": "mk153_smaw_part_11",
+      "source_node": "Object_3",
+      "file": "mk153_smaw_part_11.obj",
+      "rgba": [
+        0.1,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 88,
+      "n_tris": 44
+    },
+    {
+      "name": "mk153_smaw_part_12",
+      "source_node": "Object_2",
+      "file": "mk153_smaw_part_12.obj",
+      "rgba": [
+        1.0,
+        0.1,
+        0.1,
+        1.0
+      ],
+      "n_verts": 48,
+      "n_tris": 32
+    }
+  ]
+}
