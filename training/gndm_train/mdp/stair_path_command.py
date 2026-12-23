@@ -143,8 +143,12 @@ class StairPathVelocityCommand(UniformVelocityCommand):
       part = (cur_seg - dvec.norm(dim=-1)).clamp(min=0.0)
       prog = torch.where(done, torch.ones_like(before), (before + part) / self._path_len[ids])
       self.path_progress[ids] = torch.maximum(self.path_progress[ids], prog.clamp(0.0, 1.0))
-      # stop at the end of the path
-      self.vel_command_b[ids, 0] = torch.where(done, torch.zeros_like(prog), self._path_speed[ids])
+      # slow down (turn in place) while facing away from the waypoint: at full speed a 90 deg turn at the switchback
+      # landing circles (radius v / w_max ~ 1.2 m) into the landing end wall; stop at the end of the path
+      err = torch.atan2(torch.sin(self.heading_target[ids] - self.robot.data.heading_w[ids]),
+                        torch.cos(self.heading_target[ids] - self.robot.data.heading_w[ids]))
+      scale = ((torch.cos(err) - self.cfg.turn_slow_cos) / (1.0 - self.cfg.turn_slow_cos)).clamp(0.0, 1.0)
+      self.vel_command_b[ids, 0] = torch.where(done, torch.zeros_like(prog), self._path_speed[ids] * scale)
       self.vel_command_b[ids, 1] = torch.where(done, torch.zeros_like(prog), self.vel_command_b[ids, 1])
     super()._update_command(env_ids)
     if len(ids) > 0:
@@ -160,6 +164,8 @@ class StairPathVelocityCommandCfg(UniformVelocityCommandCfg):
   path_speed: tuple[float, float] = (0.35, 0.9)
   path_lateral_jitter: float = 0.08
   reach_radius: float = 0.45
+  # forward speed scale = clamp((cos(heading error) - turn_slow_cos) / (1 - turn_slow_cos), 0, 1)
+  turn_slow_cos: float = 0.5
 
   def build(self, env: "ManagerBasedRlEnv") -> StairPathVelocityCommand:
     return StairPathVelocityCommand(self, env)

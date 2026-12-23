@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import time
 from dataclasses import asdict
 
@@ -82,7 +83,7 @@ def main() -> None:
     return terrain.terrain_types.long().clamp(0, T - 1)
 
   z = lambda: torch.zeros(T, device=device, dtype=torch.float64)  # noqa: E731
-  acc = {k: z() for k in ("steps", "pel", "tor", "pel2", "verr", "eps", "falls", "dist", "lvl", "dz")}
+  acc = {k: z() for k in ("steps", "pel", "tor", "pel2", "verr", "eps", "falls", "dist", "lvl", "dz", "prog", "peps", "pidx")}
   start = robot.data.root_link_pos_w[:, :3].clone()
   cmd_term = env.command_manager.get_term("twist") if "twist" in env_cfg.commands else None
 
@@ -104,6 +105,11 @@ def main() -> None:
       pos = robot.data.root_link_pos_w[:, :3].clone()
       lvl = terrain.terrain_levels.double() if terrain is not None else torch.zeros(n, device=device)
 
+      has_path = hasattr(cmd_term, "path_progress")
+      if has_path:
+        prog_now = cmd_term.path_progress.clone().double()
+        pidx_now = cmd_term.path_idx.clone().double()
+        ispath = cmd_term.is_path_env.clone()
       actions = policy(obs)
       obs, _, dones, _ = venv.step(actions)
 
@@ -117,8 +123,22 @@ def main() -> None:
         acc["dist"].index_add_(0, tt[idx], (pos[idx, :2] - start[idx, :2]).norm(dim=-1).double())
         acc["dz"].index_add_(0, tt[idx], (pos[idx, 2] - start[idx, 2]).abs().double())
         acc["lvl"].index_add_(0, tt[idx], lvl[idx])
+        if has_path:
+          pi = idx[ispath[idx]]
+          if len(pi):
+            acc["peps"].index_add_(0, tt[pi], torch.ones(len(pi), device=device, dtype=torch.float64))
+            acc["prog"].index_add_(0, tt[pi], prog_now[pi])
+            acc["pidx"].index_add_(0, tt[pi], pidx_now[pi])
         start[idx] = robot.data.root_link_pos_w[idx, :3]
   wall = time.time() - t0
+  if os.environ.get("EVAL_DUMP_PATH") and hasattr(cmd_term, "path_progress"):
+    rel = (robot.data.root_link_pos_w[:, :3] - torch.cat([terrain.env_origins[:, :2], torch.zeros(n, 1, device=device)], 1))
+    want = type_names.index(os.environ["EVAL_DUMP_PATH"])
+    sel = (ttype() == want) & cmd_term.is_path_env
+    for i in sel.nonzero().squeeze(-1)[:24].tolist():
+      print(f"DUMP env {i} rel=({rel[i,0]:+.2f},{rel[i,1]:+.2f},{rel[i,2]:.2f}) idx={int(cmd_term.path_idx[i])} "
+            f"prog={float(cmd_term.path_progress[i]):.2f} head={float(robot.data.heading_w[i]):+.2f} "
+            f"tgt={float(cmd_term.heading_target[i]):+.2f} cmd=({float(cmd_term.command[i,0]):+.2f},{float(cmd_term.command[i,2]):+.2f}) t={int(env.episode_length_buf[i])}")
 
   res = {"task": args.task, "checkpoint": args.checkpoint, "num_envs": n, "steps": args.steps,
          "env_steps_per_s": round(n * args.steps / wall), "types": {}}
@@ -133,6 +153,8 @@ def main() -> None:
       "dist_per_ep_m": round(acc["dist"][i].item() / e, 2) if e else None,
       "mean_level": round(acc["lvl"][i].item() / e, 2) if e else None,
       "abs_dz_per_ep_m": round(acc["dz"][i].item() / e, 2) if e else None,
+      "path_progress": round(acc["prog"][i].item() / acc["peps"][i].item(), 3) if acc["peps"][i].item() else None,
+      "path_wp_reached": round(acc["pidx"][i].item() / acc["peps"][i].item(), 2) if acc["peps"][i].item() else None,
       "pelvis_pitch_deg": round(m, 1),
       "pelvis_pitch_sd": round(math.sqrt(max(acc["pel2"][i].item() / s - m * m, 0.0)), 1),
       "torso_pitch_deg": round(acc["tor"][i].item() / s, 1),
