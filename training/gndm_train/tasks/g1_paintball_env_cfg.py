@@ -943,17 +943,20 @@ def register_gndm_tasks() -> None:
     )
 
     # Dex weapon grasp v0: same arm + hand, pick the M17 pistol up by its grip (fingertip-on-grip contact reward)
+    # (weapon assets live in sim/assets/<id>; skip the task where they are not checked out, e.g. on a cloud VM)
+    from gndm_train.assets.weapons import WEAPON_DIR
     from gndm_train.tasks.g1_dex_grasp_env_cfg import gndm_dex_weapon_grasp_env_cfg
 
-    pistol_rl = gndm_dex_grasp_ppo_runner_cfg()
-    pistol_rl.experiment_name = "gndm_g1_dex_pistol"
-    register_mjlab_task(
-        task_id="GNDM-DexPistolGrasp-G1-v0",
-        env_cfg=gndm_dex_weapon_grasp_env_cfg("sig_sauer_m17", play=False),
-        play_env_cfg=gndm_dex_weapon_grasp_env_cfg("sig_sauer_m17", play=True),
-        rl_cfg=pistol_rl,
-        runner_cls=ManipulationOnPolicyRunner,
-    )
+    if (WEAPON_DIR / "sig_sauer_m17" / "specs.yaml").exists():
+        pistol_rl = gndm_dex_grasp_ppo_runner_cfg()
+        pistol_rl.experiment_name = "gndm_g1_dex_pistol"
+        register_mjlab_task(
+            task_id="GNDM-DexPistolGrasp-G1-v0",
+            env_cfg=gndm_dex_weapon_grasp_env_cfg("sig_sauer_m17", play=False),
+            play_env_cfg=gndm_dex_weapon_grasp_env_cfg("sig_sauer_m17", play=True),
+            rl_cfg=pistol_rl,
+            runner_cls=ManipulationOnPolicyRunner,
+        )
 
     # Stair Soldier v1: v0 + path-following twist on the stair patches + path-progress curriculum (resumes v0b)
     register_mjlab_task(
