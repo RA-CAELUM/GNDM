@@ -1,0 +1,3116 @@
+{
+ "name": "ops_compound",
+ "seed": 7,
+ "units": "m",
+ "frame": "x east, y north, z up",
+ "floor_height_m": 3.0,
+ "stairs": {
+  "riser_m": 0.15,
+  "tread_m": 0.3,
+  "flight_risers": 10
+ },
+ "buildings": [
+  {
+   "id": "A",
+   "label": "two-storey office",
+   "footprint": [
+    -30.0,
+    8.0,
+    -18.0,
+    17.0
+   ],
+   "floors": 2,
+   "roof_z": 6.0,
+   "rooms": [
+    {
+     "id": "A.F0.south",
+     "floor": 0,
+     "box": [
+      -29.89,
+      8.11,
+      -18.11,
+      13.22
+     ],
+     "z": 0.0
+    },
+    {
+     "id": "A.F0.north",
+     "floor": 0,
+     "box": [
+      -29.89,
+      13.22,
+      -18.11,
+      16.89
+     ],
+     "z": 0.0
+    },
+    {
+     "id": "A.F1.south",
+     "floor": 1,
+     "box": [
+      -29.89,
+      8.11,
+      -18.11,
+      13.22
+     ],
+     "z": 3.0
+    },
+    {
+     "id": "A.F1.north",
+     "floor": 1,
+     "box": [
+      -29.89,
+      13.22,
+      -18.11,
+      16.89
+     ],
+     "z": 3.0
+    }
+   ],
+   "doors": [
+    {
+     "id": "A_roof_door",
+     "kind": "opening",
+     "pos": [
+      -29.04,
+      10.92,
+      6.0
+     ],
+     "side": "roof",
+     "outward": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    },
+    {
+     "id": "A_door_main",
+     "kind": "kick",
+     "pos": [
+      -20.4,
+      8.0,
+      0.0
+     ],
+     "side": "south",
+     "outward": [
+      0.0,
+      -1.0,
+      0.0
+     ]
+    }
+   ],
+   "stairwell": {
+    "footprint": [
+     -28.29,
+     8.16,
+     -23.79,
+     10.76
+    ],
+    "flights": [
+     {
+      "from_floor": 0,
+      "to_floor": 1,
+      "entry": [
+       -28.79,
+       8.785,
+       0.0
+      ],
+      "exit": [
+       -28.89,
+       10.135,
+       3.0
+      ]
+     },
+     {
+      "from_floor": 1,
+      "to_floor": 2,
+      "entry": [
+       -28.79,
+       8.785,
+       3.0
+      ],
+      "exit": [
+       -28.89,
+       10.135,
+       6.0
+      ]
+     }
+    ]
+   },
+   "windows": [
+    {
+     "floor": 0,
+     "side": "south",
+     "pos": [
+      -28.0,
+      8.0,
+      1.4
+     ],
+     "normal": [
+      0.0,
+      -1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 0,
+     "side": "south",
+     "pos": [
+      -24.0,
+      8.0,
+      1.4
+     ],
+     "normal": [
+      0.0,
+      -1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 0,
+     "side": "east",
+     "pos": [
+      -18.0,
+      10.25,
+      1.4
+     ],
+     "normal": [
+      1.0,
+      -0.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 0,
+     "side": "east",
+     "pos": [
+      -18.0,
+      14.75,
+      1.4
+     ],
+     "normal": [
+      1.0,
+      -0.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 0,
+     "side": "north",
+     "pos": [
+      -20.0,
+      17.0,
+      1.4
+     ],
+     "normal": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 0,
+     "side": "north",
+     "pos": [
+      -24.0,
+      17.0,
+      1.4
+     ],
+     "normal": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 0,
+     "side": "north",
+     "pos": [
+      -28.0,
+      17.0,
+      1.4
+     ],
+     "normal": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 0,
+     "side": "west",
+     "pos": [
+      -30.0,
+      14.75,
+      1.4
+     ],
+     "normal": [
+      -1.0,
+      -0.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 0,
+     "side": "west",
+     "pos": [
+      -30.0,
+      10.25,
+      1.4
+     ],
+     "normal": [
+      -1.0,
+      -0.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 1,
+     "side": "south",
+     "pos": [
+      -28.0,
+      8.0,
+      4.4
+     ],
+     "normal": [
+      0.0,
+      -1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 1,
+     "side": "south",
+     "pos": [
+      -24.0,
+      8.0,
+      4.4
+     ],
+     "normal": [
+      0.0,
+      -1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 1,
+     "side": "south",
+     "pos": [
+      -20.0,
+      8.0,
+      4.4
+     ],
+     "normal": [
+      0.0,
+      -1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 1,
+     "side": "east",
+     "pos": [
+      -18.0,
+      10.25,
+      4.4
+     ],
+     "normal": [
+      1.0,
+      -0.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 1,
+     "side": "east",
+     "pos": [
+      -18.0,
+      14.75,
+      4.4
+     ],
+     "normal": [
+      1.0,
+      -0.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 1,
+     "side": "north",
+     "pos": [
+      -20.0,
+      17.0,
+      4.4
+     ],
+     "normal": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 1,
+     "side": "north",
+     "pos": [
+      -24.0,
+      17.0,
+      4.4
+     ],
+     "normal": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 1,
+     "side": "north",
+     "pos": [
+      -28.0,
+      17.0,
+      4.4
+     ],
+     "normal": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 1,
+     "side": "west",
+     "pos": [
+      -30.0,
+      14.75,
+      4.4
+     ],
+     "normal": [
+      -1.0,
+      -0.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 1,
+     "side": "west",
+     "pos": [
+      -30.0,
+      10.25,
+      4.4
+     ],
+     "normal": [
+      -1.0,
+      -0.0,
+      0.0
+     ]
+    }
+   ],
+   "roof_pad": "pad_A_roof"
+  },
+  {
+   "id": "B",
+   "label": "three-storey headquarters",
+   "footprint": [
+    -8.0,
+    10.0,
+    6.0,
+    20.0
+   ],
+   "floors": 3,
+   "roof_z": 9.0,
+   "rooms": [
+    {
+     "id": "B.F0.south",
+     "floor": 0,
+     "box": [
+      -7.89,
+      10.11,
+      5.89,
+      15.8
+     ],
+     "z": 0.0
+    },
+    {
+     "id": "B.F0.north",
+     "floor": 0,
+     "box": [
+      -7.89,
+      15.8,
+      5.89,
+      19.89
+     ],
+     "z": 0.0
+    },
+    {
+     "id": "B.F1.south",
+     "floor": 1,
+     "box": [
+      -7.89,
+      10.11,
+      5.89,
+      15.8
+     ],
+     "z": 3.0
+    },
+    {
+     "id": "B.F1.north",
+     "floor": 1,
+     "box": [
+      -7.89,
+      15.8,
+      5.89,
+      19.89
+     ],
+     "z": 3.0
+    },
+    {
+     "id": "B.F2.south",
+     "floor": 2,
+     "box": [
+      -7.89,
+      10.11,
+      5.89,
+      15.8
+     ],
+     "z": 6.0
+    },
+    {
+     "id": "B.F2.north",
+     "floor": 2,
+     "box": [
+      -7.89,
+      15.8,
+      5.89,
+      19.89
+     ],
+     "z": 6.0
+    }
+   ],
+   "doors": [
+    {
+     "id": "B_roof_door",
+     "kind": "opening",
+     "pos": [
+      -7.04,
+      12.92,
+      9.0
+     ],
+     "side": "roof",
+     "outward": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    },
+    {
+     "id": "B_door_main",
+     "kind": "hinged",
+     "pos": [
+      3.6,
+      10.0,
+      0.0
+     ],
+     "side": "south",
+     "outward": [
+      0.0,
+      -1.0,
+      0.0
+     ]
+    }
+   ],
+   "stairwell": {
+    "footprint": [
+     -6.289999999999999,
+     10.16,
+     -1.7899999999999991,
+     12.76
+    ],
+    "flights": [
+     {
+      "from_floor": 0,
+      "to_floor": 1,
+      "entry": [
+       -6.789999999999999,
+       10.785,
+       0.0
+      ],
+      "exit": [
+       -6.889999999999999,
+       12.135,
+       3.0
+      ]
+     },
+     {
+      "from_floor": 1,
+      "to_floor": 2,
+      "entry": [
+       -6.789999999999999,
+       10.785,
+       3.0
+      ],
+      "exit": [
+       -6.889999999999999,
+       12.135,
+       6.0
+      ]
+     },
+     {
+      "from_floor": 2,
+      "to_floor": 3,
+      "entry": [
+       -6.789999999999999,
+       10.785,
+       6.0
+      ],
+      "exit": [
+       -6.889999999999999,
+       12.135,
+       9.0
+      ]
+     }
+    ]
+   },
+   "windows": [
+    {
+     "floor": 0,
+     "side": "south",
+     "pos": [
+      -6.25,
+      10.0,
+      1.4
+     ],
+     "normal": [
+      0.0,
+      -1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 0,
+     "side": "south",
+     "pos": [
+      -2.75,
+      10.0,
+      1.4
+     ],
+     "normal": [
+      0.0,
+      -1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 0,
+     "side": "south",
+     "pos": [
+      0.75,
+      10.0,
+      1.4
+     ],
+     "normal": [
+      0.0,
+      -1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 0,
+     "side": "east",
+     "pos": [
+      6.0,
+      11.67,
+      1.4
+     ],
+     "normal": [
+      1.0,
+      -0.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 0,
+     "side": "east",
+     "pos": [
+      6.0,
+      15.0,
+      1.4
+     ],
+     "normal": [
+      1.0,
+      -0.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 0,
+     "side": "east",
+     "pos": [
+      6.0,
+      18.33,
+      1.4
+     ],
+     "normal": [
+      1.0,
+      -0.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 0,
+     "side": "north",
+     "pos": [
+      4.25,
+      20.0,
+      1.4
+     ],
+     "normal": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 0,
+     "side": "north",
+     "pos": [
+      0.75,
+      20.0,
+      1.4
+     ],
+     "normal": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 0,
+     "side": "north",
+     "pos": [
+      -2.75,
+      20.0,
+      1.4
+     ],
+     "normal": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 0,
+     "side": "north",
+     "pos": [
+      -6.25,
+      20.0,
+      1.4
+     ],
+     "normal": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 0,
+     "side": "west",
+     "pos": [
+      -8.0,
+      18.33,
+      1.4
+     ],
+     "normal": [
+      -1.0,
+      -0.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 0,
+     "side": "west",
+     "pos": [
+      -8.0,
+      15.0,
+      1.4
+     ],
+     "normal": [
+      -1.0,
+      -0.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 0,
+     "side": "west",
+     "pos": [
+      -8.0,
+      11.67,
+      1.4
+     ],
+     "normal": [
+      -1.0,
+      -0.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 1,
+     "side": "south",
+     "pos": [
+      -6.25,
+      10.0,
+      4.4
+     ],
+     "normal": [
+      0.0,
+      -1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 1,
+     "side": "south",
+     "pos": [
+      -2.75,
+      10.0,
+      4.4
+     ],
+     "normal": [
+      0.0,
+      -1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 1,
+     "side": "south",
+     "pos": [
+      0.75,
+      10.0,
+      4.4
+     ],
+     "normal": [
+      0.0,
+      -1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 1,
+     "side": "south",
+     "pos": [
+      4.25,
+      10.0,
+      4.4
+     ],
+     "normal": [
+      0.0,
+      -1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 1,
+     "side": "east",
+     "pos": [
+      6.0,
+      11.67,
+      4.4
+     ],
+     "normal": [
+      1.0,
+      -0.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 1,
+     "side": "east",
+     "pos": [
+      6.0,
+      15.0,
+      4.4
+     ],
+     "normal": [
+      1.0,
+      -0.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 1,
+     "side": "east",
+     "pos": [
+      6.0,
+      18.33,
+      4.4
+     ],
+     "normal": [
+      1.0,
+      -0.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 1,
+     "side": "north",
+     "pos": [
+      4.25,
+      20.0,
+      4.4
+     ],
+     "normal": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 1,
+     "side": "north",
+     "pos": [
+      0.75,
+      20.0,
+      4.4
+     ],
+     "normal": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 1,
+     "side": "north",
+     "pos": [
+      -2.75,
+      20.0,
+      4.4
+     ],
+     "normal": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 1,
+     "side": "north",
+     "pos": [
+      -6.25,
+      20.0,
+      4.4
+     ],
+     "normal": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 1,
+     "side": "west",
+     "pos": [
+      -8.0,
+      18.33,
+      4.4
+     ],
+     "normal": [
+      -1.0,
+      -0.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 1,
+     "side": "west",
+     "pos": [
+      -8.0,
+      15.0,
+      4.4
+     ],
+     "normal": [
+      -1.0,
+      -0.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 1,
+     "side": "west",
+     "pos": [
+      -8.0,
+      11.67,
+      4.4
+     ],
+     "normal": [
+      -1.0,
+      -0.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 2,
+     "side": "south",
+     "pos": [
+      -6.25,
+      10.0,
+      7.4
+     ],
+     "normal": [
+      0.0,
+      -1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 2,
+     "side": "south",
+     "pos": [
+      -2.75,
+      10.0,
+      7.4
+     ],
+     "normal": [
+      0.0,
+      -1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 2,
+     "side": "south",
+     "pos": [
+      0.75,
+      10.0,
+      7.4
+     ],
+     "normal": [
+      0.0,
+      -1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 2,
+     "side": "south",
+     "pos": [
+      4.25,
+      10.0,
+      7.4
+     ],
+     "normal": [
+      0.0,
+      -1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 2,
+     "side": "east",
+     "pos": [
+      6.0,
+      11.67,
+      7.4
+     ],
+     "normal": [
+      1.0,
+      -0.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 2,
+     "side": "east",
+     "pos": [
+      6.0,
+      15.0,
+      7.4
+     ],
+     "normal": [
+      1.0,
+      -0.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 2,
+     "side": "east",
+     "pos": [
+      6.0,
+      18.33,
+      7.4
+     ],
+     "normal": [
+      1.0,
+      -0.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 2,
+     "side": "north",
+     "pos": [
+      4.25,
+      20.0,
+      7.4
+     ],
+     "normal": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 2,
+     "side": "north",
+     "pos": [
+      0.75,
+      20.0,
+      7.4
+     ],
+     "normal": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 2,
+     "side": "north",
+     "pos": [
+      -2.75,
+      20.0,
+      7.4
+     ],
+     "normal": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 2,
+     "side": "north",
+     "pos": [
+      -6.25,
+      20.0,
+      7.4
+     ],
+     "normal": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 2,
+     "side": "west",
+     "pos": [
+      -8.0,
+      18.33,
+      7.4
+     ],
+     "normal": [
+      -1.0,
+      -0.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 2,
+     "side": "west",
+     "pos": [
+      -8.0,
+      15.0,
+      7.4
+     ],
+     "normal": [
+      -1.0,
+      -0.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 2,
+     "side": "west",
+     "pos": [
+      -8.0,
+      11.67,
+      7.4
+     ],
+     "normal": [
+      -1.0,
+      -0.0,
+      0.0
+     ]
+    }
+   ],
+   "roof_pad": "pad_B_roof"
+  },
+  {
+   "id": "T",
+   "label": "overwatch tower",
+   "footprint": [
+    14.0,
+    14.0,
+    21.0,
+    20.0
+   ],
+   "floors": 4,
+   "roof_z": 12.0,
+   "rooms": [
+    {
+     "id": "T.F0.room",
+     "floor": 0,
+     "box": [
+      14.11,
+      14.11,
+      20.89,
+      19.89
+     ],
+     "z": 0.0
+    },
+    {
+     "id": "T.F1.room",
+     "floor": 1,
+     "box": [
+      14.11,
+      14.11,
+      20.89,
+      19.89
+     ],
+     "z": 3.0
+    },
+    {
+     "id": "T.F2.room",
+     "floor": 2,
+     "box": [
+      14.11,
+      14.11,
+      20.89,
+      19.89
+     ],
+     "z": 6.0
+    },
+    {
+     "id": "T.F3.room",
+     "floor": 3,
+     "box": [
+      14.11,
+      14.11,
+      20.89,
+      19.89
+     ],
+     "z": 9.0
+    }
+   ],
+   "doors": [
+    {
+     "id": "T_roof_door",
+     "kind": "opening",
+     "pos": [
+      14.96,
+      16.92,
+      12.0
+     ],
+     "side": "roof",
+     "outward": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    },
+    {
+     "id": "T_door_main",
+     "kind": "kick",
+     "pos": [
+      18.74,
+      20.0,
+      0.0
+     ],
+     "side": "north",
+     "outward": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    }
+   ],
+   "stairwell": {
+    "footprint": [
+     15.709999999999999,
+     14.16,
+     20.21,
+     16.76
+    ],
+    "flights": [
+     {
+      "from_floor": 0,
+      "to_floor": 1,
+      "entry": [
+       15.209999999999999,
+       14.785,
+       0.0
+      ],
+      "exit": [
+       15.11,
+       16.134999999999998,
+       3.0
+      ]
+     },
+     {
+      "from_floor": 1,
+      "to_floor": 2,
+      "entry": [
+       15.209999999999999,
+       14.785,
+       3.0
+      ],
+      "exit": [
+       15.11,
+       16.134999999999998,
+       6.0
+      ]
+     },
+     {
+      "from_floor": 2,
+      "to_floor": 3,
+      "entry": [
+       15.209999999999999,
+       14.785,
+       6.0
+      ],
+      "exit": [
+       15.11,
+       16.134999999999998,
+       9.0
+      ]
+     },
+     {
+      "from_floor": 3,
+      "to_floor": 4,
+      "entry": [
+       15.209999999999999,
+       14.785,
+       9.0
+      ],
+      "exit": [
+       15.11,
+       16.134999999999998,
+       12.0
+      ]
+     }
+    ]
+   },
+   "windows": [
+    {
+     "floor": 0,
+     "side": "south",
+     "pos": [
+      15.17,
+      14.0,
+      1.4
+     ],
+     "normal": [
+      0.0,
+      -1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 0,
+     "side": "south",
+     "pos": [
+      17.5,
+      14.0,
+      1.4
+     ],
+     "normal": [
+      0.0,
+      -1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 0,
+     "side": "south",
+     "pos": [
+      19.83,
+      14.0,
+      1.4
+     ],
+     "normal": [
+      0.0,
+      -1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 0,
+     "side": "east",
+     "pos": [
+      21.0,
+      15.5,
+      1.4
+     ],
+     "normal": [
+      1.0,
+      -0.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 0,
+     "side": "east",
+     "pos": [
+      21.0,
+      18.5,
+      1.4
+     ],
+     "normal": [
+      1.0,
+      -0.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 0,
+     "side": "north",
+     "pos": [
+      15.17,
+      20.0,
+      1.4
+     ],
+     "normal": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 0,
+     "side": "west",
+     "pos": [
+      14.0,
+      18.5,
+      1.4
+     ],
+     "normal": [
+      -1.0,
+      -0.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 0,
+     "side": "west",
+     "pos": [
+      14.0,
+      15.5,
+      1.4
+     ],
+     "normal": [
+      -1.0,
+      -0.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 1,
+     "side": "south",
+     "pos": [
+      15.17,
+      14.0,
+      4.4
+     ],
+     "normal": [
+      0.0,
+      -1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 1,
+     "side": "south",
+     "pos": [
+      17.5,
+      14.0,
+      4.4
+     ],
+     "normal": [
+      0.0,
+      -1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 1,
+     "side": "south",
+     "pos": [
+      19.83,
+      14.0,
+      4.4
+     ],
+     "normal": [
+      0.0,
+      -1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 1,
+     "side": "east",
+     "pos": [
+      21.0,
+      15.5,
+      4.4
+     ],
+     "normal": [
+      1.0,
+      -0.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 1,
+     "side": "east",
+     "pos": [
+      21.0,
+      18.5,
+      4.4
+     ],
+     "normal": [
+      1.0,
+      -0.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 1,
+     "side": "north",
+     "pos": [
+      19.83,
+      20.0,
+      4.4
+     ],
+     "normal": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 1,
+     "side": "north",
+     "pos": [
+      17.5,
+      20.0,
+      4.4
+     ],
+     "normal": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 1,
+     "side": "north",
+     "pos": [
+      15.17,
+      20.0,
+      4.4
+     ],
+     "normal": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 1,
+     "side": "west",
+     "pos": [
+      14.0,
+      18.5,
+      4.4
+     ],
+     "normal": [
+      -1.0,
+      -0.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 1,
+     "side": "west",
+     "pos": [
+      14.0,
+      15.5,
+      4.4
+     ],
+     "normal": [
+      -1.0,
+      -0.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 2,
+     "side": "south",
+     "pos": [
+      15.17,
+      14.0,
+      7.4
+     ],
+     "normal": [
+      0.0,
+      -1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 2,
+     "side": "south",
+     "pos": [
+      17.5,
+      14.0,
+      7.4
+     ],
+     "normal": [
+      0.0,
+      -1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 2,
+     "side": "south",
+     "pos": [
+      19.83,
+      14.0,
+      7.4
+     ],
+     "normal": [
+      0.0,
+      -1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 2,
+     "side": "east",
+     "pos": [
+      21.0,
+      15.5,
+      7.4
+     ],
+     "normal": [
+      1.0,
+      -0.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 2,
+     "side": "east",
+     "pos": [
+      21.0,
+      18.5,
+      7.4
+     ],
+     "normal": [
+      1.0,
+      -0.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 2,
+     "side": "north",
+     "pos": [
+      19.83,
+      20.0,
+      7.4
+     ],
+     "normal": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 2,
+     "side": "north",
+     "pos": [
+      17.5,
+      20.0,
+      7.4
+     ],
+     "normal": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 2,
+     "side": "north",
+     "pos": [
+      15.17,
+      20.0,
+      7.4
+     ],
+     "normal": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 2,
+     "side": "west",
+     "pos": [
+      14.0,
+      18.5,
+      7.4
+     ],
+     "normal": [
+      -1.0,
+      -0.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 2,
+     "side": "west",
+     "pos": [
+      14.0,
+      15.5,
+      7.4
+     ],
+     "normal": [
+      -1.0,
+      -0.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 3,
+     "side": "south",
+     "pos": [
+      15.17,
+      14.0,
+      10.4
+     ],
+     "normal": [
+      0.0,
+      -1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 3,
+     "side": "south",
+     "pos": [
+      17.5,
+      14.0,
+      10.4
+     ],
+     "normal": [
+      0.0,
+      -1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 3,
+     "side": "south",
+     "pos": [
+      19.83,
+      14.0,
+      10.4
+     ],
+     "normal": [
+      0.0,
+      -1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 3,
+     "side": "east",
+     "pos": [
+      21.0,
+      15.5,
+      10.4
+     ],
+     "normal": [
+      1.0,
+      -0.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 3,
+     "side": "east",
+     "pos": [
+      21.0,
+      18.5,
+      10.4
+     ],
+     "normal": [
+      1.0,
+      -0.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 3,
+     "side": "north",
+     "pos": [
+      19.83,
+      20.0,
+      10.4
+     ],
+     "normal": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 3,
+     "side": "north",
+     "pos": [
+      17.5,
+      20.0,
+      10.4
+     ],
+     "normal": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 3,
+     "side": "north",
+     "pos": [
+      15.17,
+      20.0,
+      10.4
+     ],
+     "normal": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 3,
+     "side": "west",
+     "pos": [
+      14.0,
+      18.5,
+      10.4
+     ],
+     "normal": [
+      -1.0,
+      -0.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 3,
+     "side": "west",
+     "pos": [
+      14.0,
+      15.5,
+      10.4
+     ],
+     "normal": [
+      -1.0,
+      -0.0,
+      0.0
+     ]
+    }
+   ],
+   "roof_pad": "pad_T_roof"
+  },
+  {
+   "id": "D",
+   "label": "two-storey barracks",
+   "footprint": [
+    12.0,
+    -22.0,
+    24.0,
+    -13.0
+   ],
+   "floors": 2,
+   "roof_z": 6.0,
+   "rooms": [
+    {
+     "id": "D.F0.south",
+     "floor": 0,
+     "box": [
+      12.11,
+      -21.89,
+      23.89,
+      -16.78
+     ],
+     "z": 0.0
+    },
+    {
+     "id": "D.F0.north",
+     "floor": 0,
+     "box": [
+      12.11,
+      -16.78,
+      23.89,
+      -13.11
+     ],
+     "z": 0.0
+    },
+    {
+     "id": "D.F1.south",
+     "floor": 1,
+     "box": [
+      12.11,
+      -21.89,
+      23.89,
+      -16.78
+     ],
+     "z": 3.0
+    },
+    {
+     "id": "D.F1.north",
+     "floor": 1,
+     "box": [
+      12.11,
+      -16.78,
+      23.89,
+      -13.11
+     ],
+     "z": 3.0
+    }
+   ],
+   "doors": [
+    {
+     "id": "D_roof_door",
+     "kind": "opening",
+     "pos": [
+      12.96,
+      -19.08,
+      6.0
+     ],
+     "side": "roof",
+     "outward": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    },
+    {
+     "id": "D_door_main",
+     "kind": "hinged",
+     "pos": [
+      20.22,
+      -13.0,
+      0.0
+     ],
+     "side": "north",
+     "outward": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    }
+   ],
+   "stairwell": {
+    "footprint": [
+     13.709999999999999,
+     -21.84,
+     18.21,
+     -19.24
+    ],
+    "flights": [
+     {
+      "from_floor": 0,
+      "to_floor": 1,
+      "entry": [
+       13.209999999999999,
+       -21.215,
+       0.0
+      ],
+      "exit": [
+       13.11,
+       -19.865,
+       3.0
+      ]
+     },
+     {
+      "from_floor": 1,
+      "to_floor": 2,
+      "entry": [
+       13.209999999999999,
+       -21.215,
+       3.0
+      ],
+      "exit": [
+       13.11,
+       -19.865,
+       6.0
+      ]
+     }
+    ]
+   },
+   "windows": [
+    {
+     "floor": 0,
+     "side": "south",
+     "pos": [
+      14.0,
+      -22.0,
+      1.4
+     ],
+     "normal": [
+      0.0,
+      -1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 0,
+     "side": "south",
+     "pos": [
+      18.0,
+      -22.0,
+      1.4
+     ],
+     "normal": [
+      0.0,
+      -1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 0,
+     "side": "south",
+     "pos": [
+      22.0,
+      -22.0,
+      1.4
+     ],
+     "normal": [
+      0.0,
+      -1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 0,
+     "side": "east",
+     "pos": [
+      24.0,
+      -19.75,
+      1.4
+     ],
+     "normal": [
+      1.0,
+      -0.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 0,
+     "side": "east",
+     "pos": [
+      24.0,
+      -15.25,
+      1.4
+     ],
+     "normal": [
+      1.0,
+      -0.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 0,
+     "side": "north",
+     "pos": [
+      22.0,
+      -13.0,
+      1.4
+     ],
+     "normal": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 0,
+     "side": "north",
+     "pos": [
+      18.0,
+      -13.0,
+      1.4
+     ],
+     "normal": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 0,
+     "side": "north",
+     "pos": [
+      14.0,
+      -13.0,
+      1.4
+     ],
+     "normal": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 0,
+     "side": "west",
+     "pos": [
+      12.0,
+      -15.25,
+      1.4
+     ],
+     "normal": [
+      -1.0,
+      -0.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 0,
+     "side": "west",
+     "pos": [
+      12.0,
+      -19.75,
+      1.4
+     ],
+     "normal": [
+      -1.0,
+      -0.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 1,
+     "side": "south",
+     "pos": [
+      14.0,
+      -22.0,
+      4.4
+     ],
+     "normal": [
+      0.0,
+      -1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 1,
+     "side": "south",
+     "pos": [
+      18.0,
+      -22.0,
+      4.4
+     ],
+     "normal": [
+      0.0,
+      -1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 1,
+     "side": "south",
+     "pos": [
+      22.0,
+      -22.0,
+      4.4
+     ],
+     "normal": [
+      0.0,
+      -1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 1,
+     "side": "east",
+     "pos": [
+      24.0,
+      -19.75,
+      4.4
+     ],
+     "normal": [
+      1.0,
+      -0.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 1,
+     "side": "east",
+     "pos": [
+      24.0,
+      -15.25,
+      4.4
+     ],
+     "normal": [
+      1.0,
+      -0.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 1,
+     "side": "north",
+     "pos": [
+      22.0,
+      -13.0,
+      4.4
+     ],
+     "normal": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 1,
+     "side": "north",
+     "pos": [
+      18.0,
+      -13.0,
+      4.4
+     ],
+     "normal": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 1,
+     "side": "north",
+     "pos": [
+      14.0,
+      -13.0,
+      4.4
+     ],
+     "normal": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 1,
+     "side": "west",
+     "pos": [
+      12.0,
+      -15.25,
+      4.4
+     ],
+     "normal": [
+      -1.0,
+      -0.0,
+      0.0
+     ]
+    },
+    {
+     "floor": 1,
+     "side": "west",
+     "pos": [
+      12.0,
+      -19.75,
+      4.4
+     ],
+     "normal": [
+      -1.0,
+      -0.0,
+      0.0
+     ]
+    }
+   ],
+   "roof_pad": "pad_D_roof"
+  },
+  {
+   "id": "C",
+   "label": "warehouse",
+   "footprint": [
+    -20.0,
+    -27.0,
+    0.0,
+    -13.0
+   ],
+   "floors": 1,
+   "roof_z": 6.0,
+   "rooms": [
+    {
+     "id": "C.F0.hall",
+     "floor": 0,
+     "box": [
+      -20.0,
+      -27.0,
+      0.0,
+      -13.0
+     ],
+     "z": 0.0
+    }
+   ],
+   "doors": [
+    {
+     "id": "C_bay",
+     "kind": "opening",
+     "pos": [
+      -10.0,
+      -13.0,
+      0.0
+     ],
+     "side": "north",
+     "outward": [
+      0.0,
+      1.0,
+      0.0
+     ]
+    }
+   ],
+   "windows": [],
+   "stairwell": null
+  }
+ ],
+ "regions": [
+  {
+   "id": "west_approach",
+   "box": [
+    -62,
+    -10,
+    -45,
+    10
+   ]
+  },
+  {
+   "id": "west_gate",
+   "box": [
+    -46,
+    -3.5,
+    -40,
+    3.5
+   ]
+  },
+  {
+   "id": "road",
+   "box": [
+    -40,
+    -3,
+    40,
+    3
+   ]
+  },
+  {
+   "id": "north_lot",
+   "box": [
+    -40,
+    4,
+    40,
+    33
+   ]
+  },
+  {
+   "id": "courtyard",
+   "box": [
+    -5,
+    -11,
+    10,
+    -3
+   ]
+  },
+  {
+   "id": "south_lot",
+   "box": [
+    -44,
+    -34,
+    44,
+    -12
+   ]
+  },
+  {
+   "id": "east_yard",
+   "box": [
+    30,
+    -7,
+    44,
+    34
+   ]
+  },
+  {
+   "id": "east_gate",
+   "box": [
+    40,
+    -3.5,
+    46,
+    3.5
+   ]
+  },
+  {
+   "id": "underpass",
+   "box": [
+    27.0,
+    -12.5,
+    41.0,
+    -8.0
+   ]
+  }
+ ],
+ "pads": [
+  {
+   "id": "pad_A_roof",
+   "pos": [
+    -20.95,
+    15.05,
+    6.0
+   ],
+   "building": "A",
+   "charging": true
+  },
+  {
+   "id": "pad_B_roof",
+   "pos": [
+    2.05,
+    17.84,
+    9.0
+   ],
+   "building": "B",
+   "charging": true
+  },
+  {
+   "id": "pad_T_roof",
+   "pos": [
+    17.5,
+    18.95,
+    12.0
+   ],
+   "building": "T",
+   "charging": true
+  },
+  {
+   "id": "pad_D_roof",
+   "pos": [
+    21.05,
+    -14.95,
+    6.0
+   ],
+   "building": "D",
+   "charging": true
+  },
+  {
+   "id": "pad_C_roof",
+   "pos": [
+    -4.0,
+    -16.5,
+    6.2
+   ],
+   "building": "C",
+   "charging": false
+  },
+  {
+   "id": "pad_west_base",
+   "pos": [
+    -54.0,
+    -9.0,
+    0.0
+   ],
+   "building": null,
+   "charging": true
+  },
+  {
+   "id": "pad_east_yard",
+   "pos": [
+    38.0,
+    22.0,
+    0.0
+   ],
+   "building": null,
+   "charging": true
+  }
+ ],
+ "objectives": [
+  {
+   "id": "obj_alpha",
+   "desc": "documents, building B floor 2, north room",
+   "node": "B.F2.north",
+   "pos": [
+    -1.0,
+    17.845,
+    6.0
+   ]
+  },
+  {
+   "id": "obj_bravo",
+   "desc": "supply cache, warehouse C",
+   "node": "C.F0.hall",
+   "pos": [
+    -10.0,
+    -20.0,
+    0.0
+   ]
+  },
+  {
+   "id": "obj_charlie",
+   "desc": "overwatch position, tower T roof",
+   "node": "T.roof",
+   "pos": [
+    17.5,
+    17.0,
+    12.0
+   ]
+  }
+ ],
+ "spawns": [
+  {
+   "id": "west",
+   "team": "blue",
+   "pos": [
+    -54.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0
+  },
+  {
+   "id": "east",
+   "team": "red",
+   "pos": [
+    38.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 3.141592653589793
+  }
+ ],
+ "denied_zones": [
+  {
+   "id": "underpass",
+   "box": [
+    27.0,
+    -12.5,
+    41.0,
+    -8.0
+   ],
+   "z": [
+    0.0,
+    3.0
+   ],
+   "isr_denied": true,
+   "comms_denied": true
+  }
+ ],
+ "graph": {
+  "nodes": [
+   {
+    "id": "A.F0.south",
+    "kind": "room",
+    "pos": [
+     -24.0,
+     10.665,
+     0.0
+    ],
+    "building": "A",
+    "floor": 0
+   },
+   {
+    "id": "A.F0.north",
+    "kind": "room",
+    "pos": [
+     -24.0,
+     15.055,
+     0.0
+    ],
+    "building": "A",
+    "floor": 0
+   },
+   {
+    "id": "A.F1.south",
+    "kind": "room",
+    "pos": [
+     -24.0,
+     10.665,
+     3.0
+    ],
+    "building": "A",
+    "floor": 1
+   },
+   {
+    "id": "A.F1.north",
+    "kind": "room",
+    "pos": [
+     -24.0,
+     15.055,
+     3.0
+    ],
+    "building": "A",
+    "floor": 1
+   },
+   {
+    "id": "A.roof",
+    "kind": "roof",
+    "pos": [
+     -24.0,
+     12.5,
+     6.0
+    ],
+    "building": "A"
+   },
+   {
+    "id": "B.F0.south",
+    "kind": "room",
+    "pos": [
+     -1.0,
+     12.955,
+     0.0
+    ],
+    "building": "B",
+    "floor": 0
+   },
+   {
+    "id": "B.F0.north",
+    "kind": "room",
+    "pos": [
+     -1.0,
+     17.845,
+     0.0
+    ],
+    "building": "B",
+    "floor": 0
+   },
+   {
+    "id": "B.F1.south",
+    "kind": "room",
+    "pos": [
+     -1.0,
+     12.955,
+     3.0
+    ],
+    "building": "B",
+    "floor": 1
+   },
+   {
+    "id": "B.F1.north",
+    "kind": "room",
+    "pos": [
+     -1.0,
+     17.845,
+     3.0
+    ],
+    "building": "B",
+    "floor": 1
+   },
+   {
+    "id": "B.F2.south",
+    "kind": "room",
+    "pos": [
+     -1.0,
+     12.955,
+     6.0
+    ],
+    "building": "B",
+    "floor": 2
+   },
+   {
+    "id": "B.F2.north",
+    "kind": "room",
+    "pos": [
+     -1.0,
+     17.845,
+     6.0
+    ],
+    "building": "B",
+    "floor": 2
+   },
+   {
+    "id": "B.roof",
+    "kind": "roof",
+    "pos": [
+     -1.0,
+     15.0,
+     9.0
+    ],
+    "building": "B"
+   },
+   {
+    "id": "T.F0.room",
+    "kind": "room",
+    "pos": [
+     17.5,
+     17.0,
+     0.0
+    ],
+    "building": "T",
+    "floor": 0
+   },
+   {
+    "id": "T.F1.room",
+    "kind": "room",
+    "pos": [
+     17.5,
+     17.0,
+     3.0
+    ],
+    "building": "T",
+    "floor": 1
+   },
+   {
+    "id": "T.F2.room",
+    "kind": "room",
+    "pos": [
+     17.5,
+     17.0,
+     6.0
+    ],
+    "building": "T",
+    "floor": 2
+   },
+   {
+    "id": "T.F3.room",
+    "kind": "room",
+    "pos": [
+     17.5,
+     17.0,
+     9.0
+    ],
+    "building": "T",
+    "floor": 3
+   },
+   {
+    "id": "T.roof",
+    "kind": "roof",
+    "pos": [
+     17.5,
+     17.0,
+     12.0
+    ],
+    "building": "T"
+   },
+   {
+    "id": "D.F0.south",
+    "kind": "room",
+    "pos": [
+     18.0,
+     -19.335,
+     0.0
+    ],
+    "building": "D",
+    "floor": 0
+   },
+   {
+    "id": "D.F0.north",
+    "kind": "room",
+    "pos": [
+     18.0,
+     -14.945,
+     0.0
+    ],
+    "building": "D",
+    "floor": 0
+   },
+   {
+    "id": "D.F1.south",
+    "kind": "room",
+    "pos": [
+     18.0,
+     -19.335,
+     3.0
+    ],
+    "building": "D",
+    "floor": 1
+   },
+   {
+    "id": "D.F1.north",
+    "kind": "room",
+    "pos": [
+     18.0,
+     -14.945,
+     3.0
+    ],
+    "building": "D",
+    "floor": 1
+   },
+   {
+    "id": "D.roof",
+    "kind": "roof",
+    "pos": [
+     18.0,
+     -17.5,
+     6.0
+    ],
+    "building": "D"
+   },
+   {
+    "id": "C.F0.hall",
+    "kind": "room",
+    "pos": [
+     -10.0,
+     -20.0,
+     0.0
+    ],
+    "building": "C",
+    "floor": 0
+   },
+   {
+    "id": "west_approach",
+    "kind": "region",
+    "pos": [
+     -53.5,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "id": "west_gate",
+    "kind": "region",
+    "pos": [
+     -43.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "id": "road",
+    "kind": "region",
+    "pos": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "id": "north_lot",
+    "kind": "region",
+    "pos": [
+     0.0,
+     18.5,
+     0.0
+    ]
+   },
+   {
+    "id": "courtyard",
+    "kind": "region",
+    "pos": [
+     2.5,
+     -7.0,
+     0.0
+    ]
+   },
+   {
+    "id": "south_lot",
+    "kind": "region",
+    "pos": [
+     0.0,
+     -23.0,
+     0.0
+    ]
+   },
+   {
+    "id": "east_yard",
+    "kind": "region",
+    "pos": [
+     37.0,
+     13.5,
+     0.0
+    ]
+   },
+   {
+    "id": "east_gate",
+    "kind": "region",
+    "pos": [
+     43.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "id": "underpass",
+    "kind": "region",
+    "pos": [
+     34.0,
+     -10.25,
+     0.0
+    ]
+   }
+  ],
+  "edges": [
+   {
+    "a": "A.F0.south",
+    "b": "A.F0.north",
+    "via": "A_f0_doorway",
+    "pos": [
+     -20.74,
+     13.22,
+     0.0
+    ]
+   },
+   {
+    "a": "A.F1.south",
+    "b": "A.F1.north",
+    "via": "A_f1_doorway",
+    "pos": [
+     -22.59,
+     13.22,
+     3.0
+    ]
+   },
+   {
+    "a": "A.F0.south",
+    "b": "A.F1.south",
+    "via": "A_stairwell",
+    "kind": "stairs",
+    "risers": 20
+   },
+   {
+    "a": "A.F1.south",
+    "b": "A.roof",
+    "via": "A_stairwell",
+    "kind": "stairs",
+    "risers": 20
+   },
+   {
+    "a": "B.F0.south",
+    "b": "B.F0.north",
+    "via": "B_f0_doorway",
+    "pos": [
+     -0.59,
+     15.8,
+     0.0
+    ]
+   },
+   {
+    "a": "B.F1.south",
+    "b": "B.F1.north",
+    "via": "B_f1_doorway",
+    "pos": [
+     0.26,
+     15.8,
+     3.0
+    ]
+   },
+   {
+    "a": "B.F2.south",
+    "b": "B.F2.north",
+    "via": "B_f2_doorway",
+    "pos": [
+     -0.8,
+     15.8,
+     6.0
+    ]
+   },
+   {
+    "a": "B.F0.south",
+    "b": "B.F1.south",
+    "via": "B_stairwell",
+    "kind": "stairs",
+    "risers": 20
+   },
+   {
+    "a": "B.F1.south",
+    "b": "B.F2.south",
+    "via": "B_stairwell",
+    "kind": "stairs",
+    "risers": 20
+   },
+   {
+    "a": "B.F2.south",
+    "b": "B.roof",
+    "via": "B_stairwell",
+    "kind": "stairs",
+    "risers": 20
+   },
+   {
+    "a": "T.F0.room",
+    "b": "T.F1.room",
+    "via": "T_stairwell",
+    "kind": "stairs",
+    "risers": 20
+   },
+   {
+    "a": "T.F1.room",
+    "b": "T.F2.room",
+    "via": "T_stairwell",
+    "kind": "stairs",
+    "risers": 20
+   },
+   {
+    "a": "T.F2.room",
+    "b": "T.F3.room",
+    "via": "T_stairwell",
+    "kind": "stairs",
+    "risers": 20
+   },
+   {
+    "a": "T.F3.room",
+    "b": "T.roof",
+    "via": "T_stairwell",
+    "kind": "stairs",
+    "risers": 20
+   },
+   {
+    "a": "D.F0.south",
+    "b": "D.F0.north",
+    "via": "D_f0_doorway",
+    "pos": [
+     19.41,
+     -16.78,
+     0.0
+    ]
+   },
+   {
+    "a": "D.F1.south",
+    "b": "D.F1.north",
+    "via": "D_f1_doorway",
+    "pos": [
+     19.41,
+     -16.78,
+     3.0
+    ]
+   },
+   {
+    "a": "D.F0.south",
+    "b": "D.F1.south",
+    "via": "D_stairwell",
+    "kind": "stairs",
+    "risers": 20
+   },
+   {
+    "a": "D.F1.south",
+    "b": "D.roof",
+    "via": "D_stairwell",
+    "kind": "stairs",
+    "risers": 20
+   },
+   {
+    "a": "west_approach",
+    "b": "west_gate",
+    "via": "ground"
+   },
+   {
+    "a": "west_gate",
+    "b": "road",
+    "via": "ground"
+   },
+   {
+    "a": "road",
+    "b": "north_lot",
+    "via": "ground"
+   },
+   {
+    "a": "road",
+    "b": "courtyard",
+    "via": "ground"
+   },
+   {
+    "a": "courtyard",
+    "b": "south_lot",
+    "via": "ground"
+   },
+   {
+    "a": "road",
+    "b": "east_gate",
+    "via": "ground"
+   },
+   {
+    "a": "east_gate",
+    "b": "east_yard",
+    "via": "ground"
+   },
+   {
+    "a": "road",
+    "b": "east_yard",
+    "via": "ground"
+   },
+   {
+    "a": "south_lot",
+    "b": "underpass",
+    "via": "ground"
+   },
+   {
+    "a": "underpass",
+    "b": "east_yard",
+    "via": "ground"
+   },
+   {
+    "a": "road",
+    "b": "south_lot",
+    "via": "ground"
+   },
+   {
+    "a": "north_lot",
+    "b": "A.F0.south",
+    "via": "A_roof_door",
+    "kind": "opening"
+   },
+   {
+    "a": "north_lot",
+    "b": "A.F0.south",
+    "via": "A_door_main",
+    "kind": "kick"
+   },
+   {
+    "a": "north_lot",
+    "b": "B.F0.south",
+    "via": "B_roof_door",
+    "kind": "opening"
+   },
+   {
+    "a": "north_lot",
+    "b": "B.F0.south",
+    "via": "B_door_main",
+    "kind": "hinged"
+   },
+   {
+    "a": "north_lot",
+    "b": "T.F0.room",
+    "via": "T_roof_door",
+    "kind": "opening"
+   },
+   {
+    "a": "north_lot",
+    "b": "T.F0.room",
+    "via": "T_door_main",
+    "kind": "kick"
+   },
+   {
+    "a": "south_lot",
+    "b": "D.F0.south",
+    "via": "D_roof_door",
+    "kind": "opening"
+   },
+   {
+    "a": "south_lot",
+    "b": "D.F0.south",
+    "via": "D_door_main",
+    "kind": "hinged"
+   },
+   {
+    "a": "south_lot",
+    "b": "C.F0.hall",
+    "via": "C_bay",
+    "kind": "opening"
+   }
+  ]
+ }
+}

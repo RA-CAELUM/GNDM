@@ -436,31 +436,40 @@ check-env:
         ./scripts/dev.sh exec just check-env; \
     fi
 
-# Generate the "Siege of Santa Clara" map (NVIDIA Endeavor/Voyager from OSM + spec, inferred interiors, data centers, Levolution)
-generate-santa-clara *args:
+# Generate the Ops Compound (5 buildings with enclosed stairwells, rooftop pads, underpass, semantic map for the commander)
+generate-ops-compound *args:
     @if [ -f /.dockerenv ]; then \
-        /workspace/thirdparty/GR00T-WholeBodyControl/.venv_sim/bin/python /workspace/sim/mjcf/generate_santa_clara.py {{args}}; \
+        /workspace/thirdparty/GR00T-WholeBodyControl/.venv_sim/bin/python /workspace/sim/mjcf/generate_ops_compound.py {{args}}; \
     else \
-        ./scripts/dev.sh exec just generate-santa-clara {{args}}; \
+        ./scripts/dev.sh exec just generate-ops-compound {{args}}; \
     fi
 
-# Play "Siege of Santa Clara": 2-pane tmux (COMBAT/GENERAL policies + WASD/mouse controller)
-# spawn: attackers | plaza | endeavor | endeavor-upper | endeavor-datacenter | voyager | voyager-datacenter | summit | defenders
-siege-santa-clara spawn="attackers":
+# Ops Compound ISR demo: two Skydio X2 scouts + detections + commander COP -> MP4
+ops-isr-demo out="/workspace/.agents/tmp/ops/isr_demo.mp4" seconds="60":
+    @if [ -f /.dockerenv ]; then \
+        mkdir -p "$(dirname {{out}})"; \
+        MUJOCO_GL=egl /workspace/thirdparty/GR00T-WholeBodyControl/.venv_sim/bin/python /workspace/sim/runners/run_ops_compound_demo.py {{out}} --seconds {{seconds}}; \
+    else \
+        ./scripts/dev.sh exec just ops-isr-demo {{out}} {{seconds}}; \
+    fi
+
+# Play the Ops Compound with the G1 stack: 2-pane tmux (policies + WASD/mouse controller)
+# spawn: west | east | b-door | b-stairs | t-door | t-stairs | c-bay
+ops-compound spawn="west":
     @if [ -f /.dockerenv ]; then \
         touch "${HOME}/.sudo_as_admin_successful"; \
         cp -f /workspace/docker/tmux.conf "${HOME}/.tmux.conf"; \
-        tmux kill-session -t gndm-siege 2>/dev/null || true; \
-        tmux new-session -d -s gndm-siege -n siege -c /workspace "bash --rcfile /workspace/docker/sim_bashrc -ic 'just paintball-unified santa-clara {{spawn}}; exec bash --rcfile /workspace/docker/sim_bashrc'"; \
-        tmux split-window -h -t gndm-siege:siege -c /workspace "bash --rcfile /workspace/docker/sim_bashrc -ic 'just paintball-rifle-control; exec bash --rcfile /workspace/docker/sim_bashrc'"; \
-        tmux select-pane -t gndm-siege:siege.2; \
+        tmux kill-session -t gndm-ops 2>/dev/null || true; \
+        tmux new-session -d -s gndm-ops -n ops -c /workspace "bash --rcfile /workspace/docker/sim_bashrc -ic 'just paintball-unified ops-compound {{spawn}}; exec bash --rcfile /workspace/docker/sim_bashrc'"; \
+        tmux split-window -h -t gndm-ops:ops -c /workspace "bash --rcfile /workspace/docker/sim_bashrc -ic 'just paintball-rifle-control; exec bash --rcfile /workspace/docker/sim_bashrc'"; \
+        tmux select-pane -t gndm-ops:ops.2; \
         if [ -n "${TMUX:-}" ]; then \
-            tmux switch-client -t gndm-siege; \
+            tmux switch-client -t gndm-ops; \
         else \
-            tmux attach-session -t gndm-siege; \
+            tmux attach-session -t gndm-ops; \
         fi; \
     else \
-        ./scripts/dev.sh exec just siege-santa-clara {{spawn}}; \
+        ./scripts/dev.sh exec just ops-compound {{spawn}}; \
     fi
 
 # Generate the multi-level "Training Complex" (3 floors, stairs/switchback/ramps, doors, crate, 6 firing stations, sprint/zig-zag/beam/stones)

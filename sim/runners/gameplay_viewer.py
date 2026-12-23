@@ -120,7 +120,7 @@ class BulletSystem:
         self.target_hits: int = 0
         self.target_hit_names: list[str] = []
         self._last_ray_geom: int = -1
-        # Optional hooks (e.g. sim/levolution.py): callbacks(geom_id, hit_pos) on every world impact,
+        # Optional hooks (e.g. sim/destructibles.py): callbacks(geom_id, hit_pos) on every world impact,
         # and an mj_ray geom-group mask so destroyed geometry is skipped.
         self.hit_callbacks: list = []
         self.ray_geomgroup: np.ndarray | None = None

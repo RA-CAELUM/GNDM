@@ -73,14 +73,22 @@ SCENE_FILES = {
     "two_level": SCENES_DIR / "paintball_two_level.xml",
     "course": SCENES_DIR / "combat_obstacle_course.xml",
     "combat_obstacle_course": SCENES_DIR / "combat_obstacle_course.xml",
-    "santa-clara": SCENES_DIR / "siege_of_santa_clara.xml",
-    "siege_of_santa_clara": SCENES_DIR / "siege_of_santa_clara.xml",
+    "ops-compound": SCENES_DIR / "ops_compound.xml",
     "training-complex": SCENES_DIR / "training_complex.xml",
     "training_complex": SCENES_DIR / "training_complex.xml",
 }
 
 # Spawn presets: (x, y, floor_z, yaw_rad) — pelvis starts at floor_z + 0.90 m
 SPAWN_PRESETS: dict[str, dict[str, tuple[float, float, float, float]]] = {
+    "ops-compound": {   # sim/mjcf/generate_ops_compound.py; spawn_west / spawn_east also exist as map sites
+        "west": (-54.0, 0.0, 0.0, 0.0),            # blue staging area outside the west gate
+        "east": (38.0, 0.0, 0.0, np.pi),           # red staging area, east yard
+        "b-door": (3.6, 8.2, 0.0, np.pi / 2),      # outside HQ B's main door, facing it
+        "b-stairs": (-7.25, 10.8, 0.0, 0.0),       # HQ B ground floor, at the foot of flight A
+        "t-door": (18.74, 21.8, 0.0, -np.pi / 2),  # outside tower T's kick door
+        "t-stairs": (14.75, 14.8, 0.0, 0.0),       # tower T ground floor, foot of the stairs
+        "c-bay": (-10.0, -10.5, 0.0, -np.pi / 2),  # in front of warehouse C's vehicle bay
+    },
     "flat": {
         "red": (-14.2, -1.0, 0.0, 0.0),       # Red spawn yard facing +X toward doorway
         "blue": (14.2, 1.0, 0.0, np.pi),      # Blue spawn yard facing -X toward doorway
@@ -958,8 +966,8 @@ def create_paintball_runtime(
         scene_key = "two-level"
     elif scene in ("course", "combat_obstacle_course"):
         scene_key = "course"
-    elif scene in ("santa-clara", "siege_of_santa_clara"):
-        scene_key = "santa-clara"
+    elif scene in ("ops-compound", "ops_compound"):
+        scene_key = "ops-compound"
     elif scene in ("training-complex", "training_complex"):
         scene_key = "training-complex"
     else:
@@ -1217,29 +1225,29 @@ def create_paintball_runtime(
 
         sim_env.sim_step = _unified_sim_step
 
-    # Levolution destructibles (maps with `lev_*` bodies/geoms): structure release only, zero applied forces.
-    levolution = None
+    # Destructibles (maps with `dst_*` bodies/geoms): structure release only, zero applied forces.
+    destruction = None
     if sim_env is not None:
-        from sim.levolution import LevolutionSystem
+        from sim.destructibles import DestructionSystem
 
-        levolution = LevolutionSystem.from_model(sim_env.mj_model)
-        if levolution is not None:
+        destruction = DestructionSystem.from_model(sim_env.mj_model)
+        if destruction is not None:
             if bullets is not None:
-                bullets.hit_callbacks.append(levolution.register_bullet_hit)
-                bullets.ray_geomgroup = LevolutionSystem.ray_geomgroup()
+                bullets.hit_callbacks.append(destruction.register_bullet_hit)
+                bullets.ray_geomgroup = DestructionSystem.ray_geomgroup()
             levo_prev_step = sim_env.sim_step
             levo_dt = float(sim_env.mj_model.opt.timestep)
 
-            def _levolution_sim_step() -> None:
+            def _destruction_sim_step() -> None:
                 levo_prev_step()
-                levolution.step(sim_env.mj_data, levo_dt)
+                destruction.step(sim_env.mj_data, levo_dt)
 
-            sim_env.sim_step = _levolution_sim_step
-            print(f"[LEVOLUTION] {len(levolution.items)} destructibles armed "
-                  f"(groups: {', '.join(sorted(levolution.groups)) or 'none'})")
+            sim_env.sim_step = _destruction_sim_step
+            print(f"[DESTRUCTIBLES] {len(destruction.items)} destructibles armed "
+                  f"(groups: {', '.join(sorted(destruction.groups)) or 'none'})")
 
     return {
-        "levolution": levolution,
+        "destruction": destruction,
         "sim": sim,
         "sim_env": sim_env,
         "sim_cfg": sim_cfg,
@@ -1265,7 +1273,7 @@ def main() -> None:
     parser.add_argument(
         "--scene",
         default="flat",
-        choices=["flat", "two-level", "two_level", "course", "combat_obstacle_course", "santa-clara", "siege_of_santa_clara",
+        choices=["flat", "two-level", "two_level", "course", "combat_obstacle_course", "ops-compound", "ops_compound",
                  "training-complex", "training_complex"],
         help="Which paintball arena to load (default: flat)",
     )

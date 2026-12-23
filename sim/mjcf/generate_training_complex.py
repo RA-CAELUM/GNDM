@@ -26,7 +26,7 @@ Top view (x east, y north; numbers in metres):
   L3: C6 kneel behind 0.55 m parapet firing west (20-25 m) -> 15 deg ramp down north -> N-landing (L2 height)
       -> S3 stairs down to mezzanine -> 8 deg ramp down -> finish.
 
-Conventions reused from generate_scenes.py / generate_santa_clara.py (so OffhandManipulator, kick logic,
+Conventions reused from generate_scenes.py (so OffhandManipulator, kick logic,
 BulletSystem and run_paintball_sim spawn fallback work unchanged):
   * hand doors  `door_hand_*`  (ArenaBuilder.add_hinged_door, `door_handle_<door>_pos|neg` sites)
   * kick doors  `door_kick_*`  (ArenaBuilder.add_kick_door, pure-contact spring latch, opens toward left(u))

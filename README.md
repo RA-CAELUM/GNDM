@@ -347,122 +347,58 @@ Run `just view-scene skylight` for a fictional three-storey multiplayer hall. Ea
 
 Regenerate with `python3 sim/mjcf/generate_skylight.py`. Run `python3 -m unittest tests.test_skylight` to check floor support, openings, headroom and 512 stationary capsule proxies. This physics check does not measure network or full robot throughput. Decorative geometry is in viewer group 2.
 
-### Siege of Santa Clara (NVIDIA HQ Campus Map + Levolution)
-A siege map of NVIDIA's Santa Clara HQ (Endeavor + Voyager). The exterior is built from the researched spec in `sim/mjcf/data/nvidia_hq_exterior_spec.{json,md}` (OSM extract `osm_nvidia_hq.json`, local ENU metres). The interiors are **INFERRED**, because no floor plans are public. Both buildings get a data center, which is a gameplay invention: no public source places a data center in either one. `sim/mjcf/generate_santa_clara.py` reads the campus footprints from the spec and writes `sim/mjcf/scenes/siege_of_santa_clara.xml`.
-Map data © OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright).
+### Ops Compound (humanoids + Skydio X2 scouts)
+A walled compound built for air-ground teaming experiments: G1 infantry clear buildings while Skydio X2 quadrotors
+scout from above and feed a commander's common operating picture (COP). `sim/mjcf/generate_ops_compound.py` writes the
+scene (`sim/mjcf/scenes/ops_compound.xml`) and a semantic map (`sim/mjcf/data/ops_compound_semantic.json`) that
+planners and a learned commander can read directly.
 
-| OSM overlay (accuracy check) | Aerial | Park + trellis |
+| Aerial | HQ building B | Tower T |
 |---|---|---|
-| ![overlay](docs/assets/siege_of_santa_clara/00_osm_overlay.png) | ![aerial](docs/assets/siege_of_santa_clara/01_aerial.png) | ![park](docs/assets/siege_of_santa_clara/02_park_trellis.png) |
-| **Planted bank** | **Garden walk** | **Grove** |
-| ![Grassy slope beside the pavilion](docs/assets/siege_of_santa_clara/10_park_grade.png) | ![Paved loop and elevated deck](docs/assets/siege_of_santa_clara/11_park_walk.png) | ![Trees on the raised lawn](docs/assets/siege_of_santa_clara/12_park_grove.png) |
-| **Endeavor exterior** | **Voyager exterior** | **Voyager "mountain" (roof hidden)** |
-| ![endeavor](docs/assets/siege_of_santa_clara/03_endeavor_exterior.png) | ![voyager](docs/assets/siege_of_santa_clara/04_voyager_exterior.png) | ![mountain](docs/assets/siege_of_santa_clara/07_voyager_mountain.png) |
-| **Endeavor living wall** | **Dining hall** | **Meeting room** |
-| ![Endeavor living wall](docs/assets/siege_of_santa_clara/13_wall.png) | ![Dining hall](docs/assets/siege_of_santa_clara/14_dining.png) | ![Meeting room](docs/assets/siege_of_santa_clara/15_room.png) |
-| **Voyager split staircase** | **Summit café** | **Lounge** |
-| ![Voyager split staircase](docs/assets/siege_of_santa_clara/16_green.png) | ![Summit café](docs/assets/siege_of_santa_clara/17_coffee.png) | ![Lounge](docs/assets/siege_of_santa_clara/18_sofa.png) |
-| **Pavilion walkway** | **Triangular ceiling** | **Voyager planting** |
-| ![Timber handrails leading onto an open deck](docs/assets/siege_of_santa_clara/19_bridge.png) | ![Skylights, joists and deck ribs](docs/assets/siege_of_santa_clara/20_roofin.png) | ![Voyager living wall and terrace planting](docs/assets/siege_of_santa_clara/21_voywall.png) |
-| **Retaining walls** | **Garden terraces** | **Inside the pavilion** |
-| ![Split-level garden](docs/assets/siege_of_santa_clara/22_beds.png) | ![Stairs and elevated walks](docs/assets/siege_of_santa_clara/23_terraces.png) | ![Across the timber decks](docs/assets/siege_of_santa_clara/24_across.png) |
-| **Upper lounge** | **Recessed café** | **Cantilevered balcony** |
-| ![Timber alcoves and planters](docs/assets/siege_of_santa_clara/25_upper.png) | ![Upholstered café seating](docs/assets/siege_of_santa_clara/26_seating.png) | ![Balcony above the café](docs/assets/siege_of_santa_clara/27_balc.png) |
-| **Curved café seating** | **Folded timber shades** | **Planted pavilions** |
-| ![Curved café seating](docs/assets/siege_of_santa_clara/photo_angle.png) | ![Folded timber shades](docs/assets/siege_of_santa_clara/photo_high.png) | ![Planted pavilions](docs/assets/siege_of_santa_clara/photo_park.png) |
-| **Bridge paving and parapets** | **Folded façade screens** | **Planted creek banks** |
-| ![Bridge paving and parapets](docs/assets/siege_of_santa_clara/photo_cross.png) | ![Folded façade screens](docs/assets/siege_of_santa_clara/photo_avenue.png) | ![Planted creek banks](docs/assets/siege_of_santa_clara/photo_creek.png) |
-| **Campus and skyline** | **Office district** | **Landscaped boulevard** |
-| ![Campus and skyline](docs/assets/siege_of_santa_clara/city_overview.png) | ![Office district](docs/assets/siege_of_santa_clara/city_town.png) | ![Landscaped boulevard](docs/assets/siege_of_santa_clara/city_verge.png) |
-| **Folded solar canopy** | **PRNV lettering** | **Triangular ridges** |
-| ![Folded solar canopy](docs/assets/siege_of_santa_clara/prnv_edge.png) | ![PRNV lettering](docs/assets/siege_of_santa_clara/prnv_logo.png) | ![Triangular ridges](docs/assets/siege_of_santa_clara/prnv_high.png) |
-| **Plant wall lounge** | **Reading lounge** | **Acoustic panels** |
-| ![Plant wall lounge](docs/assets/siege_of_santa_clara/prnv_booth0.png) | ![Reading lounge](docs/assets/siege_of_santa_clara/prnv_booth11.png) | ![Acoustic panels](docs/assets/siege_of_santa_clara/prnv_booth1.png) |
-| **Tea kitchen and reading room** | **Reading room and design studio** | **Studio and kitchenette** |
-| ![Tea kitchen and reading room](docs/assets/siege_of_santa_clara/studio_0.png) | ![Reading room and design studio](docs/assets/siege_of_santa_clara/studio_4.png) | ![Studio and kitchenette](docs/assets/siege_of_santa_clara/studio_17.png) |
-| **Endeavor library shelves** | **Voyager presentation suite** | **Voyager material samples** |
-| ![Endeavor library shelves](docs/assets/siege_of_santa_clara/meeting_12.png) | ![Voyager presentation suite](docs/assets/siege_of_santa_clara/meeting_15.png) | ![Voyager material samples](docs/assets/siege_of_santa_clara/meeting_16.png) |
-| **Office window** | **Lounge window** | **Café place settings** |
-| ![Office window](docs/assets/siege_of_santa_clara/city_office.png) | ![Lounge window](docs/assets/siege_of_santa_clara/city_lounge.png) | ![Café place settings](docs/assets/siege_of_santa_clara/city_close.png) |
-| **Endeavor data center (cutaway)** | **Voyager data center (cutaway)** | **Levolution: canopy collapse / aftermath** |
-| ![edc](docs/assets/siege_of_santa_clara/05_endeavor_datacenter.png) | ![vdc](docs/assets/siege_of_santa_clara/06_voyager_datacenter.png) | ![fall](docs/assets/siege_of_santa_clara/08_levolution_collapse.png) ![after](docs/assets/siege_of_santa_clara/09_levolution_aftermath.png) |
+| ![aerial](docs/assets/ops_compound/aerial.png) | ![B](docs/assets/ops_compound/hq_b.png) | ![T](docs/assets/ops_compound/tower_t.png) |
+| **Warehouse C** | **Underpass (ISR-denied)** | **Courtyard cover** |
+| ![C](docs/assets/ops_compound/warehouse_c.png) | ![underpass](docs/assets/ops_compound/underpass.png) | ![courtyard](docs/assets/ops_compound/courtyard.png) |
 
-**What is MEASURED vs SOURCED vs ESTIMATED / INFERRED** (the tags follow the spec):
-- **MEASURED (OSM geometry, exact vertex lists):**
-  - Footprints:
-    - Endeavor outline: way 543998399, 16 vertices.
-    - Voyager enclosure: way 1053138344, 10 vertices. The walls stand exactly on this outline.
-    - Voyager overhanging roof outline: way 788287633, 20 vertices.
-    - Trellis canopy: way 1041619428, 6 vertices.
-  - Site features: entrance points, the footbridge over San Tomas Expressway, the park footpath, grass islands, the site boundary, the west parking strip and Voyager's perimeter drive.
-  - Surroundings: road, creek and trail centrelines (San Tomas Expwy, Walsh Ave, Central Expwy, San Tomas Aquino Creek trail), and the footprints of NVIDIA buildings A–D / S–U, the garage and the neighbouring data centers. These are visual only.
-  - Accuracy, measured in the compiled model:
+**Layout.** 90 m x 70 m inside a perimeter wall with west and east gates and a north postern.
+- Five buildings: A (2 storeys), HQ B (3), tower T (4), D (2) and warehouse C (6 m tall, vehicle bay, shelving cover).
+  Every storey has windows on a 3 m pitch, an interior partition with a doorway, and a hinged or kick door at ground level.
+- Stairwells use the same geometry the stair policies trained on (0.15 m risers, 0.30 m treads, 10-riser switchback
+  flights with a landing). They are enclosed shafts with thin flights, so every flight keeps 2.55 m of headroom. A
+  rooftop stair house with a door closes each shaft, so drones cannot see down a stairwell.
+- Seven drone pads: roof pads on A, B, T and D (charging), C's roof, a west base pad and an east yard pad.
+- A roofed underpass that is tagged ISR- and comms-denied, a road, vehicles and courtyard cover.
 
-    | Quantity | Model | OSM / spec |
-    |---|---|---|
-    | Endeavor roof area | 26,505 m² | 26,505 m² |
-    | Voyager roof area | 29,160 m² | 29,160 m² |
-    | OSM vertex error, all 36 roof vertices | 0.00 m | – |
-    | Voyager wall mullions to the OSM enclosure | 0.00 m | – |
-    | Trellis PV tile area | 4,175 m² (tiles inset 1.5 % for gaps) | 4,318 m² |
-    | Gap from Voyager's south corner to Endeavor's NE face | 38.4 m | 38.4 m |
-- **SOURCED (published figures):**
-  - Storeys and heights: Endeavor has 2 storeys and a 72 ft (21.95 m) peak. Voyager has 3 storeys plus mezzanines and a 68 ft (20.74 m) peak, with a 30 ft roof undulation. The model has only one full upper floor in Voyager, the L2 ring at 5.2 m. The third level exists only as the mountain mezzanine (7.8 m) and summit (10.4 m), not as a full L3 slab.
-  - Roof: built on the 72 / 70 ft triangular module grid. Skylights: **245** (Endeavor) and **260** (Voyager), exact counts.
-  - Trellis: 70 ft (21.34 m) high and PV-clad. The 3 columns come from a weak source (a designer portfolio), as the spec notes. Two 40 ft round "tree houses" sit under it.
-  - Façade: sloped curtainwall with soffit, on a 12 ft cassette grid.
-  - Interior hints: Endeavor's labs "orbit the opaque core". Voyager's labs sit in a terraced central "mountain", with a bar at the summit.
-- **ESTIMATED:**
-  - The Endeavor OSM outline is the roof/soffit edge. Its walls are inset **5.34 m**, so the enclosed plate equals the published 250,000 ft² floor plate.
-  - Roof heights: eave 12.0 m (Endeavor) and 11.6 m (Voyager), and the shape of the undulation.
-  - Curtainwall slope of 15°, floor heights (L2 at 6.1 m in Endeavor; 5.2 / 7.8 / 10.4 m in Voyager), and context building heights.
-  - Positions of the trellis columns and tree houses.
-  - The game adds a folded solar canopy with a central peak 6.8 m above the original flat panel datum. The lattice, solar strips and fictional “PRNV / PEOPLES REPUBLIC OF NVIDIA” fascia sign are visual meshes. The collision panels remain flat.
-  - The default scene includes 30 fictional pairs of rooms on the ground and upper floors of both buildings. Reading rooms, tea kitchens and design studios share timber screens and planters. Their partitions and furniture are visual only.
-  - The 28 existing lounge islands now have open-front room surrounds, timber screens, lights and planted panels, shelves or felt artwork. These invented room finishes do not add collision walls.
-  - The park grade, planting beds, paved loop and elevated garden walkway are estimates inspired by [NVIDIA’s park photographs](https://nvidianews.nvidia.com/multimedia/santa-clara-headquarters). No elevation survey was available. A 1 m MuJoCo heightfield rises up to 3.23 m above the base plane. Trees follow the grade. The two open pavilions share a 4.4 m deck level. A central bridge and two raised walks connect them to planted retaining terraces. Each stair has a landing at 2.2 m. These dimensions describe the game scene.
-- **Fictional city scenery**
-  - The default build adds 81 distant buildings, two ridgelines, parked cars and landscaped sidewalks. Nearby office façades include 67 shallow, furnished window displays with workstations or lounge furniture. These decorative meshes have no collision surfaces. The rooms are invented and do not represent actual building layouts.
-- **INFERRED (gameplay):**
-  - Interior layouts, doors and furniture. The visual finishes draw on [Habitat Horticulture’s Endeavor photos](https://www.habitathorticulture.com/project/nvidia-endeavor), [NVIDIA’s Voyager gallery](https://nvidianews.nvidia.com/multimedia/santa-clara-headquarters) and [One Workplace’s furniture photography](https://www.oneworkplace.com/nvidia-voyager). The living walls, café canopy, ceiling beams, meeting sets and upholstery are noncolliding visual meshes. Their placement and dimensions are inferred.
-  - **Endeavor:**
-    - Ground floor: an open-office atrium, the 56 m triangular opaque core, two partitioned lab suites around the core, glass meeting rooms, lounges and a dining hall.
-    - L2: a 20 m platform ring at 6.1 m, reached by three 41-step grand stairs, with a bridge onto the walkable core roof.
-  - **Voyager:**
-    - Ground floor: open office around the mountain. The mountain podium holds the data center and a chip-test lab.
-    - Mountain: two timber stair flights flank a recessed café. An angular balcony projects over the seating area, with planted wings and timber alcoves above. Staggered seat walls and planted ledges break up the two upper tiers. Glass mid-level labs sit on the 5.2 m terrace, the mezzanine is at 7.8 m, and the summit bar is at 10.4 m.
-    - L2: a 16 m ring at 5.2 m with two stairs and a bridge onto the mountain terrace.
-  - **Data centers (one per building):** 17 × 22 m halls on a 0.15 m raised floor with perforated-tile texture, reached by a 7° ramp from a vestibule behind a **kick-door secured entrance**.
-    - Racks: 4 rows × 8 destructible `lev_rack_*` racks, arranged in cold/hot/cold aisle containment, with a hot-aisle chimney and cable trays. Each 1.2 m aisle is open at one end, so a robot can walk in, and closed at the other end by a breakable glass door.
-    - Cooling: 6 CRAH units and 8 PDUs. The Voyager hall adds liquid-cooling loops and CDUs.
-    - NOC: a glass-walled observation room with a hand door, a video wall and desks.
-- **Omitted:** the two underground parking levels under each building (garage entrances are dark portals only). The footbridge is visual only.
+**Semantic map.** Rooms per floor, doors (with outward normals), windows, stair flights (entry/exit per storey), pads,
+named regions, three objectives (documents in B floor 2, a supply cache in C, overwatch on T's roof), spawns, denied
+zones and a 32-node navigation graph (rooms, stairs, doors, roofs). It drives task generation and the commander's
+observation.
 
-**Levolution (`sim/levolution.py`): destruction that never applies a force.** Destroying something only *removes structure*, either a weld constraint or a static pane's collision. Gravity and MuJoCo contacts do the rest:
-- **Glass (558 `lev_glass_*` panes):** the ground-storey curtain wall (every 12 ft bay), meeting, lab and NOC glass, and the containment end doors. One bullet or a hard bump shatters a pane, and bullets then fly through.
-- **Drywall partitions (38):** the base blows out, then the upper slab drops and topples.
-- **Desks (74) and server racks (64):** the bolts shear and they become loose, pushable cover.
-- **Trellis canopy event:** shoot out 2 of the 3 canted columns (40 hits each) and all 22 PV tiles (70 ft modules) crash 21 m into the park.
-- **Doors:** 11 hand-pushed doors and 8 foot-kick breaching doors. They use the same mechanisms and doorway geometry as the Combat Obstacle Course.
+**Drones.** `sim/drones.py` attaches the Skydio X2 model from
+[MuJoCo Menagerie](https://github.com/google-deepmind/mujoco_menagerie/tree/main/skydio_x2) (`sim/assets/skydio_x2`,
+Apache-2.0, provided by Skydio) once per drone. Each one flies only through its four rotor actuators (thrust plus
+rotor reaction torque), so there are no applied forces, the same rule as the robots. `QuadController` is a cascaded
+position / attitude controller with modes for goto, waypoint path, orbit and land, and it models battery drain.
+Each drone carries a stabilised gimbal camera, a nadir camera and the Menagerie IMU.
 
-Damage comes only from measured sources: `BulletSystem` impacts, and `mj_contactForce` impulses against *dynamic* bodies. `qfrc_applied` and `xfrc_applied` stay `0.0`.
+**ISR and COP.** `sim/isr.py` simulates detection for any camera: frustum, range and a MuJoCo ray line-of-sight test,
+with range-dependent position noise, a miss rate and denied zones. `COP` fuses reports from every sensor into tracks
+whose confidence decays with age, keeps friendly and drone state, renders a top-down picture and serialises to a dict
+for a learned or language-model commander.
 
-The checked-in scene has 5,446 geoms and 201 welded bodies. The 23 existing glass meeting rooms feature fictional displays, bookshelves or sample boards, timber ceiling details and tabletop accessories. These additions are visual only. The dark window grids, white trellis lattice and curved timber pavilion details are modeled after [NVIDIA’s campus photos](https://nvidianews.nvidia.com/multimedia/santa-clara-headquarters). The new café islands, curved benches, folded façade screens, bridge finishes and creek planting are visual details inferred from photographs. They add no collision geometry. The lattice and solar strips move with their panels. The gaps between strips are visual only. The trellis collision tiles, café stools and dining tables retain their original solid collision shapes.
+![ISR demo](docs/assets/ops_compound/isr_demo.gif)
 
-The interior and exterior gallery images above show the detailed model. The data center and collapse shots illustrate earlier simulations. Vegetation and shadows are stylized, and the photos do not establish the dimensions or exact positions of interior features.
-
-The upper-floor ring slabs stop just inside the sloped curtainwall, so their edges no longer show through the glass. Use `python3 sim/mjcf/generate_santa_clara.py --out /tmp/santa-clara.xml` to preview a rebuild without replacing the scene.
-
-Validation:
-- Run `python3 -m unittest tests.test_santa_clara_terrain` to compare the published and regenerated terrain, check tree heights and outdoor spawns, drop a contact probe on the highest bank, and sample support and headroom across the pavilion decks, balcony and all 130 new treads.
-- **Settle:** 10 s of raw physics; the worst welded body drifts 0.002 mm and the doors stay at 0 rad. Each weld is anchored at its own body, not at the world origin 100+ m away, which keeps it well conditioned.
-- **Levolution:** 2 columns shot → group `trellis` released, all 22 tiles destroyed, mean tile height 21.1 m → 2.9 m. One rack shot loose (weld off). One aisle-end glass door shattered, after which a ray passes through it to the wall behind.
-- **Robot smoke:** `run_paintball_sim.py --scene santa-clara --rifle --no-band --headless --max-steps 600` ran once for each of the 9 spawns. Every run exited 0 with `fell=false`, qfrc and xfrc at 0, and 0 cheat-force violations. The `flat` regression run (`--spawn open`, 300 steps) also passed.
+In the demo (`sim/runners/run_ops_compound_demo.py`) two X2s take off from the west pad: uav1 circles HQ B and uav2
+sweeps the south lot and then watches the tower. They locate 6 of 8 scripted OPFOR placeholders: one behind a
+window on B's top floor, one on T's roof, two patrolling the courtyard, one in C's bay and one in the east yard. The
+figure inside building A stays out of sight, and the one in the underpass stays hidden because the zone is ISR-denied.
+Applied forces stay at 0 for the whole run.
 
 ```bash
-just generate-santa-clara                    # regenerate the map (--seed N)
-just view-scene santa-clara                  # inspect in the MuJoCo viewer
-just siege-santa-clara attackers             # play: attackers | plaza | endeavor | endeavor-upper | endeavor-datacenter | voyager | voyager-datacenter | summit | defenders
+just generate-ops-compound                 # regenerate the scene + semantic map (--seed N)
+just view-scene ops-compound               # inspect in the MuJoCo viewer
+just ops-isr-demo                          # two-drone ISR demo -> MP4 (2x2: chase, two gimbal feeds, COP)
+just ops-compound west                     # play with the G1 stack: west | east | b-door | b-stairs | t-door | t-stairs | c-bay
+python3 -m unittest tests.test_ops_compound
 ```
 
 ### Inside the Container
