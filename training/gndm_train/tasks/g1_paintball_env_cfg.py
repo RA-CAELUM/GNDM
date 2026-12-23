@@ -921,6 +921,18 @@ def register_gndm_tasks() -> None:
         rl_cfg=stair_rl_cfg,
         runner_cls=VelocityOnPolicyRunner,
     )
+    # Dex grasp v0: G1 right arm + stock Dex3-1 hand, fixed torso, grasp a block and carry it to a 3-D target
+    from gndm_train.tasks.g1_dex_grasp_env_cfg import gndm_dex_grasp_env_cfg, gndm_dex_grasp_ppo_runner_cfg
+    from mjlab.tasks.manipulation.rl import ManipulationOnPolicyRunner
+
+    register_mjlab_task(
+        task_id="GNDM-DexGrasp-G1-v0",
+        env_cfg=gndm_dex_grasp_env_cfg(play=False),
+        play_env_cfg=gndm_dex_grasp_env_cfg(play=True),
+        rl_cfg=gndm_dex_grasp_ppo_runner_cfg(),
+        runner_cls=ManipulationOnPolicyRunner,
+    )
+
     # Stair Soldier v1: v0 + path-following twist on the stair patches + path-progress curriculum (resumes v0b)
     register_mjlab_task(
         task_id="GNDM-StairSoldier-G1-v1",

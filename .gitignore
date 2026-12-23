@@ -64,3 +64,6 @@ datasets/mixamo/joints/
 datasets/.cache/
 datasets/motion_lib/*.npz
 datasets/motion_lib*/
+
+# raw human reload footage (private, large; only derived robot motions are committed)
+datasets/reload_video/
