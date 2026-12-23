@@ -54,6 +54,43 @@ _HAND_COLLISION = CollisionCfg(
 )
 
 
+# 5-finger Inspire RH56DFQ (the hand the course robot shows): 6 motors, URDF effort limit 1 N m per joint
+_INSPIRE_ACTUATORS = _ACTUATORS[:3] + (
+  BuiltinPositionActuatorCfg(target_names_expr=(r"R_thumb_proximal_(yaw|pitch)_joint",), stiffness=3.0, damping=0.08,
+                             effort_limit=1.0, armature=0.0005),
+  BuiltinPositionActuatorCfg(target_names_expr=(r"R_(index|middle|ring|pinky)_proximal_joint",), stiffness=3.0,
+                             damping=0.08, effort_limit=1.0, armature=0.0005),
+)
+_INSPIRE_ACTION_SCALE = {
+  r"right_(shoulder_.*|elbow)_joint": 0.5,
+  r"right_wrist_.*_joint": 0.5,
+  r"R_.*_joint": 0.6,
+}
+_HANDS = {
+  "dex3": dict(thumb=r"right_hand_thumb_2_link", fingers=r"right_hand_(index|middle)_1_link",
+               tips=r"right_hand_(thumb_2|middle_1|index_1)_link_collision\d*",
+               all_tips=r"right_hand_(thumb_2|index_1|middle_1)_link"),
+  "inspire": dict(thumb=r"R_thumb_distal", fingers=r"R_(index|middle)_intermediate",
+                  tips=r"R_(thumb_distal|index_intermediate|middle_intermediate|ring_intermediate|pinky_intermediate)_collision\d*",
+                  all_tips=r"R_(thumb_distal|index_intermediate|middle_intermediate)"),
+}
+
+
+def _robot_cfg(hand: str) -> tuple[EntityCfg, tuple[str, ...]]:
+  init = {".*": 0.0, "right_shoulder_pitch_joint": -0.4, "right_elbow_joint": 0.9, "right_shoulder_roll_joint": -0.1}
+  if hand == "inspire":
+    from gndm_train.assets.g1_inspire_arm import INSPIRE_ACTUATED, get_g1_inspire_arm_spec
+    coll = CollisionCfg(geom_names_expr=(r"(right_|R_).*_collision\d*",), contype=1, conaffinity=1, condim=4,
+                        priority=1, friction=(1.0, 0.01, 0.001))
+    return EntityCfg(spec_fn=get_g1_inspire_arm_spec, init_state=EntityCfg.InitialStateCfg(joint_pos=init),
+                     collisions=(coll,), articulation=EntityArticulationInfoCfg(
+                       actuators=_INSPIRE_ACTUATORS, soft_joint_pos_limit_factor=0.95)), \
+      tuple(RIGHT_ARM_JOINTS + INSPIRE_ACTUATED)
+  return EntityCfg(spec_fn=get_g1_dex3_arm_spec, init_state=EntityCfg.InitialStateCfg(joint_pos=init),
+                   collisions=(_HAND_COLLISION,), articulation=EntityArticulationInfoCfg(
+                     actuators=_ACTUATORS, soft_joint_pos_limit_factor=0.95)), tuple(RIGHT_ARM_JOINTS + RIGHT_HAND_JOINTS)
+
+
 def _table_spec() -> mujoco.MjSpec:
   spec = mujoco.MjSpec()
   b = spec.worldbody.add_body(name="table", pos=(TABLE_CENTER[0], TABLE_CENTER[1], TABLE_TOP_Z - TABLE_HALF[2]))
@@ -86,6 +123,11 @@ def opposed_grasp(env, thumb_sensor: str, finger_sensor: str) -> torch.Tensor:
   return (_contact_found(env, thumb_sensor) & _contact_found(env, finger_sensor)).float()
 
 
+def fingertip_touch(env, thumb_sensor: str, finger_sensor: str) -> torch.Tensor:
+  """Partial credit on the way to an opposed grasp: 0.5 for the thumb tip touching, 0.5 for an index/middle tip."""
+  return 0.5 * _contact_found(env, thumb_sensor).float() + 0.5 * _contact_found(env, finger_sensor).float()
+
+
 def grasped_lift(env, object_name: str, thumb_sensor: str, finger_sensor: str, rest_z: float,
                  full_lift: float = 0.10) -> torch.Tensor:
   """Height gained above the object's resting height (0..1 at full_lift), paid only while grasped."""
@@ -94,46 +136,42 @@ def grasped_lift(env, object_name: str, thumb_sensor: str, finger_sensor: str, r
   return up * opposed_grasp(env, thumb_sensor, finger_sensor)
 
 
-def _grasp_sensors(object_entity: str, object_body: str):
+def _grasp_sensors(object_entity: str, object_body: str, hand: str = "dex3"):
   from mjlab.sensor import ContactMatch, ContactSensorCfg
 
   def mk(name, pattern):
     return ContactSensorCfg(name=name, primary=ContactMatch(mode="body", pattern=pattern, entity="robot"),
                             secondary=ContactMatch(mode="body", pattern=object_body, entity=object_entity),
                             fields=("found", "pos"), reduce="maxforce", num_slots=1)
-  return (mk("thumb_obj", r"right_hand_thumb_2_link"), mk("fingers_obj", r"right_hand_(index|middle)_1_link"))
+  h = _HANDS[hand]
+  return (mk("thumb_obj", h["thumb"]), mk("fingers_obj", h["fingers"]))
 
 
-def _add_grasp_rewards(cfg, object_entity: str, object_body: str, rest_z: float) -> None:
+def _add_grasp_rewards(cfg, object_entity: str, object_body: str, rest_z: float, hand: str = "dex3") -> None:
   from mjlab.managers.reward_manager import RewardTermCfg
 
-  cfg.scene.sensors = tuple(cfg.scene.sensors or ()) + _grasp_sensors(object_entity, object_body)
+  cfg.scene.sensors = tuple(cfg.scene.sensors or ()) + _grasp_sensors(object_entity, object_body, hand)
   cfg.rewards["lift"].params["reaching_std"] = 0.08
   cfg.rewards["lift"].params["bringing_std"] = 0.15
   cfg.rewards["opposed_grasp"] = RewardTermCfg(func=opposed_grasp, weight=1.0,
                                                params={"thumb_sensor": "thumb_obj", "finger_sensor": "fingers_obj"})
+  cfg.rewards["fingertip_touch"] = RewardTermCfg(func=fingertip_touch, weight=0.5,
+                                                 params={"thumb_sensor": "thumb_obj", "finger_sensor": "fingers_obj"})
   cfg.rewards["grasped_lift"] = RewardTermCfg(func=grasped_lift, weight=3.0, params={
     "object_name": object_entity, "thumb_sensor": "thumb_obj", "finger_sensor": "fingers_obj", "rest_z": rest_z})
 
 
-def gndm_dex_grasp_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
+def gndm_dex_grasp_env_cfg(play: bool = False, hand: str = "dex3") -> ManagerBasedRlEnvCfg:
   cfg = make_lift_cube_env_cfg()
-  robot = EntityCfg(
-    spec_fn=get_g1_dex3_arm_spec,
-    init_state=EntityCfg.InitialStateCfg(joint_pos={
-      ".*": 0.0, "right_shoulder_pitch_joint": -0.4, "right_elbow_joint": 0.9, "right_shoulder_roll_joint": -0.1,
-    }),
-    collisions=(_HAND_COLLISION,),
-    articulation=EntityArticulationInfoCfg(actuators=_ACTUATORS, soft_joint_pos_limit_factor=0.95),
-  )
+  robot, act_joints = _robot_cfg(hand)
   cfg.scene.entities = {"robot": robot, "table": EntityCfg(spec_fn=_table_spec), "block": EntityCfg(spec_fn=_block_spec)}
   cfg.scene.env_spacing = 2.0
   cfg.scene.sensors = ()
 
   act = cfg.actions["joint_pos"]
   assert isinstance(act, JointPositionActionCfg)
-  act.actuator_names = tuple(RIGHT_ARM_JOINTS + RIGHT_HAND_JOINTS)
-  act.scale = _ACTION_SCALE
+  act.actuator_names = act_joints
+  act.scale = _INSPIRE_ACTION_SCALE if hand == "inspire" else _ACTION_SCALE
 
   cfg.commands["block_target"] = cfg.commands.pop("lift_height")
   cmd = cfg.commands["block_target"]
@@ -153,10 +191,10 @@ def gndm_dex_grasp_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
     cfg.rewards[k].params.update({"object_name": "block", "command_name": "block_target"})
   cfg.rewards["lift"].params["asset_cfg"] = SceneEntityCfg("robot", site_names=("grasp_site",))
   for k in ("joint_pos_limits", "joint_vel_hinge"):
-    cfg.rewards[k].params["asset_cfg"] = SceneEntityCfg("robot", joint_names=RIGHT_ARM_JOINTS + RIGHT_HAND_JOINTS)
+    cfg.rewards[k].params["asset_cfg"] = SceneEntityCfg("robot", joint_names=act_joints)
   cfg.events["reset_robot_joints"].params["asset_cfg"] = SceneEntityCfg("robot", joint_names=(".*",))
   cfg.events["reset_robot_joints"].params["position_range"] = (-0.05, 0.05)
-  tips = r"right_hand_(thumb_2|middle_1|index_1)_link_collision"
+  tips = _HANDS[hand]["tips"]
   for k in ("fingertip_friction_slide", "fingertip_friction_spin", "fingertip_friction_roll"):
     cfg.events[k].params["asset_cfg"] = SceneEntityCfg("robot", geom_names=tips)
   # fixed-base entities are mocap-wrapped and sit at the world origin until a reset event places them per env
@@ -172,7 +210,7 @@ def gndm_dex_grasp_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
     "time_out": TerminationTermCfg(func=cfg.terminations["time_out"].func, time_out=True),
     "block_dropped": TerminationTermCfg(func=block_dropped, params={"object_name": "block"}),
   }
-  _add_grasp_rewards(cfg, "block", "block", rest_z=TABLE_TOP_Z + BLOCK_HALF[2])
+  _add_grasp_rewards(cfg, "block", "block", rest_z=TABLE_TOP_Z + BLOCK_HALF[2], hand=hand)
   cfg.sim.nconmax = 120
   cfg.sim.njmax = 1500
   cfg.viewer.entity_name = "robot"
@@ -215,13 +253,13 @@ def fingertip_grip_contact(env, sensor_name: str, object_name: str = "weapon", g
   return (f * torch.exp(-(d / grip_radius) ** 2)).mean(-1)
 
 
-def gndm_dex_weapon_grasp_env_cfg(wid: str = "sig_sauer_m17", play: bool = False) -> ManagerBasedRlEnvCfg:
+def gndm_dex_weapon_grasp_env_cfg(wid: str = "sig_sauer_m17", play: bool = False, hand: str = "dex3") -> ManagerBasedRlEnvCfg:
   from mjlab.managers.reward_manager import RewardTermCfg
   from mjlab.sensor import ContactMatch, ContactSensorCfg
 
   from gndm_train.assets.weapons import get_weapon_spec, lying_min_z
 
-  cfg = gndm_dex_grasp_env_cfg(play=play)
+  cfg = gndm_dex_grasp_env_cfg(play=play, hand=hand)
   cfg.scene.entities.pop("block")
   cfg.scene.entities["weapon"] = EntityCfg(spec_fn=lambda: get_weapon_spec(wid))
   cmd = cfg.commands["block_target"]
@@ -240,12 +278,13 @@ def gndm_dex_weapon_grasp_env_cfg(wid: str = "sig_sauer_m17", play: bool = False
   cfg.events["block_mass"].params["ranges"] = (0.8 * m0, 1.2 * m0)
   cfg.terminations["block_dropped"].params["object_name"] = "weapon"
 
-  cfg.rewards.pop("opposed_grasp"); cfg.rewards.pop("grasped_lift")
+  for k in ("opposed_grasp", "grasped_lift", "fingertip_touch"):
+    cfg.rewards.pop(k)
   cfg.scene.sensors = ()
-  _add_grasp_rewards(cfg, "weapon", "weapon", rest_z=z0 - 0.003)
+  _add_grasp_rewards(cfg, "weapon", "weapon", rest_z=z0 - 0.003, hand=hand)
   cfg.scene.sensors = tuple(cfg.scene.sensors) + (ContactSensorCfg(
     name="fingertip_weapon",
-    primary=ContactMatch(mode="body", pattern=r"right_hand_(thumb_2|index_1|middle_1)_link", entity="robot"),
+    primary=ContactMatch(mode="body", pattern=_HANDS[hand]["all_tips"], entity="robot"),
     secondary=ContactMatch(mode="body", pattern="weapon", entity="weapon"),
     fields=("found", "pos"), reduce="maxforce", num_slots=1,
   ),)

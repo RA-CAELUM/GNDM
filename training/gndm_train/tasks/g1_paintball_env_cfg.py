@@ -933,6 +933,15 @@ def register_gndm_tasks() -> None:
         runner_cls=ManipulationOnPolicyRunner,
     )
 
+    # Inspire (5-finger) variants -- the hand the course robot shows, now with working joints
+    register_mjlab_task(
+        task_id="GNDM-DexGrasp-Inspire-G1-v0",
+        env_cfg=gndm_dex_grasp_env_cfg(play=False, hand="inspire"),
+        play_env_cfg=gndm_dex_grasp_env_cfg(play=True, hand="inspire"),
+        rl_cfg=gndm_dex_grasp_ppo_runner_cfg(),
+        runner_cls=ManipulationOnPolicyRunner,
+    )
+
     # Dex weapon grasp v0: same arm + hand, pick the M17 pistol up by its grip (fingertip-on-grip contact reward)
     from gndm_train.tasks.g1_dex_grasp_env_cfg import gndm_dex_weapon_grasp_env_cfg
 
