@@ -453,6 +453,15 @@ ops-isr-demo out="/workspace/.agents/tmp/ops/isr_demo.mp4" seconds="60":
         ./scripts/dev.sh exec just ops-isr-demo {{out}} {{seconds}}; \
     fi
 
+# Breach footage: RPG / grenade strikes on pre-cut walls (builds sim/mjcf/scenes/ops_compound_breach.xml on first run)
+ops-breach-demo out="/workspace/.agents/tmp/ops/breach.mp4":
+    @if [ -f /.dockerenv ]; then \
+        mkdir -p "$(dirname {{out}})"; \
+        MUJOCO_GL=egl /workspace/thirdparty/GR00T-WholeBodyControl/.venv_sim/bin/python /workspace/sim/runners/run_breach_demo.py {{out}}; \
+    else \
+        ./scripts/dev.sh exec just ops-breach-demo {{out}}; \
+    fi
+
 # Play the Ops Compound with the G1 stack: 2-pane tmux (policies + WASD/mouse controller)
 # spawn: west | east | b-door | b-stairs | t-door | t-stairs | c-bay
 ops-compound spawn="west":

@@ -393,10 +393,19 @@ window on B's top floor, one on T's roof, two patrolling the courtyard, one in C
 figure inside building A stays out of sight, and the one in the underpass stays hidden because the zone is ISR-denied.
 Applied forces stay at 0 for the whole run.
 
+**Breachable walls (footage).** `sim/mjcf/make_breachable.py` cuts chosen walls into staggered 0.5 m x 0.4 m
+block chunks, each welded in place, and writes a separate scene, `ops_compound_breach.xml`. `sim/destructibles.py`
+handles grenade and RPG blasts: damage falls off with distance and is reduced behind cover. A blast releases the
+welds of the chunks it breaks, and a support check drops any masonry left with no path to the floor. The debris is
+thrown by a short burst of kinematic shock spheres through contact, so applied forces stay at zero. Fire, smoke and
+dust in `run_breach_demo.py` are screen-space sprites, hidden behind geometry using the depth buffer. This is
+footage-only: hundreds of welded bodies per wall would make GPU training too slow.
+
 ```bash
 just generate-ops-compound                 # regenerate the scene + semantic map (--seed N)
 just view-scene ops-compound               # inspect in the MuJoCo viewer
 just ops-isr-demo                          # two-drone ISR demo -> MP4 (2x2: chase, two gimbal feeds, COP)
+just ops-breach-demo                       # RPG / grenade breach footage with a drone feed
 just ops-compound west                     # play with the G1 stack: west | east | b-door | b-stairs | t-door | t-stairs | c-bay
 python3 -m unittest tests.test_ops_compound
 ```
