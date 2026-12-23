@@ -601,7 +601,45 @@ def gndm_paintball_decoupled_v4_env_cfg(play: bool = False) -> ManagerBasedRlEnv
     return add_rifle_collision(gndm_paintball_decoupled_v3_env_cfg(play=play), slung=False)
 
 
-def gndm_stair_soldier_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
+def _stair_paths(cfg: ManagerBasedRlEnvCfg) -> dict[str, list[list[tuple[float, float]]]]:
+    """Waypoint paths (relative to each stair sub-terrain's spawn origin) for StairPathVelocityCommandCfg."""
+    from gndm_train.terrains.linear_stairs import LinearStairsTerrainCfg
+    from gndm_train.terrains.training_complex_terrains import TcStraightStairsTerrainCfg, TcSwitchbackStairsTerrainCfg
+
+    gen = cfg.scene.terrain.terrain_generator if cfg.scene.terrain is not None else None
+    if gen is None:
+        return {}
+    sx, sy = float(gen.size[0]), float(gen.size[1])
+    out: dict[str, list[list[tuple[float, float]]]] = {}
+    for name, c in gen.sub_terrains.items():
+        if isinstance(c, TcStraightStairsTerrainCfg):
+            n = int(max(2, min(c.num_steps, (sx - 2.0 * c.pad_length) // c.tread)))
+            run = n * c.tread
+            if c.descend:
+                top_len = sx - c.pad_length - run
+                ox = 0.5 * c.pad_length if c.descend_spawn_back < 0.0 else max(0.4, top_len - c.descend_spawn_back)
+                end = sx - 0.5 * c.pad_length
+            else:
+                ox = 0.5 * c.pad_length
+                end = min(sx - 0.5, c.pad_length + run + 1.0)
+            out[name] = [[(end - ox, 0.0)]]
+        elif isinstance(c, TcSwitchbackStairsTerrainCfg):
+            run = c.steps_per_flight * c.tread
+            x0 = max(0.4, 0.5 * (sx - (c.pad_length + run + c.landing_depth)))
+            ox = x0 + 0.5 * c.pad_length
+            xa = x0 + c.pad_length
+            x_land = xa + run
+            xl = x_land + 0.5 * c.landing_depth - ox
+            w = c.flight_width
+            x_top = (x_land - run - 0.9) - ox
+            out[name] = [[(xl, 0.0), (xl, w), (x_top, w)]]
+        elif isinstance(c, LinearStairsTerrainCfg):
+            reach = 0.5 * sx - 0.8
+            out[name] = [[(reach, 0.0)], [(-reach, 0.0)]]
+    return out
+
+
+def gndm_stair_soldier_env_cfg(play: bool = False, path_follow: bool = False) -> ManagerBasedRlEnvCfg:
     """Stair Soldier v0: a FROM-SCRATCH stair specialist with the COMBAT interface (297-D obs, 12 leg DOFs; same
     router slot as unified v4, swapped in on stair legs).
 
@@ -629,7 +667,8 @@ def gndm_stair_soldier_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
         old = gen.sub_terrains
         sub = {
             "tc_stairs_up": TcStraightStairsTerrainCfg(proportion=0.25, num_steps=20),
-            "tc_stairs_down": TcStraightStairsTerrainCfg(proportion=0.22, num_steps=10, descend=True),
+            "tc_stairs_down": TcStraightStairsTerrainCfg(proportion=0.22, num_steps=10, descend=True,
+                                                         descend_spawn_back=1.2 if path_follow else -1.0),
             "tc_switchback": TcSwitchbackStairsTerrainCfg(proportion=0.15),
         }
         for k, prop in (("linear_stairs_up", 0.10), ("pyramid_stairs_inv", 0.09), ("pyramid_stairs", 0.09), ("flat", 0.10)):
@@ -654,6 +693,25 @@ def gndm_stair_soldier_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
     twist_cmd.ranges.ang_vel_z = (-0.6, 0.6)
     twist_cmd.rel_standing_envs = 0.10
     cfg.curriculum.pop("command_vel", None)
+
+    # v1 (2026-12-23): path-following twist on the stair patches (the deployed router drives the specialist straight up
+    # / down a flight and around the landing; random spawn yaw + random headings left v0 walking around the pads) and a
+    # path-progress terrain curriculum (the distance rule never promoted the folded switchback path).
+    if path_follow:
+        from dataclasses import fields as _fields
+
+        from gndm_train.mdp.stair_path_command import StairPathVelocityCommandCfg, terrain_levels_path
+
+        paths = _stair_paths(cfg)
+        base = {f.name: getattr(twist_cmd, f.name) for f in _fields(twist_cmd) if f.init}
+        cfg.commands["twist"] = StairPathVelocityCommandCfg(**base, paths=paths, path_prob=0.85, path_speed=(0.5, 0.9))
+        if "terrain_levels" in cfg.curriculum:
+            cfg.curriculum["terrain_levels"].func = terrain_levels_path
+            cfg.curriculum["terrain_levels"].params = {"command_name": "twist"}
+        cfg.episode_length_s = 25.0
+        rb = cfg.events.get("reset_base")
+        if rb is not None and "yaw" in rb.params.get("pose_range", {}):
+            rb.params["pose_range"]["yaw"] = (-1.0, 1.0)  # roughly facing the flight; the path command turns the rest
 
     aim = cfg.commands["rifle_aim"]
     assert isinstance(aim, RifleAimStanceCommandCfg)
@@ -850,6 +908,14 @@ def register_gndm_tasks() -> None:
         task_id="GNDM-StairSoldier-G1-v0",
         env_cfg=gndm_stair_soldier_env_cfg(play=False),
         play_env_cfg=gndm_stair_soldier_env_cfg(play=True),
+        rl_cfg=stair_rl_cfg,
+        runner_cls=VelocityOnPolicyRunner,
+    )
+    # Stair Soldier v1: v0 + path-following twist on the stair patches + path-progress curriculum (resumes v0b)
+    register_mjlab_task(
+        task_id="GNDM-StairSoldier-G1-v1",
+        env_cfg=gndm_stair_soldier_env_cfg(play=False, path_follow=True),
+        play_env_cfg=gndm_stair_soldier_env_cfg(play=True, path_follow=True),
         rl_cfg=stair_rl_cfg,
         runner_cls=VelocityOnPolicyRunner,
     )

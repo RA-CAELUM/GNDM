@@ -1079,6 +1079,11 @@ def run(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
                                   rifle_collision=args.rifle_collision)
     sim_env, router, offhand, bullets, tel = rt["sim_env"], rt["stair_router"], rt["offhand"], rt["bullets"], rt["telemetry"]
     m, d = sim_env.mj_model, sim_env.mj_data
+    if os.environ.get("GNDM_NO_FOREGRIP", "0") == "1":  # diagnostic: release the left-hand/handguard weld
+        _eq = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_EQUALITY, "left_hand_handguard")
+        if _eq >= 0:
+            d.eq_active[_eq] = 0
+            print("[run_training_complex] left-hand handguard weld disabled (GNDM_NO_FOREGRIP)")
     # Physics must match training: mjlab trains with the implicitfast integrator (the scene XML leaves MuJoCo's
     # explicit Euler default, which diverged -- BADQACC -- in hard contacts: crate push, door kick, get-up).
     m.opt.integrator = {"euler": mujoco.mjtIntegrator.mjINT_EULER,

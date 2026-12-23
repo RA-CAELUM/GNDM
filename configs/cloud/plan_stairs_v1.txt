@@ -1,0 +1,2 @@
+# Stair Soldier v1: resume v0b with the path-following stair command + path-progress curriculum (v0 never learned to climb: random headings).
+GNDM-StairSoldier-G1-v1|gndm_g1_stair_soldier|*_stair_soldier_v0b-gcp_l4|stair_soldier_v1|8000|0|gndm_g1_stair_soldier|8192

@@ -36,6 +36,7 @@ def main() -> None:
   ap.add_argument("--steps", type=int, default=2000)
   ap.add_argument("--out", default="")
   ap.add_argument("--no-push", action="store_true", help="disable push/perturbation events")
+  ap.add_argument("--level", type=int, default=-1, help="pin every env to this terrain row (curriculum off)")
   args = ap.parse_args()
 
   from gndm_train.tasks import register_gndm_tasks
@@ -53,6 +54,8 @@ def main() -> None:
     for k in [k for k in list(env_cfg.events) if "push" in k]:
       env_cfg.events.pop(k)
 
+  if args.level >= 0:
+    env_cfg.curriculum = {k: v for k, v in env_cfg.curriculum.items() if "terrain" not in k}
   gen = env_cfg.scene.terrain.terrain_generator if env_cfg.scene.terrain else None
   type_names = list(gen.sub_terrains.keys()) if gen is not None and gen.curriculum else ["all"]
 
@@ -67,6 +70,10 @@ def main() -> None:
   pel = robot.find_bodies(["pelvis"])[0][0]
   tor = robot.find_bodies(["torso_link"])[0][0]
   terrain = env.scene.terrain
+  if args.level >= 0 and terrain is not None and terrain.terrain_origins is not None:
+    terrain.terrain_levels[:] = min(args.level, terrain.terrain_origins.shape[0] - 1)
+    terrain.env_origins[:] = terrain.terrain_origins[terrain.terrain_levels, terrain.terrain_types]
+    env.reset()
   n, T = args.num_envs, len(type_names)
 
   def ttype() -> torch.Tensor:
@@ -75,8 +82,8 @@ def main() -> None:
     return terrain.terrain_types.long().clamp(0, T - 1)
 
   z = lambda: torch.zeros(T, device=device, dtype=torch.float64)  # noqa: E731
-  acc = {k: z() for k in ("steps", "pel", "tor", "pel2", "verr", "eps", "falls", "dist", "lvl")}
-  start = robot.data.root_link_pos_w[:, :2].clone()
+  acc = {k: z() for k in ("steps", "pel", "tor", "pel2", "verr", "eps", "falls", "dist", "lvl", "dz")}
+  start = robot.data.root_link_pos_w[:, :3].clone()
   cmd_term = env.command_manager.get_term("twist") if "twist" in env_cfg.commands else None
 
   obs = venv.get_observations()
@@ -94,7 +101,7 @@ def main() -> None:
         vb = robot.data.root_link_lin_vel_b[:, :2]
         ve = (vb - cmd_term.command[:, :2]).norm(dim=-1)
         acc["verr"].index_add_(0, tt, ve.double())
-      pos = robot.data.root_link_pos_w[:, :2].clone()
+      pos = robot.data.root_link_pos_w[:, :3].clone()
       lvl = terrain.terrain_levels.double() if terrain is not None else torch.zeros(n, device=device)
 
       actions = policy(obs)
@@ -107,9 +114,10 @@ def main() -> None:
         one = torch.ones(len(idx), device=device, dtype=torch.float64)
         acc["eps"].index_add_(0, tt[idx], one)
         acc["falls"].index_add_(0, tt[idx], fell[idx].double())
-        acc["dist"].index_add_(0, tt[idx], (pos[idx] - start[idx]).norm(dim=-1).double())
+        acc["dist"].index_add_(0, tt[idx], (pos[idx, :2] - start[idx, :2]).norm(dim=-1).double())
+        acc["dz"].index_add_(0, tt[idx], (pos[idx, 2] - start[idx, 2]).abs().double())
         acc["lvl"].index_add_(0, tt[idx], lvl[idx])
-        start[idx] = robot.data.root_link_pos_w[idx, :2]
+        start[idx] = robot.data.root_link_pos_w[idx, :3]
   wall = time.time() - t0
 
   res = {"task": args.task, "checkpoint": args.checkpoint, "num_envs": n, "steps": args.steps,
@@ -124,6 +132,7 @@ def main() -> None:
       "fall_rate": round(acc["falls"][i].item() / e, 3) if e else None,
       "dist_per_ep_m": round(acc["dist"][i].item() / e, 2) if e else None,
       "mean_level": round(acc["lvl"][i].item() / e, 2) if e else None,
+      "abs_dz_per_ep_m": round(acc["dz"][i].item() / e, 2) if e else None,
       "pelvis_pitch_deg": round(m, 1),
       "pelvis_pitch_sd": round(math.sqrt(max(acc["pel2"][i].item() / s - m * m, 0.0)), 1),
       "torso_pitch_deg": round(acc["tor"][i].item() / s, 1),

@@ -1682,8 +1682,10 @@ class RouteSoldierPolicy:
         dx = float((com[0] - mid[0]) * math.cos(yaw) + (com[1] - mid[1]) * math.sin(yaw))
         hp = 0.5 * (q("left_hip_pitch_joint") + q("right_hip_pitch_joint"))
         kn = 0.5 * (q("left_knee_joint") + q("right_knee_joint"))
+        wd = int(m.jnt_dofadr[mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_JOINT, "waist_pitch_joint")])
         return (f" post=[pel={pitch(self.pelvis_id):+.1f} tor={pitch(tid):+.1f} hip={hp:+.2f} knee={kn:+.2f} "
-                f"waistP={q('waist_pitch_joint'):+.2f} comX={dx:+.3f}]")
+                f"waistP={q('waist_pitch_joint'):+.2f}/T{float(self.router._target_29[14]):+.2f} comX={dx:+.3f} "
+                f"wF=a{d.qfrc_actuator[wd]:+.1f}/c{d.qfrc_constraint[wd]:+.1f}/b{d.qfrc_bias[wd]:+.1f}/p{d.qfrc_passive[wd]:+.1f}]")
 
     def _contact_dbg(self, d: mujoco.MjData) -> str:
         """Robot contacts with anything but the ground plane (diagnostics only): ' touch=[robot_geom>other_geom ...]'."""

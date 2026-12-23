@@ -444,6 +444,7 @@ class StairPolicyRouter:
         self.height_scan_max_dist: float | None = float(_hmax) if _hmax is not None else None
         self.preserve_upper_body = bool(self.router_cfg.get("preserve_upper_body_rifle", True))
         self.allow_policy_waist_yaw = bool(self.router_cfg.get("allow_policy_waist_yaw", True))
+        self.upper_gravity_comp = bool(self.router_cfg.get("upper_gravity_comp", False))
 
         default_legs = np.asarray(self.pol_cfg["default_leg_angles"], dtype=np.float64)
         if "default_upper_angles" in self.pol_cfg:
@@ -1947,6 +1948,12 @@ class StairPolicyRouter:
                     kps[15] *= comp
                     kps[22] *= comp
             stair_torques = self._pd(kps, self._target_29, q_29, kds, dq_29)
+            if self.upper_gravity_comp and (not use_athletic) and self.action_dof == 12:
+                # Model-based feedforward on the PD-held upper body (waist + arms): the motors also supply the
+                # gravity/Coriolis torque of the robot's own model (rifle and hands included) -- ordinary actuator
+                # torque, clipped by the motor limits downstream. Without it the forward-held rifle pins the waist
+                # (60 N m/rad) against its 0.52 rad limit.
+                stair_torques[12:] += mj_data.qfrc_bias[self._qvel_adr[12:]]
             self.last_kd_29 = alpha * kds if self.implicit_damping else self.last_kd_29 * 0.0
             return (1.0 - alpha) * sonic_torques_29 + alpha * stair_torques
 

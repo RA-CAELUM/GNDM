@@ -85,6 +85,9 @@ class TcStraightStairsTerrainCfg(SubTerrainCfg):
   # flight_width > 0 narrows the risers to that width (the strip beside the flight stays at pad level) and rails the
   # top platform edge on both sides of the opening.
   flight_width: float = 0.0
+  # descend only: spawn this far (m) back from the top step instead of at the far end of the top platform
+  # (< 0 keeps the original spawn at 0.5 * pad_length)
+  descend_spawn_back: float = -1.0
 
   def function(self, difficulty: float, spec: mujoco.MjSpec, rng: np.random.Generator) -> TerrainOutput:
     body = spec.body("terrain")
@@ -124,7 +127,8 @@ class TcStraightStairsTerrainCfg(SubTerrainCfg):
         p = np.array(tg.geom.pos)
         p[0] = sx - p[0]
         tg.geom.pos = p
-      origin = np.array([0.5 * self.pad_length, 0.5 * sy, z_max])
+      ox = 0.5 * self.pad_length if self.descend_spawn_back < 0.0 else max(0.4, top_len - self.descend_spawn_back)
+      origin = np.array([ox, 0.5 * sy, z_max])
     else:
       origin = np.array([0.5 * self.pad_length, 0.5 * sy, 0.0])
     return TerrainOutput(origin=origin, geometries=geoms)
