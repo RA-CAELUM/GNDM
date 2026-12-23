@@ -958,6 +958,23 @@ def register_gndm_tasks() -> None:
             runner_cls=ManipulationOnPolicyRunner,
         )
 
+    # Magazine insertion (first reload skill): Inspire hand seats a magazine in a mounted weapon (box-decomposed
+    # magwell collision + latch). Rifle first (M4A1), pistol variant (Glock 17).
+    if (WEAPON_DIR / "m4a1" / "magwell.yaml").exists():
+        from gndm_train.tasks.g1_mag_insert_env_cfg import gndm_mag_insert_env_cfg, gndm_mag_insert_ppo_runner_cfg
+
+        for task_id, wid in (("GNDM-MagInsert-Inspire-G1-v0", "m4a1"), ("GNDM-MagInsert-Pistol-Inspire-G1-v0", "glock_17")):
+            rl = gndm_mag_insert_ppo_runner_cfg()
+            if wid != "m4a1":
+                rl.experiment_name = "gndm_g1_mag_insert_pistol"
+            register_mjlab_task(
+                task_id=task_id,
+                env_cfg=gndm_mag_insert_env_cfg(wid, play=False),
+                play_env_cfg=gndm_mag_insert_env_cfg(wid, play=True),
+                rl_cfg=rl,
+                runner_cls=ManipulationOnPolicyRunner,
+            )
+
     # Stair Soldier v1: v0 + path-following twist on the stair patches + path-progress curriculum (resumes v0b)
     register_mjlab_task(
         task_id="GNDM-StairSoldier-G1-v1",
