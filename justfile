@@ -462,6 +462,14 @@ ops-breach-demo out="/workspace/.agents/tmp/ops/breach.mp4":
         ./scripts/dev.sh exec just ops-breach-demo {{out}}; \
     fi
 
+# Unmanned MBT test footage: tracks + suspension, stabilised gun, roof gun pod tracking a drone
+ops-mbt-demo out="/workspace/.agents/tmp/mbt_demo.mp4":
+    @if [ -f /.dockerenv ]; then \
+        MUJOCO_GL=egl /workspace/thirdparty/GR00T-WholeBodyControl/.venv_sim/bin/python /workspace/sim/runners/run_mbt_demo.py {{out}}; \
+    else \
+        ./scripts/dev.sh exec just ops-mbt-demo {{out}}; \
+    fi
+
 # Play the Ops Compound with the G1 stack: 2-pane tmux (policies + WASD/mouse controller)
 # spawn: west | east | b-door | b-stairs | t-door | t-stairs | c-bay
 ops-compound spawn="west":

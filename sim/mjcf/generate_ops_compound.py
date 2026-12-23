@@ -257,7 +257,8 @@ def add_warehouse(b: ArenaBuilder, sem: Semantic, name: str, x0, y0, w, d, heigh
     ops = _windows(L, z_bottom=3.6, z_top=4.6, spacing=4.0, width=1.6)
     if side == door_side:
       ops = [o for o in ops if abs(o["center_dist"] - L / 2) > 3.0]
-      ops.append({"center_dist": L / 2, "width": 4.0, "z_bottom": 0.0, "z_top": 4.2, "kind": "door"})
+      ops = [o for o in ops if abs(o["center_dist"] - L / 2) > 4.0]
+      ops.append({"center_dist": L / 2, "width": 6.0, "z_bottom": 0.0, "z_top": 4.6, "kind": "door"})   # vehicle bay
       ux, uy = (p1[0] - p0[0]) / L, (p1[1] - p0[1]) / L
       bd["doors"].append({"id": f"{name}_bay", "kind": "opening", "pos": [round(p0[0] + ux * L / 2, 2),
                                                                          round(p0[1] + uy * L / 2, 2), 0.0],
@@ -269,10 +270,10 @@ def add_warehouse(b: ArenaBuilder, sem: Semantic, name: str, x0, y0, w, d, heigh
     b.add_wall_segment(p0, p1, z0=0.0, height=height, thickness=0.25, material="mat_wall_ext",
                        prefix=f"{name}_{side}", openings=ops)
   b.add_box(f"{name}_roof", ((x0 + x1) / 2, (y0 + y1) / 2, height + 0.1), (w / 2, d / 2, 0.1), "mat_steel")
-  # shelving rows (cover, line-of-sight breaks)
+  # shelving rows (cover, line-of-sight breaks), leaving a central aisle a vehicle can drive into
   for i, fy in enumerate((0.3, 0.55)):
-    for j in range(3):
-      cx = x0 + w * (0.22 + 0.28 * j)
+    for j, fx in enumerate((0.16, 0.84)):
+      cx = x0 + w * fx
       b.add_box(f"{name}_shelf_{i}_{j}", (cx, y0 + d * fy, 1.1), (2.2, 0.5, 1.1), "mat_crate")
   rid = f"{name}.F0.hall"
   bd["rooms"].append({"id": rid, "floor": 0, "box": [x0, y0, x1, y1], "z": 0.0})
@@ -300,12 +301,19 @@ def generate(out: Path, seed: int = 7) -> dict:
                 friction="0.9 0.005 0.0001")
   rng = b.rng
 
-  # road (east-west, through both gates)
-  b.add_box("road", (0.0, 0.0, 0.005), (62.0, 3.0, 0.005), "mat_road")
+  _material(b, "mat_earth", (0.45, 0.40, 0.30, 1.0))
+  # roads: the east-west main road through both gates (8 m, two lanes / one MBT with margin) and vehicle spurs
+  RW = 4.0
+  b.add_box("road", (0.0, 0.0, 0.005), (62.0, RW, 0.005), "mat_road")
+  b.add_box("road_spur_c", (-10.0, -8.5, 0.005), (3.5, 4.6, 0.005), "mat_road")          # main road -> C's bay
+  b.add_box("road_spur_s", (24.0, -6.5, 0.005), (3.5, 2.6, 0.005), "mat_road")           # main road -> underpass
+  b.add_box("road_underpass", (32.0, -10.5, 0.006), (11.0, 3.0, 0.005), "mat_road")    # through the underpass
+  b.add_box("road_spur_e", (40.5, -0.25, 0.005), (2.6, 13.25, 0.005), "mat_road")           # underpass -> east yard
+  b.add_box("road_spur_n", (30.0, 14.0, 0.005), (3.5, 10.0, 0.005), "mat_road")          # main road -> east yard north
 
   # perimeter wall with west / east gates and a north postern
   W, H = 45.0, 35.0
-  gate = [{"center_frac": 0.5, "width": 6.5, "z_bottom": 0.0, "z_top": 2.6, "kind": "door"}]
+  gate = [{"center_frac": 0.5, "width": 8.0, "z_bottom": 0.0, "z_top": 2.6, "kind": "door"}]
   b.add_wall_segment((-W, -H), (W, -H), height=2.6, thickness=0.3, prefix="perimeter_s")
   b.add_wall_segment((W, -H), (W, H), height=2.6, thickness=0.3, prefix="perimeter_e", openings=gate)
   b.add_wall_segment((W, H), (-W, H), height=2.6, thickness=0.3, prefix="perimeter_n",
@@ -324,7 +332,7 @@ def generate(out: Path, seed: int = 7) -> dict:
   C = add_warehouse(b, sem, "C", -20.0, -27.0, 20.0, 14.0)
 
   # underpass: roofed passage the drones cannot see into (ISR / comms denied)
-  ux0, ux1, uy0, uy1 = 27.0, 41.0, -12.5, -8.0
+  ux0, ux1, uy0, uy1 = 25.0, 37.0, -13.5, -7.5     # 6 m wide, 3 m clear: an MBT fits and is hidden from the air
   b.add_wall_segment((ux0, uy0), (ux1, uy0), height=3.0, thickness=0.4, prefix="underpass_s")
   b.add_wall_segment((ux0, uy1), (ux1, uy1), height=3.0, thickness=0.4, prefix="underpass_n")
   b.add_box("underpass_roof", ((ux0 + ux1) / 2, (uy0 + uy1) / 2, 3.15), ((ux1 - ux0) / 2, (uy1 - uy0) / 2 + 0.2, 0.15),
@@ -334,12 +342,20 @@ def generate(out: Path, seed: int = 7) -> dict:
   # motor pool: parked vehicle hulks along the road (cover)
   for i in range(5):
     vx = -38 + i * 15 + rng.uniform(-2, 2)
-    vy = rng.choice([-5.0, 5.0])
+    vy = rng.choice([-6.6, 6.6])          # off the 8 m road
     b.add_box(f"vehicle_{i}", (vx, vy, 1.0), (2.3, 1.1, 1.0), "mat_vehicle", euler=(0, 0, rng.uniform(-0.2, 0.2)))
   # courtyard cover
   for i in range(8):
     kind = rng.choice(["crate_stack", "jersey_barrier", "sandbag_wall", "l_wall", "barrel_cluster"])
-    b.add_cover_obstacle(kind, (rng.uniform(-4, 9), rng.uniform(-10, -4)), yaw=rng.uniform(0, math.pi))
+    b.add_cover_obstacle(kind, (rng.uniform(-3, 8), rng.uniform(-10.5, -5.8)), yaw=rng.uniform(0, math.pi))
+
+  # hull-down berms west of the gate: an MBT drives up the back ramp until only the turret shows over the crest
+  for bid, (bx, by) in {"berm_n": (-57.0, 9.0), "berm_s": (-57.0, -15.0)}.items():
+    b.add_box(f"{bid}_crest", (bx + 2.0, by, 0.7), (1.0, 4.0, 0.7), "mat_earth")
+    b.add_box(f"{bid}_front", (bx + 3.6, by, 0.0), (1.4, 4.0, 0.75), "mat_earth", euler=(0, -0.45, 0))
+    b.add_box(f"{bid}_ramp", (bx - 1.2, by, 0.0), (2.6, 4.0, 0.62), "mat_earth", euler=(0, 0.25, 0))
+    sem.d.setdefault("vehicle_positions", []).append(
+      {"id": bid, "kind": "hull_down", "pos": [bx - 1.0, by, 0.0], "facing": [1.0, 0.0, 0.0]})
 
   # ground pads (team bases) and spawns
   for pid, (px, py) in {"pad_west_base": (-54.0, -9.0), "pad_east_yard": (38.0, 22.0)}.items():
@@ -347,7 +363,9 @@ def generate(out: Path, seed: int = 7) -> dict:
     b.add_site(pid, (px, py, 0.03), (1.0, 0.55, 0.1, 0.6), size=1.2)
     sem.d["pads"].append({"id": pid, "pos": [px, py, 0.0], "building": None, "charging": True})
   sem.d["spawns"] = [{"id": "west", "team": "blue", "pos": [-54.0, 0.0, 0.0], "yaw": 0.0},
-                     {"id": "east", "team": "red", "pos": [38.0, 0.0, 0.0], "yaw": math.pi}]
+                     {"id": "east", "team": "red", "pos": [38.0, 0.0, 0.0], "yaw": math.pi},
+                     {"id": "mbt_west", "team": "blue", "pos": [-64.0, 2.0, 0.0], "yaw": 0.0, "vehicle": True},
+                     {"id": "mbt_east", "team": "red", "pos": [56.0, 2.0, 0.0], "yaw": math.pi, "vehicle": True}]
   for s in sem.d["spawns"]:
     b.add_site(f"spawn_{s['id']}", tuple(s["pos"]), (0.2, 0.5, 1.0, 0.5) if s["team"] == "blue" else
                (1.0, 0.3, 0.2, 0.5), size=1.0)
@@ -371,6 +389,18 @@ def generate(out: Path, seed: int = 7) -> dict:
       outside = next((r for r, bx in regions.items() if r not in ("road", "underpass") and bx[0] <= x <= bx[2]
                       and bx[1] - 1.5 <= y <= bx[3] + 1.5), "road")
       sem.edge(outside, bd["rooms"][0]["id"], via=dr["id"], kind=dr["kind"])
+
+  # vehicle route graph (road centrelines; width = drivable width in metres)
+  vn = {"mbt_west": (-64, 2), "west_gate": (-45, 0), "road_c": (-10, 0), "c_bay": (-10, -15), "road_e": (24, 0),
+        "underpass_w": (24, -10.5), "underpass_e": (40.5, -10.5), "east_yard": (40.5, 12), "east_gate": (45, 0),
+        "mbt_east": (56, 2), "north_lot_e": (30, 22), "berm_n": (-58, 9), "berm_s": (-58, -15)}
+  sem.d["vehicle_graph"] = {"nodes": [{"id": k, "pos": [float(v[0]), float(v[1]), 0.0]} for k, v in vn.items()],
+                            "edges": []}
+  for a_, c_, wd in [("mbt_west", "west_gate", 8.0), ("west_gate", "road_c", 8.0), ("road_c", "road_e", 8.0),
+                     ("road_e", "east_gate", 8.0), ("east_gate", "mbt_east", 8.0), ("road_c", "c_bay", 6.0),
+                     ("road_e", "underpass_w", 6.0), ("underpass_w", "underpass_e", 5.2), ("underpass_e", "east_yard", 5.2),
+                     ("road_e", "north_lot_e", 7.0), ("mbt_west", "berm_n", 8.0), ("mbt_west", "berm_s", 8.0)]:
+    sem.d["vehicle_graph"]["edges"].append({"a": a_, "b": c_, "width": wd})
 
   sem.d["objectives"] = [
     {"id": "obj_alpha", "desc": "documents, building B floor 2, north room", "node": "B.F2.north"},

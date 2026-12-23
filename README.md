@@ -393,6 +393,22 @@ window on B's top floor, one on T's roof, two patrolling the courtyard, one in C
 figure inside building A stays out of sight, and the one in the underpass stays hidden because the zone is ISR-denied.
 Applied forces stay at 0 for the whole run.
 
+**Unmanned MBT.** `sim/mbt.py` builds an original 56 t crewless tank from primitives and convex meshes (standalone
+MJCF: `sim/assets/umbt/umbt.xml`).
+- **Running gear:** six road wheels per side on trailing arms with torsion springs and dampers, a front idler on a
+  preloaded tensioner, and three return rollers.
+- **Tracks:** each is a real closed chain of 97 shoes, with guide horns running between paired wheel discs.
+- **Drive:** the sprockets and road wheels are speed servos (skid steering).
+- **Weapons:** a stabilised main gun with a coaxial MG, and a roof gun pod (twin guns, -17 to +75 deg) for drones and
+  infantry.
+- **Sensors:** an independent commander sight; driver, situational-awareness, gunner and pod cameras; a laser
+  rangefinder; a 180-beam lidar; active-protection radar and laser-warning sites; IMU, GNSS and encoders.
+- **Control:** `MBTController` handles path following, the gun stabiliser, and pod and sight tracking. The tank moves
+  only through its actuators.
+- **Map changes for vehicles:** an 8 m road and gates, a 6 m warehouse bay, a 6 m underpass (an MBT can hide in it
+  from the drones), vehicle spurs, hull-down berms and tank staging areas. The semantic map gains a vehicle route
+  graph.
+
 **Breachable walls (footage).** `sim/mjcf/make_breachable.py` cuts chosen walls into staggered 0.5 m x 0.4 m
 block chunks, each welded in place, and writes a separate scene, `ops_compound_breach.xml`. `sim/destructibles.py`
 handles grenade and RPG blasts: damage falls off with distance and is reduced behind cover. A blast releases the
@@ -406,8 +422,9 @@ just generate-ops-compound                 # regenerate the scene + semantic map
 just view-scene ops-compound               # inspect in the MuJoCo viewer
 just ops-isr-demo                          # two-drone ISR demo -> MP4 (2x2: chase, two gimbal feeds, COP)
 just ops-breach-demo                       # RPG / grenade breach footage with a drone feed
+just ops-mbt-demo                          # unmanned MBT test drive (tracks, suspension, stabilised gun, gun pod)
 just ops-compound west                     # play with the G1 stack: west | east | b-door | b-stairs | t-door | t-stairs | c-bay
-python3 -m unittest tests.test_ops_compound
+python3 -m unittest tests.test_ops_compound tests.test_mbt
 ```
 
 ### Inside the Container

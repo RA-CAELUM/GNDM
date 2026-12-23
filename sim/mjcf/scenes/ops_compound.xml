@@ -46,20 +46,26 @@
     <material name="mat_vehicle" rgba="0.3 0.33 0.27 1" specular="0.1" shininess="0.1" />
     <texture name="tex_ground" type="2d" builtin="checker" rgb1="0.42 0.40 0.34" rgb2="0.38 0.36 0.31" width="512" height="512" />
     <material name="mat_ground" texture="tex_ground" texrepeat="60 60" reflectance="0.02" />
+    <material name="mat_earth" rgba="0.45 0.4 0.3 1" specular="0.1" shininess="0.1" />
   </asset>
   <worldbody>
     <light name="sun_key" pos="18 -14 28" dir="-0.45 0.35 -0.82" directional="true" diffuse="0.85 0.82 0.76" specular="0.25 0.25 0.25" castshadow="true" />
     <light name="sky_fill" pos="-16 16 20" dir="0.4 -0.4 -0.8" directional="true" diffuse="0.30 0.34 0.42" specular="0.05 0.05 0.05" castshadow="false" />
     <geom name="ground" type="plane" size="80 70 0.1" material="mat_ground" friction="0.9 0.005 0.0001" />
-    <geom name="road" type="box" pos="0 0 0.005" size="62 3 0.005" material="mat_road" />
+    <geom name="road" type="box" pos="0 0 0.005" size="62 4 0.005" material="mat_road" />
+    <geom name="road_spur_c" type="box" pos="-10 -8.5 0.005" size="3.5 4.6 0.005" material="mat_road" />
+    <geom name="road_spur_s" type="box" pos="24 -6.5 0.005" size="3.5 2.6 0.005" material="mat_road" />
+    <geom name="road_underpass" type="box" pos="32 -10.5 0.006" size="11 3 0.005" material="mat_road" />
+    <geom name="road_spur_e" type="box" pos="40.5 -0.25 0.005" size="2.6 13.25 0.005" material="mat_road" />
+    <geom name="road_spur_n" type="box" pos="30 14 0.005" size="3.5 10 0.005" material="mat_road" />
     <geom name="perimeter_s_0001" type="box" pos="0 -35 1.3" size="45 0.15 1.3" material="mat_wall_ext" euler="0 0 0" />
-    <geom name="perimeter_e_0002" type="box" pos="45 -19.125 1.3" size="15.875 0.15 1.3" material="mat_wall_ext" euler="0 0 1.5708" />
-    <geom name="perimeter_e_0003" type="box" pos="45 19.125 1.3" size="15.875 0.15 1.3" material="mat_wall_ext" euler="0 0 1.5708" />
+    <geom name="perimeter_e_0002" type="box" pos="45 -19.5 1.3" size="15.5 0.15 1.3" material="mat_wall_ext" euler="0 0 1.5708" />
+    <geom name="perimeter_e_0003" type="box" pos="45 19.5 1.3" size="15.5 0.15 1.3" material="mat_wall_ext" euler="0 0 1.5708" />
     <geom name="perimeter_n_0004" type="box" pos="13.9 35 1.3" size="31.1 0.15 1.3" material="mat_wall_ext" euler="0 0 3.1416" />
     <geom name="perimeter_n_lintel_0005" type="box" pos="-18 35 2.4" size="0.8 0.15 0.2" material="mat_wall_ext" euler="0 0 3.1416" />
     <geom name="perimeter_n_0006" type="box" pos="-31.9 35 1.3" size="13.1 0.15 1.3" material="mat_wall_ext" euler="0 0 3.1416" />
-    <geom name="perimeter_w_0007" type="box" pos="-45 19.125 1.3" size="15.875 0.15 1.3" material="mat_wall_ext" euler="0 0 -1.5708" />
-    <geom name="perimeter_w_0008" type="box" pos="-45 -19.125 1.3" size="15.875 0.15 1.3" material="mat_wall_ext" euler="0 0 -1.5708" />
+    <geom name="perimeter_w_0007" type="box" pos="-45 19.5 1.3" size="15.5 0.15 1.3" material="mat_wall_ext" euler="0 0 -1.5708" />
+    <geom name="perimeter_w_0008" type="box" pos="-45 -19.5 1.3" size="15.5 0.15 1.3" material="mat_wall_ext" euler="0 0 -1.5708" />
     <geom name="A_f0_flightA_step00" type="box" pos="-28.14 8.785 0.075" size="0.155 0.625 0.075" material="mat_stair" friction="1.0 0.005 0.0001" />
     <geom name="A_f0_flightA_step01" type="box" pos="-27.84 8.785 0.15" size="0.155 0.625 0.15" material="mat_stair" friction="1.0 0.005 0.0001" />
     <geom name="A_f0_flightA_step02" type="box" pos="-27.54 8.785 0.225" size="0.155 0.625 0.225" material="mat_stair" friction="1.0 0.005 0.0001" />
@@ -1297,9 +1303,9 @@
     <geom name="C_north_lintel_0861" type="box" pos="-2.5 -13 5.3" size="0.8 0.125 0.7" material="mat_wall_ext" euler="0 0 3.1416" />
     <geom name="window_jamb_0862" type="box" pos="-1.7 -13 4.1" size="0.03 0.15 0.5" material="mat_window_frame" euler="0 0 3.1416" />
     <geom name="window_jamb_0863" type="box" pos="-3.3 -13 4.1" size="0.03 0.15 0.5" material="mat_window_frame" euler="0 0 3.1416" />
-    <geom name="C_north_0864" type="box" pos="-5.65 -13 3" size="2.35 0.125 3" material="mat_wall_ext" euler="0 0 3.1416" />
-    <geom name="C_north_lintel_0865" type="box" pos="-10 -13 5.1" size="2 0.125 0.9" material="mat_wall_ext" euler="0 0 3.1416" />
-    <geom name="C_north_0866" type="box" pos="-14.35 -13 3" size="2.35 0.125 3" material="mat_wall_ext" euler="0 0 3.1416" />
+    <geom name="C_north_0864" type="box" pos="-5.15 -13 3" size="1.85 0.125 3" material="mat_wall_ext" euler="0 0 3.1416" />
+    <geom name="C_north_lintel_0865" type="box" pos="-10 -13 5.3" size="3 0.125 0.7" material="mat_wall_ext" euler="0 0 3.1416" />
+    <geom name="C_north_0866" type="box" pos="-14.85 -13 3" size="1.85 0.125 3" material="mat_wall_ext" euler="0 0 3.1416" />
     <geom name="C_north_sill_0867" type="box" pos="-17.5 -13 1.8" size="0.8 0.125 1.8" material="mat_wall_ext" euler="0 0 3.1416" />
     <geom name="window_sill_trim_0868" type="box" pos="-17.5 -13 3.625" size="0.83 0.165 0.025" material="mat_window_frame" euler="0 0 3.1416" />
     <geom name="C_north_lintel_0869" type="box" pos="-17.5 -13 5.3" size="0.8 0.125 0.7" material="mat_wall_ext" euler="0 0 3.1416" />
@@ -1326,47 +1332,53 @@
     <geom name="window_jamb_0890" type="box" pos="-20 -25.4667 4.1" size="0.03 0.15 0.5" material="mat_window_frame" euler="0 0 -1.5708" />
     <geom name="C_west_0891" type="box" pos="-20 -26.2333 3" size="0.7667 0.125 3" material="mat_wall_ext" euler="0 0 -1.5708" />
     <geom name="C_roof" type="box" pos="-10 -20 6.1" size="10 7 0.1" material="mat_steel" />
-    <geom name="C_shelf_0_0" type="box" pos="-15.6 -22.8 1.1" size="2.2 0.5 1.1" material="mat_crate" />
-    <geom name="C_shelf_0_1" type="box" pos="-10 -22.8 1.1" size="2.2 0.5 1.1" material="mat_crate" />
-    <geom name="C_shelf_0_2" type="box" pos="-4.4 -22.8 1.1" size="2.2 0.5 1.1" material="mat_crate" />
-    <geom name="C_shelf_1_0" type="box" pos="-15.6 -19.3 1.1" size="2.2 0.5 1.1" material="mat_crate" />
-    <geom name="C_shelf_1_1" type="box" pos="-10 -19.3 1.1" size="2.2 0.5 1.1" material="mat_crate" />
-    <geom name="C_shelf_1_2" type="box" pos="-4.4 -19.3 1.1" size="2.2 0.5 1.1" material="mat_crate" />
+    <geom name="C_shelf_0_0" type="box" pos="-16.8 -22.8 1.1" size="2.2 0.5 1.1" material="mat_crate" />
+    <geom name="C_shelf_0_1" type="box" pos="-3.2 -22.8 1.1" size="2.2 0.5 1.1" material="mat_crate" />
+    <geom name="C_shelf_1_0" type="box" pos="-16.8 -19.3 1.1" size="2.2 0.5 1.1" material="mat_crate" />
+    <geom name="C_shelf_1_1" type="box" pos="-3.2 -19.3 1.1" size="2.2 0.5 1.1" material="mat_crate" />
     <geom name="pad_C_roof_mark" type="box" pos="-4 -16.5 6.21" size="0.9 0.9 0.01" material="mat_pad" />
     <site name="pad_C_roof" type="cylinder" pos="-4 -16.5 6.23" size="0.9 0.02" rgba="1 0.55 0.1 0.6" />
-    <geom name="underpass_s_0892" type="box" pos="34 -12.5 1.5" size="7 0.2 1.5" material="mat_wall_ext" euler="0 0 0" />
-    <geom name="underpass_n_0893" type="box" pos="34 -8 1.5" size="7 0.2 1.5" material="mat_wall_ext" euler="0 0 0" />
-    <geom name="underpass_roof" type="box" pos="34 -10.25 3.15" size="7 2.45 0.15" material="mat_concrete" />
-    <geom name="vehicle_0" type="box" pos="-39.6371 5 1" size="2.3 1.1 1" material="mat_vehicle" euler="0 0 -0.1764" />
-    <geom name="vehicle_1" type="box" pos="-22.7382 -5 1" size="2.3 1.1 1" material="mat_vehicle" euler="0 0 0.0523" />
-    <geom name="vehicle_2" type="box" pos="-7.668 -5 1" size="2.3 1.1 1" material="mat_vehicle" euler="0 0 0.0308" />
-    <geom name="vehicle_3" type="box" pos="6.5867 -5 1" size="2.3 1.1 1" material="mat_vehicle" euler="0 0 -0.1814" />
-    <geom name="vehicle_4" type="box" pos="23.4339 5 1" size="2.3 1.1 1" material="mat_vehicle" euler="0 0 -0.0323" />
-    <geom name="cover_barrel_0894" type="cylinder" pos="-2.4687 -8.1491 0.46" size="0.29 0.46" material="mat_barrel_orange" />
-    <geom name="cover_barrel_0895" type="cylinder" pos="-3.0813 -7.9169 0.46" size="0.29 0.46" material="mat_barrel_olive" />
-    <geom name="cover_barrel_0896" type="cylinder" pos="-2.3866 -7.5103 0.46" size="0.29 0.46" material="mat_steel" />
-    <geom name="cover_barrier_base_0897" type="box" pos="-2.6603 -6.5728 0.22" size="1.25 0.32 0.22" material="mat_barrier" euler="0 0 0.5902" />
-    <geom name="cover_barrier_top_0898" type="box" pos="-2.6603 -6.5728 0.68" size="1.22 0.17 0.24" material="mat_barrier" euler="0 0 0.5902" />
-    <geom name="cover_crate_0899" type="box" pos="3.1207 -9.6233 0.45" size="0.48 0.48 0.45" material="mat_crate" euler="0 0 0.1872" />
-    <geom name="cover_crate_top_0900" type="box" pos="3.3663 -9.5767 1.22" size="0.34 0.34 0.32" material="mat_wood" euler="0 0 0.3872" />
-    <geom name="cover_barrier_base_0901" type="box" pos="2.4534 -6.8097 0.22" size="1.25 0.32 0.22" material="mat_barrier" euler="0 0 2.4417" />
-    <geom name="cover_barrier_top_0902" type="box" pos="2.4534 -6.8097 0.68" size="1.22 0.17 0.24" material="mat_barrier" euler="0 0 2.4417" />
-    <geom name="cover_lwall_main_0903" type="box" pos="3.6123 -7.2809 0.95" size="1.15 0.1 0.95" material="mat_wood" euler="0 0 0.9417" />
-    <geom name="cover_lwall_wing_0904" type="box" pos="3.7045 -6.0494 0.58" size="0.1 0.7 0.58" material="mat_wood" euler="0 0 0.9417" />
-    <geom name="cover_barrier_base_0905" type="box" pos="5.0869 -8.5354 0.22" size="1.25 0.32 0.22" material="mat_barrier" euler="0 0 1.8046" />
-    <geom name="cover_barrier_top_0906" type="box" pos="5.0869 -8.5354 0.68" size="1.22 0.17 0.24" material="mat_barrier" euler="0 0 1.8046" />
-    <geom name="cover_barrel_0907" type="cylinder" pos="2.4365 -7.9391 0.46" size="0.29 0.46" material="mat_barrel_orange" />
-    <geom name="cover_barrel_0908" type="cylinder" pos="2.4007 -7.285 0.46" size="0.29 0.46" material="mat_barrel_olive" />
-    <geom name="cover_barrel_0909" type="cylinder" pos="3.0538 -7.7556 0.46" size="0.29 0.46" material="mat_steel" />
-    <geom name="cover_barrel_0910" type="cylinder" pos="8.7423 -9.2916 0.46" size="0.29 0.46" material="mat_barrel_orange" />
-    <geom name="cover_barrel_0911" type="cylinder" pos="8.7697 -8.637 0.46" size="0.29 0.46" material="mat_barrel_olive" />
-    <geom name="cover_barrel_0912" type="cylinder" pos="9.3744 -9.1684 0.46" size="0.29 0.46" material="mat_steel" />
+    <geom name="underpass_s_0892" type="box" pos="31 -13.5 1.5" size="6 0.2 1.5" material="mat_wall_ext" euler="0 0 0" />
+    <geom name="underpass_n_0893" type="box" pos="31 -7.5 1.5" size="6 0.2 1.5" material="mat_wall_ext" euler="0 0 0" />
+    <geom name="underpass_roof" type="box" pos="31 -10.5 3.15" size="6 3.2 0.15" material="mat_concrete" />
+    <geom name="vehicle_0" type="box" pos="-39.6371 6.6 1" size="2.3 1.1 1" material="mat_vehicle" euler="0 0 -0.1764" />
+    <geom name="vehicle_1" type="box" pos="-22.7382 -6.6 1" size="2.3 1.1 1" material="mat_vehicle" euler="0 0 0.0523" />
+    <geom name="vehicle_2" type="box" pos="-7.668 -6.6 1" size="2.3 1.1 1" material="mat_vehicle" euler="0 0 0.0308" />
+    <geom name="vehicle_3" type="box" pos="6.5867 -6.6 1" size="2.3 1.1 1" material="mat_vehicle" euler="0 0 -0.1814" />
+    <geom name="vehicle_4" type="box" pos="23.4339 6.6 1" size="2.3 1.1 1" material="mat_vehicle" euler="0 0 -0.0323" />
+    <geom name="cover_barrel_0894" type="cylinder" pos="-1.7043 -9.0501 0.46" size="0.29 0.46" material="mat_barrel_orange" />
+    <geom name="cover_barrel_0895" type="cylinder" pos="-2.3169 -8.8179 0.46" size="0.29 0.46" material="mat_barrel_olive" />
+    <geom name="cover_barrel_0896" type="cylinder" pos="-1.6221 -8.4113 0.46" size="0.29 0.46" material="mat_steel" />
+    <geom name="cover_barrier_base_0897" type="box" pos="-1.8664 -7.8153 0.22" size="1.25 0.32 0.22" material="mat_barrier" euler="0 0 0.5902" />
+    <geom name="cover_barrier_top_0898" type="box" pos="-1.8664 -7.8153 0.68" size="1.22 0.17 0.24" material="mat_barrier" euler="0 0 0.5902" />
+    <geom name="cover_crate_0899" type="box" pos="3.0252 -10.2049 0.45" size="0.48 0.48 0.45" material="mat_crate" euler="0 0 0.1872" />
+    <geom name="cover_crate_top_0900" type="box" pos="3.2708 -10.1584 1.22" size="0.34 0.34 0.32" material="mat_wood" euler="0 0 0.3872" />
+    <geom name="cover_barrier_base_0901" type="box" pos="2.4606 -8.0009 0.22" size="1.25 0.32 0.22" material="mat_barrier" euler="0 0 2.4417" />
+    <geom name="cover_barrier_top_0902" type="box" pos="2.4606 -8.0009 0.68" size="1.22 0.17 0.24" material="mat_barrier" euler="0 0 2.4417" />
+    <geom name="cover_lwall_main_0903" type="box" pos="3.4412 -8.37 0.95" size="1.15 0.1 0.95" material="mat_wood" euler="0 0 0.9417" />
+    <geom name="cover_lwall_wing_0904" type="box" pos="3.5334 -7.1386 0.58" size="0.1 0.7 0.58" material="mat_wood" euler="0 0 0.9417" />
+    <geom name="cover_barrier_base_0905" type="box" pos="4.6889 -9.3527 0.22" size="1.25 0.32 0.22" material="mat_barrier" euler="0 0 1.8046" />
+    <geom name="cover_barrier_top_0906" type="box" pos="4.6889 -9.3527 0.68" size="1.22 0.17 0.24" material="mat_barrier" euler="0 0 1.8046" />
+    <geom name="cover_barrel_0907" type="cylinder" pos="2.4463 -8.8857 0.46" size="0.29 0.46" material="mat_barrel_orange" />
+    <geom name="cover_barrel_0908" type="cylinder" pos="2.4105 -8.2315 0.46" size="0.29 0.46" material="mat_barrel_olive" />
+    <geom name="cover_barrel_0909" type="cylinder" pos="3.0636 -8.7021 0.46" size="0.29 0.46" material="mat_steel" />
+    <geom name="cover_barrel_0910" type="cylinder" pos="7.7819 -9.9451 0.46" size="0.29 0.46" material="mat_barrel_orange" />
+    <geom name="cover_barrel_0911" type="cylinder" pos="7.8093 -9.2905 0.46" size="0.29 0.46" material="mat_barrel_olive" />
+    <geom name="cover_barrel_0912" type="cylinder" pos="8.4141 -9.8219 0.46" size="0.29 0.46" material="mat_steel" />
+    <geom name="berm_n_crest" type="box" pos="-55 9 0.7" size="1 4 0.7" material="mat_earth" />
+    <geom name="berm_n_front" type="box" pos="-53.4 9 0" size="1.4 4 0.75" material="mat_earth" euler="0 -0.45 0" />
+    <geom name="berm_n_ramp" type="box" pos="-58.2 9 0" size="2.6 4 0.62" material="mat_earth" euler="0 0.25 0" />
+    <geom name="berm_s_crest" type="box" pos="-55 -15 0.7" size="1 4 0.7" material="mat_earth" />
+    <geom name="berm_s_front" type="box" pos="-53.4 -15 0" size="1.4 4 0.75" material="mat_earth" euler="0 -0.45 0" />
+    <geom name="berm_s_ramp" type="box" pos="-58.2 -15 0" size="2.6 4 0.62" material="mat_earth" euler="0 0.25 0" />
     <geom name="pad_west_base_mark" type="box" pos="-54 -9 0.01" size="1.2 1.2 0.01" material="mat_pad" />
     <site name="pad_west_base" type="cylinder" pos="-54 -9 0.03" size="1.2 0.02" rgba="1 0.55 0.1 0.6" />
     <geom name="pad_east_yard_mark" type="box" pos="38 22 0.01" size="1.2 1.2 0.01" material="mat_pad" />
     <site name="pad_east_yard" type="cylinder" pos="38 22 0.03" size="1.2 0.02" rgba="1 0.55 0.1 0.6" />
     <site name="spawn_west" type="cylinder" pos="-54 0 0" size="1 0.02" rgba="0.2 0.5 1 0.5" />
     <site name="spawn_east" type="cylinder" pos="38 0 0" size="1 0.02" rgba="1 0.3 0.2 0.5" />
+    <site name="spawn_mbt_west" type="cylinder" pos="-64 2 0" size="1 0.02" rgba="0.2 0.5 1 0.5" />
+    <site name="spawn_mbt_east" type="cylinder" pos="56 2 0" size="1 0.02" rgba="1 0.3 0.2 0.5" />
     <site name="obj_alpha" type="cylinder" pos="-1 17.845 6.03" size="0.5 0.02" rgba="0.95 0.85 0.1 0.7" />
     <site name="obj_bravo" type="cylinder" pos="-10 -20 0.03" size="0.5 0.02" rgba="0.95 0.85 0.1 0.7" />
     <site name="obj_charlie" type="cylinder" pos="17.5 17 12.03" size="0.5 0.02" rgba="0.95 0.85 0.1 0.7" />

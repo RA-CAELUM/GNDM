@@ -2371,10 +2371,10 @@
   {
    "id": "underpass",
    "box": [
-    27.0,
-    -12.5,
-    41.0,
-    -8.0
+    25.0,
+    -13.5,
+    37.0,
+    -7.5
    ]
   }
  ],
@@ -2502,16 +2502,38 @@
     0.0
    ],
    "yaw": 3.141592653589793
+  },
+  {
+   "id": "mbt_west",
+   "team": "blue",
+   "pos": [
+    -64.0,
+    2.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "vehicle": true
+  },
+  {
+   "id": "mbt_east",
+   "team": "red",
+   "pos": [
+    56.0,
+    2.0,
+    0.0
+   ],
+   "yaw": 3.141592653589793,
+   "vehicle": true
   }
  ],
  "denied_zones": [
   {
    "id": "underpass",
    "box": [
-    27.0,
-    -12.5,
-    41.0,
-    -8.0
+    25.0,
+    -13.5,
+    37.0,
+    -7.5
    ],
    "z": [
     0.0,
@@ -2848,8 +2870,8 @@
     "id": "underpass",
     "kind": "region",
     "pos": [
-     34.0,
-     -10.25,
+     31.0,
+     -10.5,
      0.0
     ]
    }
@@ -3110,6 +3132,206 @@
     "b": "C.F0.hall",
     "via": "C_bay",
     "kind": "opening"
+   }
+  ]
+ },
+ "vehicle_positions": [
+  {
+   "id": "berm_n",
+   "kind": "hull_down",
+   "pos": [
+    -58.0,
+    9.0,
+    0.0
+   ],
+   "facing": [
+    1.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "berm_s",
+   "kind": "hull_down",
+   "pos": [
+    -58.0,
+    -15.0,
+    0.0
+   ],
+   "facing": [
+    1.0,
+    0.0,
+    0.0
+   ]
+  }
+ ],
+ "vehicle_graph": {
+  "nodes": [
+   {
+    "id": "mbt_west",
+    "pos": [
+     -64.0,
+     2.0,
+     0.0
+    ]
+   },
+   {
+    "id": "west_gate",
+    "pos": [
+     -45.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "id": "road_c",
+    "pos": [
+     -10.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "id": "c_bay",
+    "pos": [
+     -10.0,
+     -15.0,
+     0.0
+    ]
+   },
+   {
+    "id": "road_e",
+    "pos": [
+     24.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "id": "underpass_w",
+    "pos": [
+     24.0,
+     -10.5,
+     0.0
+    ]
+   },
+   {
+    "id": "underpass_e",
+    "pos": [
+     40.5,
+     -10.5,
+     0.0
+    ]
+   },
+   {
+    "id": "east_yard",
+    "pos": [
+     40.5,
+     12.0,
+     0.0
+    ]
+   },
+   {
+    "id": "east_gate",
+    "pos": [
+     45.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "id": "mbt_east",
+    "pos": [
+     56.0,
+     2.0,
+     0.0
+    ]
+   },
+   {
+    "id": "north_lot_e",
+    "pos": [
+     30.0,
+     22.0,
+     0.0
+    ]
+   },
+   {
+    "id": "berm_n",
+    "pos": [
+     -58.0,
+     9.0,
+     0.0
+    ]
+   },
+   {
+    "id": "berm_s",
+    "pos": [
+     -58.0,
+     -15.0,
+     0.0
+    ]
+   }
+  ],
+  "edges": [
+   {
+    "a": "mbt_west",
+    "b": "west_gate",
+    "width": 8.0
+   },
+   {
+    "a": "west_gate",
+    "b": "road_c",
+    "width": 8.0
+   },
+   {
+    "a": "road_c",
+    "b": "road_e",
+    "width": 8.0
+   },
+   {
+    "a": "road_e",
+    "b": "east_gate",
+    "width": 8.0
+   },
+   {
+    "a": "east_gate",
+    "b": "mbt_east",
+    "width": 8.0
+   },
+   {
+    "a": "road_c",
+    "b": "c_bay",
+    "width": 6.0
+   },
+   {
+    "a": "road_e",
+    "b": "underpass_w",
+    "width": 6.0
+   },
+   {
+    "a": "underpass_w",
+    "b": "underpass_e",
+    "width": 5.2
+   },
+   {
+    "a": "underpass_e",
+    "b": "east_yard",
+    "width": 5.2
+   },
+   {
+    "a": "road_e",
+    "b": "north_lot_e",
+    "width": 7.0
+   },
+   {
+    "a": "mbt_west",
+    "b": "berm_n",
+    "width": 8.0
+   },
+   {
+    "a": "mbt_west",
+    "b": "berm_s",
+    "width": 8.0
    }
   ]
  }
