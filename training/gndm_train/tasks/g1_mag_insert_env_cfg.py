@@ -160,11 +160,28 @@ def r_approach(env, wid: str, std: float = 0.08) -> torch.Tensor:
   return torch.where(inside, torch.ones_like(d), 1.0 - torch.tanh(d / std)) * _grasped(env)
 
 
-def r_align(env, wid: str, near: float = 0.10) -> torch.Tensor:
-  """Insertion axes lined up (cos 0.9 -> 0, 1 -> 1) while the magazine is near the mouth."""
+def _lifted(env, wid: str, rest_z: float, min_lift: float = 0.03) -> torch.Tensor:
+  return (_geom(env, wid).pm[:, 2] > rest_z + min_lift).float()
+
+
+def r_align(env, wid: str, rest_z: float, near: float = 0.10) -> torch.Tensor:
+  """Insertion axes lined up (cos 0.9 -> 0, 1 -> 1) while the lifted magazine is near the mouth.
+
+  Lift-gated: v0b learned to slide the magazine under the gun on the table and collect align there (the mouth is
+  only ~8 cm above a standing magazine), so it never lifted. Off to the side above the seat no longer counts either.
+  """
   g = _geom(env, wid)
-  close = ((g.mouth - g.pm).norm(dim=-1) < near) | (g.gap < g.depth)
-  return ((g.cos_axis - 0.9) / 0.1).clamp(0, 1) * close.float() * _grasped(env)
+  close = ((g.mouth - g.pm).norm(dim=-1) < near) | ((g.gap < g.depth) & (g.lateral < 0.02))
+  return ((g.cos_axis - 0.9) / 0.1).clamp(0, 1) * close.float() * _grasped(env) * _lifted(env, wid, rest_z)
+
+
+def r_funnel(env, wid: str, rest_z: float, lat_scale: float = 0.03) -> torch.Tensor:
+  """Dense insertion shaping: height progress from the table to the seat, weighted by centring on the well axis."""
+  g = _geom(env, wid)
+  climb = ((g.pm[:, 2] - rest_z) / (g.ps[:, 2] - rest_z).clamp(min=0.05)).clamp(0, 1)
+  centred = torch.exp(-g.lateral / lat_scale)                         # 0.37 at 3 cm, 0.72 at 1 cm
+  upright = ((g.cos_axis - 0.9) / 0.1).clamp(0, 1)
+  return climb * centred * upright * _grasped(env)
 
 
 def r_insert(env, wid: str) -> torch.Tensor:
@@ -252,9 +269,11 @@ def gndm_mag_insert_env_cfg(wid: str = "m4a1", play: bool = False, hand: str = "
   cfg.rewards["reach"] = RewardTermCfg(func=r_reach, weight=1.0, params=W)
   cfg.rewards["fingertip_touch"] = RewardTermCfg(func=fingertip_touch, weight=0.5, params=G)
   cfg.rewards["opposed_grasp"] = RewardTermCfg(func=opposed_grasp, weight=1.0, params=G)
-  cfg.rewards["lift"] = RewardTermCfg(func=r_lift, weight=1.0, params={**W, "rest_z": z_mag})
+  R = {**W, "rest_z": z_mag}
+  cfg.rewards["lift"] = RewardTermCfg(func=r_lift, weight=3.0, params={**R, "full": 0.08})   # mouth is ~8 cm up
   cfg.rewards["approach"] = RewardTermCfg(func=r_approach, weight=2.0, params=W)
-  cfg.rewards["align"] = RewardTermCfg(func=r_align, weight=2.0, params=W)
+  cfg.rewards["align"] = RewardTermCfg(func=r_align, weight=2.0, params=R)
+  cfg.rewards["funnel"] = RewardTermCfg(func=r_funnel, weight=4.0, params=R)
   cfg.rewards["insert"] = RewardTermCfg(func=r_insert, weight=4.0, params=W)
   cfg.rewards["seated"] = RewardTermCfg(func=r_seated, weight=8.0)
 
