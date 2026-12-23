@@ -25,7 +25,9 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 
 def export(pt_path: Path, out_path: Path, template, norm_eps: float = 0.0) -> None:
     """Swap actor MLP + obs-normaliser tensors of `template` with those of `pt_path` (mjlab export layout:
-    `Sub(obs, mean) -> Div(std)` with no epsilon)."""
+    `Sub(obs, mean) -> Div(std + eps)`). Current mjlab exports use eps = 0.01 (pass --norm-eps 0.01); the shipped
+    v0 template used none. A zero std (an observation that never changed in training) with eps = 0 would divide
+    by zero, so that is refused."""
     import onnx  # noqa: F401
     import torch
     from onnx import numpy_helper
@@ -44,7 +46,11 @@ def export(pt_path: Path, out_path: Path, template, norm_eps: float = 0.0) -> No
         elif init.name in sub_mean or init.name == "obs_normalizer._mean":
             new = sd["obs_normalizer._mean"].cpu().numpy()
         elif init.name in div_std:
-            new = sd["obs_normalizer._std"].cpu().numpy() + norm_eps
+            std = sd["obs_normalizer._std"].cpu().numpy()
+            if norm_eps <= 0 and (std <= 0).any():
+                raise RuntimeError(f"{int((std <= 0).sum())} observation(s) have zero std; pass --norm-eps 0.01 "
+                                   "(the mjlab export convention) or the policy divides by zero")
+            new = std + norm_eps
         else:
             continue
         dt = numpy_helper.to_array(init).dtype
@@ -72,6 +78,8 @@ def main() -> int:
     ap.add_argument("checkpoint", type=Path, nargs="?")
     ap.add_argument("--out", type=Path, default=None)
     ap.add_argument("--template", type=Path, default=TEMPLATE)
+    ap.add_argument("--norm-eps", type=float, default=0.0,
+                    help="added to the normaliser std (mjlab exports use 0.01)")
     ap.add_argument("--self-test", action="store_true")
     args = ap.parse_args()
     template = onnx.load(str(args.template))
@@ -89,7 +97,7 @@ def main() -> int:
         ap.error("checkpoint required")
     ck = args.checkpoint.resolve()
     out = args.out or ck.with_suffix(".onnx")
-    export(ck, out, template)
+    export(ck, out, template, norm_eps=args.norm_eps)
     print(f"[export_ckpt_onnx] {ck} -> {out}")
     return 0
 
