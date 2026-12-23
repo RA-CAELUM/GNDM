@@ -133,6 +133,9 @@ class RouteSoldierConfig:
     aim_pitch_bias: float = -0.55
     aim_yaw_bias: float = -0.33
     body_yaw_offset: float = 0.0       # weapon hold: body faces this far right of the target (wide-barrel holds)
+    kneel_yaw_twist_rad: float = 0.38  # the one-knee kneel rotates the pelvis ~0.33-0.46 rad CCW (course C6, v4 legs)
+    kneel_face_targets: bool = True    # kneel stations: arrive facing the target group (a kneeling body barely turns,
+                                       # and the waist alone cannot reach plates > ~11 deg right of the pad heading)
     fire_mode: str = "primary"         # primary | alt (second action, e.g. XM29 20 mm) | alt_first (alt, then primary
                                        # once the alt magazine is empty)
     aim_tol_rad: float = 0.020
@@ -1009,6 +1012,12 @@ class RouteSoldierPolicy:
             sv["stance"] = {"crouch": cfg.crouch_height, "kneel": cfg.kneel_height}.get(st["stance"], self.stand_h)
         goal = np.array(st["pos"][:2])
         yaw_st = float(st["yaw"])
+        if cfg.kneel_face_targets and st["stance"] == "kneel" and st["targets"]:
+            # face the middle of the plates, split so the waist works around half the barrel-offset bias
+            tp = np.array([d.geom_xpos[self.target_gid[t["geom"]]][:2] for t in st["targets"]])
+            bearings = np.arctan2(tp[:, 1] - goal[1], tp[:, 0] - goal[0])
+            mid = math.atan2(float(np.mean(np.sin(bearings))), float(np.mean(np.cos(bearings))))
+            yaw_st = _wrap(mid + 0.5 * cfg.aim_yaw_bias - cfg.body_yaw_offset - cfg.kneel_yaw_twist_rad)
         mover_gids = [self.target_gid[t["geom"]] for t in st["targets"] if t["moving"]]
         self._update_movers(d, mover_gids)
         ph = sv["phase"]
@@ -1017,6 +1026,9 @@ class RouteSoldierPolicy:
             ok = math.hypot(ex, ey) < 0.15 and abs(yerr) < 0.08
             sv["ok_t"] = sv.get("ok_t", 0.0) + 0.02 if ok else 0.0
             if sv["ok_t"] > 0.3 or self.t - sv["t_phase"] > 6.0:
+                if os.environ.get("GNDM_AIM_DBG"):
+                    self.log(f"[aimdbg] {sid} arrive: yaw_st={math.degrees(yaw_st):+.1f} yaw={math.degrees(yaw):+.1f} "
+                             f"pos_err={math.hypot(ex, ey):.2f} ok={sv['ok_t'] > 0.3}")
                 self._stop()
                 sv.update(phase="STANCE", t_phase=self.t)
             return False
@@ -1120,7 +1132,7 @@ class RouteSoldierPolicy:
         if os.environ.get("GNDM_AIM_DBG") and int(self.t * 50) % 25 == 0:
             self.log(f"[aimdbg t={self.t:7.2f}] {tinfo['geom']} rng={rng:.1f} yaw_err={math.degrees(yaw_err):+.1f} "
                      f"pit_err={math.degrees(pit_err):+.1f} tol={math.degrees(fire_tol):.2f} aim=({self._aim_yaw:+.2f},"
-                     f"{self._aim_pitch:+.2f}) i=({sv['iy']:+.2f},{sv['ip']:+.2f}) body_err={math.degrees(body_err):+.1f}")
+                     f"{self._aim_pitch:+.2f}) i=({sv['iy']:+.2f},{sv['ip']:+.2f}) body_err={math.degrees(body_err):+.1f} yaw={math.degrees(yaw):+.1f} brg={math.degrees(yaw_to_tgt):+.1f}")
         if err < fire_tol and settled:
             # line of sight along the barrel: never shoot into our own cover
             g_los, d_los = self._los_target(d)
