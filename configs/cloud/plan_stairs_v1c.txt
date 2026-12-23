@@ -1,0 +1,4 @@
+# Stair Soldier v1c: continue v1b (same task, path-following curriculum) until the extended deadline (11:46Z).
+# Iterations are an upper bound; the MAX_HOURS deadline in budget.env stops it, pushes and shuts down.
+# TASK|EXP|RESUME_GLOB|RUN|ITERS|WARMSTART|SRC_EXP|NUM_ENVS
+GNDM-StairSoldier-G1-v1|gndm_g1_stair_soldier|*_stair_soldier_v1b-gcp_l4|stair_soldier_v1c|6000|0|gndm_g1_stair_soldier|8192
