@@ -1,0 +1,9 @@
+# Reload mechanism per weapon (drives which reload skill / mechanism model applies). Box-magazine weapons share one
+# mechanism (magazine latched in a magazine well + release) and are trained together as one policy.
+box_magazine: [sig_sauer_m17, beretta_93r, bt_apc9, kriss_vector, sig_mcx_spear, m4a1, gd_rm277, m200_intervention,
+               barrett_mrad_elr, xm29_oicw]
+revolver_cylinder: [rsh_12, milkor_mgl_mk_1s]
+tube_fed: [uts_15]
+belt_fed: [sig_sauer_mg338]
+breech_loaded: [mk153_smaw]
+bolt_cycle_after_reload: [m200_intervention, barrett_mrad_elr]

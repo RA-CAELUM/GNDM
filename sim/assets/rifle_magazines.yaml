@@ -1,0 +1,46 @@
+# Rifle magazines (weapon frame: origin = main grip, +X muzzle, +Z up). magwell_seat_m = top centre of the seated
+# magazine; insertion_axis = unit direction the magazine travels into the well (bottom -> top). Computed from the mesh
+# part (.agents/tmp/mag_frames.py) and checked visually. exclude_parts = stray mesh debris kept out of collision.
+sig_mcx_spear:
+  magazine_part: 35
+  magwell_seat_m:
+  - 0.1249
+  - -0.0
+  - 0.0725
+  insertion_axis:
+  - 0.115
+  - -0.0
+  - 0.993
+  magazine_extent_m:
+  - 0.0685
+  - 0.0236
+  - 0.1271
+m4a1:
+  magazine_part: 8
+  magwell_seat_m:
+  - 0.0925
+  - 0.0074
+  - 0.0844
+  insertion_axis:
+  - -0.123
+  - -0.0
+  - 0.992
+  magazine_extent_m:
+  - 0.068
+  - 0.0229
+  - 0.154
+gd_rm277:
+  magazine_part: 13
+  magwell_seat_m:
+  - -0.1255
+  - -0.0
+  - 0.0845
+  insertion_axis:
+  - -0.089
+  - 0.026
+  - 0.996
+  magazine_extent_m:
+  - 0.0671
+  - 0.027
+  - 0.131
+

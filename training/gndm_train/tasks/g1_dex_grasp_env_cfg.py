@@ -152,3 +152,58 @@ def gndm_dex_grasp_ppo_runner_cfg():
   rl.save_interval = 250
   rl.max_iterations = 4000
   return rl
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Weapon grasp (phase 1b): pick a weapon up BY ITS GRIP with finger contacts on the gun itself
+# ---------------------------------------------------------------------------------------------------------------------
+
+def fingertip_grip_contact(env, sensor_name: str, object_name: str = "weapon", grip_radius: float = 0.04) -> torch.Tensor:
+  """Mean over the three Dex3 fingertip links of: in contact with the weapon x closeness of that contact to the main
+  grip (the weapon frame origin), exp(-(d / grip_radius)^2). Rewards a real grip on the handle, not on the slide."""
+  sensor = env.scene[sensor_name]
+  found = sensor.data.found
+  pos = sensor.data.pos
+  if found is None or pos is None:
+    return torch.zeros(env.num_envs, device=env.device)
+  grip = env.scene[object_name].data.root_link_pos_w  # [B, 3]
+  f = found.reshape(env.num_envs, -1).float().clamp(max=1.0)  # [B, P]
+  p = pos.reshape(env.num_envs, f.shape[1], 3)
+  d = (p - grip.unsqueeze(1)).norm(dim=-1)
+  return (f * torch.exp(-(d / grip_radius) ** 2)).mean(-1)
+
+
+def gndm_dex_weapon_grasp_env_cfg(wid: str = "sig_sauer_m17", play: bool = False) -> ManagerBasedRlEnvCfg:
+  from mjlab.managers.reward_manager import RewardTermCfg
+  from mjlab.sensor import ContactMatch, ContactSensorCfg
+
+  from gndm_train.assets.weapons import get_weapon_spec, lying_min_z
+
+  cfg = gndm_dex_grasp_env_cfg(play=play)
+  cfg.scene.entities.pop("block")
+  cfg.scene.entities["weapon"] = EntityCfg(spec_fn=lambda: get_weapon_spec(wid))
+  cmd = cfg.commands["block_target"]
+  cmd.entity_name = "weapon"
+  z0 = TABLE_TOP_Z - lying_min_z(wid) + 0.003
+  cmd.object_pose_range = LiftingCommandCfg.ObjectPoseRangeCfg(x=(0.30, 0.42), y=(-0.30, -0.05), z=(z0, z0),
+                                                               yaw=(-3.14, 3.14))
+  for t in ("ee_to_cube", "cube_to_goal"):
+    cfg.observations["actor"].terms[t].params["object_name"] = "weapon"
+  cfg.observations["critic"].terms = {**cfg.observations["actor"].terms}
+  for k in ("lift", "lift_precise"):
+    cfg.rewards[k].params["object_name"] = "weapon"
+  cfg.events["block_mass"].params["asset_cfg"] = SceneEntityCfg("weapon", body_names=("weapon",))
+  from gndm_train.assets.weapons import weapon_specs
+  m0 = float(weapon_specs(wid)["physics"]["mass_kg"])
+  cfg.events["block_mass"].params["ranges"] = (0.8 * m0, 1.2 * m0)
+  cfg.terminations["block_dropped"].params["object_name"] = "weapon"
+
+  cfg.scene.sensors = (ContactSensorCfg(
+    name="fingertip_weapon",
+    primary=ContactMatch(mode="body", pattern=r"right_hand_(thumb_2|index_1|middle_1)_link", entity="robot"),
+    secondary=ContactMatch(mode="body", pattern="weapon", entity="weapon"),
+    fields=("found", "pos"), reduce="maxforce", num_slots=1,
+  ),)
+  cfg.rewards["grip_contact"] = RewardTermCfg(func=fingertip_grip_contact, weight=1.0,
+                                              params={"sensor_name": "fingertip_weapon", "object_name": "weapon"})
+  return cfg
