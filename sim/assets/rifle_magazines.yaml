@@ -30,6 +30,7 @@ m4a1:
   - 0.0229
   - 0.154
 gd_rm277:
+  exclude_parts: [1]
   magazine_part: 13
   magwell_seat_m:
   - -0.1255
