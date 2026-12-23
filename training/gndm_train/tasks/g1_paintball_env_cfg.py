@@ -963,6 +963,19 @@ def register_gndm_tasks() -> None:
     if (WEAPON_DIR / "m4a1" / "magwell.yaml").exists():
         from gndm_train.tasks.g1_mag_insert_env_cfg import gndm_mag_insert_env_cfg, gndm_mag_insert_ppo_runner_cfg
 
+        from gndm_train.tasks.g1_loadout_draw_env_cfg import (DRAW_TASKS, gndm_loadout_draw_env_cfg,
+                                                              gndm_loadout_draw_ppo_runner_cfg)
+
+        # draw from the loadout: rifle mags from chest pouches, pistol mags from the left hip, pistol from the right hip
+        for task_id, item, wid in DRAW_TASKS:
+            register_mjlab_task(
+                task_id=task_id,
+                env_cfg=gndm_loadout_draw_env_cfg(item, wid, play=False),
+                play_env_cfg=gndm_loadout_draw_env_cfg(item, wid, play=True),
+                rl_cfg=gndm_loadout_draw_ppo_runner_cfg(item),
+                runner_cls=ManipulationOnPolicyRunner,
+            )
+
         for task_id, wid in (("GNDM-MagInsert-Inspire-G1-v0", "m4a1"), ("GNDM-MagInsert-Pistol-Inspire-G1-v0", "glock_17")):
             rl = gndm_mag_insert_ppo_runner_cfg()
             if wid != "m4a1":
