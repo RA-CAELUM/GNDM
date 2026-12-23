@@ -75,6 +75,47 @@ def block_dropped(env, object_name: str = "block", min_z: float = TABLE_TOP_Z - 
   return env.scene[object_name].data.root_link_pos_w[:, 2] < min_z
 
 
+def _contact_found(env, sensor_name: str) -> torch.Tensor:
+  f = env.scene[sensor_name].data.found
+  return f.reshape(env.num_envs, -1).gt(0).any(-1) if f is not None else torch.zeros(env.num_envs, dtype=torch.bool,
+                                                                                      device=env.device)
+
+
+def opposed_grasp(env, thumb_sensor: str, finger_sensor: str) -> torch.Tensor:
+  """1 when the thumb tip AND at least one of the index / middle tips touch the object (an opposed grasp)."""
+  return (_contact_found(env, thumb_sensor) & _contact_found(env, finger_sensor)).float()
+
+
+def grasped_lift(env, object_name: str, thumb_sensor: str, finger_sensor: str, rest_z: float,
+                 full_lift: float = 0.10) -> torch.Tensor:
+  """Height gained above the object's resting height (0..1 at full_lift), paid only while grasped."""
+  z = env.scene[object_name].data.root_link_pos_w[:, 2]
+  up = ((z - rest_z) / full_lift).clamp(0.0, 1.0)
+  return up * opposed_grasp(env, thumb_sensor, finger_sensor)
+
+
+def _grasp_sensors(object_entity: str, object_body: str):
+  from mjlab.sensor import ContactMatch, ContactSensorCfg
+
+  def mk(name, pattern):
+    return ContactSensorCfg(name=name, primary=ContactMatch(mode="body", pattern=pattern, entity="robot"),
+                            secondary=ContactMatch(mode="body", pattern=object_body, entity=object_entity),
+                            fields=("found", "pos"), reduce="maxforce", num_slots=1)
+  return (mk("thumb_obj", r"right_hand_thumb_2_link"), mk("fingers_obj", r"right_hand_(index|middle)_1_link"))
+
+
+def _add_grasp_rewards(cfg, object_entity: str, object_body: str, rest_z: float) -> None:
+  from mjlab.managers.reward_manager import RewardTermCfg
+
+  cfg.scene.sensors = tuple(cfg.scene.sensors or ()) + _grasp_sensors(object_entity, object_body)
+  cfg.rewards["lift"].params["reaching_std"] = 0.08
+  cfg.rewards["lift"].params["bringing_std"] = 0.15
+  cfg.rewards["opposed_grasp"] = RewardTermCfg(func=opposed_grasp, weight=1.0,
+                                               params={"thumb_sensor": "thumb_obj", "finger_sensor": "fingers_obj"})
+  cfg.rewards["grasped_lift"] = RewardTermCfg(func=grasped_lift, weight=3.0, params={
+    "object_name": object_entity, "thumb_sensor": "thumb_obj", "finger_sensor": "fingers_obj", "rest_z": rest_z})
+
+
 def gndm_dex_grasp_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
   cfg = make_lift_cube_env_cfg()
   robot = EntityCfg(
@@ -131,6 +172,7 @@ def gndm_dex_grasp_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
     "time_out": TerminationTermCfg(func=cfg.terminations["time_out"].func, time_out=True),
     "block_dropped": TerminationTermCfg(func=block_dropped, params={"object_name": "block"}),
   }
+  _add_grasp_rewards(cfg, "block", "block", rest_z=TABLE_TOP_Z + BLOCK_HALF[2])
   cfg.sim.nconmax = 120
   cfg.sim.njmax = 1500
   cfg.viewer.entity_name = "robot"
@@ -198,7 +240,10 @@ def gndm_dex_weapon_grasp_env_cfg(wid: str = "sig_sauer_m17", play: bool = False
   cfg.events["block_mass"].params["ranges"] = (0.8 * m0, 1.2 * m0)
   cfg.terminations["block_dropped"].params["object_name"] = "weapon"
 
-  cfg.scene.sensors = (ContactSensorCfg(
+  cfg.rewards.pop("opposed_grasp"); cfg.rewards.pop("grasped_lift")
+  cfg.scene.sensors = ()
+  _add_grasp_rewards(cfg, "weapon", "weapon", rest_z=z0 - 0.003)
+  cfg.scene.sensors = tuple(cfg.scene.sensors) + (ContactSensorCfg(
     name="fingertip_weapon",
     primary=ContactMatch(mode="body", pattern=r"right_hand_(thumb_2|index_1|middle_1)_link", entity="robot"),
     secondary=ContactMatch(mode="body", pattern="weapon", entity="weapon"),
