@@ -138,7 +138,7 @@ def obs_seat_state(env, wid: str) -> torch.Tensor:
 
 # ------------------------------------------------------------------------------------------------ rewards
 
-def r_reach(env, wid: str, site: str = "grasp_site", std: float = 0.10) -> torch.Tensor:
+def r_reach(env, wid: str, site: str = "grasp_site", std: float = 0.15) -> torch.Tensor:
   d = obs_ee_to_grip(env, wid, site).norm(dim=-1)
   return 1.0 - torch.tanh(d / std)
 
@@ -221,7 +221,7 @@ def gndm_mag_insert_env_cfg(wid: str = "m4a1", play: bool = False, hand: str = "
   cfg.commands = {}
 
   reset = cfg.events["reset_table"].func
-  cfg.events["reset_base"] = EventTermCfg(func=reset, mode="reset", params={
+  cfg.events["reset_magazine"] = EventTermCfg(func=reset, mode="reset", params={
     "pose_range": {"x": (MAG_SPAWN_X[0] - sum(MAG_SPAWN_X) / 2, MAG_SPAWN_X[1] - sum(MAG_SPAWN_X) / 2),
                    "y": (MAG_SPAWN_Y[0] - sum(MAG_SPAWN_Y) / 2, MAG_SPAWN_Y[1] - sum(MAG_SPAWN_Y) / 2),
                    "yaw": (-math.pi, math.pi)},
