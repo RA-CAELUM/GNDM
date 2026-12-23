@@ -64,3 +64,4 @@ datasets/motion_lib*/
 datasets/reload_video/
 # local working files: logs, eval dumps, sim lock, scratch
 .agents/
+.vscode/
