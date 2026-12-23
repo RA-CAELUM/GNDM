@@ -480,6 +480,12 @@ python3 -m unittest tests.test_theater
 - Activate the GR00T MuJoCo sim venv with `gr00t-sim`.
 - `tmux` shortcuts: `Ctrl-b |` (vertical split), `Ctrl-b -` (horizontal split), `Ctrl-b r` (reload config), mouse scroll & pane resize enabled.
 
+### Reloading (future work)
+
+Magazine reloading is simplified to a timed state in the course and the theater sims. The pieces built so far, why
+it is parked, and the plan for picking it up again are in [docs/RELOADING.md](docs/RELOADING.md). The pieces are
+magwell collision for five weapons, a magazine catch, chest and hip pouches, a holster, and draw and insertion tasks.
+
 ## Training Complex
 
 A non-linear, three-level training and evaluation course for the General Soldier. It covers locomotion, manipulation and combat, and is scored on accuracy, speed, precision and stability. The full spec is in `.agents/teamwork/course_complex/SPEC.md`.
