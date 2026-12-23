@@ -47,19 +47,14 @@ policies/checkpoints/gndm_unified/
 .gndm_machine
 
 # training stdout logs (GitHub limit is 100 MB)
-.agents/teamwork/worker_loco/*.log
-.agents/teamwork/worker_loco/discarded/
 
 # Cloud supervisor: agent API keys and per-wake-up logs
 .env.agents
-.agents/supervisor/logs/
-.agents/supervisor/.lock
 
 # Motion datasets: licensed source files never go to git (Mixamo: no redistribution of raw animations; AMASS: non-
 # commercial, register to download). Converted CSVs are git-ignored by datasets/**/*.csv; move them via the bucket.
 *.fbx
 datasets/mixamo/joints/
-.agents/milestones/
 # Motion library (AMASS -> G1 npz cache + packed library): bucket only
 datasets/.cache/
 datasets/motion_lib/*.npz
@@ -67,4 +62,4 @@ datasets/motion_lib*/
 
 # raw human reload footage (private, large; only derived robot motions are committed)
 datasets/reload_video/
-.agents/tmp/
+.agents/          # local working files: logs, eval dumps, sim lock, scratch

@@ -1,2 +1,0 @@
-seed 1 rc=0 "exit_reason": "stage KICK_ALIGN stalled (> 110 s)"
-seed 2 rc=0 "exit_reason": "course complete"

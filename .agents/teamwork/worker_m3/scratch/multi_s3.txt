@@ -1,8 +1,0 @@
-seed 0 rc=0 "exit_reason": "course complete"
-seed 1 rc=0 "exit_reason": "course complete"
-seed 2 rc=0 "exit_reason": "robot fell during KICK_ALIGN"
-seed 3 rc=0 "exit_reason": "course complete"
-seed 4 rc=0 "exit_reason": "stage KICK_ALIGN stalled (> 45 s)"
-seed 5 rc=0 "exit_reason": "course complete"
-seed 6 rc=0 "exit_reason": "robot fell during KICK_ALIGN"
-seed 7 rc=0 "exit_reason": "stage KICK_ALIGN stalled (> 45 s)"

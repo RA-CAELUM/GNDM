@@ -1,6 +1,0 @@
-seed 1 rc=0 "exit_reason": "course complete"
-seed 2 rc=0 "exit_reason": "stage KICK_ALIGN stalled (> 110 s)"
-seed 3 rc=0 "exit_reason": "course complete"
-seed 4 rc=0 "exit_reason": "course complete"
-seed 5 rc=0 "exit_reason": "course complete"
-seed 6 rc=0 "exit_reason": "stage HURDLE stalled (> 45 s)"

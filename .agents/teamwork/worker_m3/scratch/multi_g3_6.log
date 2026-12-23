@@ -1,5 +1,0 @@
-[Offhand:Auto-door] Left hand engaging physical push -> door_hand_01 (dist=1.45m, target=+95deg)
-[Offhand] Left hand returned to M4A1 C-clamp handguard (seating)
-[StairRouter] Switching mode -> GENERAL (Rifle Slung -> 29-DOF Parkour & 2-Handed)
-[StairRouter] Switching mode -> GENERAL (Rifle Slung -> 29-DOF Parkour & 2-Handed)
-[run_soldier_course] RESULT {"completed": false, "exit_reason": "stage HURDLE stalled (> 45 s)", "fell": false, "min_pelvis_z_m": 0.6603862078036805, "max_abs_qfrc_applied": 0.0, "max_abs_xfrc_applied": 0.0, "hand_door_max_force_n": 89.40489904564569, "hand_door_max_angle_rad": 1.7509082728119238, "foot_door_max_force_n": 0.0, "foot_door_max_angle_rad": 0.0, "hand_crate_max_force_n": 0.0, "max_robot_object_penetration_m": 0.0021555688906252264, "max_arm_object_penetration_m": 0.0021555688906252264, "crate_max_displacement_m": 0.0, "shots_fired": 4, "targets_hit": 4, "waypoints_reached": ["wp_start", "wp_hand_door", "wp_after_hand_door", "wp_obstacles"], "duration_s": 72.26000000000677, "wall_time_s": 29.17}

@@ -1,5 +1,0 @@
-l3 exit=0 wall=35s
-landing exit=0 wall=63s
-north_landing exit=0 wall=142s
-mezz exit=0 wall=6s
-stairs exit=0 wall=6s
