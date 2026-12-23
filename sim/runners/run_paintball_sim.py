@@ -53,6 +53,12 @@ G1_ROBOT_XML = G1_MODEL_DIR / "g1_29dof_with_hand.xml"
 G1_MESH_DIR = G1_MODEL_DIR / "meshes"
 SCENES_DIR = REPO_ROOT / "sim" / "mjcf" / "scenes"
 M4A1_DIR = REPO_ROOT / "sim" / "assets" / "m4a1"
+
+
+def _weapon_dir(cfg: dict[str, Any] | None = None) -> Path:
+    """Mesh folder of the in-hand weapon: the rifle config's `weapon_id` (sim/weapons/configs/<id>.yaml), default M4A1."""
+    wid = str((cfg or {}).get("weapon_id") or "m4a1")
+    return M4A1_DIR if wid == "m4a1" else REPO_ROOT / "sim" / "assets" / wid
 RIFLE_POSE_XML = SCENES_DIR / "g1_rifle_pose.xml"
 DEFAULT_POSE_YAML = REPO_ROOT / "sim" / "configs" / "rifle_stance_pose.yaml"
 INSPIRE_MESH_DIR = REPO_ROOT / "thirdparty" / "unitree_ros" / "robots" / "g1_description" / "meshes"
@@ -299,7 +305,8 @@ def _attach_rifle_and_inspire_hands(
     hg_pos = tuple(float(v) for v in hw.get("handguard_pos", HANDGUARD_GRASP_POS))
     hg_quat = tuple(float(v) for v in hw.get("handguard_quat", HANDGUARD_GRASP_QUAT))
 
-    manifest_path = M4A1_DIR / "manifest.json"
+    wdir = _weapon_dir(cfg)
+    manifest_path = wdir / "manifest.json"
     if not manifest_path.exists():
         raise FileNotFoundError(
             f"M4A1 OBJ manifest not found at {manifest_path}. "
@@ -324,7 +331,8 @@ def _attach_rifle_and_inspire_hands(
             asset_el,
             "mesh",
             name=part["name"],
-            file=str((M4A1_DIR / part["file"]).resolve()),
+            file=str((wdir / part["file"]).resolve()),
+            inertia="shell",  # visual-only parts; thin parts fail MuJoCo's volume check otherwise
         )
 
     wrist_bodies: dict[str, ET.Element] = {}
@@ -467,7 +475,9 @@ def _attach_rifle_and_inspire_hands(
         ("rifle_foregrip_site", "foregrip", "0.1 0.9 1.0 0.0"),
         ("rifle_stock_site", "stock", "1.0 0.85 0.1 0.0"),
     ):
-        spos = lm[key]
+        spos = lm.get(key)
+        if spos is None:  # e.g. pistols have no stock
+            continue
         ET.SubElement(
             rifle_body,
             "site",
@@ -476,6 +486,17 @@ def _attach_rifle_and_inspire_hands(
             size="0.010",
             rgba=srgba,
         )
+
+    # Fire-control sensor mount (sim/fire_control): bore-aligned gun cameras and a laser rangefinder at the weapon's
+    # `fire_control_mount` (top rail). MuJoCo cameras look along -z with +y up -> xyaxes maps -z to the bore (+x);
+    # the rangefinder measures along its site's +z -> zaxis = bore.
+    fc_pos = lm.get("top_rail") or (0.10, 0.0, 0.12)
+    fc_p = f"{fc_pos[0]:.4f} {fc_pos[1]:.4f} {fc_pos[2] + 0.025:.4f}"
+    ET.SubElement(rifle_body, "site", name="fc_mount_site", pos=fc_p, size="0.006", rgba="1 0 1 0")
+    ET.SubElement(rifle_body, "site", name="fc_rangefinder_site", pos=fc_p, zaxis="1 0 0", size="0.004",
+                  rgba="1 0 0 0")
+    ET.SubElement(rifle_body, "camera", name="fc_gun_camera", pos=fc_p, xyaxes="0 -1 0 0 0 1", fovy="12")
+    ET.SubElement(rifle_body, "camera", name="fc_gun_camera_wide", pos=fc_p, xyaxes="0 -1 0 0 0 1", fovy="45")
 
     ET.SubElement(
         rifle_body,
@@ -858,6 +879,12 @@ def compose_g1_arena_xml(
     if _tm("collision"):
         for act_el in merged.findall("actuator"):
             _apply_training_efforts(act_el)
+    if with_rifle:
+        # gun laser rangefinder (fire-control prep): distance along the bore from the top-rail mount, -1 = no return
+        sens_el = merged.find("sensor")
+        if sens_el is None:
+            sens_el = ET.SubElement(merged, "sensor")
+        ET.SubElement(sens_el, "rangefinder", name="fc_laser_range", site="fc_rangefinder_site")
 
     # Prevent foot toe colliders from self-colliding against the shin cylinder during deep ankle dorsiflexion.
     contact_el = merged.find("contact")

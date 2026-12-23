@@ -593,6 +593,38 @@ def gndm_paintball_decoupled_v3_env_cfg(play: bool = False) -> ManagerBasedRlEnv
     return cfg
 
 
+def gndm_multiweapon_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
+    """Multi-weapon COMBAT v0: fine-tune of COMBAT v4 (same 297-D observation, resumes from v4_riflecol) across every
+    weapon hold in sim/weapons/configs/*_pose.yaml (pistols two-handed, SMGs, rifles, LMG, shotgun, snipers, launchers).
+
+      * arm hold: each held-rifle resample keeps the M4A1 C-clamp with prob 0.35, else one of the 16 solved holds
+        (the policy observes the arm joints, so an unseen hold made the v4 legs fall within 1 s on the course);
+      * payload: right-hand mass 0.3..3.0 kg (pistol 0.44 kg .. M200 2.8 kg) on top of the torso payload DR;
+      * recoil: kick ranges widened to cover pistol to sniper / shotgun / recoilless launcher impulses
+        (sim/weapons recoil_scale 0.35..2.5 of the M4A1).
+    """
+    import glob as _glob
+
+    cfg = gndm_paintball_decoupled_v4_env_cfg(play=play)
+    aim = cfg.commands["rifle_aim"]
+    from pathlib import Path as _P
+
+    poses = sorted(_glob.glob(str(_P(__file__).resolve().parents[3] / "sim" / "weapons" / "configs" / "*_pose.yaml")))
+    if not poses:
+        raise FileNotFoundError("no weapon holds: run `python -m sim.weapons.build_course_configs` first")
+    aim.weapon_pose_yamls = tuple(poses)
+    aim.weapon_base_prob = 0.35
+    if not play:
+        if "m4a1_hand_mass" in cfg.events:
+            cfg.events["m4a1_hand_mass"].params["ranges"] = (0.3, 3.0)
+        rec = cfg.events.get("rifle_recoil")
+        if rec is not None:
+            rec.params["kick_back_vel_range"] = (0.02, 0.20)
+            rec.params["pitch_up_angvel_range"] = (0.03, 0.30)
+            rec.params["yaw_jitter_angvel_range"] = (-0.12, 0.12)
+    return cfg
+
+
 def gndm_paintball_decoupled_v4_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
     """v4 COMBAT: v3 + M4A1 collision proxies on the in-hand rifle (muzzle can no longer pass through walls / door
     frames) and a rifle-world contact penalty. Same 297-D observation as v3 (resumes from v3 directly)."""
@@ -907,6 +939,20 @@ def register_gndm_tasks() -> None:
         env_cfg=gndm_paintball_decoupled_v4_env_cfg(play=False),
         play_env_cfg=gndm_paintball_decoupled_v4_env_cfg(play=True),
         rl_cfg=v4_rl_cfg,
+        runner_cls=VelocityOnPolicyRunner,
+    )
+
+    # Multi-weapon COMBAT v0: v4 fine-tuned across all weapon holds / payloads / recoil (laptop, resumes v4_riflecol)
+    mw_rl_cfg = gndm_paintball_ppo_runner_cfg("gndm_g1_paintball_decoupled_v3")
+    mw_rl_cfg.algorithm.entropy_coef = 0.003
+    mw_rl_cfg.algorithm.learning_rate = 2.0e-4
+    mw_rl_cfg.save_interval = 100
+    mw_rl_cfg.max_iterations = 3_000
+    register_mjlab_task(
+        task_id="GNDM-Combat-MultiWeapon-G1-v0",
+        env_cfg=gndm_multiweapon_env_cfg(play=False),
+        play_env_cfg=gndm_multiweapon_env_cfg(play=True),
+        rl_cfg=mw_rl_cfg,
         runner_cls=VelocityOnPolicyRunner,
     )
 

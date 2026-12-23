@@ -118,6 +118,9 @@ class RouteSoldierConfig:
     stair_skill: bool = False          # stair legs: swap in the router's stair COMBAT specialist (stair_checkpoint_path)
     stairs_down_general: bool = True   # False: descend in COMBAT (athletic v7 / v9 freeze at the top of course S3;
                                        # COMBAT v4 walks it) while still climbing in GENERAL
+    stair_kp: float = 1.2              # stair-flight PI heading loop (tuned for the left-yaw bias of older legs)
+    stair_ki: float = 1.0
+    stair_line_gain: float = -1.0      # cross-track gain on flights; < 0 = line_gain
     turn_gain: float = 1.6
     min_turn: float = 0.45             # normalised; RL legs have a yaw-rate deadband
     turn_in_place_rad: float = 0.70    # COMBAT stops translating above this heading error
@@ -129,6 +132,9 @@ class RouteSoldierConfig:
     aim_gain: float = 0.05
     aim_pitch_bias: float = -0.55
     aim_yaw_bias: float = -0.33
+    body_yaw_offset: float = 0.0       # weapon hold: body faces this far right of the target (wide-barrel holds)
+    fire_mode: str = "primary"         # primary | alt (second action, e.g. XM29 20 mm) | alt_first (alt, then primary
+                                       # once the alt magazine is empty)
     aim_tol_rad: float = 0.020
     aim_fire_frac: float = 0.60        # fire when angular error < frac * plate half-angle
     aim_fire_floor_rad: float = 0.004
@@ -271,6 +277,15 @@ class RouteSoldierPolicy:
         self._progress_ref: tuple[float, float | None] = (0.0, None)
         self._mover_est: dict[int, dict[str, Any]] = {}
         self._pending_shot: dict[str, Any] | None = None
+        self.weapon = None                  # sim.weapons.spec.WeaponSpec (attach_weapon); None = legacy single shots
+        # Fire-control seam (sim/fire_control): `fire_control` (a FireControl) replaces the aim / fire decision below
+        # when set; `fc_recorder` logs every engagement tick + shot; `fc_sensors` reads the gun rangefinder / camera.
+        self.fire_control = None
+        self.fc_recorder = None
+        self.fc_sensors = None
+        self.weapon_mechs: dict[str, Any] = {}
+        self.weapon_fire_cfg: dict[str, Any] = {}
+        self._recoil_scale: dict[str, float] = {}
         self._d: mujoco.MjData | None = None
         self._start_task()
 
@@ -609,14 +624,15 @@ class RouteSoldierPolicy:
         lat = float(rel @ n)
         rem = L - along
         heading = math.atan2(u[1], u[0])
-        corr = float(np.clip(-c.line_gain * lat, -c.max_heading_corr, c.max_heading_corr))
+        on_stairs = self.cur_leg is not None and self.cur_leg[2] in ("stairs_up", "stairs_down")
+        lg = c.stair_line_gain if (on_stairs and c.stair_line_gain >= 0.0) else c.line_gain
+        corr = float(np.clip(-lg * lat, -c.max_heading_corr, c.max_heading_corr))
         if rem < 0.4:
             corr *= max(0.0, rem / 0.4)
         seg_now = self.cur_leg[2] if self.cur_leg is not None else None
         if c.strafe_seg_types and seg_now in c.strafe_seg_types and not self.general:
             return self._strafe_line(yaw, u, n, rem, lat, min(v_max, c.strafe_v_max), stop=stop)
         self._strafe_hdg = None
-        on_stairs = self.cur_leg is not None and self.cur_leg[2] in ("stairs_up", "stairs_down")
         if on_stairs:
             # stairs: PI heading control. The legged policies have a strong left-yaw bias on flights (a -0.5 turn
             # command still drifts left ~+0.4 rad/s); a bang-bang P loop oscillated +-0.5 rad and fell. The integral
@@ -626,7 +642,7 @@ class RouteSoldierPolicy:
             if getattr(self, "_stair_i_key", None) != key:
                 self._stair_i_key, self._stair_i = key, 0.0
             self._stair_i = float(np.clip(self._stair_i + err_s * 0.02, -0.8, 0.8))
-            self._turn = float(np.clip(1.2 * err_s + 1.0 * self._stair_i, -1.0, 1.0))
+            self._turn = float(np.clip(c.stair_kp * err_s + c.stair_ki * self._stair_i, -1.0, 1.0))
             yaw_err = err_s
         else:
             yaw_err = self._face(yaw, heading + corr)
@@ -826,14 +842,102 @@ class RouteSoldierPolicy:
     # ------------------------------------------------------------------
     # Firing stations
     # ------------------------------------------------------------------
+    # ------------------------------------------------------------------
+    # Weapon (sim/weapons): fire modes, cycling, magazine + timed reload, per-weapon projectile and recoil
+    def attach_weapon(self, weapon_id: str, firing_cfg: dict[str, Any]) -> None:
+        from sim.weapons.mechanism import make_mechanisms, recoil_scale
+        from sim.weapons.spec import load_weapon
+
+        self.weapon = load_weapon(weapon_id)
+        self.weapon_mechs = make_mechanisms(self.weapon)
+        self.weapon_fire_cfg = {"primary": dict(firing_cfg)}
+        if "alt_fire" in firing_cfg:
+            self.weapon_fire_cfg["alt"] = {**firing_cfg, **firing_cfg["alt_fire"]}
+        self._recoil_scale = {"primary": recoil_scale(self.weapon)}
+        if "alt" in self.weapon_mechs:
+            self._recoil_scale["alt"] = recoil_scale(self.weapon, alt=True)
+        self.log(f"[RouteSoldier] weapon {weapon_id}: modes {list(self.weapon_mechs)} "
+                 f"recoil x{self._recoil_scale['primary']:.2f} mag {self.weapon_mechs['primary'].capacity}")
+
+    def _active_mode(self) -> str:
+        m = self.cfg.fire_mode
+        if "alt" not in self.weapon_mechs or not m.startswith("alt"):
+            return "primary"
+        if m == "alt":
+            return "alt"
+        return "alt" if self.weapon_mechs["alt"].rounds > 0 else "primary"  # alt_first
+
+    def _muzzle_velocity(self) -> float:
+        if self.weapon_fire_cfg:
+            return float(self.weapon_fire_cfg[self._active_mode()].get("muzzle_velocity_mps", 884.0))
+        return float(self.bullets.firing_cfg.get("muzzle_velocity_mps", 884.0))
+
+    def _weapon_tick(self, d: mujoco.MjData) -> None:
+        """Rounds due this tick leave the muzzle (bursts span several ticks); recoil scales per weapon / mode."""
+        for mode, mech in self.weapon_mechs.items():
+            fc = self.weapon_fire_cfg[mode]
+            for _rnd in mech.update(self.t):
+                self.bullets.spawn_shot(d, speed=float(fc["muzzle_velocity_mps"]), pellets=int(fc.get("pellets", 1)),
+                                        spread_deg=float(fc["spread_deg"]), projectile=str(fc.get("projectile", "bullet")),
+                                        blast_radius=float(fc.get("blast_radius_m", 0.0)),
+                                        max_flight_time=float(fc.get("max_flight_time_s", 0.6)))
+                k = self._recoil_scale.get(mode, 1.0)
+                self.router.trigger_recoil_kick(pitch_kick_rad=0.052 * min(k, 1.6), max_pitch_rad=min(0.24 * k, 0.30),
+                                                yaw_jitter_rad=0.016 * k, max_yaw_rad=min(0.06 * k, 0.12))
+
+    def weapon_summary(self) -> dict[str, Any] | None:
+        if self.weapon is None:
+            return None
+        return {"weapon": self.weapon.id, "category": self.weapon.category,
+                "modes": {k: m.summary() for k, m in self.weapon_mechs.items()},
+                "pellets_fired": int(getattr(self.bullets, "pellets_fired", 0)),
+                "explosions": int(getattr(self.bullets, "explosions", 0))}
+
+    def _weapon_state_dict(self) -> dict[str, Any] | None:
+        if not self.weapon_mechs:
+            return None
+        mode = self._active_mode()
+        mech, fc = self.weapon_mechs[mode], self.weapon_fire_cfg[mode]
+        return {"weapon_id": self.weapon.id, "mode": mode, "projectile": str(fc.get("projectile", "bullet")),
+                "muzzle_velocity_mps": float(fc["muzzle_velocity_mps"]), "spread_deg": float(fc["spread_deg"]),
+                "pellets": int(fc.get("pellets", 1)), "blast_radius_m": float(fc.get("blast_radius_m", 0.0)),
+                "rounds_left": mech.rounds, "capacity": mech.capacity, "ready": mech.ready(self.t),
+                "reloading": mech.is_reloading(self.t)}
+
+    def _fire_control_step(self, d, sid: str, tinfo: dict[str, Any], gid: int, tgt: np.ndarray, mz: np.ndarray,
+                           fwd: np.ndarray):
+        """Build FireControlInputs (ground-truth track until perception exists) and run the attached FCS."""
+        from sim.fire_control.interfaces import FireControlInputs, MuzzleState, TargetTrack, WeaponState
+
+        ws = self._weapon_state_dict()
+        weapon = WeaponState(**ws) if ws else WeaponState(
+            weapon_id="m4a1", mode="primary", projectile="bullet",
+            muzzle_velocity_mps=float(self.bullets.firing_cfg.get("muzzle_velocity_mps", 884.0)),
+            spread_deg=float(self.bullets.firing_cfg.get("spread_deg", 0.07)), pellets=1, blast_radius_m=0.0,
+            rounds_left=999, capacity=999, ready=self._pending_shot is None, reloading=False)
+        est = self._mover_est.get(gid)
+        track = TargetTrack(track_id=tinfo["geom"], position_w=tuple(float(v) for v in d.geom_xpos[gid]),
+                            velocity_w=tuple(float(v) for v in (est["v"] if est else np.zeros(3))),
+                            size_m=2.0 * float(tinfo.get("half", 0.28)), source="truth", t_last_seen=self.t)
+        R = d.xmat[self.bullets.rifle_body_id].reshape(3, 3)
+        _p, yaw = self._pose(d)
+        inp = FireControlInputs(t=self.t, muzzle=MuzzleState(tuple(mz), tuple(fwd), tuple(R[:, 2])), weapon=weapon,
+                                tracks=[track], laser_range=self.fc_sensors.laser_range(d) if self.fc_sensors else None,
+                                body_yaw_w=yaw, aim_yaw_cmd=self._aim_yaw, aim_pitch_cmd=self._aim_pitch,
+                                selected_track=tinfo["geom"])
+        return self.fire_control.update(inp)
+
     def _target_point(self, d: mujoco.MjData, gid: int, rng: float) -> tuple[np.ndarray, np.ndarray]:
         """Aim point for a plate: current centre (static) or lead-compensated (moving). Returns (point, velocity)."""
         pos = d.geom_xpos[gid].copy()
+        t_flight = rng / max(self._muzzle_velocity(), 1.0)
+        if self.weapon is not None:
+            # gravity holdover (slow grenades / rockets); negligible for rifle bullets
+            pos[2] += 0.5 * float(self.bullets.firing_cfg.get("gravity_mps2", 9.81)) * t_flight ** 2
         est = self._mover_est.get(gid)
         if est is None:
             return pos, np.zeros(3)
         v = est["v"]
-        t_flight = rng / float(self.bullets.firing_cfg.get("muzzle_velocity_mps", 884.0))
         return pos + v * (t_flight + self.cfg.mover_latency_s), v
 
     def _update_movers(self, d: mujoco.MjData, gids: list[int]) -> None:
@@ -969,7 +1073,7 @@ class RouteSoldierPolicy:
         yaw_err, pit_err = _wrap(yaw_t - yaw_f), pit_t - pit_f
         # body heading follows the target bearing (gently when kneeling)
         yaw_to_tgt = math.atan2(tgt[1] - p[1], tgt[0] - p[0])
-        body_err = _wrap(yaw_to_tgt - yaw)
+        body_err = _wrap(yaw_to_tgt - cfg.body_yaw_offset - yaw)
         kneel = st["stance"] == "kneel"
         dead = 0.30 if kneel else 0.08
         self._turn = float(np.clip(1.0 * body_err, -0.5, 0.5)) if abs(body_err) > dead else 0.0
@@ -992,12 +1096,31 @@ class RouteSoldierPolicy:
         if trec["hit"] or sv["shots"] >= max_shots or (self.t - sv["t_t"] > cfg.aim_timeout_s + 4.0 * sv["shots"]):
             if not trec["hit"] and sv["shots"] == 0:
                 trec["note"] = "never got a firing solution"
+            if self.fc_recorder is not None:
+                self.fc_recorder.outcome(sid, tinfo["geom"], trec)
             sv["idx"] += 1
             sv.pop("tphase")
             return False
         if self.t - sv["t_last"] < cfg.shot_interval_s:
             return False
         settled = self.t - sv["t_t"] > 0.5
+        if self.fire_control is not None:
+            fco = self._fire_control_step(d, sid, tinfo, gid, tgt, mz, fwd)
+            self._aim_yaw, self._aim_pitch, self._turn = fco.aim_yaw_cmd, fco.aim_pitch_cmd, fco.body_turn_cmd
+            err = 0.0 if fco.fire else float("inf")
+            settled = True
+        if self.fc_recorder is not None:
+            lr = self.fc_sensors.laser_range(d) if self.fc_sensors is not None else None
+            px = self.fc_sensors.project_to_gun_camera(d, tgt) if self.fc_sensors is not None else None
+            self.fc_recorder.tick(t=self.t, station=sid, target=tinfo["geom"], moving=bool(tinfo["moving"]),
+                                  truth_w=d.geom_xpos[gid], muzzle_w=mz, fwd_w=fwd, yaw_err=yaw_err, pit_err=pit_err,
+                                  fire_tol=fire_tol, aim_yaw_cmd=self._aim_yaw, aim_pitch_cmd=self._aim_pitch,
+                                  laser_range=None if lr is None else lr.range_m, truth_range=rng, gun_cam_px=px,
+                                  weapon=self._weapon_state_dict(), settled=settled, blocked=False)
+        if os.environ.get("GNDM_AIM_DBG") and int(self.t * 50) % 25 == 0:
+            self.log(f"[aimdbg t={self.t:7.2f}] {tinfo['geom']} rng={rng:.1f} yaw_err={math.degrees(yaw_err):+.1f} "
+                     f"pit_err={math.degrees(pit_err):+.1f} tol={math.degrees(fire_tol):.2f} aim=({self._aim_yaw:+.2f},"
+                     f"{self._aim_pitch:+.2f}) i=({sv['iy']:+.2f},{sv['ip']:+.2f}) body_err={math.degrees(body_err):+.1f}")
         if err < fire_tol and settled:
             # line of sight along the barrel: never shoot into our own cover
             g_los, d_los = self._los_target(d)
@@ -1020,8 +1143,14 @@ class RouteSoldierPolicy:
             vc = c_now - mz
             ang_c = math.acos(float(np.clip(np.dot(vc / max(np.linalg.norm(vc), 1e-9), fwd), -1.0, 1.0)))
             miss = float(np.linalg.norm(np.cross(fwd, vc)))
-            self.bullets.spawn_shot(d)
-            self.router.trigger_recoil_kick()
+            if self.weapon_mechs:
+                mode = self._active_mode()
+                if not self.weapon_mechs[mode].pull_trigger(self.t):
+                    return False          # cycling (pump / bolt), reloading or empty: keep aiming
+                self._weapon_tick(d)      # first round now; the rest of a burst follows at the cyclic rate
+            else:
+                self.bullets.spawn_shot(d)
+                self.router.trigger_recoil_kick()
             sv["shots"] += 1
             sv["t_last"] = self.t
             trec["shots"] += 1
@@ -1032,6 +1161,8 @@ class RouteSoldierPolicy:
                     "_gid": gid, "_muzzle": mz.copy(), "_fwd": fwd.copy()}
             self.shots.append(shot)
             self._pending_shot = shot
+            if self.fc_recorder is not None:
+                self.fc_recorder.shot(shot)
             self.log(f"[RouteSoldier t={self.t:7.2f}s] FIRE {sid.upper()} #{sv['shots']} at {tinfo['geom']} "
                      f"(err {math.degrees(ang_c):.2f} deg, tol {math.degrees(fire_tol):.2f})")
         return False
@@ -1520,6 +1651,8 @@ class RouteSoldierPolicy:
         self.t += self.dt
         self._tick += 1
         self._d = d
+        if self.weapon_mechs:
+            self._weapon_tick(d)
         if self.done or self.failed:
             self._stop()
             self._push_commands()

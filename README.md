@@ -486,6 +486,19 @@ Magazine reloading is simplified to a timed state in the course and the theater 
 it is parked, and the plan for picking it up again are in [docs/RELOADING.md](docs/RELOADING.md). The pieces are
 magwell collision for five weapons, a magazine catch, chest and hip pouches, a holster, and draw and insertion tasks.
 
+### Weapons
+
+All 17 weapons in `sim/assets/` run on the course (`--weapon <id>`): pistols, SMGs, rifles, an LMG, a pump shotgun,
+bolt-action snipers, a rocket launcher, a revolver grenade launcher and the XM29 with its 20 mm grenade module
+(`--fire-mode alt`). Each one's hold, mass, sensor mount, ballistics, action cycle, magazine and recoil come from
+its data files; adding a gun needs no code. Details: [docs/WEAPONS.md](docs/WEAPONS.md).
+
+### Fire control (prepared)
+
+Interfaces, a laser rangefinder and bore-aligned gun cameras on every weapon, an engagement logger and a per-station
+firing benchmark are in place for a fire-control system; the algorithm itself is the next step.
+See [docs/FIRE_CONTROL.md](docs/FIRE_CONTROL.md).
+
 ## Training Complex
 
 A non-linear, three-level training and evaluation course for the General Soldier. It covers locomotion, manipulation and combat, and is scored on accuracy, speed, precision and stability. The full spec is in `.agents/teamwork/course_complex/SPEC.md`.

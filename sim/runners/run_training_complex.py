@@ -1033,6 +1033,12 @@ def build_parser() -> argparse.ArgumentParser:
                     help="SEGMENT EVAL: begin the plan at the first task starting at this waypoint (never 'completed')")
     ap.add_argument("--continue-on-fail", action="store_true",
                     help="Keep going after a failed task where possible (failure is still reported; never 'completed')")
+    ap.add_argument("--weapon", default=None,
+                    help="In-hand primary from sim/assets/ (e.g. xm29_oicw); default m4a1. Loads sim/weapons/configs/<id>.yaml")
+    ap.add_argument("--fc-log", default=None,
+                    help="Write a fire-control engagement log (JSONL: per-tick aim / rangefinder / truth, shots, outcomes)")
+    ap.add_argument("--fire-mode", default=None, choices=["primary", "alt", "alt_first"],
+                    help="Weapon action: primary, alt (second action, e.g. the XM29 20 mm grenade module) or alt_first")
     ap.add_argument("--rifle-collision", action="store_true",
                     help="Give the M4A1 capsule collision proxies (sim/rifle_collision.py); default: visual-only rifle")
     ap.add_argument("--no-recover-falls", dest="recover_falls", action="store_false",
@@ -1072,11 +1078,19 @@ def run(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
     _cm = (_yaml_mod.safe_load(Path(args.policy_config).read_text(encoding="utf-8")) or {}).get("course_model")
     if _cm and "GNDM_COURSE_MODEL" not in os.environ:
         os.environ["GNDM_COURSE_MODEL"] = str(_cm)
+    weapon_cfg_path = None
+    if args.weapon:
+        weapon_cfg_path = REPO_ROOT / "sim" / "weapons" / "configs" / f"{args.weapon}.yaml"
+        if not weapon_cfg_path.exists():
+            raise SystemExit(f"no course config for weapon '{args.weapon}': run `python -m sim.weapons.build_course_configs "
+                             f"{args.weapon}`")
+    log(f"[run_training_complex] weapon: {args.weapon or 'm4a1 (sim/configs/rifle_config.yaml)'}")
     log(f"[run_training_complex] robot model: {os.environ.get('GNDM_COURSE_MODEL', 'legacy')}")
     rt = create_paintball_runtime(scene="training-complex", spawn=args.spawn,
                                   spawn_override=(sx + dx, sy + dy, sz, syaw + dyaw), no_band=True, with_rifle=True,
                                   headless=True, stair_config=args.policy_config, enable_telemetry=True,
-                                  rifle_collision=args.rifle_collision)
+                                  rifle_collision=args.rifle_collision,
+                                  **({"rifle_config": weapon_cfg_path} if weapon_cfg_path else {}))
     sim_env, router, offhand, bullets, tel = rt["sim_env"], rt["stair_router"], rt["offhand"], rt["bullets"], rt["telemetry"]
     m, d = sim_env.mj_model, sim_env.mj_data
     if os.environ.get("GNDM_NO_FOREGRIP", "0") == "1":  # diagnostic: release the left-hand/handguard weld
@@ -1099,9 +1113,23 @@ def run(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
     import yaml as _yaml
 
     exec_kw = (_yaml.safe_load(Path(args.policy_config).read_text(encoding="utf-8")) or {}).get("route_executive") or {}
+    if args.weapon:
+        # weapon hold geometry (sim/weapons/configs/<id>.yaml `executive:`) wins over the stack's M4A1 values
+        exec_kw = {**exec_kw, **(rt["rifle_cfg"].get("executive") or {})}
+    if args.fire_mode:
+        exec_kw = {**exec_kw, "fire_mode": args.fire_mode}
     soldier = RouteSoldierPolicy(m, router, offhand, bullets, sim_dt=dt, route=route, log=log,
                                  start_wp=args.start_wp, continue_on_fail=args.continue_on_fail,
                                  cfg=RouteSoldierConfig(**exec_kw) if exec_kw else None)
+    if args.weapon:
+        soldier.attach_weapon(args.weapon, rt["rifle_cfg"]["firing"])
+    from sim.fire_control.sensors import FireControlSensors
+
+    soldier.fc_sensors = FireControlSensors(m)
+    if args.fc_log:
+        from sim.fire_control.recorder import EngagementRecorder
+
+        soldier.fc_recorder = EngagementRecorder(args.fc_log)
     metrics = CourseMetrics(m, route, soldier, router, offhand, tel, (sx + dx, sy + dy))
     log(f"[run_training_complex] dt={dt} config={Path(args.policy_config).name} kick={router.has_kick_skill} "
         f"athletic={router.athletic_policy is not None} sprint_vx={soldier.sprint_vx} tasks={len(soldier.tasks)}")
@@ -1199,8 +1227,12 @@ def run(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
         "score": score,
         "metrics": mt,
         "executive": soldier.summary(),
+        "weapon": soldier.weapon_summary(),
+        "fire_control_log": (str(soldier.fc_recorder.path) if soldier.fc_recorder is not None else None),
         "telemetry": {k: v for k, v in tel.summary().items() if k not in ("target_hit_names",)},
     }
+    if soldier.fc_recorder is not None:
+        soldier.fc_recorder.close()
     try:
         rt["sim"].close()
     except Exception:

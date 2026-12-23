@@ -54,6 +54,8 @@ class ActiveBullet:
     max_age: float = 1.6
     alive: bool = True
     history: deque[np.ndarray] = field(default_factory=lambda: deque(maxlen=10))
+    kind: str = "bullet"            # bullet | pellets | rocket | grenade
+    blast_radius: float = 0.0       # rocket / grenade: targets within this distance of the impact are hit
 
 
 @dataclass
@@ -145,31 +147,62 @@ class BulletSystem:
             pos = data.xpos[self.rifle_body_id] + fwd * 0.50
         return pos, fwd, up, right
 
-    def spawn_shot(self, data: mujoco.MjData, speed: float | None = None) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-        """Spawn a paintball/tracer projectile from the M4A1 muzzle and trigger muzzle flash."""
+    def spawn_shot(
+        self,
+        data: mujoco.MjData,
+        speed: float | None = None,
+        *,
+        pellets: int | None = None,
+        spread_deg: float | None = None,
+        projectile: str | None = None,
+        blast_radius: float | None = None,
+        max_flight_time: float | None = None,
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """Fire one round from the muzzle: `pellets` projectiles (shotgun), each with Gaussian `spread_deg`.
+
+        Defaults come from the rifle config's `firing:` block (sim/weapons/configs/<id>.yaml per weapon)."""
+        fc = self.firing_cfg
         pos, fwd, up, right = self.get_muzzle_frame(data)
-        launch_speed = float(self.firing_cfg["muzzle_velocity_mps"]) if speed is None else float(speed)
-        spread_rad = math.radians(float(self.firing_cfg["spread_deg"]))
-        spread_h = random.gauss(0.0, spread_rad)
-        spread_v = random.gauss(0.0, spread_rad)
-        aim_dir = fwd + spread_h * right + spread_v * up
-        aim_dir /= max(np.linalg.norm(aim_dir), 1e-9)
+        launch_speed = float(fc["muzzle_velocity_mps"]) if speed is None else float(speed)
+        spread_rad = math.radians(float(fc["spread_deg"]) if spread_deg is None else float(spread_deg))
+        n = max(1, int(fc.get("pellets", 1) if pellets is None else pellets))
+        kind = str(fc.get("projectile", "bullet") if projectile is None else projectile)
+        blast = float(fc.get("blast_radius_m", 0.0) if blast_radius is None else blast_radius)
+        max_age = float(fc["max_flight_time_s"] if max_flight_time is None else max_flight_time)
+        aim_dir = fwd
+        for _ in range(n):
+            aim_dir = fwd + random.gauss(0.0, spread_rad) * right + random.gauss(0.0, spread_rad) * up
+            aim_dir /= max(np.linalg.norm(aim_dir), 1e-9)
+            start = pos + aim_dir * 0.03
+            b = ActiveBullet(pos=start.copy(), vel=aim_dir * launch_speed, max_age=max_age, kind=kind,
+                             blast_radius=blast)
+            b.history.append(pos.copy())
+            b.history.append(start.copy())
+            self.bullets.append(b)
 
-        start = pos + aim_dir * 0.03
-        b = ActiveBullet(
-            pos=start.copy(),
-            vel=aim_dir * launch_speed,
-            max_age=float(self.firing_cfg["max_flight_time_s"]),
-        )
-        b.history.append(pos.copy())
-        b.history.append(start.copy())
-        self.bullets.append(b)
-
-        self.muzzle_flash_timer = float(self.vis_cfg["muzzle_flash_duration_s"])
+        self.muzzle_flash_timer = float(self.vis_cfg["muzzle_flash_duration_s"]) * (2.5 if kind in ("rocket", "grenade") else 1.0)
         self.muzzle_flash_pos = pos.copy()
         self.muzzle_flash_dir = aim_dir.copy()
         self.shots_fired += 1
+        self.pellets_fired = getattr(self, "pellets_fired", 0) + n
         return fwd, up, right
+
+    def _blast(self, data: mujoco.MjData, center: np.ndarray, radius: float, direct: str | None) -> list[str]:
+        """Targets within `radius` of an explosive impact (excluding the directly hit one), with no wall between."""
+        out = []
+        for gid, name in self._target_geoms.items():
+            if name == direct:
+                continue
+            tp = data.geom_xpos[gid]
+            if float(np.linalg.norm(tp - center)) <= radius + float(self.mj_model.geom_rbound[gid]) * 0.5:
+                seg = tp - center
+                L = float(np.linalg.norm(seg))
+                geomid = np.array([-1], dtype=np.int32)
+                dist = mujoco.mj_ray(self.mj_model, data, center + seg / max(L, 1e-9) * 0.02, seg / max(L, 1e-9),
+                                     self.ray_geomgroup, 1, -1, geomid)
+                if dist < 0 or geomid[0] == gid or dist >= L - 0.05:
+                    out.append(name)
+        return out
 
     def _raycast_world(self, data: mujoco.MjData, p0: np.ndarray, p1: np.ndarray) -> tuple[bool, np.ndarray]:
         """Raycast segment p0 -> p1 against arena geometry (ignoring G1's own robot bodies)."""
@@ -242,8 +275,15 @@ class BulletSystem:
                 if tname is not None:
                     self.target_hits += 1
                     self.target_hit_names.append(tname)
-                self.splats.append(ImpactSplat(pos=hit_pos.copy(), radius=splat_rad, rgba=splat_color))
-                for _ in range(n_splash):
+                explosive = b.kind in ("rocket", "grenade") and b.blast_radius > 0.0
+                if explosive:
+                    for nm in self._blast(data, hit_pos, b.blast_radius, tname):
+                        self.target_hits += 1
+                        self.target_hit_names.append(nm)
+                    self.explosions = getattr(self, "explosions", 0) + 1
+                big = 4.0 if explosive else 1.0
+                self.splats.append(ImpactSplat(pos=hit_pos.copy(), radius=splat_rad * big, rgba=splat_color))
+                for _ in range(n_splash * (6 if explosive else 1)):
                     v_sp = np.array(
                         [
                             random.uniform(-2.6, 2.6),
@@ -251,7 +291,7 @@ class BulletSystem:
                             random.uniform(0.8, 3.4),
                         ],
                         dtype=float,
-                    )
+                    ) * (2.2 if explosive else 1.0)
                     self.splashes.append(
                         SplashParticle(pos=hit_pos.copy(), vel=v_sp, lifetime=splash_life, rgba=splat_color)
                     )

@@ -572,3 +572,19 @@ registry-verify stack="":
     else \
         ./scripts/dev.sh exec /workspace/.venv_train/bin/python /workspace/scripts/policy_registry.py verify {{ if stack != "" { "--stack " + stack } else { "" } }}; \
     fi
+
+# Regenerate per-weapon course configs + solved holds (sim/weapons/configs/) from sim/assets/*/specs.yaml
+weapon-configs *ids:
+    @if [ -f /.dockerenv ]; then \
+        cd /workspace && PYTHONPATH=/workspace /workspace/thirdparty/GR00T-WholeBodyControl/.venv_sim/bin/python -m sim.weapons.build_course_configs {{ids}}; \
+    else \
+        ./scripts/dev.sh exec just weapon-configs {{ids}}; \
+    fi
+
+# Firing benchmark: every course station per weapon (yardstick for the fire-control system, docs/FIRE_CONTROL.md)
+fc-benchmark stack weapons="m4a1" *args:
+    @if [ -f /.dockerenv ]; then \
+        cd /workspace && flock /workspace/.agents/sim.lock env MUJOCO_GL=egl /workspace/thirdparty/GR00T-WholeBodyControl/.venv_sim/bin/python sim/fire_control/benchmark.py --policy-config {{stack}} --weapons {{weapons}} {{args}}; \
+    else \
+        ./scripts/dev.sh exec just fc-benchmark {{stack}} "{{weapons}}" {{args}}; \
+    fi

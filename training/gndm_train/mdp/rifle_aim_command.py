@@ -66,6 +66,10 @@ class RifleAimStanceCommandCfg(CommandTermCfg):
     entity_name: str = "robot"
     resampling_time_range: tuple[float, float] = (2.5, 6.0)
     rifle_pose_yaml: str = str(DEFAULT_RIFLE_POSE_YAML)
+    # Multi-weapon holds: extra upper-body poses (sim/weapons/configs/<id>_pose.yaml, `joint_angles:`). On every
+    # resample a held-rifle env keeps the base pose with prob `weapon_base_prob`, else takes a random one of these.
+    weapon_pose_yamls: tuple[str, ...] = ()
+    weapon_base_prob: float = 1.0
 
     # Stance height curriculum above local terrain (m):
     #   0.74 m       -> nominal standing / walk / sprint / stairs / ramps
@@ -179,6 +183,9 @@ class RifleAimStanceCommand(CommandTerm):
         base_rifle = _load_rifle_upper_17(Path(cfg.rifle_pose_yaml))
         self.base_rifle_17 = torch.tensor(base_rifle, dtype=torch.float32, device=self.device)
         self.default_upper_17 = self.robot.data.default_joint_pos[0, self.upper_joint_ids].clone()
+        lib = [base_rifle] + [_load_rifle_upper_17(Path(p)) for p in cfg.weapon_pose_yamls]
+        self.weapon_pose_lib = torch.tensor(lib, dtype=torch.float32, device=self.device)  # [W, 17], row 0 = base
+        self.weapon_idx = torch.zeros(self.num_envs, dtype=torch.long, device=self.device)
 
         # Compact 4-D command tensor exposed via `self.command`:
         #   [target_height, aim_pitch, aim_yaw, rifle_hold_flag]
@@ -391,9 +398,15 @@ class RifleAimStanceCommand(CommandTerm):
         self.lean_cmd[env_ids, 0] = lean_val
 
         # 4. Build 17-DOF upper-body joint targets matching runtime gameplay aiming
+        if self.weapon_pose_lib.shape[0] > 1:
+            nw = self.weapon_pose_lib.shape[0] - 1
+            alt = torch.randint(1, nw + 1, (n,), device=self.device)
+            keep = torch.rand(n, device=self.device) < self.cfg.weapon_base_prob
+            self.weapon_idx[env_ids] = torch.where(keep, torch.zeros_like(alt), alt)
+        rifle_rows = self.weapon_pose_lib[self.weapon_idx[env_ids]]
         base = torch.where(
             hold.unsqueeze(-1) > 0.5,
-            self.base_rifle_17.unsqueeze(0).expand(n, -1),
+            rifle_rows,
             self.default_upper_17.unsqueeze(0).expand(n, -1),
         ).clone()
 

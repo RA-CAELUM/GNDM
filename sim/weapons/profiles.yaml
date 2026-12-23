@@ -1,0 +1,132 @@
+# Per-category weapon behaviour for the simulator. A weapon's own `sim/assets/<id>/specs.yaml` gives mass, landmarks,
+# ballistics (rate of fire, magazine, fire modes, muzzle velocity) and recoil impulse; this file adds what the specs
+# do not say: how the projectile is modelled, how the action cycles, how the executive engages with it, and the
+# reload abstraction (docs/RELOADING.md: reloading is a timed state, not a learned skill yet).
+#
+# A new gun needs no code: drop its asset folder in sim/assets/ (sim/assets/convert_weapons.py), give it a category
+# below (or `behaviour:` overrides in its specs.yaml) and run `python -m sim.weapons.build_course_configs`.
+#
+# Keys
+#   projectile        bullet | pellets | rocket | grenade
+#   pellets           projectiles per trigger pull (shotgun buckshot)
+#   spread_deg        1-sigma dispersion of each projectile
+#   sim_velocity_cap  muzzle speed cap in the sim (m/s); swept raycasts stay exact, the cap keeps tracers visible
+#   blast_radius_m    rocket / grenade: targets within this distance of the impact count as hit
+#   cycle             auto | semi | pump | bolt | single  -- the action between trigger pulls
+#   cycle_s           extra time to work a pump / bolt between shots (s)
+#   burst_rounds      rounds per engagement trigger pull for automatic weapons (the executive fires short bursts)
+#   reload_s          timed reload when the magazine is empty (s)
+#   recoil_scale_cap  clip on recoil impulse / M4A1 impulse used to scale the kinematic recoil kick
+#   recoilless        true: back-blast weapon, the shooter feels only a small kick
+#   aim_settle_s      executive: minimum time on target before the first shot
+#   engage_range_m    executive: preferred maximum engagement range (fire-control prep, not enforced yet)
+#   alt_fire          a second action on the same weapon (e.g. XM29 20 mm module): any key above plus
+#                     rate_of_fire_rpm / magazine_capacity / muzzle_velocity_mps / recoil_scale
+reference_weapon: m4a1        # recoil and timing are scaled relative to this weapon
+
+categories:
+  pistol:
+    projectile: bullet
+    pellets: 1
+    spread_deg: 0.12
+    cycle: semi
+    burst_rounds: 1
+    reload_s: 1.6
+    recoil_scale_cap: 1.4
+    aim_settle_s: 0.35
+    engage_range_m: 25
+  smg:
+    projectile: bullet
+    pellets: 1
+    spread_deg: 0.10
+    cycle: auto
+    burst_rounds: 3
+    reload_s: 2.0
+    recoil_scale_cap: 1.2
+    aim_settle_s: 0.35
+    engage_range_m: 40
+  assault_rifle:
+    projectile: bullet
+    pellets: 1
+    spread_deg: 0.07
+    cycle: semi
+    burst_rounds: 1
+    reload_s: 2.2
+    recoil_scale_cap: 1.6
+    aim_settle_s: 0.45
+    engage_range_m: 300
+  lmg:
+    projectile: bullet
+    pellets: 1
+    spread_deg: 0.09
+    cycle: auto
+    burst_rounds: 5
+    reload_s: 5.0
+    recoil_scale_cap: 2.0
+    aim_settle_s: 0.5
+    engage_range_m: 600
+  shotgun:
+    projectile: pellets
+    pellets: 9
+    spread_deg: 1.6
+    cycle: pump
+    cycle_s: 0.55
+    burst_rounds: 1
+    reload_s: 4.0
+    recoil_scale_cap: 2.2
+    aim_settle_s: 0.35
+    engage_range_m: 30
+  sniper:
+    projectile: bullet
+    pellets: 1
+    spread_deg: 0.02
+    cycle: bolt
+    cycle_s: 1.2
+    burst_rounds: 1
+    reload_s: 3.0
+    recoil_scale_cap: 2.6
+    aim_settle_s: 0.9
+    engage_range_m: 1200
+  launcher:
+    projectile: rocket
+    pellets: 1
+    spread_deg: 0.15
+    blast_radius_m: 1.2
+    cycle: single
+    burst_rounds: 1
+    reload_s: 6.0
+    recoil_scale_cap: 1.0
+    recoilless: true
+    aim_settle_s: 0.9
+    engage_range_m: 250
+
+# Per-weapon overrides (merged over the category)
+weapons:
+  xm29_oicw:
+    # OICW: 5.56 mm kinetic module + integrated 20 mm airburst grenade module over the barrel. `alt_fire` is a second
+    # action with its own magazine, rate and projectile; the executive / fire control selects it per engagement.
+    alt_fire:
+      name: 20mm_airburst
+      projectile: grenade
+      pellets: 1
+      spread_deg: 0.20
+      rate_of_fire_rpm: 60
+      magazine_capacity: 6
+      muzzle_velocity_mps: 210
+      blast_radius_m: 1.0
+      cycle: semi
+      burst_rounds: 1
+      reload_s: 3.0
+      recoil_scale: 1.8
+      aim_settle_s: 0.8
+  milkor_mgl_mk_1s:
+    projectile: grenade      # 40 mm revolver launcher: lobbed, not a rocket
+    blast_radius_m: 0.9
+    recoilless: false
+    cycle: semi
+    reload_s: 7.0
+  beretta_93r:
+    burst_rounds: 3          # select-fire machine pistol (3-round burst)
+  rsh_12:
+    recoil_scale_cap: 1.8    # 12.7 mm revolver
+    reload_s: 3.5
