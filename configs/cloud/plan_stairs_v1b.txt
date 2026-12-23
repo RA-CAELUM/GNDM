@@ -1,0 +1,2 @@
+# Stair Soldier v1b (final training period): resume v1 with more switchback spawns, 30 s episodes, tighter spawn noise, turn-in-place slowdown.
+GNDM-StairSoldier-G1-v1|gndm_g1_stair_soldier|*_stair_soldier_v1-gcp_l4|stair_soldier_v1b|8000|0|gndm_g1_stair_soldier|8192

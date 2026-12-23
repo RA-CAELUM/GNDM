@@ -708,10 +708,20 @@ def gndm_stair_soldier_env_cfg(play: bool = False, path_follow: bool = False) ->
         if "terrain_levels" in cfg.curriculum:
             cfg.curriculum["terrain_levels"].func = terrain_levels_path
             cfg.curriculum["terrain_levels"].params = {"command_name": "twist"}
-        cfg.episode_length_s = 25.0
+        cfg.episode_length_s = 30.0  # the switchback path is ~10.7 m with two 90 deg turns
         rb = cfg.events.get("reset_base")
         if rb is not None and "yaw" in rb.params.get("pose_range", {}):
             rb.params["pose_range"]["yaw"] = (-1.0, 1.0)  # roughly facing the flight; the path command turns the rest
+            # the switchback's first flight is a 1.2 m walled corridor: +-0.5 m spawn noise put robots against the walls
+            rb.params["pose_range"]["x"] = (-0.25, 0.25)
+            rb.params["pose_range"]["y"] = (-0.25, 0.25)
+        # v1b (2026-12-23): the switchback was the one terrain still stuck (level ~0.5): spawn more robots there
+        if cfg.scene.terrain is not None and cfg.scene.terrain.terrain_generator is not None:
+            st = cfg.scene.terrain.terrain_generator.sub_terrains
+            for k, prop in (("tc_stairs_up", 0.22), ("tc_stairs_down", 0.20), ("tc_switchback", 0.30),
+                            ("linear_stairs_up", 0.08), ("flat", 0.08)):
+                if k in st:
+                    st[k].proportion = prop
 
     aim = cfg.commands["rifle_aim"]
     assert isinstance(aim, RifleAimStanceCommandCfg)
