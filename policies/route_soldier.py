@@ -124,6 +124,8 @@ class RouteSoldierConfig:
     turn_gain: float = 1.6
     min_turn: float = 0.45             # normalised; RL legs have a yaw-rate deadband
     turn_in_place_rad: float = 0.70    # COMBAT stops translating above this heading error
+    combat_flight_align: bool = False  # COMBAT stair flights: pivot onto the flight heading on the spot first (a
+                                       # walking turn at the foot of a flight arcs wide and can catch its side)
     pass_tol_m: float = 0.25           # along-track remaining distance at which a pass-through waypoint is taken
     stop_tol_m: float = 0.15
     leg_stall_s: float = 9.0
@@ -470,6 +472,11 @@ class RouteSoldierPolicy:
                     T.append(Task("station", {"sid": sid, "wp": b}, f"station {sid.upper()}", "COMBAT"))
                 i += 1
                 continue
+            if self.cfg.combat_flight_align and seg in ("stairs_up", "stairs_down") and mode == "COMBAT":
+                pts_ = self._leg_points(a, b, seg)
+                if len(pts_) >= 2:
+                    yaw_in = math.atan2(pts_[1][1] - pts_[0][1], pts_[1][0] - pts_[0][0])
+                    T.append(Task("align", {"yaw": yaw_in}, f"face flight {a}->{b}", "COMBAT"))
             T.append(Task("leg", {"a": a, "b": b, "seg": seg, "stop": stop}, f"{a}->{b}", mode))
             if nxt_station:
                 sid = tb.split("_", 1)[1].split(":")[0]
