@@ -58,6 +58,7 @@ GUARD_KEYS = ("rail", "wall", "column", "jamb", "sill", "lintel", "partition", "
 FALL_PELVIS_REL_M = 0.45
 FALL_TILT_DEG = 60.0
 KNEEL_FALL_PELVIS_REL_M = 0.25
+KNEEL_EXIT_GRACE_S = 2.0   # the kneel threshold still applies this long after the kneel command ends (stand-up)
 
 
 def _clip01(x: float) -> float:
@@ -339,6 +340,11 @@ class CourseMetrics:
         p = d.xpos[self.pelvis]
         rel, fz = self.floor_rel(d)
         kneel_cmd = sol._stance <= 0.45 or self.router._stance_height <= 0.47
+        if kneel_cmd:
+            self._kneel_t = self.t
+        # standing up from a kneel: the stance command switches to standing at once while the pelvis rises over
+        # ~1 s, so the standing threshold flagged every kneel station exit as a fall (pelvis 0.44 m, torso upright)
+        kneel_grace = kneel_cmd or (self.t - getattr(self, "_kneel_t", -1e9)) < KNEEL_EXIT_GRACE_S
         self.pel_rel.append(rel)
         self.min_pel_rel = min(self.min_pel_rel, rel)
         if not kneel_cmd:
@@ -346,7 +352,7 @@ class CourseMetrics:
         Rt = d.xmat[self.torso].reshape(3, 3)
         tilt = math.degrees(math.acos(float(np.clip(Rt[2, 2], -1.0, 1.0))))
         self.tilt.append(tilt)
-        if (rel < (KNEEL_FALL_PELVIS_REL_M if kneel_cmd else FALL_PELVIS_REL_M)) or tilt > FALL_TILT_DEG:
+        if (rel < (KNEEL_FALL_PELVIS_REL_M if kneel_grace else FALL_PELVIS_REL_M)) or tilt > FALL_TILT_DEG:
             reason = (f"pelvis {rel:.2f} m above local floor z={fz:.2f} / torso tilt {tilt:.0f} deg "
                       f"during '{sol.stage}' at ({p[0]:.2f},{p[1]:.2f},{p[2]:.2f})")
             if not self.fell:  # a fall is never forgiven: `fell` stays true even if the robot gets back up
