@@ -1804,7 +1804,25 @@ class RouteSoldierPolicy:
                 f"up={R[2, 2]:.2f} cmd=({self._mx:+.2f},{self._my:+.2f},{self._turn:+.2f}{',S' if self._sprint else ''}) "
                 f"h={self._stance:.2f} aim=({self._aim_pitch:+.2f},{self._aim_yaw:+.2f}) {self.router.status_summary()} "
                 f"off={self.offhand.mode} waist_yaw={float(d.qpos[self.router._qpos_adr[12]]):+.2f}"
-                f"{self._door_dbg(d)}{self._posture_dbg(d)}{self._contact_dbg(d)}")
+                f"{self._door_dbg(d)}{self._posture_dbg(d)}{self._contact_dbg(d)}{self._gait_dbg(d)}")
+
+    def _gait_dbg(self, d: mujoco.MjData) -> str:
+        """Gait diagnostics (GNDM_GAIT_DBG=1): each foot's position along / across the heading relative to the pelvis
+        (m), foot heights (m) and the pelvis ground speed (m/s), to measure step length and cadence offline."""
+        if os.environ.get("GNDM_GAIT_DBG", "0") != "1":
+            return ""
+        m = self.m
+        p, yaw = self._pose(d)
+        c, s = math.cos(yaw), math.sin(yaw)
+        out = []
+        for side in ("left", "right"):
+            f = d.xpos[mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, f"{side}_ankle_roll_link")]
+            dx, dy = f[0] - p[0], f[1] - p[1]
+            out.append(f"{dx * c + dy * s:+.3f},{-dx * s + dy * c:+.3f},{f[2]:.3f}")
+        v = d.qvel[0:2]
+        g = getattr(self.router, "_gait_id", -1)
+        ph = getattr(self.router, "_gait_phase", -1.0)
+        return f" gait=L({out[0]}) R({out[1]}) v={float(math.hypot(v[0], v[1])):.3f} clk={g},{ph:.3f}"
 
     def _posture_dbg(self, d: mujoco.MjData) -> str:
         """Posture diagnostics: pelvis / torso pitch (deg, + = leaning forward), hip/knee/waist pitch (rad) and the

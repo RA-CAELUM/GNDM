@@ -625,6 +625,92 @@ def gndm_multiweapon_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
     return cfg
 
 
+def gndm_multiweapon_stride_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
+    """Multi-weapon COMBAT, stride fix: fine-tune of multi-weapon v0b against the shuffle.
+
+    Measured on the course (GNDM_GAIT_DBG): each foot touched down twice per gait-clock cycle (~0.34 s per foot under
+    a 1.5 Hz tactical clock), ~10-14 cm steps, ~7 cm foot lift, 0.5 m/s achieved for 0.7-0.9 m/s commanded. Fixes:
+      * gait_stance_lift: every foot off the ground inside its clock stance window is penalised;
+      * gait_contact_schedule 1.2 -> 3.0 (follow the clock);
+      * air_time: only swings >= 0.20 s pay (was 0.10 s, which paid for taps).
+    """
+    from gndm_train.mdp.gait_rewards import gait_stance_lift
+
+    cfg = gndm_multiweapon_env_cfg(play=play)
+    cfg.rewards["gait_stance_lift"] = RewardTermCfg(func=gait_stance_lift, weight=-1.0)
+    cfg.rewards["gait_contact_schedule"].weight = 3.0
+    cfg.rewards["air_time"].params["threshold_min"] = 0.20
+    return cfg
+
+
+def gndm_multiweapon_stride_v1_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
+    """Stride fix v1 (resumes stride v0): the v0 gait terms slowed the sprint (2.4 -> 2.0 m/s for ~3.4 commanded), so
+    the stance-lift penalty and the extra clock weight apply to the walk / tactical clocks only; the run clock keeps the
+    v4 schedule weight (1.2)."""
+    from gndm_train.mdp.gait_command import GAIT_TACTICAL, GAIT_WALK
+    from gndm_train.mdp.gait_rewards import gait_contact_schedule_masked, gait_stance_lift
+
+    walkish = (GAIT_WALK, GAIT_TACTICAL)
+    cfg = gndm_multiweapon_env_cfg(play=play)
+    cfg.rewards["gait_stance_lift"] = RewardTermCfg(func=gait_stance_lift, weight=-1.0, params={"gait_ids": walkish})
+    cfg.rewards["gait_contact_schedule_walk"] = RewardTermCfg(
+        func=gait_contact_schedule_masked, weight=1.8, params={"gait_ids": walkish})
+    cfg.rewards["air_time"].params["threshold_min"] = 0.20
+    return cfg
+
+
+def gndm_multiweapon_stride_v2_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
+    """Stride fix v2 (resumes stride v1, which still put down ~3-4 steps/s of ~16 cm at 0.5 m/s): stronger
+    one-swing-per-cycle penalty, a step-length reward, and half the tactical anti-bob penalty (bobbing is what a real
+    stride costs, and that penalty made shuffling the cheapest tactical walk). Walk / tactical clocks only."""
+    from gndm_train.mdp.gait_command import GAIT_TACTICAL, GAIT_WALK
+    from gndm_train.mdp.gait_rewards import gait_step_length
+
+    walkish = (GAIT_WALK, GAIT_TACTICAL)
+    cfg = gndm_multiweapon_stride_v1_env_cfg(play=play)
+    cfg.rewards["gait_stance_lift"].weight = -2.5
+    cfg.rewards["gait_step_length"] = RewardTermCfg(func=gait_step_length, weight=1.5, params={"gait_ids": walkish})
+    cfg.rewards["tactical_walk_smoothness"].weight = -1.0
+    return cfg
+
+
+def gndm_multiweapon_stride_v3_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
+    """Stride fix v3 (resumes stride v2: one swing per foot per cycle, but ~0.5 m/s walked for ~0.6 commanded, so
+    ~16-18 cm steps): adds tight walk / tactical forward-speed tracking."""
+    from gndm_train.mdp.gait_command import GAIT_TACTICAL, GAIT_WALK
+    from gndm_train.mdp.gait_rewards import gait_walk_speed_tracking
+
+    cfg = gndm_multiweapon_stride_v2_env_cfg(play=play)
+    cfg.rewards["gait_walk_speed_tracking"] = RewardTermCfg(
+        func=gait_walk_speed_tracking, weight=2.0, params={"gait_ids": (GAIT_WALK, GAIT_TACTICAL)})
+    return cfg
+
+
+def gndm_multiweapon_stride_v4_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
+    """Stride fix v4 (resumes stride v2): v3's rewards, but the step-length and tight walk-speed terms only on flat /
+    gentle-slope terrain (v3 took ~21 cm steps on flat but stalled at the foot of stair flight S2A on the course), and
+    run-gait speed tracking to keep the sprint (v3: 1.94 m/s on the sprint leg, v2 2.27, v1 2.42)."""
+    from gndm_train.mdp.gait_command import GAIT_RUN
+    from gndm_train.mdp.gait_rewards import gait_walk_speed_tracking
+
+    cfg = gndm_multiweapon_stride_v3_env_cfg(play=play)
+    cfg.rewards["gait_step_length"].params["flat_only"] = True
+    cfg.rewards["gait_walk_speed_tracking"].params["flat_only"] = True
+    cfg.rewards["gait_run_speed_tracking"] = RewardTermCfg(
+        func=gait_walk_speed_tracking, weight=1.0, params={"gait_ids": (GAIT_RUN,), "std": 0.5, "flat_only": True})
+    return cfg
+
+
+def gndm_multiweapon_stride_v5_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
+    """Stride fix v5 (resumes stride v3, which has ~21 cm steps): v4's flat-only mask starved the stride terms (flat
+    is mostly sprinting), so the step-length, walk-speed and run-speed terms are off on stair terrains only."""
+    cfg = gndm_multiweapon_stride_v4_env_cfg(play=play)
+    for k in ("gait_step_length", "gait_walk_speed_tracking", "gait_run_speed_tracking"):
+        cfg.rewards[k].params["flat_only"] = False
+        cfg.rewards[k].params["off_stairs"] = True
+    return cfg
+
+
 def gndm_paintball_decoupled_v4_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
     """v4 COMBAT: v3 + M4A1 collision proxies on the in-hand rifle (muzzle can no longer pass through walls / door
     frames) and a rifle-world contact penalty. Same 297-D observation as v3 (resumes from v3 directly)."""
@@ -952,6 +1038,55 @@ def register_gndm_tasks() -> None:
         task_id="GNDM-Combat-MultiWeapon-G1-v0",
         env_cfg=gndm_multiweapon_env_cfg(play=False),
         play_env_cfg=gndm_multiweapon_env_cfg(play=True),
+        rl_cfg=mw_rl_cfg,
+        runner_cls=VelocityOnPolicyRunner,
+    )
+
+    # Multi-weapon COMBAT stride fix: one swing per foot per clock cycle (laptop, resumes multi-weapon v0b)
+    register_mjlab_task(
+        task_id="GNDM-Combat-MultiWeaponStride-G1-v0",
+        env_cfg=gndm_multiweapon_stride_env_cfg(play=False),
+        play_env_cfg=gndm_multiweapon_stride_env_cfg(play=True),
+        rl_cfg=mw_rl_cfg,
+        runner_cls=VelocityOnPolicyRunner,
+    )
+
+    register_mjlab_task(
+        task_id="GNDM-Combat-MultiWeaponStride-G1-v1",
+        env_cfg=gndm_multiweapon_stride_v1_env_cfg(play=False),
+        play_env_cfg=gndm_multiweapon_stride_v1_env_cfg(play=True),
+        rl_cfg=mw_rl_cfg,
+        runner_cls=VelocityOnPolicyRunner,
+    )
+
+    register_mjlab_task(
+        task_id="GNDM-Combat-MultiWeaponStride-G1-v2",
+        env_cfg=gndm_multiweapon_stride_v2_env_cfg(play=False),
+        play_env_cfg=gndm_multiweapon_stride_v2_env_cfg(play=True),
+        rl_cfg=mw_rl_cfg,
+        runner_cls=VelocityOnPolicyRunner,
+    )
+
+    register_mjlab_task(
+        task_id="GNDM-Combat-MultiWeaponStride-G1-v3",
+        env_cfg=gndm_multiweapon_stride_v3_env_cfg(play=False),
+        play_env_cfg=gndm_multiweapon_stride_v3_env_cfg(play=True),
+        rl_cfg=mw_rl_cfg,
+        runner_cls=VelocityOnPolicyRunner,
+    )
+
+    register_mjlab_task(
+        task_id="GNDM-Combat-MultiWeaponStride-G1-v4",
+        env_cfg=gndm_multiweapon_stride_v4_env_cfg(play=False),
+        play_env_cfg=gndm_multiweapon_stride_v4_env_cfg(play=True),
+        rl_cfg=mw_rl_cfg,
+        runner_cls=VelocityOnPolicyRunner,
+    )
+
+    register_mjlab_task(
+        task_id="GNDM-Combat-MultiWeaponStride-G1-v5",
+        env_cfg=gndm_multiweapon_stride_v5_env_cfg(play=False),
+        play_env_cfg=gndm_multiweapon_stride_v5_env_cfg(play=True),
         rl_cfg=mw_rl_cfg,
         runner_cls=VelocityOnPolicyRunner,
     )
