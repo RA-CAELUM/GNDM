@@ -28,7 +28,7 @@ else
         ./scripts/cloud_train.sh
 fi
 
-if [ -f .env.agents ] && ! tmux has-session -t gndm-sup 2>/dev/null; then
+if [ -f .env.agents ] && [ -f scripts/supervise.sh ] && ! tmux has-session -t gndm-sup 2>/dev/null; then
     if ! command -v claude >/dev/null || ! command -v gemini >/dev/null; then
         command -v node >/dev/null || { curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash - \
                                         && sudo apt-get install -y -qq nodejs; }
@@ -38,5 +38,5 @@ if [ -f .env.agents ] && ! tmux has-session -t gndm-sup 2>/dev/null; then
     tmux new -d -s gndm-sup "./scripts/supervise.sh ${SUPERVISORS:-claude,gemini} 30"
     echo "supervisors started (${SUPERVISORS:-claude,gemini})"
 else
-    [ -f .env.agents ] || echo "no .env.agents: supervisors not started"
+    [ -f .env.agents ] && [ -f scripts/supervise.sh ] || echo "no .env.agents or scripts/supervise.sh: supervisors not started"
 fi
