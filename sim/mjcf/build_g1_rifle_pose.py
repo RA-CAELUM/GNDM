@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate `sim/mjcf/scenes/g1_rifle_pose.xml` — Unitree G1 (29-DOF body +
+"""Generate `sim/mjcf/scenes/g1_rifle_pose.xml`: Unitree G1 (29-DOF body +
 5-finger Inspire DFQ hands = 53 DOF) with the M4A1 rifle rigidly welded to the
 right hand, configured for interactive manual posing in MuJoCo Viewer.
 

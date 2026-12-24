@@ -11,7 +11,7 @@ Drives `g1_deploy_onnx_ref --input-type zmq_manager` over ZMQ (port 5556) at
 
 Controls:
   ]                   Start policy & enable planner + rifle stance
-  Mouse Move          Aim rifle yaw (left/right) & pitch (up/down) — toggle with `M`
+  Mouse Move          Aim rifle yaw (left/right) & pitch (up/down), toggle with `M`
   W / S (or Up/Down)  Walk / crouch-walk forward / backward
   A / D (or , / .)    Strafe left / right (peek around cover while aiming!)
   Q / E (or Left/Rt)  Turn aim & heading left / right (stationary or moving)

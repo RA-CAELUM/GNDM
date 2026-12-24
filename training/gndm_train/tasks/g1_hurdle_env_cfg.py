@@ -6,7 +6,7 @@ Shares the EXACT `292 -> 12` observation & action layout of `GNDM-Paintball-Deco
   2. Its exported ONNX (`policies/checkpoints/gndm_hurdle/policy.onnx`) plugs straight into
      `StairPolicyRouter` with zero obs mismatch and ZERO external forces on the robot!
   3. Uses `always_jump_mode=True` (`jump_cmd=1.0` constantly) so takeoff timing comes 100%
-     from `terrain_scan` vision — zero fragile button-timing sensitivity when pressing Space!
+     from `terrain_scan` vision, so it does not depend on when Space is pressed.
 """
 
 from __future__ import annotations

@@ -66,7 +66,7 @@ setup-sim *args:
     fi
 
 # ---------------------------------------------------------------------------
-# GR00T simulation examples (pure MuJoCo / C++ / Python — no ROS 2 needed)
+# GR00T simulation examples (pure MuJoCo / C++ / Python, no ROS 2 needed)
 # ---------------------------------------------------------------------------
 
 # Run GEAR-SONIC MuJoCo simulator loop (Pane 1 of Sim2Sim)

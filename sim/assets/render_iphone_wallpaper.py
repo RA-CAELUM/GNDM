@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render `sim/assets/classes_wallpaper_iphone.png` — raw, unedited 1290x2796 (iPhone Pro Max
+"""Render `sim/assets/classes_wallpaper_iphone.png`: raw, unedited 1290x2796 (iPhone Pro Max
 Super Retina XDR) vertical MuJoCo warzone wallpaper of all 4 Unitree G1 classes.
 
 Vertical movie-poster pyramid composition (clean sky in top ~32% for iPhone lock-screen clock):

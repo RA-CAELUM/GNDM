@@ -699,7 +699,7 @@ class OffhandManipulator:
                 return None
             cur_q = abs(float(mj_data.qpos[self._active_door.qpos_adr]))
             if cur_q >= 1.05:
-                return None  # Door is >60 deg open — clear to stride through at full speed!
+                return None  # door is >60 deg open: clear to walk through at full speed
             pel_xy = mj_data.xpos[self._pelvis_body_id][:2]
             p_hinge = mj_data.xpos[self._active_door.body_id][:2]
             R_d = mj_data.xmat[self._active_door.body_id].reshape(3, 3)

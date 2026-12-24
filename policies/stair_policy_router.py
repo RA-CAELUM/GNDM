@@ -1274,7 +1274,7 @@ class StairPolicyRouter:
                 out[missing] = float(np.clip(0.74 - self.height_scan_offset, -self.height_scan_clip, self.height_scan_clip))
             return self._clamp_height_scan(out)
 
-        # Default: rgbd_fused — live Head RGB-D rolling map where observed + mj_ray fill for unseen rear cells
+        # Default: rgbd_fused: live head RGB-D rolling map where observed + mj_ray fill for unseen rear cells
         self._last_sensor_coverage = float(np.mean(rgbd_valid))
         if np.all(rgbd_valid):
             return self._clamp_height_scan(rgbd_scan.copy())

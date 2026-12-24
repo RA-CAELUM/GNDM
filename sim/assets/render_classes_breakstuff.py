@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render `sim/assets/classes_thumbnail_breakstuff.png` — raw, unedited 16:9 MuJoCo screenshot
+"""Render `sim/assets/classes_thumbnail_breakstuff.png`: raw, unedited 16:9 MuJoCo screenshot
 of all 4 Unitree G1 classes using exact landmark-constrained bimanual IK:
 
   - Every weapon is rigidly welded to `right_wrist_yaw_link` at its `main_grip` landmark.

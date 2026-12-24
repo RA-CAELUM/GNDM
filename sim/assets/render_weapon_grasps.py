@@ -598,7 +598,7 @@ def _render_landmarks_panel(wdir: Path, manifest: dict, specs: dict) -> Image.Im
     accent = CLASS_ACCENT.get(specs["class"], (200, 200, 200))
     draw.rectangle([0, 0, W, 38], fill=(12, 14, 18))
     draw.rectangle([0, 36, W, 39], fill=accent)
-    draw.text((14, 8), f"{specs['name']}  —  Landmarks (+X muzzle right, +Z up)", fill=(240, 244, 248), font=f_title)
+    draw.text((14, 8), f"{specs['name']}  -  Landmarks (+X muzzle right, +Z up)", fill=(240, 244, 248), font=f_title)
 
     draw.rectangle([0, H - 54, W, H], fill=(12, 14, 18))
     x_cur = 14

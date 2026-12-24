@@ -2,7 +2,7 @@
 """Render a raw, unedited 16:9 MuJoCo screenshot of all 4 Unitree G1 classes in squad formation.
 
 Saves directly to `sim/assets/classes_thumbnail.png` with zero post-processing,
-text overlays, or external effects — pure MuJoCo footage.
+text overlays, or external effects; MuJoCo footage only.
 """
 
 from __future__ import annotations

@@ -1720,7 +1720,7 @@ def generate_two_level_arena(
         # Runs along +/-Y from |y| = 1.8 + 9.6 = 11.4? Wait: keep inside flat corridor by running along Y or X!
         # Better geometry: ramp starts at ground near (side * 10.4, ramp_y_dir * 10.8) and climbs to (side * 10.4, ramp_y_dir * 1.8)!
         # Run = 9.0 m, rise = 2.40 m -> angle = atan(2.4 / 9.0) = 14.9 deg (smooth & walkable, lands flush at tower edge!).
-        # Wait: let's check terrain at x = ±10.4, y = ±6..10.8 — let's run the ramp along X or keep it on the flat apron!
+        # terrain at x = +-10.4, y = +-6..10.8: run the ramp along X so it stays on the flat apron
         # Running from (side * 12.2, ramp_y_dir * 1.8)? Wait: x=±12.2..16 is spawn area. Running from (side * 10.4, ramp_y_dir * 6.8) -> wait:
         # Even cleaner: run a 2-segment switchback OR a 9.2m ramp parallel to X at y = ramp_y_dir * 5.2?
         # Let's check exact coordinates:

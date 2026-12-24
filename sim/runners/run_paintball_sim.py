@@ -84,7 +84,7 @@ SCENE_FILES = {
     "training_complex": SCENES_DIR / "training_complex.xml",
 }
 
-# Spawn presets: (x, y, floor_z, yaw_rad) — pelvis starts at floor_z + 0.90 m
+# Spawn presets: (x, y, floor_z, yaw_rad); the pelvis starts at floor_z + 0.90 m
 SPAWN_PRESETS: dict[str, dict[str, tuple[float, float, float, float]]] = {
     "ops-compound": {   # sim/mjcf/generate_ops_compound.py; spawn_west / spawn_east also exist as map sites
         "west": (-54.0, 0.0, 0.0, 0.0),            # blue staging area outside the west gate

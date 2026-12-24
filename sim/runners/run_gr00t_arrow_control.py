@@ -3,7 +3,7 @@
 
 Wraps `gear_sonic_deploy/deploy.sh --input-type keyboard sim` inside a
 pseudo-terminal (PTY) and transparently translates terminal Arrow Key escape
-sequences into GEAR-SONIC's planner locomotion keys — without modifying any
+sequences into GEAR-SONIC's planner locomotion keys without modifying any
 code in `thirdparty/GR00T-WholeBodyControl`.
 
 Key mapping:

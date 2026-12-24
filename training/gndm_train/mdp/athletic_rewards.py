@@ -144,7 +144,7 @@ def athletic_hurdle_clearance(
     q = robot.data.root_link_quat_w
     pel_up = 1.0 - 2.0 * (q[:, 1] * q[:, 1] + q[:, 2] * q[:, 2])
     upright_ok = torch.clamp((pel_up - 0.76) / 0.18, 0.0, 1.0)
-    # Never zero out gradient at low speed — give 25% base gradient so G1 learns to attack hurdles boldly!
+    # keep a 25% base gradient at low speed so the policy still learns to approach hurdles
     fwd_ok = 0.25 + 0.75 * torch.clamp(vx_b / 0.65, 0.0, 1.0)
 
     floor_z = z["base_floor_z"]

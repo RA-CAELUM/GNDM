@@ -593,7 +593,7 @@ def run_gameplay_viewer(
     window = glfw.create_window(
         width,
         height,
-        "GNDM Paintball — Unitree G1 + M4A1 (Third-Person Gameplay)",
+        "GNDM Paintball - Unitree G1 + M4A1 (Third-Person Gameplay)",
         monitor,
         None,
     )
