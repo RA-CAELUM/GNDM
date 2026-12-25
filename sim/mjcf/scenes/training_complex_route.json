@@ -115,7 +115,7 @@
     3.0,
     0.0
    ],
-   "tag": "crate_push:movable_crate_tc_01"
+   "tag": "turn"
   },
   {
    "name": "wp_13",
@@ -1175,19 +1175,7 @@
    "floor_z": 3.0
   }
  },
- "crates": {
-  "movable_crate_tc_01": {
-   "start": [
-    26.6,
-    3.0
-   ],
-   "goal": [
-    23.0,
-    3.0
-   ],
-   "goal_tol_m": 0.5
-  }
- },
+ "crates": {},
  "precision": {
   "rubble": {
    "x": [

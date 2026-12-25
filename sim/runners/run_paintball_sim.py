@@ -472,6 +472,7 @@ def _attach_rifle_and_inspire_hands(
     lm = manifest["landmarks"]
     for sname, key, srgba in (
         ("rifle_muzzle_site", "muzzle", "1.0 0.2 0.2 0.0"),
+        ("rifle_alt_muzzle_site", "alt_muzzle", "1.0 0.55 0.1 0.0"),
         ("rifle_foregrip_site", "foregrip", "0.1 0.9 1.0 0.0"),
         ("rifle_stock_site", "stock", "1.0 0.85 0.1 0.0"),
     ):
@@ -985,6 +986,7 @@ def create_paintball_runtime(
     cam_dist: float = 2.65,
     enable_telemetry: bool = False,
     rifle_collision: bool = False,
+    enable_fcs: bool = False,
 ) -> dict[str, Any]:
     """Build and wire the unified MuJoCo simulation + policy/offhand/telemetry runtime."""
     global _CHANNEL_INITIALIZED
@@ -1181,7 +1183,8 @@ def create_paintball_runtime(
             rifle_pose_path=pose_path,
         )
         offhand = OffhandManipulator(sim_env.mj_model)
-        stair_router.attach_offhand_manipulator(offhand)
+        if not use_gameplay_viewer:
+            stair_router.attach_offhand_manipulator(offhand)
 
         lidar_3d = Lidar3DSensor(sim_env.mj_model)
         if lidar_3d.available and (not headless):
@@ -1195,7 +1198,39 @@ def create_paintball_runtime(
         if stair_router.mj_model is not sim_env.mj_model:
             raise RuntimeError("StairPolicyRouter must be built on the simulated model (it writes the implicit PD damping)")
 
+        teleop_fcs = None
+        if enable_fcs and with_rifle:
+            from sim.fire_control.stabilized_fcs import HighRateStabilizedFCS
+            stair_router.upper_gravity_comp = True
+            # Disable router's secondary 50 Hz shoulder-gyro loop so it never fights the 200/500 Hz FCS
+            stair_router.stabilize_rifle_gyro = False
+            weapon_id = str(rifle_cfg.get("name") or Path(rifle_config_path).stem)
+            exec_cfg = rifle_cfg.get("executive") or {}
+            teleop_fcs = HighRateStabilizedFCS(
+                sim_env.mj_model,
+                muzzle_vel=float(rifle_cfg["firing"]["muzzle_velocity_mps"]),
+                aim_yaw_bias=float(exec_cfg.get("aim_yaw_bias", -0.22)),
+                aim_pitch_bias=float(exec_cfg.get("aim_pitch_bias", 0.0)),
+                weapon_id=weapon_id,
+            )
+            print(
+                f"[run_paintball_sim] Stabilized FCS enabled for {weapon_id} "
+                f"(kp={teleop_fcs.kp_inner:.2f}, kd={teleop_fcs.kd_inner:.3f}, dt={router_dt:.4f}s, upper_gravity_comp=True)",
+                flush=True,
+            )
+
         def _routed_compute_body_torques() -> np.ndarray:
+            if teleop_fcs is not None:
+                if (not stair_router.is_general_mode) and (not stair_router.rifle_slung) and (not getattr(stair_router, "is_getup_mode", False)):
+                    d_now = sim_env.mj_data
+                    R_pel = d_now.xmat[stair_router._pelvis_id].reshape(3, 3)
+                    pel_yaw = math.atan2(float(R_pel[1, 0]), float(R_pel[0, 0]))
+                    des_yaw_w = pel_yaw + float(stair_router._aim_yaw)
+                    des_pit_w = -float(stair_router._aim_pitch)
+                    delta_17, _ = teleop_fcs.step_teleop_direction(d_now, des_yaw_w, des_pit_w, router_dt)
+                    stair_router.fcs_upper_delta_17 = delta_17
+                else:
+                    stair_router.fcs_upper_delta_17 = None
             # the router also writes the motor's -kd*dq as joint damping (implicit PD, see StairPolicyRouter)
             return stair_router.blend_torques(sim_env.mj_data, orig_compute_body_torques(), router_dt)
 
@@ -1404,6 +1439,11 @@ def main() -> None:
         action="store_true",
         help="Disable head RGB-D depth sensor & PiP overlay in gameplay window",
     )
+    parser.add_argument(
+        "--fcs",
+        action="store_true",
+        help="Enable 500 Hz cascaded gyro-stabilized FCS + arm gravity compensation for teleop aiming",
+    )
     args = parser.parse_args()
 
     enable_tel = (args.telemetry_out is not None) or (args.headless and args.max_steps > 0)
@@ -1422,6 +1462,7 @@ def main() -> None:
         camera=args.camera,
         cam_dist=args.cam_dist,
         enable_telemetry=enable_tel,
+        enable_fcs=args.fcs,
     )
 
     sim = rt["sim"]

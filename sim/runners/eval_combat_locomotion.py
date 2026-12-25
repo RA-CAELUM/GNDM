@@ -100,6 +100,7 @@ class Harness:
         backend: str = "mujoco",
         scene: str = "open",
         spawn: tuple[float, float, float, float] = (0.0, 0.0, 0.0, 0.0),
+        rifle_config: Path | None = None,
         seed: int = 0,
     ) -> None:
         from policies.offhand_manipulator import OffhandManipulator
@@ -109,7 +110,8 @@ class Harness:
         self.backend = backend
         self.rng = np.random.default_rng(seed)
         sx, sy, sz, syaw = spawn
-        rifle_cfg = rps.load_rifle_config(rps.DEFAULT_RIFLE_CONFIG_YAML)
+        rcfg_path = rifle_config if rifle_config is not None else rps.DEFAULT_RIFLE_CONFIG_YAML
+        rifle_cfg = rps.load_rifle_config(rcfg_path)
         pose_path = rps.resolve_repo_path(rifle_cfg["pose_yaml"])
         self._sim_env = None
         if scene == "open":
@@ -142,6 +144,7 @@ class Harness:
             out_xml = Path(tempfile.gettempdir()) / f"gndm_eval_{scene}_{seed}.xml"
             rps.compose_g1_arena_xml(
                 arena, (sx, sy, sz + 0.90), syaw, out_xml, with_rifle=True, pose_yaml_path=pose_path,
+                rifle_mass=float(rifle_cfg["physics"]["mass_kg"]),
                 rifle_cfg=rifle_cfg,
             )
             self.m = mujoco.MjModel.from_xml_path(str(out_xml))

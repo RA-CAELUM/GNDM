@@ -1,0 +1,172 @@
+{
+  "scene_xml": "/workspace/sim/mjcf/scenes/fcs_stabilization_course.xml",
+  "board_half_m": 0.4,
+  "ring_radii_m": [
+    0.04,
+    0.09,
+    0.16,
+    0.23,
+    0.31,
+    0.38
+  ],
+  "targets": [
+    {
+      "name": "target_plate_bullseye_01",
+      "lane": "static_stand",
+      "pos": [
+        15.5,
+        0.0,
+        1.15
+      ],
+      "facing": "-x",
+      "normal": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "u_axis": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "v_axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "moving": false
+    },
+    {
+      "name": "target_plate_bullseye_02",
+      "lane": "walk_fwd",
+      "pos": [
+        22.5,
+        2.6,
+        1.15
+      ],
+      "facing": "-x",
+      "normal": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "u_axis": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "v_axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "moving": false
+    },
+    {
+      "name": "target_plate_bullseye_03",
+      "lane": "walk_side_fire",
+      "pos": [
+        24.0,
+        -10.0,
+        1.15
+      ],
+      "facing": "+y",
+      "normal": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "u_axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "v_axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "moving": false
+    },
+    {
+      "name": "target_plate_bullseye_04",
+      "lane": "sprint_side_fire",
+      "pos": [
+        45.0,
+        8.5,
+        1.18
+      ],
+      "facing": "-y",
+      "normal": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "u_axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "v_axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "moving": false
+    },
+    {
+      "name": "target_plate_bullseye_05",
+      "lane": "bumps_fotm",
+      "pos": [
+        50.0,
+        -10.0,
+        1.15
+      ],
+      "facing": "+y",
+      "normal": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "u_axis": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "v_axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "moving": false
+    },
+    {
+      "name": "target_plate_bullseye_06_mv",
+      "lane": "crouch_moving",
+      "pos": [
+        68.0,
+        0.0,
+        1.05
+      ],
+      "facing": "-x",
+      "normal": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "u_axis": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "v_axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "moving": true,
+      "joint": "joint_target_plate_bullseye_06_mv_slide",
+      "init_q": 2.0
+    }
+  ]
+}

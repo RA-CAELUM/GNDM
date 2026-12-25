@@ -660,3 +660,28 @@ def track_lin_vel_y(
     err = torch.square(command[:, 1] - asset.data.root_link_lin_vel_b[:, 1])
     active = (torch.abs(command[:, 1]) >= min_cmd).float()
     return active * torch.exp(-err / (std * std))
+
+
+def sprint_aim_low_bob_stability(
+    env: ManagerBasedRlEnv,
+    twist_command_name: str = "twist",
+    min_fwd_cmd: float = 0.8,
+    ang_vel_std: float = 0.35,
+    vert_vel_std: float = 0.25,
+    asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG,
+) -> torch.Tensor:
+    """Low-bob high-speed aiming stability reward for COMBAT sprint policies.
+
+    Active when forward velocity command >= `min_fwd_cmd`. Rewards minimal pelvis/torso
+    roll+pitch angular velocity (wx, wy) and vertical bob (vz) so an active weapon
+    micro-gimbal stays well inside its ±8 deg stroke while sprinting at 2.5+ m/s.
+    """
+    asset: Entity = env.scene[asset_cfg.name]
+    cmd = env.command_manager.get_command(twist_command_name)
+    assert cmd is not None
+    active = (cmd[:, 0] >= min_fwd_cmd).float()
+    ang_rp_sq = torch.sum(torch.square(asset.data.root_link_ang_vel_b[:, :2]), dim=1)
+    vz_sq = torch.square(asset.data.root_link_lin_vel_b[:, 2])
+    r_ang = torch.exp(-ang_rp_sq / (ang_vel_std * ang_vel_std))
+    r_bob = torch.exp(-vz_sq / (vert_vel_std * vert_vel_std))
+    return active * 0.5 * (r_ang + r_bob)

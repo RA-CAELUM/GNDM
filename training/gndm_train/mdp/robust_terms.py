@@ -237,3 +237,97 @@ def crate_lateral_drift(
   crate: Entity = env.scene[crate_cfg.name]
   v_b = _quat_apply_inv(robot.data.root_link_quat_w, crate.data.root_link_lin_vel_w)
   return torch.abs(v_b[:, 1])
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# PalmPush v4: both palms on the face, lean into the push, feet under the hips (BONES-SEED box-push reference:
+# pelvis ~35 deg forward + waist 0.31 rad, knees ~0.8 rad, hip roll ~0.04 rad)
+# ---------------------------------------------------------------------------------------------------------------------
+def both_palms_on_crate(env: ManagerBasedRlEnv, sensor_name: str = "palm_crate_contact") -> torch.Tensor:
+  """1 only while BOTH palm colliders touch the crate."""
+  return _contact_any(env, sensor_name).amin(dim=-1)
+
+
+def push_lean(
+  env: ManagerBasedRlEnv, target_rad: float = 0.35, std: float = 0.15, sensor_name: str = "palm_crate_contact",
+  asset_cfg: SceneEntityCfg = _ROBOT,
+) -> torch.Tensor:
+  """Torso pitched forward by ~target_rad (lean into the crate), paid only while a palm is on the crate."""
+  robot: Entity = env.scene[asset_cfg.name]
+  ids, _ = robot.find_bodies(["torso_link"])
+  q = robot.data.body_link_quat_w[:, ids[0]]
+  g = _quat_apply_inv(q, torch.tensor([0.0, 0.0, -1.0], device=q.device).expand(q.shape[0], 3))
+  pitch = torch.atan2(g[:, 0], -g[:, 2])  # > 0: chest ahead of the hips
+  on = _contact_any(env, sensor_name).amax(dim=-1)
+  return on * torch.exp(-torch.square((pitch - target_rad) / std))
+
+
+def stance_width_excess(env: ManagerBasedRlEnv, max_width_m: float = 0.28, asset_cfg: SceneEntityCfg = _ROBOT) -> torch.Tensor:
+  """Lateral ankle separation (heading frame) beyond max_width_m: penalises the wide, knees-out crouch."""
+  robot: Entity = env.scene[asset_cfg.name]
+  ids, _ = robot.find_bodies(["left_ankle_roll_link", "right_ankle_roll_link"])
+  d = robot.data.body_link_pos_w[:, ids[0]] - robot.data.body_link_pos_w[:, ids[1]]
+  d_b = _quat_apply_inv(robot.data.root_link_quat_w, d)
+  return torch.relu(torch.abs(d_b[:, 1]) - max_width_m)
+
+
+def knee_crouch_excess(env: ManagerBasedRlEnv, max_knee_rad: float = 0.95, asset_cfg: SceneEntityCfg = _ROBOT) -> torch.Tensor:
+  """Mean knee flexion beyond max_knee_rad (deep crouch)."""
+  robot: Entity = env.scene[asset_cfg.name]
+  ids, _ = robot.find_joints(["left_knee_joint", "right_knee_joint"])
+  return torch.relu(robot.data.joint_pos[:, ids].mean(dim=1) - max_knee_rad)
+
+
+def palms_near_crate(
+  env: ManagerBasedRlEnv, half_size: tuple[float, float, float] = (0.38, 0.52, 0.42), std_m: float = 0.10,
+  asset_cfg: SceneEntityCfg = _ROBOT, crate_cfg: SceneEntityCfg = _CRATE,
+) -> torch.Tensor:
+  """Dense two-hand reach shaping: exp(-d / std) of the FARTHER palm's distance to the crate box surface, so the
+  reward only grows when both palms come to the crate (v4 pushed one-handed, then with the shoulder)."""
+  robot: Entity = env.scene[asset_cfg.name]
+  crate: Entity = env.scene[crate_cfg.name]
+  c = crate.data.root_link_pos_w
+  qc = crate.data.root_link_quat_w
+  h = torch.tensor(half_size, device=c.device)
+  worst = torch.zeros(c.shape[0], device=c.device)
+  for side in ("left", "right"):
+    ids, _ = robot.find_bodies([f"{side}_wrist_yaw_link"])
+    q = robot.data.body_link_quat_w[:, ids[0]]
+    p = robot.data.body_link_pos_w[:, ids[0]]
+    face = _quat_apply(q, torch.tensor(PALM_FACE[side], device=q.device).expand_as(p)) + p
+    loc = _quat_apply_inv(qc, face - c)
+    d = torch.norm(loc - torch.maximum(torch.minimum(loc, h), -h), dim=1)
+    worst = torch.maximum(worst, d)
+  return torch.exp(-worst / std_m)
+
+
+def _palm_flat_press(env: ManagerBasedRlEnv, sensor_name: str, min_cos: float, asset_cfg: SceneEntityCfg) -> torch.Tensor:
+  """[B, 2] (left, right): contact counts only when the palm FACE is pressed flat on the crate, i.e. the palm's
+  outward normal is aligned with the contact normal (palm -> crate). The palm collider is a box, so plain contact
+  also pays for its edges / thin sides (pushing with the blade of the hand) and the back of the hand."""
+  robot: Entity = env.scene[asset_cfg.name]
+  sensor: ContactSensor = env.scene[sensor_name]
+  found = (sensor.data.found > 0).float()          # [B, 2]
+  normal = sensor.data.normal                       # [B, 2, 3], global, primary -> secondary
+  names = list(sensor.primary_names) if hasattr(sensor, "primary_names") else ["left_hand_palm_col", "right_hand_palm_col"]
+  out = torch.zeros_like(found)
+  for k, nm in enumerate(names):
+    side = "left" if nm.startswith("left") else "right"
+    ids, _ = robot.find_bodies([f"{side}_wrist_yaw_link"])
+    q = robot.data.body_link_quat_w[:, ids[0]]
+    n = PALM_N_SIGN[side] * _quat_apply(q, torch.tensor([0.0, 1.0, 0.0], device=q.device).expand(q.shape[0], 3))
+    cos = (n * normal[:, k]).sum(dim=1)
+    out[:, k] = found[:, k] * torch.clamp((cos - min_cos) / (1.0 - min_cos), 0.0, 1.0)
+  return out
+
+
+def palm_flat_press(env: ManagerBasedRlEnv, sensor_name: str = "palm_crate_press", min_cos: float = 0.85,
+                    asset_cfg: SceneEntityCfg = _ROBOT) -> torch.Tensor:
+  """Mean over hands of the flat-palm press score."""
+  return _palm_flat_press(env, sensor_name, min_cos, asset_cfg).mean(dim=-1)
+
+
+def both_palms_flat(env: ManagerBasedRlEnv, sensor_name: str = "palm_crate_press", min_cos: float = 0.85,
+                    asset_cfg: SceneEntityCfg = _ROBOT) -> torch.Tensor:
+  """Both palms pressed flat at once (min over hands)."""
+  return _palm_flat_press(env, sensor_name, min_cos, asset_cfg).amin(dim=-1)

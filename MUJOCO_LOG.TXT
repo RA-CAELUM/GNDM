@@ -1,2 +1,13 @@
 WARNING Sun Dec 13 08:33:22 2026: Nan, Inf or huge value in QACC at DOF 0. The simulation is unstable. Time = 63.7050.
 
+WARNING Wed Dec 23 08:01:03 2026: Attach conflict when attaching 'Skydio X2' to 'ops_compound', policy is 'warning'
+timestep: parent has 0.002, child has 0.01, keeping parent value
+density: parent has 0 (default), child has 1.225, keeping parent value
+viscosity: parent has 0 (default), child has 1.8e-05, keeping parent value
+
+WARNING Wed Dec 23 08:48:34 2026: Nan, Inf or huge value in QACC at DOF 60. The simulation is unstable. Time = 5.1520.
+
+WARNING Wed Dec 23 08:51:37 2026: Nan, Inf or huge value in QACC at DOF 60. The simulation is unstable. Time = 4.6720.
+
+WARNING Wed Dec 23 09:16:26 2026: Pre-allocated visual geom buffer is full. Increase maxgeom above 10000.
+

@@ -717,6 +717,52 @@ def gndm_palm_push_v3_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
   return cfg
 
 
+def gndm_palm_push_v4_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
+  """v3 + push like a person: both palms on the face, torso leaning into the crate, feet under the hips. In the course
+  v3 leaned only ~10 deg from a wide, knees-out crouch and fell backwards when the light crate slid away. Adds an AMP
+  style prior on BONES-SEED box-push segments (datasets/bones_g1/push_box_contact), lean / two-palm rewards, stance
+  width + crouch penalties, and crates that give way more easily (lower drag floor)."""
+  from gndm_train.mdp.amp_style import CSV_JOINTS, amp_style
+
+  cfg = gndm_palm_push_v3_env_cfg(play=play)
+  if not play:
+    cfg.events["crate_damping"].params["lin_range"] = (1.0, 25.0)
+  cfg.rewards["both_palms"] = RewardTermCfg(func=rt.both_palms_on_crate, weight=3.0)
+  cfg.rewards["push_lean"] = RewardTermCfg(func=rt.push_lean, weight=2.0, params={"target_rad": 0.35, "std": 0.15})
+  cfg.rewards["stance_width"] = RewardTermCfg(func=rt.stance_width_excess, weight=-20.0, params={"max_width_m": 0.28})
+  cfg.rewards["knee_crouch"] = RewardTermCfg(func=rt.knee_crouch_excess, weight=-4.0, params={"max_knee_rad": 0.95})
+  cfg.rewards["amp_style"] = RewardTermCfg(
+    func=amp_style, weight=1.5,
+    params={"clips": ("*.csv",), "joints": CSV_JOINTS, "lr": 1e-4, "gp_weight": 5.0, "update_every": 2,
+            "dataset_dir": str(Path(__file__).resolve().parents[3] / "datasets" / "bones_g1" / "push_box_contact")},
+  )
+  return cfg
+
+
+def gndm_palm_push_v4c_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
+  """v4 + push with the FACE of both palms. v4 leaned in but pushed with the right hand's edge, then the shoulder:
+  the palm collider is a box, so plain contact also paid for its edges / thin sides. Contact now counts only when the
+  palm's outward normal lines up with the contact normal (flat press), for both hands; dense two-hand reach shaping;
+  heavier body (shoulder / hip / knee) contact penalty."""
+  cfg = gndm_palm_push_v4_env_cfg(play=play)
+  cfg.scene.sensors = tuple(list(cfg.scene.sensors) + [
+    ContactSensorCfg(
+      name="palm_crate_press",
+      primary=ContactMatch(mode="geom", pattern=r"(left|right)_hand_palm_col", entity="robot"),
+      secondary=ContactMatch(mode="body", pattern="crate", entity="crate"),
+      fields=("found", "normal"), reduce="maxforce", num_slots=1,
+    ),
+  ])
+  cfg.rewards["palm_contact"].weight = 0.0
+  cfg.rewards["both_palms"].weight = 0.0
+  cfg.rewards["palm_flat"] = RewardTermCfg(func=rt.palm_flat_press, weight=3.0)
+  cfg.rewards["both_palms_flat"] = RewardTermCfg(func=rt.both_palms_flat, weight=4.0)
+  cfg.rewards["palms_near"] = RewardTermCfg(func=rt.palms_near_crate, weight=2.5, params={"std_m": 0.10})
+  cfg.rewards["body_contact"].weight = -5.0
+  cfg.rewards["finger_contact"].weight = -3.0
+  return cfg
+
+
 def gndm_kick_v2_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
   from gndm_train.tasks.g1_soldier_kick_env_cfg import gndm_soldier_kick_env_cfg
 
@@ -773,6 +819,8 @@ def register_robust_tasks(register, runner_cfg, runner_cls) -> None:
     ("GNDM-PalmPush-G1-v1", gndm_palm_push_v1_env_cfg, "gndm_g1_palm_push", 1500, {"ent": 0.004}),
     ("GNDM-PalmPush-G1-v2", gndm_palm_push_v2_env_cfg, "gndm_g1_palm_push", 1500, {"ent": 0.004}),
     ("GNDM-PalmPush-G1-v3", gndm_palm_push_v3_env_cfg, "gndm_g1_palm_push", 1500, {"ent": 0.004}),
+    ("GNDM-PalmPush-G1-v4", gndm_palm_push_v4_env_cfg, "gndm_g1_palm_push", 2000, {"ent": 0.004}),
+    ("GNDM-PalmPush-G1-v4c", gndm_palm_push_v4c_env_cfg, "gndm_g1_palm_push", 2000, {"ent": 0.004}),
     ("GNDM-Soldier-Kick-G1-v2", gndm_kick_v2_env_cfg, "gndm_g1_soldier_kick", 1500, {"lr": 2e-4}),
   ):
     register(

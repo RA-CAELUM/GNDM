@@ -1032,6 +1032,12 @@ def build_parser() -> argparse.ArgumentParser:
                     help="StairPolicyRouter YAML (default: v1 unified; v2: sim/configs/gndm_unified_v2_policy_config.yaml)")
     ap.add_argument("--route", type=Path, default=DEFAULT_ROUTE_JSON)
     ap.add_argument("--telemetry-out", type=Path, default=None, help="Write the full metric JSON here")
+    ap.add_argument("--perception", choices=("truth", "lidar"), default="truth",
+                    help="Terrain height scan: truth = perfect mj_ray casts (all scores before this flag); lidar = the "
+                         "simulated LiDAR map only. Robot pose, velocity, doors, crate and targets stay ground truth")
+    ap.add_argument("--lidar-walls", choices=("reject", "raw"), default="reject",
+                    help="--perception lidar: reject = drop wall / door returns and stale cells from the ground map "
+                         "(LiDAR returns only); raw = the unfiltered map")
     ap.add_argument("--spawn", default="start", help="Spawn site (spawn_<name>); non-start spawns need --start-wp")
     ap.add_argument("--spawn-pose", default=None,
                     help="SEGMENT EVAL: override the spawn pose as 'x,y,z,yaw' (z = floor height)")
@@ -1043,6 +1049,8 @@ def build_parser() -> argparse.ArgumentParser:
                     help="In-hand primary from sim/assets/ (e.g. xm29_oicw); default m4a1. Loads sim/weapons/configs/<id>.yaml")
     ap.add_argument("--fc-log", default=None,
                     help="Write a fire-control engagement log (JSONL: per-tick aim / rangefinder / truth, shots, outcomes)")
+    ap.add_argument("--use-localizer", action="store_true",
+                    help="Drive RouteSoldierPolicy._pose() from the sensor-only 360-deg LiDAR + IMU + FK SensorLocalizer")
     ap.add_argument("--fire-mode", default=None, choices=["primary", "alt", "alt_first"],
                     help="Weapon action: primary, alt (second action, e.g. the XM29 20 mm grenade module) or alt_first")
     ap.add_argument("--rifle-collision", action="store_true",
@@ -1109,6 +1117,16 @@ def run(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
     m.opt.integrator = {"euler": mujoco.mjtIntegrator.mjINT_EULER,
                         "implicitfast": mujoco.mjtIntegrator.mjINT_IMPLICITFAST}[args.integrator]
     router.implicit_damping = args.pd == "implicit"
+    router.terrain_perception = args.perception
+    if args.perception == "lidar":  # the runtime does not attach the LiDAR to the router in headless runs
+        lidar = rt["lidar_3d"]
+        if lidar is None or not lidar.available:
+            raise SystemExit("--perception lidar: the runtime has no LiDAR sensor")
+        lidar.clear_map()
+        lidar.reject_walls = args.lidar_walls == "reject"
+        lidar.scan(d)
+        router.attach_lidar_sensor(lidar)
+    log(f"[run_training_complex] terrain perception: {args.perception}")
     movers = []
     if args.mover_seed is not None:
         from sim.training_complex_movers import randomize_moving_targets
@@ -1132,6 +1150,19 @@ def run(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
     from sim.fire_control.sensors import FireControlSensors
 
     soldier.fc_sensors = FireControlSensors(m)
+    if args.use_localizer:
+        from sim.sensors.localizer import HumanoidSensorDriver, OccupancyMap2D, SensorLocalizer
+        occ_map = OccupancyMap2D.from_mujoco_model(
+            m, d, res_m=0.12, margin_m=1.0, z_min=float(sz) + 0.35, z_max=float(sz) + 2.4,
+            exclude_bodies=soldier.robot_bodies,
+        )
+        soldier.sensor_driver = HumanoidSensorDriver(
+            m, n_azimuth=48, elevation_deg=(-45.0, -30.0, -15.0, -4.0, -0.5, 2.5, 8.0),
+            max_range_m=30.0, gyro_noise_std=0.005, accel_noise_std=0.06, range_noise_std=0.025,
+            mag_noise_deg=1.5, seed=args.seed + 77,
+        )
+        soldier.localizer = SensorLocalizer(occ_map, initial_pose=(sx + dx, sy + dy, syaw + dyaw))
+        log(f"[run_training_complex] SensorLocalizer hooked (map={occ_map.nx}x{occ_map.ny} @ {occ_map.res} m)")
     if args.fc_log:
         from sim.fire_control.recorder import EngagementRecorder
 
@@ -1224,6 +1255,7 @@ def run(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
         "movers": movers,
         "policy_config": str(Path(args.policy_config)),
         "start_wp": args.start_wp,
+        "perception": router.perception_summary(),
         "sim_time_s": round(float(d.time), 2),
         "wall_time_s": round(wall, 1),
         "route_fraction": round(frac, 3),
@@ -1256,7 +1288,7 @@ def main() -> int:
                        encoding="utf-8")
     mt = s["metrics"]
     res = {
-        "completed": s["completed"], "exit_reason": s["exit_reason"], "seed": s["seed"], "mover_seed": s["mover_seed"],
+        "completed": s["completed"], "exit_reason": s["exit_reason"], "perception": s["perception"], "seed": s["seed"], "mover_seed": s["mover_seed"],
         "score": s["score"]["score"], "raw_score": s["score"]["raw_score"], "blocks": s["score"]["blocks"],
         "route_fraction": s["route_fraction"], "last_waypoint": s["last_waypoint"],
         "sim_time_s": s["sim_time_s"], "course_time": mt["speed"]["course_time"],

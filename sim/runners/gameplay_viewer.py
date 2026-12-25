@@ -94,6 +94,8 @@ class BulletSystem:
         self.gravity = np.array([0.0, 0.0, -float(self.firing_cfg["gravity_mps2"])], dtype=float)
 
         self.muzzle_site_id = mujoco.mj_name2id(mj_model, mujoco.mjtObj.mjOBJ_SITE, "rifle_muzzle_site")
+        self.alt_muzzle_site_id = mujoco.mj_name2id(mj_model, mujoco.mjtObj.mjOBJ_SITE, "rifle_alt_muzzle_site")
+        self.alt_firing_cfg: dict[str, Any] | None = self.firing_cfg.get("alt_fire")
         self.rifle_body_id = mujoco.mj_name2id(mj_model, mujoco.mjtObj.mjOBJ_BODY, "m4a1_rifle")
         self.pelvis_body_id = mujoco.mj_name2id(mj_model, mujoco.mjtObj.mjOBJ_BODY, "pelvis")
 
@@ -132,8 +134,12 @@ class BulletSystem:
             if gname.startswith(("target_plate_", "combat_target_")):
                 self._target_geoms[gid] = gname
 
-    def get_muzzle_frame(self, data: mujoco.MjData) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-        """Return (muzzle_pos, barrel_fwd, barrel_up, barrel_right) in world frame."""
+    def get_muzzle_frame(self, data: mujoco.MjData, *, alt: bool = False) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+        """Return (muzzle_pos, barrel_fwd, barrel_up, barrel_right) in world frame.
+
+        When `alt=True` and the weapon defines a secondary barrel site (`rifle_alt_muzzle_site`,
+        e.g. the XM29 OICW top 20mm grenade barrel), returns that barrel's muzzle position.
+        """
         R_rifle = data.xmat[self.rifle_body_id].reshape(3, 3)
         fwd = R_rifle[:, 0].copy()
         fwd /= max(np.linalg.norm(fwd), 1e-9)
@@ -141,8 +147,9 @@ class BulletSystem:
         up /= max(np.linalg.norm(up), 1e-9)
         right = -R_rifle[:, 1].copy()
         right /= max(np.linalg.norm(right), 1e-9)
-        if self.muzzle_site_id >= 0:
-            pos = data.site_xpos[self.muzzle_site_id].copy()
+        sid = self.alt_muzzle_site_id if (alt and self.alt_muzzle_site_id >= 0) else self.muzzle_site_id
+        if sid >= 0:
+            pos = data.site_xpos[sid].copy()
         else:
             pos = data.xpos[self.rifle_body_id] + fwd * 0.50
         return pos, fwd, up, right
@@ -157,12 +164,19 @@ class BulletSystem:
         projectile: str | None = None,
         blast_radius: float | None = None,
         max_flight_time: float | None = None,
+        alt: bool = False,
     ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         """Fire one round from the muzzle: `pellets` projectiles (shotgun), each with Gaussian `spread_deg`.
 
-        Defaults come from the rifle config's `firing:` block (sim/weapons/configs/<id>.yaml per weapon)."""
-        fc = self.firing_cfg
-        pos, fwd, up, right = self.get_muzzle_frame(data)
+        Defaults come from the rifle config's `firing:` block (or `firing.alt_fire:` when `alt=True`).
+        When firing a grenade on a dual-barrel weapon (e.g. XM29 OICW), automatically spawns from
+        `rifle_alt_muzzle_site` (the top 20mm barrel).
+        """
+        use_alt = bool(alt) or (projectile == "grenade" and self.alt_muzzle_site_id >= 0)
+        fc = dict(self.firing_cfg)
+        if use_alt and isinstance(self.alt_firing_cfg, dict):
+            fc.update(self.alt_firing_cfg)
+        pos, fwd, up, right = self.get_muzzle_frame(data, alt=use_alt)
         launch_speed = float(fc["muzzle_velocity_mps"]) if speed is None else float(speed)
         spread_rad = math.radians(float(fc["spread_deg"]) if spread_deg is None else float(spread_deg))
         n = max(1, int(fc.get("pellets", 1) if pellets is None else pellets))
@@ -620,13 +634,12 @@ def run_gameplay_viewer(
     crosshair = CrosshairHUD()
     head_rgbd = HeadRGBDSensor(mj_model) if enable_rgbd else None
     lidar_3d = lidar_3d if lidar_3d is not None else Lidar3DSensor(mj_model)
-    offhand = offhand if offhand is not None else OffhandManipulator(mj_model)
+    # Teleop focuses purely on combat locomotion + aiming/FCS (interact, sling/unsling, push, kick removed)
+    _ = offhand
     if head_rgbd is not None and head_rgbd.available and stair_router is not None:
         stair_router.attach_rgbd_sensor(head_rgbd)
     if lidar_3d.available and stair_router is not None:
         stair_router.attach_lidar_sensor(lidar_3d)
-    if stair_router is not None:
-        stair_router.attach_offhand_manipulator(offhand)
     terrain_info = TerrainAssessment()
     rgbd_terrain = TerrainAssessment()
     lidar_terrain = TerrainAssessment()
@@ -674,7 +687,6 @@ def run_gameplay_viewer(
         "last_shot_t": 0.0,
         "fire_interval": 60.0 / rpm,
         "pending_semi_shot": False,
-        "pending_interact": False,
         "lean": 0.0,
         "jump_until": 0.0,
         "events": [],
@@ -737,11 +749,13 @@ def run_gameplay_viewer(
             state["rifle_hold"] = True
             return
         state["last_shot_t"] = now
-        fwd, up, right = bullets.spawn_shot(render_data)
+        is_alt = state["fire_mode"] == "20MM GL"
+        fwd, up, right = bullets.spawn_shot(render_data, alt=is_alt)
+        rec_scale = float((bullets.alt_firing_cfg or {}).get("recoil_scale", 1.8)) if is_alt else 1.0
         # Visual third-person camera recoil micro-kick from rifle_config.yaml
-        cam_kick = float(recoil_cfg["camera_pitch_kick_deg"])
-        cam_max = float(recoil_cfg["camera_max_pitch_deg"])
-        cam_yaw_j = float(recoil_cfg["camera_yaw_jitter_deg"])
+        cam_kick = float(recoil_cfg["camera_pitch_kick_deg"]) * rec_scale
+        cam_max = float(recoil_cfg["camera_max_pitch_deg"]) * rec_scale
+        cam_yaw_j = float(recoil_cfg["camera_yaw_jitter_deg"]) * rec_scale
         state["cam_recoil_el"] = min(cam_max, state["cam_recoil_el"] + cam_kick)
         state["cam_recoil_az"] = float(
             np.clip(state["cam_recoil_az"] + random.uniform(-cam_yaw_j, cam_yaw_j), -2.5, 2.5)
@@ -752,10 +766,10 @@ def run_gameplay_viewer(
         # Kinematic muzzle-climb recoil when stair policy is active
         if stair_router is not None:
             stair_router.trigger_recoil_kick(
-                pitch_kick_rad=float(recoil_cfg.get("kinematic_pitch_kick_rad", 0.052)),
-                max_pitch_rad=float(recoil_cfg.get("kinematic_max_pitch_rad", 0.24)),
-                yaw_jitter_rad=float(recoil_cfg.get("kinematic_yaw_jitter_rad", 0.016)),
-                max_yaw_rad=float(recoil_cfg.get("kinematic_max_yaw_rad", 0.06)),
+                pitch_kick_rad=float(recoil_cfg.get("kinematic_pitch_kick_rad", 0.052)) * rec_scale,
+                max_pitch_rad=float(recoil_cfg.get("kinematic_max_pitch_rad", 0.24)) * rec_scale,
+                yaw_jitter_rad=float(recoil_cfg.get("kinematic_yaw_jitter_rad", 0.016)) * rec_scale,
+                max_yaw_rad=float(recoil_cfg.get("kinematic_max_yaw_rad", 0.06)) * rec_scale,
             )
         # Notify ZMQ controller for kinematic muzzle-climb recoil kick
         state["events"].append("fire")
@@ -783,15 +797,20 @@ def run_gameplay_viewer(
                 state["show_lidar_3d"] = not state["show_lidar_3d"]
         elif key == glfw.KEY_F4:
             state["show_crosshair"] = not state["show_crosshair"]
-        elif key == glfw.KEY_TAB:
-            state["pending_interact"] = True
         elif key == glfw.KEY_G:
             if stair_router is not None:
                 stair_router.cycle_route_mode()
         elif key == glfw.KEY_M:
             _set_mouse_lock(not state["mouse_locked"])
         elif key == glfw.KEY_B:
-            state["fire_mode"] = "SEMI" if state["fire_mode"] == "AUTO" else "AUTO"
+            if bullets.firing_cfg.get("projectile") == "rocket":
+                modes = ["MANUAL AT", "AA LOCK", "DRONE DESIG"]
+            elif bullets.alt_firing_cfg:
+                modes = ["AUTO", "SEMI", "20MM GL"]
+            else:
+                modes = ["AUTO", "SEMI"]
+            cur_i = modes.index(state["fire_mode"]) if state["fire_mode"] in modes else 0
+            state["fire_mode"] = modes[(cur_i + 1) % len(modes)]
         elif key == glfw.KEY_F:
             state["pending_semi_shot"] = True
         elif key == glfw.KEY_V:
@@ -819,10 +838,6 @@ def run_gameplay_viewer(
         elif key in (glfw.KEY_C, glfw.KEY_LEFT_CONTROL):
             state["events"].append("c")
             state["stance"] = "STAND" if state["stance"] == "CROUCH" else "CROUCH"
-        elif key == glfw.KEY_SPACE:
-            # Trigger 0.65 s barrier jump pulse (auto-exits crouch/kneel to stand for takeoff!)
-            state["jump_until"] = time.monotonic() + 0.65
-            state["stance"] = "STAND"
         elif key == glfw.KEY_K:
             state["events"].append("k")
             state["stance"] = "STAND" if state["stance"] == "KNEEL" else "KNEEL"
@@ -844,15 +859,6 @@ def run_gameplay_viewer(
         elif key == glfw.KEY_EQUAL:
             state["events"].append("=")
             state["crouch_height"] = round(min(crouch_h_hi, state["crouch_height"] + 0.04), 2)
-        elif key == glfw.KEY_T:
-            state["events"].append("t")
-            if stair_router is not None:
-                is_slung = stair_router.toggle_rifle_slung()
-                state["rifle_hold"] = not is_slung
-                if is_slung:
-                    state["stance"] = "STAND"
-            else:
-                state["rifle_hold"] = not state["rifle_hold"]
         elif key == glfw.KEY_H:
             state["events"].append("h")
             state["aim_pitch"] = 0.0
@@ -886,9 +892,6 @@ def run_gameplay_viewer(
                 state["trigger_held"] = False
                 if state["drag_button"] == button:
                     state["drag_button"] = None
-        elif button == glfw.MOUSE_BUTTON_RIGHT and action == glfw.PRESS and (state["mouse_locked"] or state["tpv"]):
-            # Right-Click detaches left hand from handguard to open/close doors or reach/push objects!
-            state["pending_interact"] = True
         else:
             if action == glfw.PRESS:
                 state["drag_button"] = button
@@ -1081,12 +1084,7 @@ def run_gameplay_viewer(
             )
             state["crosshair_range_m"] = range_m
 
-            # Off-hand (left arm) door opening / object manipulation trigger (Right-Click or Tab)
-            if state["pending_interact"]:
-                state["pending_interact"] = False
-                offhand.trigger_interact(render_data, fallback_target_w=target_world)
-
-            # Closed-loop 3D M4A1 barrel-to-crosshair aim solver (works in BOTH SONIC and Unified/Stair!)
+            # Closed-loop 3D barrel-to-crosshair aim solver (works in BOTH SONIC and Unified/Stair!)
             R_pel_now = render_data.xmat[pelvis_id].reshape(3, 3)
             pelvis_yaw_now = math.atan2(float(R_pel_now[1, 0]), float(R_pel_now[0, 0]))
             muzzle_pos, barrel_fwd, _, _ = bullets.get_muzzle_frame(render_data)
@@ -1284,28 +1282,15 @@ def run_gameplay_viewer(
                     else (f" ({terrain_info.slope_deg:+.0f}deg)" if terrain_info.label.startswith("RAMP") else "")
                 )
                 lean_str = " | LEAN L" if state["lean"] > 0.5 else (" | LEAN R" if state["lean"] < -0.5 else "")
-                jump_str = " | VAULT" if offhand.is_vaulting else (" | PARKOUR" if jump_active else "")
-                mode_badge = "GENERAL [RIFLE SLUNG | 29-DOF PARKOUR & 2-HANDED]" if is_slung_now else "COMBAT [M4A1 READY]"
-                near_barrier, bar_dist, _, _ = offhand.find_nearest_barrier(render_data, max_dist_m=1.40)
-                near_door, _, near_dist = offhand.find_nearest_door(render_data, max_dist_m=1.60)
-                interact_hint = ""
-                if near_barrier is not None:
-                    interact_hint = (
-                        f" | Walk/Sprint over Obstacle ({bar_dist:.1f}m)"
-                        if is_slung_now
-                        else f" | [Space] Auto-Sling & Hurdle/Climb ({bar_dist:.1f}m)"
-                    )
-                elif near_door is not None:
-                    interact_hint = f" | Auto-Door ({near_dist:.1f}m | RMB/Tab manual)"
                 top_left = (
-                    f"GNDM PAINTBALL | {mode_badge} | {state['stance']}{sprint_str}{lean_str}{jump_str}\n"
-                    f"M4A1: {'SLUNG ON BACK (T/LMB Draw)' if is_slung_now else state['fire_mode'] + ' (B)'} | Shots: {bullets.shots_fired} | Hits: {bullets.hits} | Range: {state['crosshair_range_m']:.1f}m\n"
-                    f"Hands: {offhand.status_label}{interact_hint} | Policy: {router_str} (G) | {pol_str} | {band_str}\n"
+                    f"GNDM COMBAT TELEOP | {state['stance']}{sprint_str}{lean_str}\n"
+                    f"Weapon: {state['fire_mode']} (B) | Shots: {bullets.shots_fired} | Hits: {bullets.hits} | Range: {state['crosshair_range_m']:.1f}m\n"
+                    f"Policy: {router_str} (G) | {pol_str} | {band_str}\n"
                     f"360 LiDAR + RGB-D: {terrain_info.label}{terr_extra} ({cov_str}) | Camera: {cam_str} | {mouse_str}"
                 )
                 bot_left = (
-                    "T: Sling/Draw Rifle (Combat <-> General 29-DOF) | LMB/F: Shoot (or Quick-Draw) | Space: Auto-Sling Hurdle/Climb | Auto-Door & 2-Hand Crate Push\n"
-                    "WASD: Move | Shift: Sprint | C: Crouch | K: Kneel | Z/X: Lean | F2: RGB-D | F3: LiDAR | F4: Crosshair | F11: Fullscreen | V: Cam | 9: Drop | ]: Start"
+                    "LMB/F: Shoot | B: Fire Mode | M: Mouse Lock | H: Center Aim | G: Route Mode\n"
+                    "WASD: Move | Shift: Sprint | C: Crouch | K: Kneel | Z/X: Lean | F2: RGB-D | F3: LiDAR | F4: Crosshair | F11: Fullscreen | V: Cam | 9: Drop"
                 )
                 mujoco.mjr_overlay(
                     mujoco.mjtFont.mjFONT_NORMAL.value,

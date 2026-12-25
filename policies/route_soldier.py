@@ -258,6 +258,12 @@ class RouteSoldierPolicy:
         self.stage_log: list[StageRecord] = []
         self.task_results: list[dict[str, Any]] = []
         self.shots: list[dict[str, Any]] = []
+        self.localizer: Any = None
+        self.sensor_driver: Any = None
+        self._loc_est: Any = None
+        self._loc_lidar_every = max(1, int(round(0.10 / self.dt)))
+        self.loc_pos_errs: list[float] = []
+        self.loc_yaw_errs_deg: list[float] = []
         self.kick_attempts: dict[str, int] = {}
         # doors that unlatched while the KICK skill was running (survives task restarts after a fall / get-up)
         self.kick_opened: set[str] = set()
@@ -501,6 +507,9 @@ class RouteSoldierPolicy:
     # Generic helpers
     # ------------------------------------------------------------------
     def _pose(self, d: mujoco.MjData) -> tuple[np.ndarray, float]:
+        if self._loc_est is not None and self._loc_est.acquired:
+            p_est = np.array([self._loc_est.x, self._loc_est.y, float(d.xpos[self.pelvis_id][2])], dtype=np.float64)
+            return p_est, float(self._loc_est.yaw)
         p = d.xpos[self.pelvis_id].copy()
         R = d.xmat[self.pelvis_id].reshape(3, 3)
         return p, math.atan2(float(R[1, 0]), float(R[0, 0]))
@@ -1670,6 +1679,17 @@ class RouteSoldierPolicy:
         self.t += self.dt
         self._tick += 1
         self._d = d
+        if self.localizer is not None and self.sensor_driver is not None:
+            do_lidar = (self._tick % self._loc_lidar_every) == 1
+            pkt = self.sensor_driver.read(d, include_lidar=do_lidar)
+            self._loc_est = self.localizer.update(pkt)
+            if self._loc_est.acquired and (self._tick % self.decim == 0):
+                tp = d.xpos[self.pelvis_id]
+                tR = d.xmat[self.pelvis_id].reshape(3, 3)
+                tyaw = math.atan2(float(tR[1, 0]), float(tR[0, 0]))
+                self.loc_pos_errs.append(math.hypot(self._loc_est.x - float(tp[0]), self._loc_est.y - float(tp[1])))
+                dy = math.atan2(math.sin(self._loc_est.yaw - tyaw), math.cos(self._loc_est.yaw - tyaw))
+                self.loc_yaw_errs_deg.append(abs(math.degrees(dy)))
         if self.weapon_mechs:
             self._weapon_tick(d)
         if self.done or self.failed:

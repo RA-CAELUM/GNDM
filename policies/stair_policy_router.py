@@ -467,6 +467,8 @@ class StairPolicyRouter:
         self._ray_grid_xy = np.stack([_gx.reshape(-1), _gy.reshape(-1)], axis=-1).astype(np.float64)
         self._dir_down = np.array([0.0, 0.0, -1.0], dtype=np.float64)
         self._ray_geomid = np.zeros(1, dtype=np.int32)
+        _d = self._ray_grid_xy[:, None, :] - self._ray_grid_xy[None, :, :]
+        self._scan_cell_dist = np.sum(_d * _d, axis=-1)  # (187, 187) squared distances, nearest-cell fill
 
         self._lock = threading.Lock()
         default_mode = str(
@@ -484,6 +486,12 @@ class StairPolicyRouter:
         self._lidar_sensor = None
         self._offhand = None
         self._last_sensor_coverage: float = 0.0
+        # Terrain scan source: "truth" = config `height_scan_source` with mj_ray filling unseen cells (historical
+        # behaviour); "lidar" = onboard LiDAR map only, unseen cells filled from the map itself, never from mj_ray.
+        self.terrain_perception: str = "truth"
+        self._scan_ticks: int = 0
+        self._scan_coverage_sum: float = 0.0
+        self._scan_blind_ticks: int = 0
         self._rgbd_height_scan = np.zeros(187, dtype=np.float32)
         self._rgbd_height_valid = np.zeros(187, dtype=bool)
         self._cmd_target = np.zeros(3, dtype=np.float64)
@@ -525,6 +533,7 @@ class StairPolicyRouter:
         self._sprint_tuck: float = 0.0
         self._base_waist_yaw: float | None = None
         self.stabilize_rifle_gyro: bool = bool(self.router_cfg.get("stabilize_rifle_gyro", True))
+        self.fcs_upper_delta_17: np.ndarray | None = None  # optional 200/500 Hz cascaded FCS micro-gimbal delta
         self._rifle_hold_enabled: bool = True
         self._last_action = np.zeros(self.action_dof, dtype=np.float64)
         self._target_29 = np.concatenate([default_legs, self.upper_target_17])
@@ -1189,12 +1198,42 @@ class StairPolicyRouter:
             )
         return scan
 
+    def _lidar_height_scan(self, mj_data: mujoco.MjData) -> np.ndarray:
+        """Height scan from the LiDAR map alone. An unseen cell takes its nearest seen cell; with nothing seen, the
+        nominal floor under a standing robot. The map is still registered with the simulator's true robot pose."""
+        if self._lidar_sensor is None:
+            raise RuntimeError("terrain_perception='lidar' needs attach_lidar_sensor()")
+        scan, valid = self._lidar_sensor.sample_isaaclab_height_scan(
+            mj_data,
+            height_offset=self.height_scan_offset,
+            height_clip=self.height_scan_clip,
+            use_pelvis_frame=self.height_scan_frame == "pelvis",
+        )
+        self._last_sensor_coverage = float(np.mean(valid))
+        self._scan_ticks += 1
+        self._scan_coverage_sum += self._last_sensor_coverage
+        if not np.any(valid):
+            self._scan_blind_ticks += 1
+            floor = float(np.clip(0.74 - self.height_scan_offset, -self.height_scan_clip, self.height_scan_clip))
+            return np.full(187, floor, dtype=np.float32)
+        if np.all(valid):
+            return scan
+        seen = np.flatnonzero(valid)
+        return scan[seen[np.argmin(self._scan_cell_dist[:, seen], axis=1)]]
+
+    def perception_summary(self) -> dict[str, Any]:
+        n = self._scan_ticks
+        return {"terrain": self.terrain_perception, "scan_ticks": n,
+                "mean_coverage": round(self._scan_coverage_sum / n, 4) if n else None,
+                "blind_ticks": self._scan_blind_ticks}
+
     def _get_height_scan(self, mj_data: mujoco.MjData) -> np.ndarray:
         # In GENERAL 29-DOF parkour mode, use crisp occlusion-free downward elevation scan
         # so tall hurdles (46 cm) and vertical crate lips never suffer 2D LiDAR shadow blur!
         offhand_ik = (self._offhand is not None) and self._offhand.is_active
         if self.rifle_slung and self.athletic_policy is not None and (not offhand_ik):
-            hs = self._compute_raycast_height_scan(mj_data)
+            hs = (self._lidar_height_scan(mj_data) if self.terrain_perception == "lidar"
+                  else self._compute_raycast_height_scan(mj_data))
             max_rise = self.router_cfg.get("athletic_scan_max_rise_m", None)
             if self.scan_wall_cap_m is not None:  # executive override (e.g. realigning at a kick door)
                 max_rise = self.scan_wall_cap_m if max_rise is None else min(float(max_rise), self.scan_wall_cap_m)
@@ -1204,6 +1243,8 @@ class StairPolicyRouter:
                 ref = float(np.median(hs.reshape(11, 17)[4:7, 7:10]))
                 hs = np.where(ref - hs > float(max_rise), ref, hs).astype(np.float32)
             return self._clamp_height_scan(hs)
+        if self.terrain_perception == "lidar":
+            return self._clamp_height_scan(self._lidar_height_scan(mj_data))
         src = self.height_scan_source
         if src == "raycast":
             self._last_sensor_coverage = 0.0
@@ -1947,7 +1988,11 @@ class StairPolicyRouter:
                     comp = 0.80 + 0.20 * (recoil_age / 0.16)
                     kps[15] *= comp
                     kps[22] *= comp
-            stair_torques = self._pd(kps, self._target_29, q_29, kds, dq_29)
+            tgt_29 = self._target_29
+            if (not use_athletic) and (not self.rifle_slung) and (self.fcs_upper_delta_17 is not None):
+                tgt_29 = self._target_29.copy()
+                tgt_29[12:] = tgt_29[12:] + self.fcs_upper_delta_17
+            stair_torques = self._pd(kps, tgt_29, q_29, kds, dq_29)
             if self.upper_gravity_comp and (not use_athletic) and self.action_dof == 12:
                 # Model-based feedforward on the PD-held upper body (waist + arms): the motors also supply the
                 # gravity/Coriolis torque of the robot's own model (rifle and hands included) -- ordinary actuator

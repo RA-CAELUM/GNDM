@@ -202,7 +202,7 @@ manipulation.
   stair (0.15 m risers), a 10+10 switchback, ramps of 8°, 12° and 15°, and rails on every elevated edge.
 - **Route:** about 242 m through 47 waypoints (`wp_00` to `wp_46`) with turns, a 30 m sprint lane, a slalom, a narrow
   beam, stepping stones and rubble.
-- **Manipulation:** two hand doors, two kick doors and a crate to push into a bay.
+- **Manipulation:** two hand doors and two kick doors.
 - **Shooting:** 7 stations at 5 to 25 m (crouch behind cover, standing at a window, firing down from a parapet,
   close quarters, the stair landing, kneeling on the roof), 24 plates of which 4 move on passive spring sliders.
   `--mover-seed N` makes the movers reproducible.

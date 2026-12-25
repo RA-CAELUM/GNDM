@@ -142,15 +142,6 @@
     </body>
     <site name="wp_10" type="cylinder" pos="31.3 3 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
     <site name="wp_11" type="cylinder" pos="28.3 3 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
-    <body name="movable_crate_tc_01" pos="26.6 3 0.42">
-      <inertial pos="0 0 0" mass="6.00" diaginertia="0.8400 0.8400 0.8400" />
-      <joint name="movable_crate_tc_01_slide_x" type="slide" axis="1 0 0" limited="true" range="-4.2 4.2" damping="8.50" />
-      <joint name="movable_crate_tc_01_slide_y" type="slide" axis="0 1 0" limited="true" range="-4.2 4.2" damping="8.50" />
-      <geom name="movable_crate_tc_01_box" type="box" pos="0 0 0" size="0.38 0.52 0.42" material="mat_barrel_orange" friction="0.14 0.005 0.0001" />
-      <geom name="movable_crate_tc_01_trim" type="box" pos="0 0 0.06" size="0.388 0.528 0.05" material="mat_bunker_dark" contype="0" conaffinity="0" />
-    </body>
-    <geom name="crate_bay_outline" type="box" pos="23 3 0.003" size="0.55 0.7 0.002" material="mat_hazard" contype="0" conaffinity="0" />
-    <site name="crate_goal_tc_01" type="cylinder" pos="23 3 0.02" size="0.15 0.02" rgba="0.95 0.7 0.1 0.6" />
     <site name="wp_12" type="cylinder" pos="27.6 3 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
     <site name="wp_13" type="cylinder" pos="24.2 7 0.02" size="0.18 0.02" rgba="0.15 0.75 0.95 0.7" />
     <geom name="kh_partition_0013" type="box" pos="20 1.1 1.4" size="5.1 0.11 1.4" material="mat_wall_ext" euler="0 0 1.5708" />

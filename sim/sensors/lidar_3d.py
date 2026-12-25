@@ -87,6 +87,11 @@ class Lidar3DSensor:
         self._map_res = float(map_res_m)
         self._map_radius_sq = float(map_radius_m) ** 2
         self._world_elev_map: dict[tuple[int, int], float] = {}
+        # Optional map hygiene (`reject_walls`), from LiDAR returns only: cells with returns well above the pelvis are
+        # walls / doors, not ground, and cells that beams now pass through are forgotten (opened doors, moved crates).
+        self.reject_walls = False
+        self._wall_top: dict[tuple[int, int], float] = {}
+        self._pass_count: dict[tuple[int, int], int] = {}
         self._last_points_w = np.zeros((0, 3), dtype=np.float32)
         self._last_hit_count = 0
         self._last_scan_ms = 0.0
@@ -110,6 +115,8 @@ class Lidar3DSensor:
     def clear_map(self) -> None:
         with self._map_lock:
             self._world_elev_map.clear()
+            self._wall_top.clear()
+            self._pass_count.clear()
             self._last_points_w = np.zeros((0, 3), dtype=np.float32)
 
     def scan(self, data: mujoco.MjData) -> TerrainAssessment:
@@ -182,7 +189,15 @@ class Lidar3DSensor:
                 for cx_i, cy_i, z_v in zip(cxs.tolist(), cys.tolist(), zs.tolist()):
                     cell_buckets.setdefault((cx_i, cy_i), []).append(z_v)
 
+        wall_hits: dict[tuple[int, int], float] = {}
+        passed: list[tuple[tuple[int, int], float]] = []
+        if self.reject_walls:
+            wall_hits = self._wall_returns(pts_w, pel_pos)
+            passed = self._cells_passed(sensor_pos)
+
         with self._map_lock:
+            if self.reject_walls:
+                self._update_walls_locked(cell_buckets, wall_hits, passed)
             self._last_points_w = pts_w.astype(np.float32)
             for key, zlist in cell_buckets.items():
                 z_med = float(np.median(zlist))
@@ -202,6 +217,70 @@ class Lidar3DSensor:
         assessment = self._classify_forward_terrain(data, wmap_snap)
         self._last_assessment = assessment
         return assessment
+
+    # -- wall rejection ------------------------------------------------------------------------------------------
+    WALL_MIN_DZ = 0.42   # returns this far above the pelvis (~1.15 m above the floor) cannot be steppable ground
+    WALL_MAX_DZ = 1.00   # ... and above this they may be lintels / ceilings over walkable floor
+    CLEAR_SCANS = 3      # consecutive scans with a beam through a cell, and no return from it, before it is dropped
+
+    def _wall_returns(self, pts_w: np.ndarray, pel_pos: np.ndarray) -> dict[tuple[int, int], float]:
+        """{cell: highest return} over the returns in the wall height band."""
+        out: dict[tuple[int, int], float] = {}
+        dz = pts_w[:, 2] - pel_pos[2]
+        near = (pts_w[:, 0] - pel_pos[0]) ** 2 + (pts_w[:, 1] - pel_pos[1]) ** 2 <= self._map_radius_sq
+        hi = pts_w[near & (dz > self.WALL_MIN_DZ) & (dz < self.WALL_MAX_DZ)]
+        cells = np.floor(hi[:, :2] / self._map_res).astype(np.int64)
+        for cx, cy, z in zip(cells[:, 0].tolist(), cells[:, 1].tolist(), hi[:, 2].tolist()):
+            out[(cx, cy)] = max(z, out.get((cx, cy), -np.inf))
+        return out
+
+    def _cells_passed(self, sensor_pos: np.ndarray, reach_m: float = 2.4) -> list[tuple[tuple[int, int], float]]:
+        """[(cell, lowest beam height)] for the free part of every beam, stopping 0.15 m short of its return."""
+        s = np.arange(0.2, reach_m, 0.04)
+        free = np.where(self._dist_buf >= 0.0, self._dist_buf - 0.15, reach_m)
+        ray, k = np.nonzero(s[None, :] < free[:, None])
+        if ray.size == 0:
+            return []
+        p = sensor_pos[None, :] + self._world_dirs[ray] * s[k, None]
+        c = np.floor(p[:, :2] / self._map_res).astype(np.int64)
+        c0 = c.min(axis=0)
+        span = int(c[:, 1].max() - c0[1]) + 1
+        code = (c[:, 0] - c0[0]) * span + (c[:, 1] - c0[1])
+        order = np.lexsort((p[:, 2], code))
+        code, z = code[order], p[order, 2]
+        first = np.flatnonzero(np.r_[True, code[1:] != code[:-1]])
+        cx, cy = code[first] // span + c0[0], code[first] % span + c0[1]
+        return list(zip(zip(cx.tolist(), cy.tolist()), z[first].tolist()))
+
+    def _update_walls_locked(self, seen: dict, wall_hits: dict, passed: list) -> None:
+        for key in seen:
+            self._pass_count.pop(key, None)
+        for key, z in wall_hits.items():
+            self._wall_top[key] = z
+            self._pass_count.pop(key, None)
+        for key, z_beam in passed:
+            if key in seen or key in wall_hits:
+                continue
+            top = max(self._world_elev_map.get(key, -np.inf), self._wall_top.get(key, -np.inf))
+            if top <= z_beam + 0.06:
+                continue
+            n = self._pass_count.get(key, 0) + 1
+            if n >= self.CLEAR_SCANS:
+                self._world_elev_map.pop(key, None)
+                self._wall_top.pop(key, None)
+                self._pass_count.pop(key, None)
+            else:
+                self._pass_count[key] = n
+        if len(self._wall_top) > 3600:
+            self._wall_top = {k: v for k, v in self._wall_top.items() if k in self._world_elev_map}
+
+    def _ground_map_locked(self, pelvis_z: float) -> dict[tuple[int, int], float]:
+        """Copy of the elevation map without wall cells. Judged against the current pelvis height, so the upper
+        treads of a flight stop counting as a wall while the robot climbs."""
+        if not self.reject_walls:
+            return dict(self._world_elev_map)
+        lim = pelvis_z + self.WALL_MIN_DZ
+        return {k: v for k, v in self._world_elev_map.items() if self._wall_top.get(k, -np.inf) <= lim}
 
     def _classify_forward_terrain(
         self, data: mujoco.MjData, wmap: dict[tuple[int, int], float]
@@ -292,7 +371,7 @@ class Lidar3DSensor:
         with self._map_lock:
             if not self._world_elev_map:
                 return scan, valid
-            wmap = dict(self._world_elev_map)
+            wmap = self._ground_map_locked(float(data.xpos[self.pelvis_id][2]))
 
         frame_id = self.pelvis_id if use_pelvis_frame else self.torso_id
         p_frame = data.xpos[frame_id]

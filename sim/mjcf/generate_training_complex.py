@@ -14,7 +14,7 @@ Top view (x east, y north; numbers in metres):
     y=12   beam (x=16.5, northbound)                    | S1 straight stairs (x=29, y 16->10) up to L2
     y=10  +=====================+=====================+
           | GROUND west room    | GROUND east room    |   L2 deck covers x 10..30, y -4..10
-          | C2 window (kneel... | crate -> bay        |<- D1 hand door (x=30, y=3)   C1 crouch station (34,-4) ->
+          | C2 window (kneel... |                     |<- D1 hand door (x=30, y=3)   C1 crouch station (34,-4) ->
           |  ...stand) -> west  |<- D2 kick (x=20,y=7)|                              targets east 6..25 m
     y=-4  +=====================+=====================+     ^ zig-zag lane (x 31.3..36.7, y -20..-6)
                     12 deg ramp branch (x=28, y -18.1 -> -4) up to L2 (wp_alt_*)
@@ -30,7 +30,6 @@ Conventions reused from generate_scenes.py (so OffhandManipulator, kick logic,
 BulletSystem and run_paintball_sim spawn fallback work unchanged):
   * hand doors  `door_hand_*`  (ArenaBuilder.add_hinged_door, `door_handle_<door>_pos|neg` sites)
   * kick doors  `door_kick_*`  (ArenaBuilder.add_kick_door, pure-contact spring latch, opens toward left(u))
-  * crate       `movable_crate_*` (slide x/y joints)
   * targets     geoms `target_plate_<station>_<nn>` (moving: `target_plate_<station>_mv_<nn>`)
   * spawns      `<site name="spawn_<name>" pos="x y floor_z" euler="0 0 yaw">`
   * waypoints   `wp_00 .. wp_NN` (primary route, ordered), `wp_alt_*` (12 deg ramp branch)
@@ -376,15 +375,7 @@ def build(seed: int = 42) -> TrainingComplexBuilder:
                 extra_openings=[{"center_dist": 11.5, "width": 1.4, "z_bottom": 0.95, "z_top": 1.85, "kind": "window"}])
     b.wp(31.3, 3.0, Z1, "hand_door_approach:door_hand_tc_g1")
     b.wp(28.3, 3.0, Z1, "hand_door_exit:door_hand_tc_g1")
-    # pushable crate + target bay (push west ~3.5 m)
-    crate = b.add_movable_crate((26.6, 3.0), z0=Z1, size=(0.38, 0.52, 0.42), mass=6.0, exact_name="movable_crate_tc_01",
-                                damping=8.5, friction="0.14 0.005 0.0001")
-    for j in b.worldbody.find(f"body[@name='{crate}']").findall("joint"):
-        j.set("range", "-4.2 4.2")
-    b.nc(b.add_box("crate_bay_outline", (23.0, 3.0, 0.003), (0.55, 0.70, 0.002), "mat_hazard"))
-    b.add_site("crate_goal_tc_01", (23.0, 3.0, 0.02), (0.95, 0.7, 0.1, 0.6), size=0.15)
-    b.route["crates"]["movable_crate_tc_01"] = {"start": [26.6, 3.0], "goal": [23.0, 3.0], "goal_tol_m": 0.5}
-    b.wp(27.6, 3.0, Z1, "crate_push:movable_crate_tc_01")
+    b.wp(27.6, 3.0, Z1, "turn")
     b.wp(24.2, 7.0, Z1, "turn")
     # partition with D2 kick door (y = 7), heading west -> opens west
     b.door_wall((20.0, -4.0), (20.0, 10.0), Z1, WALL_H, 11.0, "kick", "door_kick_tc_g1", "kh_partition")

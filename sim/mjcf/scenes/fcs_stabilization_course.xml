@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mujoco model="gndm_fcs_stabilization_course">
+  <compiler angle="radian" coordinate="local" />
+  <option timestep="0.005" gravity="0 0 -9.81" />
+  <default><geom friction="0.85 0.005 0.0001" condim="3" /></default>
+  <visual>
+    <headlight diffuse="0.65 0.65 0.65" ambient="0.35 0.35 0.35" specular="0.12 0.12 0.12" />
+    <global offwidth="1920" offheight="1080" />
+    <quality shadowsize="4096" />
+    <map zfar="220" />
+  </visual>
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.45 0.65 0.85" rgb2="0.12 0.18 0.25" width="512" height="3072" />
+    <texture type="2d" name="tex_ground" builtin="checker" mark="edge" rgb1="0.31 0.35 0.31" rgb2="0.27 0.31 0.27" markrgb="0.48 0.52 0.48" width="256" height="256" />
+    <texture type="2d" name="tex_bullseye" file="/workspace/sim/mjcf/scenes/bullseye_target.png" />
+    <material name="mat_ground" texture="tex_ground" texuniform="true" texrepeat="1 1" reflectance="0.04" />
+    <material name="mat_lane" rgba="0.22 0.25 0.28 1" />
+    <material name="mat_berm" rgba="0.46 0.43 0.37 1" />
+    <material name="mat_bump" rgba="0.58 0.50 0.34 1" />
+    <material name="mat_steel" rgba="0.24 0.26 0.29 1" />
+    <material name="mat_pillar" rgba="0.70 0.40 0.24 1" />
+    <material name="mat_bullseye" texture="tex_bullseye" texuniform="false" reflectance="0.08" />
+  </asset>
+  <worldbody>
+    <light name="sun" pos="30 -15 35" dir="-0.2 0.25 -1" directional="true" diffuse="0.80 0.80 0.78" castshadow="true" />
+    <geom name="floor" type="plane" size="120 60 0.1" material="mat_ground" />
+
+    <!-- Proving ground driving lane stripe (visual-only thin strip) -->
+    <geom name="lane_center" type="box" pos="34.0 0.0 0.002" size="34.0 2.0 0.002" contype="0" conaffinity="0" material="mat_lane" />
+
+    <!-- Perimeter berms / backstops (82 m x 30 m proving ground) -->
+    <geom name="berm_w" type="box" pos="-6.0 0.0 1.4" size="0.4 15.4 1.4" material="mat_berm" />
+    <geom name="berm_e" type="box" pos="74.0 0.0 1.6" size="0.4 15.4 1.6" material="mat_berm" />
+    <geom name="berm_n" type="box" pos="34.0 15.0 1.4" size="40.4 0.4 1.4" material="mat_berm" />
+    <geom name="berm_s" type="box" pos="34.0 -15.0 1.4" size="40.4 0.4 1.4" material="mat_berm" />
+
+    <!-- Distance marker pillars -->
+    <geom name="pillar_n_0" type="cylinder" pos="0.0 13.0 1.2" size="0.45 1.2" material="mat_pillar" />
+    <geom name="pillar_s_0" type="cylinder" pos="4.0 -13.0 1.2" size="0.45 1.2" material="mat_pillar" />
+    <geom name="pillar_n_10" type="cylinder" pos="10.0 13.0 1.2" size="0.45 1.2" material="mat_pillar" />
+    <geom name="pillar_s_10" type="cylinder" pos="14.0 -13.0 1.2" size="0.45 1.2" material="mat_pillar" />
+    <geom name="pillar_n_20" type="cylinder" pos="20.0 13.0 1.2" size="0.45 1.2" material="mat_pillar" />
+    <geom name="pillar_s_20" type="cylinder" pos="24.0 -13.0 1.2" size="0.45 1.2" material="mat_pillar" />
+    <geom name="pillar_n_30" type="cylinder" pos="30.0 13.0 1.2" size="0.45 1.2" material="mat_pillar" />
+    <geom name="pillar_s_30" type="cylinder" pos="34.0 -13.0 1.2" size="0.45 1.2" material="mat_pillar" />
+    <geom name="pillar_n_40" type="cylinder" pos="40.0 13.0 1.2" size="0.45 1.2" material="mat_pillar" />
+    <geom name="pillar_s_40" type="cylinder" pos="44.0 -13.0 1.2" size="0.45 1.2" material="mat_pillar" />
+    <geom name="pillar_n_50" type="cylinder" pos="50.0 13.0 1.2" size="0.45 1.2" material="mat_pillar" />
+    <geom name="pillar_s_50" type="cylinder" pos="54.0 -13.0 1.2" size="0.45 1.2" material="mat_pillar" />
+    <geom name="pillar_n_60" type="cylinder" pos="60.0 13.0 1.2" size="0.45 1.2" material="mat_pillar" />
+    <geom name="pillar_s_60" type="cylinder" pos="64.0 -13.0 1.2" size="0.45 1.2" material="mat_pillar" />
+    <geom name="pillar_n_70" type="cylinder" pos="70.0 13.0 1.2" size="0.45 1.2" material="mat_pillar" />
+    <geom name="pillar_s_70" type="cylinder" pos="74.0 -13.0 1.2" size="0.45 1.2" material="mat_pillar" />
+
+    <!-- Washboard uneven stabilization track (x = 43.8 .. 54.2 m) -->
+    <geom name="washboard_00" type="box" pos="43.80 0.25 0.016" euler="0.025 0.020 0" size="0.42 1.85 0.016" material="mat_bump" />
+    <geom name="washboard_01" type="box" pos="44.95 -0.25 0.024" euler="-0.025 -0.015 0" size="0.42 1.85 0.024" material="mat_bump" />
+    <geom name="washboard_02" type="box" pos="46.10 0.25 0.032" euler="0.025 -0.015 0" size="0.42 1.85 0.032" material="mat_bump" />
+    <geom name="washboard_03" type="box" pos="47.25 -0.25 0.016" euler="-0.025 0.020 0" size="0.42 1.85 0.016" material="mat_bump" />
+    <geom name="washboard_04" type="box" pos="48.40 0.25 0.024" euler="0.025 -0.015 0" size="0.42 1.85 0.024" material="mat_bump" />
+    <geom name="washboard_05" type="box" pos="49.55 -0.25 0.032" euler="-0.025 -0.015 0" size="0.42 1.85 0.032" material="mat_bump" />
+    <geom name="washboard_06" type="box" pos="50.70 0.25 0.016" euler="0.025 0.020 0" size="0.42 1.85 0.016" material="mat_bump" />
+    <geom name="washboard_07" type="box" pos="51.85 -0.25 0.024" euler="-0.025 -0.015 0" size="0.42 1.85 0.024" material="mat_bump" />
+    <geom name="washboard_08" type="box" pos="53.00 0.25 0.032" euler="0.025 -0.015 0" size="0.42 1.85 0.032" material="mat_bump" />
+    <geom name="washboard_09" type="box" pos="54.15 -0.25 0.016" euler="-0.025 0.020 0" size="0.42 1.85 0.016" material="mat_bump" />
+
+    <!-- Concentric bullseye targets -->
+    <!-- Bullseye target_plate_bullseye_01 (facing -x) -->
+    <geom name="stand_target_plate_bullseye_01" type="box" pos="15.540 0.000 0.375" size="0.05 0.05 0.375" material="mat_steel" />
+    <geom name="back_target_plate_bullseye_01" type="box" pos="15.540 0.000 1.150" size="0.03 0.400 0.400" material="mat_steel" />
+    <geom name="target_plate_bullseye_01" type="box" pos="15.500 0.000 1.150" size="0.03 0.400 0.400" material="mat_bullseye" />
+    <!-- Bullseye target_plate_bullseye_02 (facing -x) -->
+    <geom name="stand_target_plate_bullseye_02" type="box" pos="22.540 2.600 0.375" size="0.05 0.05 0.375" material="mat_steel" />
+    <geom name="back_target_plate_bullseye_02" type="box" pos="22.540 2.600 1.150" size="0.03 0.400 0.400" material="mat_steel" />
+    <geom name="target_plate_bullseye_02" type="box" pos="22.500 2.600 1.150" size="0.03 0.400 0.400" material="mat_bullseye" />
+    <!-- Bullseye target_plate_bullseye_03 (facing +y) -->
+    <geom name="stand_target_plate_bullseye_03" type="box" pos="24.000 -10.040 0.375" size="0.05 0.05 0.375" material="mat_steel" />
+    <geom name="back_target_plate_bullseye_03" type="box" pos="24.000 -10.040 1.150" size="0.400 0.03 0.400" material="mat_steel" />
+    <geom name="target_plate_bullseye_03" type="box" pos="24.000 -10.000 1.150" size="0.400 0.03 0.400" material="mat_bullseye" />
+    <!-- Bullseye target_plate_bullseye_04 (facing -y) -->
+    <geom name="stand_target_plate_bullseye_04" type="box" pos="45.000 8.540 0.390" size="0.05 0.05 0.390" material="mat_steel" />
+    <geom name="back_target_plate_bullseye_04" type="box" pos="45.000 8.540 1.180" size="0.400 0.03 0.400" material="mat_steel" />
+    <geom name="target_plate_bullseye_04" type="box" pos="45.000 8.500 1.180" size="0.400 0.03 0.400" material="mat_bullseye" />
+    <!-- Bullseye target_plate_bullseye_05 (facing +y) -->
+    <geom name="stand_target_plate_bullseye_05" type="box" pos="50.000 -10.040 0.375" size="0.05 0.05 0.375" material="mat_steel" />
+    <geom name="back_target_plate_bullseye_05" type="box" pos="50.000 -10.040 1.150" size="0.400 0.03 0.400" material="mat_steel" />
+    <geom name="target_plate_bullseye_05" type="box" pos="50.000 -10.000 1.150" size="0.400 0.03 0.400" material="mat_bullseye" />
+    <!-- Moving Bullseye target_plate_bullseye_06_mv (passive spring slider along Y) -->
+    <body name="body_target_plate_bullseye_06_mv" pos="68.000 0.000 1.050">
+      <joint name="joint_target_plate_bullseye_06_mv_slide" type="slide" axis="0 1 0" range="-2.6 2.6" stiffness="0.55" damping="0.0" springref="0.0" />
+      <inertial pos="0 0 0" mass="2.5" diaginertia="0.2 0.2 0.2" />
+      <geom name="back_target_plate_bullseye_06_mv" type="box" pos="0.040 0.000 0" size="0.03 0.400 0.400" material="mat_steel" />
+      <geom name="target_plate_bullseye_06_mv" type="box" pos="0 0 0" size="0.03 0.400 0.400" material="mat_bullseye" />
+    </body>
+  </worldbody>
+</mujoco>

@@ -238,9 +238,59 @@ fetch-stair-policy *args:
 paintball-stairs:
     @just paintball-rifle two-level stairs
 
-# Launch G1 + M4A1 with our trained unified mjlab ONNX policy (flat, sprint, crouch-walk, aim & shoot)
-paintball-unified scene="flat" spawn="open":
-    @just paintball-rifle-sim {{scene}} {{spawn}} --stair-config /workspace/sim/configs/gndm_unified_policy_config.yaml
+# Launch G1 + M4A1 teleop with latest combat stack (soldier_2026-12-22e) + 500 Hz Stabilized FCS
+paintball-unified scene="flat" spawn="open" *args:
+    @just paintball-rifle-sim {{scene}} {{spawn}} --stair-config /workspace/sim/configs/stacks/soldier_2026-12-22e.yaml --fcs {{args}}
+
+# Alias for interactive teleop (latest combat policy + 500 Hz gyro-stabilized FCS)
+teleop scene="flat" spawn="open" *args:
+    @just paintball-unified {{scene}} {{spawn}} {{args}}
+
+# Live headless HTTP/MJPEG stream for remote H100 -> laptop browser (open http://localhost:8765 over SSH tunnel)
+wargame-stream port="8765" *args:
+    @if [ -f /.dockerenv ]; then \
+        if [ -n "${GEMINI_API_KEY:-}" ]; then \
+            PROV_ARGS="--blue-provider gemini --blue-model gemini-2.5-flash --red-provider gemini --red-model gemini-2.5-flash"; \
+        else \
+            PROV_ARGS="--blue-provider offline_aggressive --blue-model gemini-2.5-flash --red-provider offline_defensive --red-model gemini-2.5-flash"; \
+        fi; \
+        cd /workspace && LD_LIBRARY_PATH="" MUJOCO_GL=egl \
+        /workspace/thirdparty/GR00T-WholeBodyControl/.venv_sim/bin/python /workspace/sim/wargame/viewer.py \
+            --stream-port {{port}} --infantry 100 --mbt 8 --drones 6 $PROV_ARGS {{args}}; \
+    else \
+        ./scripts/dev.sh exec just wargame-stream {{port}} {{args}}; \
+    fi
+
+# Real-time interactive 100v100 hybrid wargame in native 3D MuJoCo viewer (procedural terrain + 228 3D units + Gemini vs Gemini)
+wargame-3d *args:
+    @if [ -f /.dockerenv ]; then \
+        if [ -n "${GEMINI_API_KEY:-}" ]; then \
+            PROV_ARGS="--blue-provider gemini --blue-model gemini-2.5-flash --red-provider gemini --red-model gemini-2.5-flash"; \
+        else \
+            PROV_ARGS="--blue-provider offline_aggressive --blue-model gemini-2.5-flash --red-provider offline_defensive --red-model gemini-2.5-flash"; \
+        fi; \
+        cd /workspace && LD_LIBRARY_PATH="" \
+        /workspace/thirdparty/GR00T-WholeBodyControl/.venv_sim/bin/python /workspace/sim/wargame/live_mujoco_3d.py \
+            --infantry 100 --mbt 8 --drones 6 $PROV_ARGS {{args}}; \
+    else \
+        ./scripts/dev.sh exec just wargame-3d {{args}}; \
+    fi
+
+# Real-time interactive 100v100 hybrid wargame (top-down map + live MuJoCo unit cams)
+# Uses Gemini vs Gemini automatically when GEMINI_API_KEY is set, otherwise offline tactical commanders.
+wargame-live *args:
+    @if [ -f /.dockerenv ]; then \
+        if [ -n "${GEMINI_API_KEY:-}" ]; then \
+            PROV_ARGS="--blue-provider gemini --blue-model gemini-2.5-flash --red-provider gemini --red-model gemini-2.5-flash"; \
+        else \
+            PROV_ARGS="--blue-provider offline_aggressive --blue-model gemini-2.5-flash --red-provider offline_defensive --red-model gemini-2.5-flash"; \
+        fi; \
+        cd /workspace && LD_LIBRARY_PATH="" MUJOCO_GL=egl \
+        /workspace/thirdparty/GR00T-WholeBodyControl/.venv_sim/bin/python /workspace/sim/wargame/viewer.py \
+            --live --infantry 100 --mbt 8 --drones 6 $PROV_ARGS {{args}}; \
+    else \
+        ./scripts/dev.sh exec just wargame-live {{args}}; \
+    fi
 
 # Create isolated `.venv_train` (mjlab / MuJoCo-Warp + RSL-RL) for unified G1 paintball RL training
 setup-train:
