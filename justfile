@@ -249,13 +249,18 @@ teleop scene="flat" spawn="open" *args:
 # Live headless HTTP/MJPEG stream for remote H100 -> laptop browser (open http://localhost:8765 over SSH tunnel)
 wargame-stream port="8765" *args:
     @if [ -f /.dockerenv ]; then \
+        if [ -x /workspace/thirdparty/GR00T-WholeBodyControl/.venv_sim/bin/python ]; then \
+            PY=/workspace/thirdparty/GR00T-WholeBodyControl/.venv_sim/bin/python; \
+        else \
+            PY=/workspace/.venv_train/bin/python; \
+        fi; \
         if [ -n "${GEMINI_API_KEY:-}" ]; then \
             PROV_ARGS="--blue-provider gemini --blue-model gemini-2.5-flash --red-provider gemini --red-model gemini-2.5-flash"; \
         else \
             PROV_ARGS="--blue-provider offline_aggressive --blue-model gemini-2.5-flash --red-provider offline_defensive --red-model gemini-2.5-flash"; \
         fi; \
         cd /workspace && LD_LIBRARY_PATH="" MUJOCO_GL=egl \
-        /workspace/thirdparty/GR00T-WholeBodyControl/.venv_sim/bin/python /workspace/sim/wargame/viewer.py \
+        $PY /workspace/sim/wargame/viewer.py \
             --stream-port {{port}} --infantry 100 --mbt 8 --drones 6 $PROV_ARGS {{args}}; \
     else \
         ./scripts/dev.sh exec just wargame-stream {{port}} {{args}}; \
