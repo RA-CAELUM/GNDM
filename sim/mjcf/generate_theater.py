@@ -224,17 +224,53 @@ def generate_layout(cfg: TheaterConfig) -> Layout:
     lay.height = H = _blend_flat(H, wgt, hb)
     fob = {"id": f"fob_{team}", "team": team, "rect": [xb - rx, yb - ry, xb + rx, yb + ry], "z": hb,
            "gate": [xb + gate_dir * rx, yb, hb], "facing": [gate_dir, 0.0, 0.0]}
-    # rows from the back wall (south) forward: drone pads, infantry block, tank park; containers along the north wall
-    xr0 = xb - gate_dir * (rx - 20)                   # first column, near the rear wall
-    yc = yb - ry + 15
-    fob["drone_pads"] = [[float(xb + gate_dir * (rx - 30) - gate_dir * PAD_PITCH * (k % PAD_COLS)),
-                          float(yc + PAD_PITCH * (k // PAD_COLS)), hb] for k in range(cfg.drones_per_side)]
-    yc += PAD_PITCH * math.ceil(cfg.drones_per_side / PAD_COLS) + 10
-    fob["spawns_infantry"] = [[float(xr0 + gate_dir * (30 + INF_PITCH * (k % inf_cols))),
-                               float(yc + INF_PITCH * (k // inf_cols)), hb] for k in range(cfg.infantry_per_side)]
-    yc += INF_PITCH * math.ceil(cfg.infantry_per_side / inf_cols) + 10
-    fob["spawns_mbt"] = [[float(xr0 + gate_dir * MBT_PITCH * (k % mbt_cols)), float(yc + 4 + MBT_PITCH * (k // mbt_cols)),
-                          hb, 0.0 if team == "blue" else math.pi] for k in range(cfg.mbt_per_side)]
+    # Stage ALL forces right inside the main gate (gx, yb), centered on the gate axis so every unit rolls straight out!
+    gx = xb + gate_dir * rx
+    # 1. Infantry: 8-man tactical squad blocks (2 cols x 4 rows per squad) right behind the gate
+    inf_spawns: list[list[float]] = []
+    sq_size = 8
+    n_sq = max(1, math.ceil(cfg.infantry_per_side / sq_size))
+    sq_per_row = min(n_sq, max(2, int((2.0 * ry - 20.0) // 11.0)))
+    for k in range(cfg.infantry_per_side):
+      sq = k // sq_size
+      mi = k % sq_size
+      sq_r = sq // sq_per_row          # depth back from gate
+      sq_c = sq % sq_per_row           # lateral column centered on yb
+      cols_in_this_row = min(sq_per_row, n_sq - sq_r * sq_per_row)
+      sq_y_center = yb + (sq_c - 0.5 * (cols_in_this_row - 1)) * 10.5
+      sq_x_front = gx - gate_dir * (10.0 + sq_r * 7.5)
+      local_row = mi // 4              # 2 ranks deep (2.2 m apart)
+      local_col = mi % 4               # 4 abreast (2.0 m apart)
+      px = sq_x_front - gate_dir * (local_row * 2.2)
+      py = sq_y_center + (local_col - 1.5) * 2.0
+      inf_spawns.append([float(px), float(py), hb])
+    fob["spawns_infantry"] = inf_spawns
+
+    # 2. UMBT armor: staged directly behind the infantry staging yard, centered on the gate axis
+    inf_depth = 10.0 + math.ceil(n_sq / max(1, sq_per_row)) * 7.5 + 8.0
+    mbt_per_row = min(max(1, cfg.mbt_per_side), 4)
+    mbt_spawns: list[list[float]] = []
+    for k in range(cfg.mbt_per_side):
+      mr = k // mbt_per_row
+      mc = k % mbt_per_row
+      cols_r = min(mbt_per_row, cfg.mbt_per_side - mr * mbt_per_row)
+      mx = gx - gate_dir * (inf_depth + mr * 12.5)
+      my = yb + (mc - 0.5 * (cols_r - 1)) * 9.5
+      mbt_spawns.append([float(mx), float(my), hb, 0.0 if team == "blue" else math.pi])
+    fob["spawns_mbt"] = mbt_spawns
+
+    # 3. ISR Drone pads: neatly centered behind the armor park
+    mbt_depth = inf_depth + math.ceil(max(1, cfg.mbt_per_side) / max(1, mbt_per_row)) * 12.5 + 6.0
+    pad_per_row = min(max(1, cfg.drones_per_side), 6)
+    drone_pads: list[list[float]] = []
+    for k in range(cfg.drones_per_side):
+      pr = k // pad_per_row
+      pc = k % pad_per_row
+      cols_r = min(pad_per_row, cfg.drones_per_side - pr * pad_per_row)
+      dx = gx - gate_dir * (mbt_depth + pr * 7.0)
+      dy = yb + (pc - 0.5 * (cols_r - 1)) * 7.0
+      drone_pads.append([float(dx), float(dy), hb])
+    fob["drone_pads"] = drone_pads
     lay.fobs.append(fob)
 
   # ---- settlements: a central town plus villages (Poisson-disc), away from the river, bases and each other
@@ -279,11 +315,11 @@ def generate_layout(cfg: TheaterConfig) -> Layout:
   for s in lay.settlements:
     _plan_settlement(s, rng)
 
-  # ---- roads: MST + a few loops over bases and settlements, A* over the terrain, then graded and carved
-  nodes = [(f["id"], f["gate"][:2]) for f in lay.fobs] + [(s["id"], s["center"][:2]) for s in lay.settlements]
-  pts = np.array([p for _, p in nodes]); n = len(nodes)
-  D = np.linalg.norm(pts[:, None] - pts[None], axis=2)
-  in_tree, edges = {0}, []
+  # ---- roads: MST + loops over settlements (building areas) ONLY — no paved roads extending into/out of the FOB bases!
+  nodes = [(s["id"], s["center"][:2]) for s in lay.settlements]
+  pts = np.array([p for _, p in nodes]) if nodes else np.zeros((0, 2)); n = len(nodes)
+  D = np.linalg.norm(pts[:, None] - pts[None], axis=2) if n > 0 else np.zeros((0, 0))
+  in_tree, edges = ({0} if n > 0 else set()), []
   while len(in_tree) < n:
     best = min(((D[a, b], a, b) for a in in_tree for b in range(n) if b not in in_tree))
     edges.append((best[1], best[2])); in_tree.add(best[2])
@@ -561,11 +597,17 @@ def write_mjcf(lay: Layout, out: Path) -> dict:
   cfg = lay.cfg; H = lay.height
   b = ArenaBuilder(out.stem, cfg.seed)
   sem = Semantic(cfg.seed); sem.d["name"] = out.stem
-  for name, rgba in {"mat_pad": (0.95, 0.55, 0.12, 1), "mat_road": (0.20, 0.20, 0.21, 1), "mat_earth": (0.45, 0.40, 0.30, 1),
+  for name, rgba in {"mat_pad": (0.95, 0.55, 0.12, 1), "mat_road": (0.18, 0.185, 0.195, 1), "mat_earth": (0.45, 0.40, 0.30, 1),
+                     "mat_shoulder": (0.34, 0.32, 0.25, 1), "mat_fob_tarmac": (0.26, 0.265, 0.27, 1),
+                     "mat_fob_pad": (0.34, 0.345, 0.35, 1),
                      "mat_water": (0.16, 0.30, 0.38, 0.75), "mat_bark": (0.30, 0.24, 0.18, 1),
                      "mat_leaf": (0.20, 0.32, 0.16, 1), "mat_leaf2": (0.26, 0.36, 0.18, 1), "mat_hedge": (0.22, 0.33, 0.17, 1),
                      "mat_hesco": (0.55, 0.50, 0.38, 1), "mat_vehicle": (0.30, 0.33, 0.27, 1)}.items():
     _material(b, name, rgba)
+  ET.SubElement(b.asset, "texture", name="tex_asphalt", type="2d", builtin="flat", rgb1="0.175 0.18 0.19",
+                rgb2="0.155 0.16 0.17", mark="random", markrgb="0.26 0.265 0.27", random="0.08", width="256", height="256")
+  ET.SubElement(b.asset, "material", name="mat_asphalt", texture="tex_asphalt", texrepeat="1 1",
+                specular="0.12", shininess="0.15", reflectance="0.0")
   ET.SubElement(b.asset, "texture", name="tex_theater", type="2d", builtin="checker", rgb1="0.40 0.42 0.30",
                 rgb2="0.37 0.39 0.28", width="512", height="512")
   ET.SubElement(b.asset, "material", name="mat_theater", texture="tex_theater", texrepeat="300 220", reflectance="0.0")
@@ -586,24 +628,108 @@ def write_mjcf(lay: Layout, out: Path) -> dict:
     mp = vis.find("map") if vis.find("map") is not None else ET.SubElement(vis, "map")
     mp.set("zfar", "60"); mp.set("znear", "0.0005")
 
-  # roads (5 m box segments following the graded profile) and bridges
+  # High-quality seamless mitered highway meshes (asphalt + sloped gravel shoulders + white edge & dashed yellow center lines)
+  def _write_ribbon_obj(obj_path: Path, quads: list[tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, float, float]]) -> bool:
+    if not quads:
+      return False
+    lines = ["# Seamless highway ribbon mesh"]
+    v_idx = 1
+    for p00, p10, p11, p01, u0, u1 in quads:
+      # Guarantee upward (+Z) face normal so OpenGL backface culling NEVER hides the road!
+      if float(np.cross(p10 - p00, p11 - p00)[2]) < 0.0:
+        p00, p10, p11, p01 = p10, p00, p01, p11
+      lines.append(f"v {p00[0]:.3f} {p00[1]:.3f} {p00[2]:.3f}")
+      lines.append(f"v {p10[0]:.3f} {p10[1]:.3f} {p10[2]:.3f}")
+      lines.append(f"v {p11[0]:.3f} {p11[1]:.3f} {p11[2]:.3f}")
+      lines.append(f"v {p01[0]:.3f} {p01[1]:.3f} {p01[2]:.3f}")
+      lines.append(f"vt 0.000 {u0:.3f}")
+      lines.append(f"vt 1.000 {u0:.3f}")
+      lines.append(f"vt 1.000 {u1:.3f}")
+      lines.append(f"vt 0.000 {u1:.3f}")
+      lines.append(f"f {v_idx}/{v_idx} {v_idx+1}/{v_idx+1} {v_idx+2}/{v_idx+2}")
+      lines.append(f"f {v_idx}/{v_idx} {v_idx+2}/{v_idx+2} {v_idx+3}/{v_idx+3}")
+      v_idx += 4
+    obj_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return True
+
+  asphalt_quads: list = []
+  shoulder_quads: list = []
+  white_quads: list = []
+  yellow_quads: list = []
+
   for ri, r in enumerate(lay.roads):
-    P = r["points"]
-    for k in range(len(P) - 1):
-      a, c2 = P[k], P[k + 1]; mid = (a + c2) / 2; dv = c2 - a; L = float(np.linalg.norm(dv[:2]))
-      if L < 0.5:
+    P = np.asarray(r["points"], dtype=np.float64)
+    if len(P) < 2:
+      continue
+    half_w = float(r["width"]) * 0.5
+    sh_w = half_w + 1.6
+    # Smooth per-vertex tangent & lateral normal for seamless mitered curves (zero boxy corners!)
+    K = len(P)
+    tang = np.zeros((K, 2), dtype=np.float64)
+    for k in range(K):
+      dv = P[min(k + 1, K - 1), :2] - P[max(k - 1, 0), :2]
+      nrm = float(np.hypot(dv[0], dv[1]))
+      tang[k] = dv / nrm if nrm > 1e-6 else np.array([1.0, 0.0])
+    lat = np.stack([-tang[:, 1], tang[:, 0]], axis=-1)
+
+    # Smooth surface z across center + left/right shoulders so road NEVER Z-fights or steps
+    z_top = np.zeros(K, dtype=np.float64)
+    z_out_l = np.zeros(K, dtype=np.float64)
+    z_out_r = np.zeros(K, dtype=np.float64)
+    for k in range(K):
+      if r["bridged"][k]:
+        z_top[k] = float(P[k, 2]) + 0.06
+        z_out_l[k] = z_top[k] - 0.10
+        z_out_r[k] = z_top[k] - 0.10
+      else:
+        xs = np.array([P[k, 0], P[k, 0] + lat[k, 0] * half_w, P[k, 0] - lat[k, 0] * half_w,
+                       P[k, 0] + lat[k, 0] * sh_w, P[k, 0] - lat[k, 0] * sh_w])
+        ys = np.array([P[k, 1], P[k, 1] + lat[k, 1] * half_w, P[k, 1] - lat[k, 1] * half_w,
+                       P[k, 1] + lat[k, 1] * sh_w, P[k, 1] - lat[k, 1] * sh_w])
+        hs = lay.h(xs, ys)
+        z_top[k] = max(float(P[k, 2]), float(np.max(hs[:3]))) + 0.10
+        z_out_l[k] = float(hs[3]) - 0.25
+        z_out_r[k] = float(hs[4]) - 0.25
+    # Gentle 3-point smoothing on non-bridged z_top
+    z_sm = z_top.copy()
+    for k in range(1, K - 1):
+      if not r["bridged"][k]:
+        z_sm[k] = max(z_top[k], 0.25 * z_top[k - 1] + 0.5 * z_top[k] + 0.25 * z_top[k + 1])
+    z_top = z_sm
+
+    s_acc = 0.0
+    for k in range(K - 1):
+      a, c2 = P[k], P[k + 1]; dv = c2 - a; L = float(np.hypot(dv[0], dv[1]))
+      if L < 0.4:
         continue
-      yaw = math.atan2(dv[1], dv[0]); pitch = -math.atan2(dv[2], L)
       bridged = r["bridged"][k] or r["bridged"][k + 1]
-      mat = "mat_concrete" if bridged else "mat_road"
-      th = 0.35 if bridged else 0.08
-      b.add_box(f"road{ri}_{k}", (mid[0], mid[1], mid[2] - th / 2 + 0.03), (L / 2 + 0.3, r["width"] / 2, th / 2), mat,
-                euler=(0, pitch, yaw))
+      u0, u1 = s_acc * 0.18, (s_acc + L) * 0.18
       if bridged:
+        mid = (a + c2) / 2
+        yaw = math.atan2(dv[1], dv[0]); pitch = -math.atan2(dv[2], L)
+        th = 0.35
+        b.add_box(f"road{ri}_{k}", (mid[0], mid[1], mid[2] - th / 2 + 0.05), (L / 2 + 0.3, half_w, th / 2), "mat_concrete",
+                  euler=(0, pitch, yaw))
         for sgn in (-1, 1):
-          ox_, oy_ = -math.sin(yaw) * sgn * (r["width"] / 2 - 0.15), math.cos(yaw) * sgn * (r["width"] / 2 - 0.15)
+          ox_, oy_ = -math.sin(yaw) * sgn * (half_w - 0.15), math.cos(yaw) * sgn * (half_w - 0.15)
           b.add_box(f"road{ri}_{k}_rail{sgn}", (mid[0] + ox_, mid[1] + oy_, mid[2] + 0.55), (L / 2 + 0.3, 0.12, 0.5),
                     "mat_concrete", euler=(0, pitch, yaw))
+      else:
+        # Seamless asphalt quad
+        p_l0 = np.array([P[k, 0] + lat[k, 0] * half_w, P[k, 1] + lat[k, 1] * half_w, z_top[k]])
+        p_r0 = np.array([P[k, 0] - lat[k, 0] * half_w, P[k, 1] - lat[k, 1] * half_w, z_top[k]])
+        p_l1 = np.array([P[k + 1, 0] + lat[k + 1, 0] * half_w, P[k + 1, 1] + lat[k + 1, 1] * half_w, z_top[k + 1]])
+        p_r1 = np.array([P[k + 1, 0] - lat[k + 1, 0] * half_w, P[k + 1, 1] - lat[k + 1, 1] * half_w, z_top[k + 1]])
+        asphalt_quads.append((p_r0, p_l0, p_l1, p_r1, u0, u1))
+
+        # Smooth beveled gravel shoulders blending into the terrain (no highway markings on military theater roads)
+        o_l0 = np.array([P[k, 0] + lat[k, 0] * sh_w, P[k, 1] + lat[k, 1] * sh_w, z_out_l[k]])
+        o_l1 = np.array([P[k + 1, 0] + lat[k + 1, 0] * sh_w, P[k + 1, 1] + lat[k + 1, 1] * sh_w, z_out_l[k + 1]])
+        o_r0 = np.array([P[k, 0] - lat[k, 0] * sh_w, P[k, 1] - lat[k, 1] * sh_w, z_out_r[k]])
+        o_r1 = np.array([P[k + 1, 0] - lat[k + 1, 0] * sh_w, P[k + 1, 1] - lat[k + 1, 1] * sh_w, z_out_r[k + 1]])
+        shoulder_quads.append((p_l0, o_l0, o_l1, p_l1, u0, u1))
+        shoulder_quads.append((o_r0, p_r0, p_r1, o_r1, u0, u1))
+      s_acc += L
     for bi, br in enumerate(r["bridges"]):
       for end in ("start", "end"):
         x, y, z = br[end]; zt = float(lay.h(x, y)[0])
@@ -612,6 +738,16 @@ def write_mjcf(lay: Layout, out: Path) -> dict:
                     "mat_concrete")
       x, y, z = br["mid"]
       b.add_box(f"road{ri}_br{bi}_mid_pier", (x, y, z - 3.0), (0.8, 0.8, 2.6), "mat_concrete")
+
+  for tag, quads, mat_name in (
+      ("asphalt", asphalt_quads, "mat_asphalt"),
+      ("shoulder", shoulder_quads, "mat_shoulder"),
+  ):
+    obj_p = out.with_name(f"{out.stem}_roads_{tag}.obj")
+    if _write_ribbon_obj(obj_p, quads):
+      ET.SubElement(b.asset, "mesh", name=f"mesh_roads_{tag}", file=obj_p.name, inertia="shell")
+      ET.SubElement(b.worldbody, "geom", name=f"geom_roads_{tag}", type="mesh", mesh=f"mesh_roads_{tag}",
+                    material=mat_name, contype="0", conaffinity="0")
 
   # river surface (visual only: water does not collide; the river bed is the terrain)
   if lay.river is not None:
@@ -645,12 +781,12 @@ def write_mjcf(lay: Layout, out: Path) -> dict:
                            (s["center"][0] + rng.uniform(-5, 5), s["center"][1] + rng.uniform(-5, 5)), yaw=rng.uniform(0, 3.14))
     b.worldbody = world
 
-  # team bases: HESCO walls with a gate, spawn sites, MBT slots, drone pads, containers
+  # team bases: HESCO walls with a 22m gate, spawn sites, MBT bays, drone pads, containers (no paved roads at base)
   for f in lay.fobs:
     x0, y0, x1, y1 = f["rect"]; z = f["z"]; gd = f["facing"][0]
     body = ET.SubElement(world, "body", name=f"{f['id']}_ground", pos=_fmt((0, 0, z)))
     b.worldbody = body
-    gate = [{"center_frac": 0.5, "width": 14.0, "z_bottom": 0.0, "z_top": 2.2, "kind": "door"}]
+    gate = [{"center_frac": 0.5, "width": 22.0, "z_bottom": 0.0, "z_top": 2.2, "kind": "door"}]
     for side, (p0, p1) in {"s": ((x0, y0), (x1, y0)), "n": ((x1, y1), (x0, y1)), "w": ((x0, y1), (x0, y0)),
                            "e": ((x1, y0), (x1, y1))}.items():
       ops = gate if (side == "e" and gd > 0) or (side == "w" and gd < 0) else None

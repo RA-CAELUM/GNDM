@@ -657,7 +657,9 @@ function pickUnit(e) {{
                     eng.apply_orders(orders)
 
             if force_rp or (eng.t - last_plan_t >= args.llm_interval):
-                if blue_async.trigger(eng) or red_async.trigger(eng):
+                b_ok = blue_async.trigger(eng)
+                r_ok = red_async.trigger(eng)
+                if b_ok or r_ok:
                     last_plan_t = eng.t
                     with state_lock:
                         state["force_replan"] = False

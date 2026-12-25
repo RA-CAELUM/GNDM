@@ -197,18 +197,20 @@ class WargameEngine:
             except ImportError:
                 pass
 
-        # Spawn all units from the two FOBs
+        # Spawn all units on their FOB spawn plates grouped by 8-man squads (4 Rifle, 2 Shotgun, 1 Sniper, 1 Launcher)
         pos_list, team_list, kind_list, yaw_list = [], [], [], []
         for fob in layout.fobs:
             tid = 0 if fob["team"] == "blue" else 1
             base_yaw = 0.0 if tid == 0 else math.pi
-            for p in fob["spawns_infantry"][: cfg.infantry_per_side]:
+            # Keep exact 8-man squad-block order staged right behind the FOB main gate
+            inf_pads = fob["spawns_infantry"][: cfg.infantry_per_side]
+            for p in inf_pads:
                 pos_list.append([p[0], p[1], p[2] + 0.75])
                 team_list.append(tid)
                 kind_list.append(UnitKind.INFANTRY)
                 yaw_list.append(base_yaw)
             for p in fob["spawns_mbt"][: cfg.mbt_per_side]:
-                pos_list.append([p[0], p[1], p[2] + 1.2])
+                pos_list.append([p[0], p[1], p[2] + 0.05])
                 team_list.append(tid)
                 kind_list.append(UnitKind.MBT)
                 yaw_list.append(p[3] if len(p) > 3 else base_yaw)
@@ -223,16 +225,23 @@ class WargameEngine:
         self.vel = np.zeros((self.n_units, 3), dtype=np.float32)
         self.team = np.asarray(team_list, dtype=np.int8)        # 0=blue, 1=red
         self.kind = np.asarray(kind_list, dtype=np.int8)
-        # Assign diverse infantry weapon roles per squad (Rifleman, Shotgun, Sniper, 3-Mode Launcher)
+        # Assign squad IDs & diverse weapon roles per 8-man squad
         self.role = np.zeros(self.n_units, dtype=np.int8)
+        self.squad_id = np.full(self.n_units, -1, dtype=np.int16)
         for tid in (0, 1):
             inf_ids = np.flatnonzero((self.team == tid) & (self.kind == UnitKind.INFANTRY))
             for k_idx, uid in enumerate(inf_ids.tolist()):
                 self.role[uid] = SQUAD_ROLE_PATTERN[k_idx % len(SQUAD_ROLE_PATTERN)]
+                self.squad_id[uid] = k_idx // max(1, cfg.squad_size)
         self.unit_range = np.where(self.kind == UnitKind.INFANTRY, ROLE_RANGE_M[self.role], KIND_RANGE_M[self.kind])
         self.unit_cooldown = np.where(self.kind == UnitKind.INFANTRY, ROLE_COOLDOWN_S[self.role], KIND_COOLDOWN_S[self.kind])
         self.unit_damage = np.where(self.kind == UnitKind.INFANTRY, ROLE_DAMAGE[self.role], KIND_DAMAGE[self.kind])
         self.yaw = np.asarray(yaw_list, dtype=np.float32)
+        self.aim_yaw = self.yaw.copy()
+        self.in_combat = np.zeros(self.n_units, dtype=bool)
+        # Natural per-unit cadence & lateral micro-variation so humanoids move like real soldiers, not synchronized bots
+        self._unit_speed_scale = self.rng.uniform(0.88, 1.14, size=self.n_units).astype(np.float32)
+        self._unit_lat_bias = self.rng.uniform(-1.0, 1.0, size=self.n_units).astype(np.float32)
         self.hp = KIND_MAX_HP[self.kind].copy()
         self.alive = np.ones(self.n_units, dtype=bool)
         self.spawn_pos = self.pos.copy()
@@ -263,16 +272,117 @@ class WargameEngine:
         self.launcher_shots = {"aa_lock": [0, 0], "manual_at": [0, 0], "laser_desig": [0, 0]}
         self.last_tracers: list[tuple[float, float, float, float, int, int]] = []
 
+        # Exact 2m heightfield reference (matches MuJoCo hfield triangles to the millimeter!)
+        self._hf = layout.height.astype(np.float32)
+        self._hf_ny, self._hf_nx = self._hf.shape
+        self._hf_cell = float(layout.cfg.cell)
+        self._hf_ox = -0.5 * float(layout.cfg.size[0])
+        self._hf_oy = -0.5 * float(layout.cfg.size[1])
+
+        # Destructible trees (standing -> falling -> flat on terrain when crushed by a 50t UMBT!)
+        if layout.trees is not None and len(layout.trees) > 0:
+            t_arr = np.asarray(layout.trees, dtype=np.float32)  # (T, 4): x, y, r, h
+            self.tree_xy = t_arr[:, :2].copy()
+            self.tree_r = t_arr[:, 2].copy()
+            self.tree_h = t_arr[:, 3].copy()
+            self.tree_z = self.terrain_z(self.tree_xy[:, 0], self.tree_xy[:, 1])
+        else:
+            self.tree_xy = np.zeros((0, 2), dtype=np.float32)
+            self.tree_r = np.zeros(0, dtype=np.float32)
+            self.tree_h = np.zeros(0, dtype=np.float32)
+            self.tree_z = np.zeros(0, dtype=np.float32)
+        n_trees = int(self.tree_xy.shape[0])
+        self.tree_state = np.zeros(n_trees, dtype=np.int8)      # 0=standing, 1=falling, 2=fallen
+        self.tree_angle = np.zeros(n_trees, dtype=np.float32)   # radians from vertical (0 -> pi/2)
+        self.tree_omega = np.zeros(n_trees, dtype=np.float32)   # rad/s
+        self.tree_fall_dir = np.zeros((n_trees, 2), dtype=np.float32)
+        self.trees_collapsed = 0
+
+        # River centerline & bridge crossings (robots are NOT waterproof -> ground units must cross via bridges!)
+        self.has_river = layout.river is not None
+        self._river_xr = layout.river["_xr"] if (layout.river is not None and "_xr" in layout.river) else None
+        br_pts: list[list[float]] = []
+        for br in getattr(layout, "bridges", []) or []:
+            if "center" in br:
+                br_pts.append([float(br["center"][0]), float(br["center"][1])])
+            elif "pos" in br:
+                br_pts.append([float(br["pos"][0]), float(br["pos"][1])])
+        if not br_pts:
+            for o in layout.objectives:
+                if o.get("kind") == "bridge":
+                    br_pts.append([float(o["pos"][0]), float(o["pos"][1])])
+        self.bridge_xy = np.asarray(br_pts, dtype=np.float32) if br_pts else np.zeros((0, 2), dtype=np.float32)
+
+        # Settlement building footprints [x0, y0, x1, y1] so no unit phases through buildings
+        b_rects: list[list[float]] = []
+        for s in layout.settlements:
+            for bd in s.get("buildings", []):
+                x0, y0 = float(bd["x0"]), float(bd["y0"])
+                b_rects.append([x0, y0, x0 + float(bd["w"]), y0 + float(bd["d"])])
+        self.bldg_rects = np.asarray(b_rects, dtype=np.float32) if b_rects else np.zeros((0, 4), dtype=np.float32)
+
+        # FOB perimeter wall boxes with 14 m main gate opening so units route cleanly out the gate
+        self.fob_info: list[tuple[float, float, float, float, float, float]] = []
+        for f in layout.fobs:
+            x0, y0, x1, y1 = [float(v) for v in f["rect"]]
+            gd = float(f["facing"][0])
+            gy = float(f["gate"][1])
+            self.fob_info.append((x0, y0, x1, y1, gd, gy))
+
     def terrain_z(self, x: np.ndarray, y: np.ndarray) -> np.ndarray:
-        ix = np.clip(np.floor((x - self.ox) * self.inv_cell).astype(np.int32), 0, self.nx - 1)
-        iy = np.clip(np.floor((y - self.oy) * self.inv_cell).astype(np.int32), 0, self.ny - 1)
-        return self.H[iy, ix]
+        """Bilinear interpolation on the exact 2m MuJoCo heightfield (zero terrain phasing!)."""
+        fx = np.clip((x - self._hf_ox) / self._hf_cell, 0.0, self._hf_nx - 1.0001)
+        fy = np.clip((y - self._hf_oy) / self._hf_cell, 0.0, self._hf_ny - 1.0001)
+        ix0 = np.floor(fx).astype(np.int32)
+        iy0 = np.floor(fy).astype(np.int32)
+        ix1 = np.minimum(ix0 + 1, self._hf_nx - 1)
+        iy1 = np.minimum(iy0 + 1, self._hf_ny - 1)
+        tx = fx - ix0
+        ty = fy - iy0
+        h00 = self._hf[iy0, ix0]
+        h10 = self._hf[iy0, ix1]
+        h01 = self._hf[iy1, ix0]
+        h11 = self._hf[iy1, ix1]
+        return (1.0 - ty) * ((1.0 - tx) * h00 + tx * h10) + ty * ((1.0 - tx) * h01 + tx * h11)
+
+    def terrain_normal(self, x: np.ndarray, y: np.ndarray, eps: float = 2.4) -> np.ndarray:
+        """Return unit surface normal (N, 3) on the 2m heightfield for flush hillside alignment."""
+        hx0 = self.terrain_z(x - eps, y)
+        hx1 = self.terrain_z(x + eps, y)
+        hy0 = self.terrain_z(x, y - eps)
+        hy1 = self.terrain_z(x, y + eps)
+        dzdx = (hx1 - hx0) / (2.0 * eps)
+        dzdy = (hy1 - hy0) / (2.0 * eps)
+        n = np.stack([-dzdx, -dzdy, np.ones_like(dzdx)], axis=-1)
+        n /= np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-6)
+        return n
 
     def apply_orders(self, orders: list[ForceOrder]) -> None:
         for o in orders:
             idx = o.unit_indices
-            self.wp_xy[idx, 0] = o.target_xy[0]
-            self.wp_xy[idx, 1] = o.target_xy[1]
+            tx, ty = float(o.target_xy[0]), float(o.target_xy[1])
+            n_grp = int(idx.size)
+            if n_grp > 1 and int(self.kind[idx[0]]) != UnitKind.DRONE:
+                # Tactical staggered wedge / skirmish formation perpendicular to group heading (no single-file conga lines!)
+                cx = float(np.mean(self.pos[idx, 0]))
+                cy = float(np.mean(self.pos[idx, 1]))
+                ang = math.atan2(ty - cy, tx - cx)
+                fwd_x, fwd_y = math.cos(ang), math.sin(ang)
+                lat_x, lat_y = -fwd_y, fwd_x
+                is_mbt = int(self.kind[idx[0]]) == UnitKind.MBT
+                lat_sp = 15.0 if is_mbt else 4.2
+                dep_sp = 10.0 if is_mbt else 3.2
+                for k, uid in enumerate(idx.tolist()):
+                    # Alternating left/right wedge wings: 0, +1, -1, +2, -2, ...
+                    rank = (k + 1) // 2
+                    side = 0.0 if k == 0 else (1.0 if (k % 2 == 1) else -1.0)
+                    lat = side * rank * lat_sp
+                    dep = -rank * dep_sp
+                    self.wp_xy[uid, 0] = tx + fwd_x * dep + lat_x * lat
+                    self.wp_xy[uid, 1] = ty + fwd_y * dep + lat_y * lat
+            else:
+                self.wp_xy[idx, 0] = tx
+                self.wp_xy[idx, 1] = ty
             self.wp_alt[idx] = o.altitude_agl
             self.orbit_mode[idx] = (o.stance == "orbit")
 
@@ -330,6 +440,29 @@ class WargameEngine:
         orb = self.orbit_mode[alive_idx] & (dist < 110.0)
         ux = np.where(dist > 1.0, dx / np.maximum(dist, 1e-5), 0.0)
         uy = np.where(dist > 1.0, dy / np.maximum(dist, 1e-5), 0.0)
+        # Tactical infantry movement: Bounding Overwatch (Fireteam Alpha 0..3 vs Bravo 4..7 alternate suppressing & sprinting!)
+        # + continuous lateral wedge fanning & natural cadence jitter so humanoids move like real squads, NOT rigid bots!
+        inf_m = kinds == UnitKind.INFANTRY
+        if inf_m.any():
+            inf_loc = np.flatnonzero(inf_m)
+            inf_u = alive_idx[inf_loc]
+            # Per-soldier natural stride cadence
+            speeds[inf_loc] *= self._unit_speed_scale[inf_u]
+            # Continuous lateral spread perpendicular to heading (breaks up single-file lines immediately after leaving the gate!)
+            lat_push = self._unit_lat_bias[inf_u] * 0.16 * np.sin(0.35 * self.t + inf_u * 0.7)
+            ux_new = ux[inf_loc] - uy[inf_loc] * lat_push
+            uy_new = uy[inf_loc] + ux[inf_loc] * lat_push
+            nrm_i = np.maximum(np.hypot(ux_new, uy_new), 1e-5)
+            ux[inf_loc] = ux_new / nrm_i
+            uy[inf_loc] = uy_new / nrm_i
+            # Bounding overwatch when engaging enemies: Fireteam A & B alternate 5s sprint / 5s overwatch fire!
+            phase_b = int(self.t // 5.0) % 2
+            ft_id = (inf_u % max(1, self.cfg.squad_size)) // 4
+            engaged = self.in_combat[inf_u]
+            holding_ow = engaged & (ft_id == phase_b)
+            sprinting_bd = engaged & (ft_id != phase_b)
+            speeds[inf_loc] = np.where(holding_ow, speeds[inf_loc] * 0.18, np.where(sprinting_bd, speeds[inf_loc] * 1.32, speeds[inf_loc]))
+
         # Tangent vector for circular orbit
         tx_o = -uy
         ty_o = ux
@@ -338,6 +471,7 @@ class WargameEngine:
 
         self.vel[alive_idx, 0] = mv_x * speeds
         self.vel[alive_idx, 1] = mv_y * speeds
+        prev_xy = self.pos[alive_idx, :2].copy()
         self.pos[alive_idx, 0] += self.vel[alive_idx, 0] * dt
         self.pos[alive_idx, 1] += self.vel[alive_idx, 1] * dt
 
@@ -347,7 +481,195 @@ class WargameEngine:
         self.pos[alive_idx, 0] = np.clip(self.pos[alive_idx, 0], self.ox + self.cell, max_x)
         self.pos[alive_idx, 1] = np.clip(self.pos[alive_idx, 1], self.oy + self.cell, max_y)
 
-        # Snap ground units to terrain height; drones hold AGL altitude & drain battery
+        # 1b. Obstacle avoidance (FOB HESCO walls with 14m main gate, buildings, standing trees) & UMBT tree collapse!
+        ground_mask = is_ground
+        if ground_mask.any():
+            g_idx = alive_idx[ground_mask]
+            g_kinds = kinds[ground_mask]
+            # FOB HESCO perimeter walls: guide units cleanly through the 14 m gate opening instead of phasing through walls
+            for x0, y0, x1, y1, gd, gy in self.fob_info:
+                gx = x1 if gd > 0 else x0
+                margin = np.where(g_kinds == UnitKind.MBT, 3.6, 1.0)
+                px = self.pos[g_idx, 0]
+                py = self.pos[g_idx, 1]
+                # Check if unit is near the FOB bounding box
+                near = (px >= x0 - 5.0) & (px <= x1 + 5.0) & (py >= y0 - 5.0) & (py <= y1 + 5.0)
+                if near.any():
+                    n_loc = np.flatnonzero(near)
+                    for li in n_loc.tolist():
+                        uid = int(g_idx[li])
+                        m = float(margin[li])
+                        ux_p, uy_p = float(self.pos[uid, 0]), float(self.pos[uid, 1])
+                        ox_p, oy_p = float(prev_xy[ground_mask][li, 0]), float(prev_xy[ground_mask][li, 1])
+                        in_gate_y = abs(uy_p - gy) < (10.5 - m * 0.5)
+                        # Front wall (with 14m gate opening)
+                        if (not in_gate_y) and abs(ux_p - gx) < m + 0.6 and (y0 - m <= uy_p <= y1 + m):
+                            # Keep on same side of wall and slide toward gate y
+                            if ox_p <= gx:
+                                self.pos[uid, 0] = min(ux_p, gx - m - 0.6)
+                            else:
+                                self.pos[uid, 0] = max(ux_p, gx + m + 0.6)
+                            self.pos[uid, 1] += math.copysign(min(abs(gy - uy_p), float(speeds[ground_mask][li]) * dt), gy - uy_p)
+                        # Back wall (solid)
+                        bx = x0 if gd > 0 else x1
+                        if abs(ux_p - bx) < m + 0.6 and (y0 - m <= uy_p <= y1 + m):
+                            self.pos[uid, 0] = (bx + m + 0.6) if ox_p >= bx else (bx - m - 0.6)
+                        # South & North walls (solid)
+                        if (x0 - m <= ux_p <= x1 + m):
+                            if abs(uy_p - y0) < m + 0.6:
+                                self.pos[uid, 1] = (y0 + m + 0.6) if oy_p >= y0 else (y0 - m - 0.6)
+                            elif abs(uy_p - y1) < m + 0.6:
+                                self.pos[uid, 1] = (y1 - m - 0.6) if oy_p <= y1 else (y1 + m + 0.6)
+
+            # Building footprints: push infantry & tanks cleanly outside every building
+            if self.bldg_rects.shape[0] > 0:
+                px = self.pos[g_idx, 0][:, None]
+                py = self.pos[g_idx, 1][:, None]
+                m = np.where(g_kinds == UnitKind.MBT, 3.8, 1.1)[:, None]
+                hit = (
+                    (px > self.bldg_rects[None, :, 0] - m) & (px < self.bldg_rects[None, :, 2] + m) &
+                    (py > self.bldg_rects[None, :, 1] - m) & (py < self.bldg_rects[None, :, 3] + m)
+                )
+                if hit.any():
+                    u_hits, b_hits = np.nonzero(hit)
+                    for ui, bi in zip(u_hits.tolist(), b_hits.tolist()):
+                        uid = int(g_idx[ui])
+                        mm = float(m[ui, 0])
+                        bx0, by0, bx1, by1 = self.bldg_rects[bi]
+                        ux_p, uy_p = float(self.pos[uid, 0]), float(self.pos[uid, 1])
+                        dl = abs(ux_p - (bx0 - mm))
+                        dr = abs((bx1 + mm) - ux_p)
+                        db = abs(uy_p - (by0 - mm))
+                        dt_ = abs((by1 + mm) - uy_p)
+                        mn = min(dl, dr, db, dt_)
+                        if mn == dl: self.pos[uid, 0] = bx0 - mm
+                        elif mn == dr: self.pos[uid, 0] = bx1 + mm
+                        elif mn == db: self.pos[uid, 1] = by0 - mm
+                        else: self.pos[uid, 1] = by1 + mm
+
+            # Trees: UMBTs CRUSH & COLLAPSE trees they drive into; infantry steers cleanly around standing trunks!
+            if self.tree_xy.shape[0] > 0:
+                standing = np.flatnonzero(self.tree_state == 0)
+                if standing.size > 0:
+                    st_xy = self.tree_xy[standing]
+                    # 1) UMBTs knock over standing trees within 3.8 m
+                    mbt_g = g_idx[g_kinds == UnitKind.MBT]
+                    if mbt_g.size > 0:
+                        diff_m = self.pos[mbt_g, None, :2] - st_xy[None, :, :]
+                        d2_m = np.sum(diff_m * diff_m, axis=-1)
+                        mi_h, ti_h = np.nonzero(d2_m < (3.8 * 3.8))
+                        for mi_i, ti_i in zip(mi_h.tolist(), ti_h.tolist()):
+                            t_id = int(standing[ti_i])
+                            if self.tree_state[t_id] == 0:
+                                uid = int(mbt_g[mi_i])
+                                vx_m, vy_m = float(self.vel[uid, 0]), float(self.vel[uid, 1])
+                                sp_m = math.hypot(vx_m, vy_m)
+                                if sp_m > 0.3:
+                                    fdx, fdy = vx_m / sp_m, vy_m / sp_m
+                                else:
+                                    dx_t = float(self.tree_xy[t_id, 0] - self.pos[uid, 0])
+                                    dy_t = float(self.tree_xy[t_id, 1] - self.pos[uid, 1])
+                                    dn = max(math.hypot(dx_t, dy_t), 1e-4)
+                                    fdx, fdy = dx_t / dn, dy_t / dn
+                                self.tree_state[t_id] = 1
+                                self.tree_fall_dir[t_id] = [fdx, fdy]
+                                self.tree_omega[t_id] = 1.65
+                                self.trees_collapsed += 1
+
+                    # 2) Infantry smoothly avoids standing tree trunks (zero trunk phasing!)
+                    inf_g = g_idx[g_kinds == UnitKind.INFANTRY]
+                    if inf_g.size > 0:
+                        diff_i = self.pos[inf_g, None, :2] - st_xy[None, :, :]
+                        d2_i = np.sum(diff_i * diff_i, axis=-1)
+                        min_r = self.tree_r[standing][None, :] + 1.25
+                        ii_h, ti_h = np.nonzero(d2_i < (min_r * min_r))
+                        for ii_i, ti_i in zip(ii_h.tolist(), ti_h.tolist()):
+                            t_id = int(standing[ti_i])
+                            if self.tree_state[t_id] != 0:
+                                continue
+                            uid = int(inf_g[ii_i])
+                            rx_t = float(self.pos[uid, 0] - self.tree_xy[t_id, 0])
+                            ry_t = float(self.pos[uid, 1] - self.tree_xy[t_id, 1])
+                            dist_t = math.hypot(rx_t, ry_t)
+                            req = float(self.tree_r[t_id] + 1.25)
+                            if dist_t < 1e-4:
+                                rx_t, ry_t, dist_t = 1.0, 0.0, 1.0
+                            self.pos[uid, 0] = self.tree_xy[t_id, 0] + (rx_t / dist_t) * req
+                            self.pos[uid, 1] = self.tree_xy[t_id, 1] + (ry_t / dist_t) * req
+
+                # Integrate falling trees under gravity until flat on terrain
+                falling = np.flatnonzero(self.tree_state == 1)
+                if falling.size > 0:
+                    self.tree_omega[falling] += (2.8 * np.sin(self.tree_angle[falling]) + 1.1) * dt
+                    self.tree_angle[falling] += self.tree_omega[falling] * dt
+                    landed = falling[self.tree_angle[falling] >= (0.5 * math.pi - 0.05)]
+                    if landed.size > 0:
+                        self.tree_angle[landed] = 0.5 * math.pi - 0.05
+                        self.tree_omega[landed] = 0.0
+                        self.tree_state[landed] = 2
+
+            # Hard water boundary: robots are NOT waterproof! Keep all ground units out of water unless on a bridge deck.
+            ix_n = np.clip(((self.pos[g_idx, 0] - self.ox) * self.inv_cell).astype(np.int32), 0, self.nx - 1)
+            iy_n = np.clip(((self.pos[g_idx, 1] - self.oy) * self.inv_cell).astype(np.int32), 0, self.ny - 1)
+            in_wet = self.water[iy_n, ix_n] & (~self.road[iy_n, ix_n])
+            if in_wet.any():
+                # Also allow passing right over any bridge deck center (within 10 m lateral of bridge)
+                wet_loc = np.flatnonzero(in_wet)
+                for li in wet_loc.tolist():
+                    uid = int(g_idx[li])
+                    ux_p, uy_p = float(self.pos[uid, 0]), float(self.pos[uid, 1])
+                    on_bridge = False
+                    if self.bridge_xy.shape[0] > 0:
+                        d_br = np.hypot(self.bridge_xy[:, 0] - ux_p, self.bridge_xy[:, 1] - uy_p)
+                        bi = int(np.argmin(d_br))
+                        if float(d_br[bi]) < 16.0 and abs(uy_p - float(self.bridge_xy[bi, 1])) < 7.5:
+                            on_bridge = True
+                    if not on_bridge:
+                        # Revert out of water and slide along the bank toward the nearest bridge
+                        self.pos[uid, 0] = prev_xy[ground_mask][li, 0]
+                        self.pos[uid, 1] = prev_xy[ground_mask][li, 1]
+                        if self.bridge_xy.shape[0] > 0:
+                            d_br = np.hypot(self.bridge_xy[:, 0] - float(self.pos[uid, 0]), self.bridge_xy[:, 1] - float(self.pos[uid, 1]))
+                            bi = int(np.argmin(d_br))
+                            by_t = float(self.bridge_xy[bi, 1])
+                            step_y = float(speeds[ground_mask][li]) * dt
+                            self.pos[uid, 1] += math.copysign(min(abs(by_t - float(self.pos[uid, 1])), step_y), by_t - float(self.pos[uid, 1]))
+
+            # 1c. Unit-to-unit physical separation (ZERO tank-on-tank, tank-on-robot, or robot-on-robot phasing!)
+            g_rad = np.where(g_kinds == UnitKind.MBT, 4.6, 0.85).astype(np.float32)
+            g_mass = np.where(g_kinds == UnitKind.MBT, 50.0, 1.0).astype(np.float32)
+            for _ in range(2):
+                g_xy = self.pos[g_idx, :2]
+                diff_u = g_xy[:, None, :] - g_xy[None, :, :]          # (G, G, 2)
+                d2_u = np.sum(diff_u * diff_u, axis=-1)               # (G, G)
+                min_d = g_rad[:, None] + g_rad[None, :]               # (G, G)
+                np.fill_diagonal(d2_u, 1e9)
+                ov_i, ov_j = np.nonzero(d2_u < (min_d * min_d))
+                for ii, jj in zip(ov_i.tolist(), ov_j.tolist()):
+                    if ii >= jj:
+                        continue
+                    ui, uj = int(g_idx[ii]), int(g_idx[jj])
+                    dx_u = float(self.pos[ui, 0] - self.pos[uj, 0])
+                    dy_u = float(self.pos[ui, 1] - self.pos[uj, 1])
+                    dist_u = math.hypot(dx_u, dy_u)
+                    req_d = float(g_rad[ii] + g_rad[jj])
+                    if dist_u >= req_d:
+                        continue
+                    if dist_u < 1e-4:
+                        ang_u = (ui * 1.6180339) % (2.0 * math.pi)
+                        nx_u, ny_u = math.cos(ang_u), math.sin(ang_u)
+                    else:
+                        nx_u, ny_u = dx_u / dist_u, dy_u / dist_u
+                    pen = req_d - dist_u
+                    mi_w, mj_w = float(g_mass[ii]), float(g_mass[jj])
+                    wi_share = mj_w / (mi_w + mj_w)
+                    wj_share = mi_w / (mi_w + mj_w)
+                    self.pos[ui, 0] += nx_u * pen * wi_share
+                    self.pos[ui, 1] += ny_u * pen * wi_share
+                    self.pos[uj, 0] -= nx_u * pen * wj_share
+                    self.pos[uj, 1] -= ny_u * pen * wj_share
+
+        # Snap ground units to exact bilinear 2m terrain height; drones hold AGL altitude & drain battery
         tz = self.terrain_z(self.pos[alive_idx, 0], self.pos[alive_idx, 1])
         z_off = np.where(kinds == UnitKind.DRONE, self.wp_alt[alive_idx], np.where(kinds == UnitKind.MBT, 1.2, 0.75))
         self.pos[alive_idx, 2] = tz + z_off
@@ -355,6 +677,7 @@ class WargameEngine:
         self.battery[alive_idx[is_drone]] = np.maximum(0.0, self.battery[alive_idx[is_drone]] - dt / 1500.0)
 
         # 2. Sensor / ISR updates + Combat engagements (Blue vs Red)
+        self.in_combat[:] = False
         was_alive = self.alive.copy()
         b_idx = np.flatnonzero(self.alive & (self.team == 0))
         r_idx = np.flatnonzero(self.alive & (self.team == 1))
@@ -387,19 +710,20 @@ class WargameEngine:
                     if self.tickets[tid] <= 0:
                         continue
                     knd = int(self.kind[uid])
-                    # Infantry can forward-spawn near a captured objective (40% chance), else at team FOB
-                    own_objs = np.flatnonzero(self.obj_owner == tid)
-                    if knd == UnitKind.INFANTRY and own_objs.size > 0 and self.rng.random() < 0.40:
-                        oid = int(self.rng.choice(own_objs))
-                        rx = float(self.obj_xy[oid, 0] + self.rng.uniform(-12.0, 12.0))
-                        ry = float(self.obj_xy[oid, 1] + self.rng.uniform(-12.0, 12.0))
-                        rz = float(self.terrain_z(np.array([rx], dtype=np.float32), np.array([ry], dtype=np.float32))[0])
+                    # Battlefield-style Squad Spawn: respawn right beside living squadmates if any exist,
+                    # otherwise respawn on the unit's exact home FOB spawn plate!
+                    sq_mates = np.flatnonzero(
+                        self.alive & (self.team == tid) & (self.kind == UnitKind.INFANTRY) & (self.squad_id == self.squad_id[uid])
+                    ) if knd == UnitKind.INFANTRY else np.empty(0, dtype=np.int64)
+                    if sq_mates.size > 0:
+                        mate = int(self.rng.choice(sq_mates))
+                        rx = float(self.pos[mate, 0] + self.rng.uniform(-3.5, 3.5))
+                        ry = float(self.pos[mate, 1] + self.rng.uniform(-3.5, 3.5))
+                        rz = float(self.terrain_z(np.array([rx], dtype=np.float32), np.array([ry], dtype=np.float32))[0]) + 0.75
                         self.pos[uid] = [rx, ry, rz]
                     else:
                         sx, sy, sz = self.spawn_pos[uid]
-                        jx = float(self.rng.uniform(-6.0, 6.0))
-                        jy = float(self.rng.uniform(-6.0, 6.0))
-                        self.pos[uid] = [float(sx) + jx, float(sy) + jy, float(sz)]
+                        self.pos[uid] = [float(sx), float(sy), float(sz)]
                     self.vel[uid] = 0.0
                     self.hp[uid] = KIND_MAX_HP[knd]
                     self.battery[uid] = 1.0
@@ -428,6 +752,22 @@ class WargameEngine:
         # 2a. Drone ISR sweeps -> populate team COP
         s_kinds = self.kind[shooters]
         e_kinds = self.kind[enemies]
+        # 2a. Mark infantry within 260 m of an enemy as in_combat -> activates Bounding Overwatch & live weapon aiming!
+        inf_loc_s = np.flatnonzero(s_kinds == UnitKind.INFANTRY)
+        if inf_loc_s.size > 0 and enemies.size > 0:
+            d2_inf = d2_mat[inf_loc_s]
+            near_j = np.argmin(d2_inf, axis=1)
+            near_d2 = d2_inf[np.arange(inf_loc_s.size), near_j]
+            eng_m = near_d2 <= (260.0 * 260.0)
+            if eng_m.any():
+                e_suids = shooters[inf_loc_s[eng_m]]
+                e_tuids = enemies[near_j[eng_m]]
+                self.in_combat[e_suids] = True
+                self.aim_yaw[e_suids] = np.arctan2(
+                    self.pos[e_tuids, 1] - self.pos[e_suids, 1],
+                    self.pos[e_tuids, 0] - self.pos[e_suids, 0],
+                )
+
         drones_l = np.flatnonzero((s_kinds == UnitKind.DRONE) & (self.cooldown[shooters] <= 0.0))
         if drones_l.size > 0:
             self.cooldown[shooters[drones_l]] = KIND_COOLDOWN_S[UnitKind.DRONE]

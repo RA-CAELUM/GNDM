@@ -246,6 +246,40 @@ paintball-unified scene="flat" spawn="open" *args:
 teleop scene="flat" spawn="open" *args:
     @just paintball-unified {{scene}} {{spawn}} {{args}}
 
+# REAL-PHYSICS Multi-Robot Red vs Blue MuJoCo Stream (8 real 29-DOF G1s + 2 real UMBTs + 2 real X2 Drones, Contacts & Joints live!)
+wargame-physics-stream port="8765" *args:
+    @if [ -f /.dockerenv ]; then \
+        if [ -x /workspace/thirdparty/GR00T-WholeBodyControl/.venv_sim/bin/python ]; then \
+            PY=/workspace/thirdparty/GR00T-WholeBodyControl/.venv_sim/bin/python; \
+        else \
+            PY=/workspace/.venv_train/bin/python; \
+        fi; \
+        cd /workspace && LD_LIBRARY_PATH="" MUJOCO_GL=egl \
+        $PY /workspace/sim/wargame/live_physics_battle.py --stream-port {{port}} {{args}}; \
+    else \
+        ./scripts/dev.sh exec just wargame-physics-stream {{port}} {{args}}; \
+    fi
+
+# Live headless 3D MuJoCo EGL interactive web stream (orbit/pan/zoom + follow any individual unit on H100 -> laptop browser)
+wargame-3d-stream port="8765" *args:
+    @if [ -f /.dockerenv ]; then \
+        if [ -x /workspace/thirdparty/GR00T-WholeBodyControl/.venv_sim/bin/python ]; then \
+            PY=/workspace/thirdparty/GR00T-WholeBodyControl/.venv_sim/bin/python; \
+        else \
+            PY=/workspace/.venv_train/bin/python; \
+        fi; \
+        if [ -n "${GEMINI_API_KEY:-}" ]; then \
+            PROV_ARGS="--blue-provider gemini --blue-model gemini-2.5-flash --red-provider gemini --red-model gemini-2.5-flash"; \
+        else \
+            PROV_ARGS="--blue-provider offline_aggressive --blue-model gemini-2.5-flash --red-provider offline_defensive --red-model gemini-2.5-flash"; \
+        fi; \
+        cd /workspace && LD_LIBRARY_PATH="" MUJOCO_GL=egl \
+        $PY /workspace/sim/wargame/live_mujoco_3d.py \
+            --stream-port {{port}} --infantry 100 --mbt 8 --drones 6 $PROV_ARGS {{args}}; \
+    else \
+        ./scripts/dev.sh exec just wargame-3d-stream {{port}} {{args}}; \
+    fi
+
 # Live headless HTTP/MJPEG stream for remote H100 -> laptop browser (open http://localhost:8765 over SSH tunnel)
 wargame-stream port="8765" *args:
     @if [ -f /.dockerenv ]; then \

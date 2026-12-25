@@ -14,11 +14,16 @@ Usage:
 from __future__ import annotations
 
 import argparse
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import io
 import math
 import os
 from pathlib import Path
 import sys
+import threading
 import time
+from typing import Any
+from urllib.parse import parse_qs, urlparse
 import xml.etree.ElementTree as ET
 
 import mujoco
@@ -250,10 +255,8 @@ def sync_state_to_mujoco(
     mujoco.mj_forward(m, d)
 
 
-def draw_3d_tracers(viewer: Any, eng: WargameEngine) -> None:
-    """Draw live 3D weapon tracers (120mm tank, sniper, shotgun, AA-lock, manual AT, drone-designated NLOS)."""
-    scn = viewer.user_scn
-    scn.ngeom = 0
+def draw_3d_tracers_to_scene(scn: Any, eng: WargameEngine) -> None:
+    """Append live 3D weapon tracers into a MuJoCo MjvScene (works for both passive viewer & EGL Renderer)."""
     max_g = scn.maxgeom
     for sx0, sy0, ex1, ey1, tid, tag in eng.last_tracers:
         if scn.ngeom >= max_g:
@@ -284,6 +287,307 @@ def draw_3d_tracers(viewer: Any, eng: WargameEngine) -> None:
         scn.ngeom += 1
 
 
+def draw_3d_tracers(viewer: Any, eng: WargameEngine) -> None:
+    """Draw live 3D weapon tracers in passive viewer user_scn."""
+    viewer.user_scn.ngeom = 0
+    draw_3d_tracers_to_scene(viewer.user_scn, eng)
+
+
+def run_stream_3d(
+    args: argparse.Namespace,
+    eng: WargameEngine,
+    m: mujoco.MjModel,
+    d: mujoco.MjData,
+    mocap_ids: list[int],
+    obj_gids: list[int],
+    blue: LLMCommander,
+    red: LLMCommander,
+) -> int:
+    """Interactive 3D MuJoCo EGL web streamer (orbit/pan/zoom + follow any individual unit) for H100 -> laptop."""
+    W, H = int(args.stream_width), int(args.stream_height)
+    m.vis.global_.offwidth = max(m.vis.global_.offwidth, W)
+    m.vis.global_.offheight = max(m.vis.global_.offheight, H)
+    renderer = mujoco.Renderer(m, H, W)
+    opt = mujoco.MjvOption()
+    cam = mujoco.MjvCamera()
+    cam.type = mujoco.mjtCamera.mjCAMERA_FREE
+    cam.lookat[:] = [0.0, 0.0, 20.0]
+    cam.distance = 420.0
+    cam.elevation = -34.0
+    cam.azimuth = 135.0
+
+    blue_async = AsyncCommanderRunner(blue)
+    red_async = AsyncCommanderRunner(red)
+
+    st: dict[str, Any] = {
+        "paused": False,
+        "speed": float(args.speed),
+        "follow_uid": None,
+        "cam_az": 135.0,
+        "cam_el": -34.0,
+        "cam_dist": 420.0,
+        "lookat": [0.0, 0.0, 20.0],
+        "force_replan": True,
+        "latest_jpg": b"",
+        "frame_seq": 0,
+    }
+    lock = threading.Lock()
+    cond = threading.Condition(lock)
+    stop_ev = threading.Event()
+
+    def _pick_unit(team_filter: int | None, kind_filter: int | None, role_filter: int | None = None) -> int | None:
+        mask = eng.alive.copy()
+        if team_filter is not None:
+            mask &= (eng.team == team_filter)
+        if kind_filter is not None:
+            mask &= (eng.kind == kind_filter)
+        if role_filter is not None:
+            mask &= (eng.role == role_filter)
+        ids = np.flatnonzero(mask)
+        if ids.size == 0:
+            return None
+        cur = st["follow_uid"]
+        if cur in ids:
+            idx = int(np.where(ids == cur)[0][0])
+            return int(ids[(idx + 1) % ids.size])
+        return int(ids[0])
+
+    HTML = f"""<!doctype html>
+<html><head><meta charset="utf-8"><title>GNDM H100 Live 3D MuJoCo Wargame</title>
+<style>
+  body {{ margin:0; background:#090d12; color:#e6eef8; font-family:system-ui,sans-serif; user-select:none; }}
+  .bar {{ padding:7px 12px; background:#121922; display:flex; flex-wrap:wrap; gap:6px; align-items:center; justify-content:center; border-bottom:1px solid #263344; font-size:13px; }}
+  button {{ background:#1d2a3b; color:#e6eef8; border:1px solid #3a526e; padding:5px 10px; border-radius:5px; cursor:pointer; font-weight:600; font-size:12px; }}
+  button:hover {{ background:#2a3e57; }}
+  .blue {{ border-color:#3b9cff; color:#9fd0ff; }}
+  .red  {{ border-color:#ff5252; color:#ffb3b3; }}
+  .wrap {{ display:flex; justify-content:center; align-items:center; height:calc(100vh - 48px); }}
+  img {{ max-width:99vw; max-height:98%; cursor:grab; border:1px solid #223040; }}
+</style></head><body>
+<div class="bar">
+  <b>3D MuJoCo 100v100</b>
+  <button onclick="fetch('/api/cam?mode=overview')">Overview</button>
+  <button class="blue" onclick="fetch('/api/follow?team=0&kind=0')">Blue G1</button>
+  <button class="blue" onclick="fetch('/api/follow?team=0&kind=0&role=2')">Blue Sniper</button>
+  <button class="blue" onclick="fetch('/api/follow?team=0&kind=0&role=3')">Blue Launcher</button>
+  <button class="blue" onclick="fetch('/api/follow?team=0&kind=1')">Blue UMBT</button>
+  <button class="red"  onclick="fetch('/api/follow?team=1&kind=0')">Red G1</button>
+  <button class="red"  onclick="fetch('/api/follow?team=1&kind=1')">Red UMBT</button>
+  <button onclick="fetch('/api/follow?kind=2')">ISR Drone</button>
+  <button onclick="fetch('/api/pause')">Pause</button>
+  <button onclick="fetch('/api/speed?mult=0.5')">-</button>
+  <button onclick="fetch('/api/speed?mult=2.0')">+</button>
+  <button onclick="fetch('/api/replan')">Replan LLM</button>
+  <span style="opacity:.75">Drag=Orbit | Right-Drag=Pan | Scroll=Zoom</span>
+</div>
+<div class="wrap"><img id="v" src="/stream.mjpg" draggable="false"></div>
+<script>
+const el = document.getElementById('v');
+let drag = 0, lx = 0, ly = 0;
+el.addEventListener('contextmenu', e => e.preventDefault());
+el.addEventListener('mousedown', e => {{ drag = e.button === 2 ? 2 : 1; lx = e.clientX; ly = e.clientY; }});
+window.addEventListener('mouseup', () => drag = 0);
+window.addEventListener('mousemove', e => {{
+  if (!drag) return;
+  const dx = e.clientX - lx, dy = e.clientY - ly;
+  lx = e.clientX; ly = e.clientY;
+  if (drag === 1) fetch(`/api/cam?daz=${{(-dx*0.35).toFixed(2)}}&del=${{(-dy*0.25).toFixed(2)}}`);
+  else fetch(`/api/cam?panx=${{(-dx*0.6).toFixed(2)}}&pany=${{(dy*0.6).toFixed(2)}}`);
+}});
+el.addEventListener('wheel', e => {{
+  e.preventDefault();
+  fetch(`/api/cam?zoom=${{e.deltaY > 0 ? 1.18 : 0.85}}`);
+}}, {{passive: false}});
+</script></body></html>""".encode("utf-8")
+
+    class _H(BaseHTTPRequestHandler):
+        def log_message(self, fmt: str, *a: Any) -> None:
+            return
+
+        def do_GET(self) -> None:
+            u = urlparse(self.path)
+            qs = parse_qs(u.query)
+            if u.path in ("/", "/index.html"):
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(HTML)))
+                self.end_headers()
+                self.wfile.write(HTML)
+            elif u.path == "/stream.mjpg":
+                self.send_response(200)
+                self.send_header("Cache-Control", "no-cache, private")
+                self.send_header("Content-Type", "multipart/x-mixed-replace; boundary=FRAME")
+                self.end_headers()
+                last_seq = -1
+                try:
+                    while not stop_ev.is_set():
+                        with cond:
+                            cond.wait_for(lambda: st["frame_seq"] != last_seq or stop_ev.is_set(), timeout=1.0)
+                            jpg = st["latest_jpg"]
+                            last_seq = st["frame_seq"]
+                        if not jpg:
+                            continue
+                        self.wfile.write(b"--FRAME\r\nContent-Type: image/jpeg\r\nContent-Length: " + str(len(jpg)).encode() + b"\r\n\r\n")
+                        self.wfile.write(jpg)
+                        self.wfile.write(b"\r\n")
+                except (BrokenPipeError, ConnectionResetError):
+                    return
+            elif u.path == "/api/follow":
+                tf = int(qs["team"][0]) if "team" in qs else None
+                kf = int(qs["kind"][0]) if "kind" in qs else None
+                rf = int(qs["role"][0]) if "role" in qs else None
+                with lock:
+                    uid = _pick_unit(tf, kf, rf)
+                    st["follow_uid"] = uid
+                    if uid is not None:
+                        knd = int(eng.kind[uid])
+                        st["cam_dist"] = 6.5 if knd == UnitKind.INFANTRY else (22.0 if knd == UnitKind.MBT else 18.0)
+                        st["cam_el"] = -18.0
+                self.send_response(204); self.end_headers()
+            elif u.path == "/api/cam":
+                with lock:
+                    if qs.get("mode", [""])[0] == "overview":
+                        st["follow_uid"] = None
+                        st["lookat"] = [0.0, 0.0, 20.0]
+                        st["cam_dist"] = 420.0
+                        st["cam_el"] = -34.0
+                    if "daz" in qs:
+                        st["cam_az"] = (st["cam_az"] + float(qs["daz"][0])) % 360.0
+                    if "del" in qs:
+                        st["cam_el"] = float(np.clip(st["cam_el"] + float(qs["del"][0]), -88.0, -2.0))
+                    if "zoom" in qs:
+                        st["cam_dist"] = float(np.clip(st["cam_dist"] * float(qs["zoom"][0]), 2.5, 1400.0))
+                    if "panx" in qs or "pany" in qs:
+                        st["follow_uid"] = None
+                        az = math.radians(st["cam_az"])
+                        scale = st["cam_dist"] * 0.0025
+                        px = float(qs.get("panx", ["0"])[0]) * scale
+                        py = float(qs.get("pany", ["0"])[0]) * scale
+                        st["lookat"][0] += -math.sin(az) * px + math.cos(az) * py
+                        st["lookat"][1] +=  math.cos(az) * px + math.sin(az) * py
+                self.send_response(204); self.end_headers()
+            elif u.path == "/api/pause":
+                with lock:
+                    st["paused"] = not st["paused"]
+                self.send_response(204); self.end_headers()
+            elif u.path == "/api/speed":
+                with lock:
+                    st["speed"] = float(np.clip(st["speed"] * float(qs.get("mult", ["1"])[0]), 0.25, 8.0))
+                self.send_response(204); self.end_headers()
+            elif u.path == "/api/replan":
+                with lock:
+                    st["force_replan"] = True
+                self.send_response(204); self.end_headers()
+            else:
+                self.send_response(404); self.end_headers()
+
+    srv = ThreadingHTTPServer(("0.0.0.0", int(args.stream_port)), _H)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    print(
+        f"[Wargame 3D STREAM] Interactive 3D MuJoCo stream on http://0.0.0.0:{args.stream_port} ({W}x{H})\n"
+        f"  Blue: {blue.label} | Red: {red.label}\n"
+        f"  Open http://localhost:{args.stream_port} in your laptop browser (drag=orbit, right-drag=pan, scroll=zoom, buttons=follow any unit!)",
+        flush=True,
+    )
+
+    last_plan_t = -999.0
+    last_wall = time.perf_counter()
+    sim_accum = 0.0
+    fps_ema = 20.0
+
+    try:
+        while True:
+            t0 = time.perf_counter()
+            wall_dt = min(t0 - last_wall, 0.15)
+            last_wall = t0
+            fps_ema = 0.9 * fps_ema + 0.1 / max(wall_dt, 1e-4)
+
+            for runner, side in ((blue_async, "BLUE"), (red_async, "RED")):
+                orders = runner.pop_orders()
+                if orders:
+                    eng.apply_orders(orders)
+                    rec = runner.commander.history[-1] if runner.commander.history else None
+                    if rec is not None:
+                        print(f"[{side} @ t={eng.t:5.1f}s] {rec.rationale}", flush=True)
+
+            with lock:
+                paused = bool(st["paused"])
+                speed = float(st["speed"])
+                f_uid = st["follow_uid"]
+                force_rp = bool(st["force_replan"])
+                cam.azimuth = st["cam_az"]
+                cam.elevation = st["cam_el"]
+                cam.distance = st["cam_dist"]
+                lookat = list(st["lookat"])
+
+            if force_rp or (eng.t - last_plan_t >= args.llm_interval):
+                b_ok = blue_async.trigger(eng)
+                r_ok = red_async.trigger(eng)
+                if b_ok or r_ok:
+                    last_plan_t = eng.t
+                    with lock:
+                        st["force_replan"] = False
+
+            if not paused:
+                sim_accum += wall_dt * speed
+                steps = 0
+                while sim_accum >= eng.cfg.dt and steps < 4:
+                    eng.step()
+                    sim_accum -= eng.cfg.dt
+                    steps += 1
+
+            sync_state_to_mujoco(eng, m, d, mocap_ids, obj_gids)
+
+            if f_uid is not None and 0 <= f_uid < eng.n_units:
+                ux, uy, uz = float(eng.pos[f_uid, 0]), float(eng.pos[f_uid, 1]), float(eng.pos[f_uid, 2])
+                cam.lookat[:] = [ux, uy, uz + (1.0 if int(eng.kind[f_uid]) == UnitKind.INFANTRY else 1.5)]
+            else:
+                cam.lookat[:] = lookat
+
+            renderer.update_scene(d, cam, opt)
+            draw_3d_tracers_to_scene(renderer.scene, eng)
+            rgb = renderer.render()
+            im = Image.fromarray(rgb)
+            dr = ImageDraw.Draw(im)
+            mm, ss = divmod(int(eng.t), 60)
+            b_inf = int(np.sum(eng.alive & (eng.team == 0) & (eng.kind == 0)))
+            r_inf = int(np.sum(eng.alive & (eng.team == 1) & (eng.kind == 0)))
+            b_mbt = int(np.sum(eng.alive & (eng.team == 0) & (eng.kind == 1)))
+            r_mbt = int(np.sum(eng.alive & (eng.team == 1) & (eng.kind == 1)))
+            cam_lbl = "OVERVIEW"
+            if f_uid is not None:
+                tn = "BLUE" if int(eng.team[f_uid]) == 0 else "RED"
+                kn = ("INF", "UMBT", "UAV")[int(eng.kind[f_uid])]
+                rn = f"/{ROLE_KEYS[int(eng.role[f_uid])].upper()}" if int(eng.kind[f_uid]) == 0 else ""
+                cam_lbl = f"FOLLOW {tn} {kn}{rn} #{f_uid} (HP {eng.hp[f_uid]:.0f})"
+            dr.rectangle([0, 0, W, 28], fill=(10, 14, 20))
+            dr.text(
+                (10, 7),
+                f"[{mm:02d}:{ss:02d}] BLUE TKT:{eng.tickets[0]} INF:{b_inf} UMBT:{b_mbt} OBJ:{int(np.sum(eng.obj_owner==0))}  |  "
+                f"RED TKT:{eng.tickets[1]} INF:{r_inf} UMBT:{r_mbt} OBJ:{int(np.sum(eng.obj_owner==1))}  |  "
+                f"{cam_lbl}  |  {fps_ema:4.1f} fps",
+                fill=(230, 245, 255),
+            )
+            buf = io.BytesIO()
+            im.save(buf, format="JPEG", quality=82)
+            with cond:
+                st["latest_jpg"] = buf.getvalue()
+                st["frame_seq"] += 1
+                cond.notify_all()
+
+            slp = (1.0 / 24.0) - (time.perf_counter() - t0)
+            if slp > 0:
+                time.sleep(slp)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        stop_ev.set()
+        with cond:
+            cond.notify_all()
+        srv.shutdown()
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--infantry", type=int, default=100)
@@ -299,6 +603,9 @@ def main() -> int:
     ap.add_argument("--blue-model", default="gemini-2.5-flash")
     ap.add_argument("--red-provider", default="offline_defensive")
     ap.add_argument("--red-model", default="gemini-2.5-flash")
+    ap.add_argument("--stream-port", type=int, default=0, help="Serve interactive 3D MuJoCo EGL stream on this HTTP port (for H100 -> laptop)")
+    ap.add_argument("--stream-width", type=int, default=1280)
+    ap.add_argument("--stream-height", type=int, default=720)
     ap.add_argument("--headless-check", action="store_true", help="Compile & step 5 frames headlessly then exit")
     args = ap.parse_args()
 
@@ -327,6 +634,9 @@ def main() -> int:
             sync_state_to_mujoco(eng, m, d, mocap_ids, obj_gids)
         print(f"LIVE_3D_BUILD_OK: nbody={m.nbody}, ngeom={m.ngeom}, nmocap={m.nmocap}, units={eng.n_units}")
         return 0
+
+    if args.stream_port > 0:
+        return run_stream_3d(args, eng, m, d, mocap_ids, obj_gids, blue, red)
 
     blue_async = AsyncCommanderRunner(blue)
     red_async = AsyncCommanderRunner(red)
@@ -365,7 +675,9 @@ def main() -> int:
                         print(f"[{side} {runner.commander.label} @ t={eng.t:5.1f}s] {rec.rationale}", flush=True)
 
             if eng.t - last_plan_t >= args.llm_interval:
-                if blue_async.trigger(eng) or red_async.trigger(eng):
+                b_ok = blue_async.trigger(eng)
+                r_ok = red_async.trigger(eng)
+                if b_ok or r_ok:
                     last_plan_t = eng.t
 
             sim_accum += wall_dt * args.speed

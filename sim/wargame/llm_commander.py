@@ -40,7 +40,9 @@ Return ONLY valid JSON matching this schema:
   ]
 }
 Prioritize: (1) keeping ISR drones over unmapped/contested objectives, (2) pairing UMBTs with infantry on key objectives,
-(3) flanking detected enemy concentrations while preserving force strength."""
+(3) flanking detected enemy concentrations while preserving force strength.
+CRITICAL WATER RULE: Unitree G1 humanoid robots are NOT waterproof and CANNOT enter river water! Always route ground
+infantry squads and UMBTs across the listed bridge crossings (never straight across the river). Only ISR drones may fly over water."""
 
 
 @dataclass
@@ -140,12 +142,19 @@ def build_sensor_sitrep(engine: WargameEngine, team_id: int, max_track_age_s: fl
         for i in range(engine.obj_xy.shape[0])
     ]
 
+    bridges = [
+        {"id": f"bridge_{i}", "xy": [round(float(engine.bridge_xy[i, 0]), 1), round(float(engine.bridge_xy[i, 1]), 1)]}
+        for i in range(engine.bridge_xy.shape[0])
+    ]
+
     sitrep = {
         "t_s": round(engine.t, 1),
         "team": t_name,
         "friendly": friendly_summary,
         "sensor_cop_contacts": contacts[:16],
         "objectives": objs,
+        "bridges": bridges,
+        "water_rule": "Ground robots (G1 infantry) and UMBTs cannot enter water; route cross-river moves via bridges.",
     }
     return sitrep, groups
 
@@ -356,11 +365,36 @@ class LLMCommander(TeamDoctrine):
             xy = item.get("target_xy")
             if not isinstance(xy, (list, tuple)) or len(xy) != 2:
                 continue
+            tx, ty = float(xy[0]), float(xy[1])
+            # Bridge-aware river crossing: robots cannot enter water, so route cross-river ground orders via nearest bridge!
+            u_idx = groups[gid]
+            if (
+                not gid.startswith("drone")
+                and getattr(engine, "has_river", False)
+                and getattr(engine, "_river_xr", None) is not None
+                and engine.bridge_xy.shape[0] > 0
+                and u_idx.size > 0
+            ):
+                cx = float(np.mean(engine.pos[u_idx, 0]))
+                cy = float(np.mean(engine.pos[u_idx, 1]))
+                rx_c = float(engine._river_xr(np.array([cy], dtype=np.float32))[0])
+                rx_t = float(engine._river_xr(np.array([ty], dtype=np.float32))[0])
+                if (cx - rx_c) * (tx - rx_t) < 0.0:
+                    # Target is on the far bank: route through the nearest bridge crossing first!
+                    d_br = np.hypot(engine.bridge_xy[:, 0] - cx, engine.bridge_xy[:, 1] - cy) + 0.5 * np.hypot(engine.bridge_xy[:, 0] - tx, engine.bridge_xy[:, 1] - ty)
+                    bi = int(np.argmin(d_br))
+                    bx, by = float(engine.bridge_xy[bi, 0]), float(engine.bridge_xy[bi, 1])
+                    # If not yet on the bridge approach, aim for bridge center; once near bridge, aim 22 m onto far bank
+                    if math.hypot(cx - bx, cy - by) > 22.0:
+                        tx, ty = bx, by
+                    else:
+                        far_sign = 1.0 if (tx > rx_t) else -1.0
+                        tx, ty = bx + far_sign * 24.0, by
             stance = str(item.get("stance", "advance"))
             out_orders.append(
                 ForceOrder(
-                    unit_indices=groups[gid],
-                    target_xy=(float(xy[0]), float(xy[1])),
+                    unit_indices=u_idx,
+                    target_xy=(tx, ty),
                     stance=stance,
                     altitude_agl=80.0,
                 )

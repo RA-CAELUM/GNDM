@@ -176,9 +176,11 @@ def build_mbt() -> mujoco.MjSpec:
   for nm, (x, y, yaw) in {"cam_sa_front": (3.6, -1.75, 0.0), "cam_sa_rear": (-3.6, 1.75, math.pi),
                           "cam_sa_left": (0.6, 1.85, math.pi / 2), "cam_sa_right": (-0.6, -1.85, -math.pi / 2)}.items():
     hull.add_camera(name=nm, pos=(x, y, 1.42), quat=look(yaw, 12.0), fovy=100.0)
-  for nm, (x, y) in {"lwr_fl": (3.5, 1.7), "lwr_fr": (3.5, -1.7), "lwr_rl": (-3.5, 1.7), "lwr_rr": (-3.5, -1.7)}.items():
-    hull.add_site(name=nm, pos=(x, y, 1.45), size=(0.05, 0, 0), rgba=(0.9, 0.8, 0.1, 1))
-    hull.add_geom(type=G.mjGEOM_CYLINDER, size=(0.05, 0.03, 0), pos=(x, y, 1.48), material="sensor",
+  # Laser warning receivers mounted flush on the hull upper-deck corners (front deck z=1.45 at x=2.55, rear deck z=1.38 at x=-3.45)
+  for nm, (x, y, z) in {"lwr_fl": (2.55, 1.65, 1.46), "lwr_fr": (2.55, -1.65, 1.46),
+                        "lwr_rl": (-3.45, 1.65, 1.39), "lwr_rr": (-3.45, -1.65, 1.39)}.items():
+    hull.add_site(name=nm, pos=(x, y, z), size=(0.05, 0, 0), rgba=(0.9, 0.8, 0.1, 1))
+    hull.add_geom(type=G.mjGEOM_CYLINDER, size=(0.05, 0.03, 0), pos=(x, y, z + 0.02), material="sensor",
                   contype=0, conaffinity=0, mass=1)
 
   # ------------------------------------------------------------------ running gear
@@ -208,8 +210,8 @@ def build_mbt() -> mujoco.MjSpec:
     sp.add_joint(name=f"sprocket_{side}", type=mujoco.mjtJoint.mjJNT_HINGE, axis=(0, 1, 0), armature=40.0, damping=50.0)
     disc(sp, spr[2], f"sprocket_{side}", 400.0, "steel")
     idl = hull.add_body(name=f"idler_{side}", pos=(IDLER[0], yc, IDLER[1]))
-    idl.add_joint(name=f"tension_{side}", type=mujoco.mjtJoint.mjJNT_SLIDE, axis=(1, 0, 0), range=(-0.03, 0.03),
-                  stiffness=4.0e6, springref=0.02, damping=6.0e4)          # ~80 kN preload, 3 cm travel
+    idl.add_joint(name=f"tension_{side}", type=mujoco.mjtJoint.mjJNT_SLIDE, axis=(1, 0, 0), range=(-0.03, 0.14),
+                  stiffness=4.0e6, springref=0.08, damping=6.0e4)          # hydraulic tensioner keeps belt taut at high speed
     idl.add_geom(type=G.mjGEOM_BOX, size=(0.12, 0.05, 0.06), pos=(0, -sy * 0.36, 0), material="steel",
                  contype=0, conaffinity=0, mass=60)          # tensioner bracket
     rot = idl.add_body(name=f"idler_wheel_{side}")
@@ -238,7 +240,7 @@ def build_mbt() -> mujoco.MjSpec:
         shoe.add_freejoint(name=f"track_{side}_root")
       else:
         shoe.add_joint(name=f"pin_{side}{k:03d}", type=mujoco.mjtJoint.mjJNT_HINGE, axis=(0, 1, 0),
-                       pos=(-step / 2, 0, 0), damping=30.0, armature=2.0)
+                       pos=(-step / 2, 0, 0), range=(-0.10, 0.78), damping=30.0, armature=2.0)
       tk = dict(contype=CT_TRACK, conaffinity=CA_TRACK, friction=(0.7, 0.005, 0.0001), material="track")
       # z points out of the belt (to the ground on the bottom run)
       shoe.add_geom(type=G.mjGEOM_BOX, size=(step / 2 - 0.006, SHOE_W / 2, SHOE_T / 2), mass=MASS_SHOE * 0.8, **tk)
