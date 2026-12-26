@@ -685,3 +685,93 @@ def sprint_aim_low_bob_stability(
     r_ang = torch.exp(-ang_rp_sq / (ang_vel_std * ang_vel_std))
     r_bob = torch.exp(-vz_sq / (vert_vel_std * vert_vel_std))
     return active * 0.5 * (r_ang + r_bob)
+
+
+def strafe_low_bob_stability(
+    env: ManagerBasedRlEnv,
+    twist_command_name: str = "twist",
+    min_lat_cmd: float = 0.25,
+    ang_vel_std: float = 0.28,
+    vert_vel_std: float = 0.20,
+    asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG,
+) -> torch.Tensor:
+    """Suppress pelvis roll/pitch wobble and vertical bob during fast lateral/diagonal strafing."""
+    asset: Entity = env.scene[asset_cfg.name]
+    cmd = env.command_manager.get_command(twist_command_name)
+    assert cmd is not None
+    active = (torch.abs(cmd[:, 1]) >= min_lat_cmd).float()
+    ang_rp_sq = torch.sum(torch.square(asset.data.root_link_ang_vel_b[:, :2]), dim=1)
+    vz_sq = torch.square(asset.data.root_link_lin_vel_b[:, 2])
+    r_ang = torch.exp(-ang_rp_sq / (ang_vel_std * ang_vel_std))
+    r_bob = torch.exp(-vz_sq / (vert_vel_std * vert_vel_std))
+    return active * 0.5 * (r_ang + r_bob)
+
+
+def strafe_stance_width_clearance(
+    env: ManagerBasedRlEnv,
+    twist_command_name: str = "twist",
+    min_lat_cmd: float = 0.25,
+    min_width: float = 0.20,
+    target_width: float = 0.28,
+    std: float = 0.08,
+    asset_cfg: SceneEntityCfg = SceneEntityCfg("robot", body_names=("left_ankle_roll_link", "right_ankle_roll_link")),
+) -> torch.Tensor:
+    """Keep feet laterally separated (no scissoring / ankle clipping) during fast athletic side-shuffles."""
+    asset: Entity = env.scene[asset_cfg.name]
+    cmd = env.command_manager.get_command(twist_command_name)
+    assert cmd is not None
+    active = (torch.abs(cmd[:, 1]) >= min_lat_cmd).float()
+    # Transform left - right foot delta into pelvis body frame y-axis
+    if isinstance(asset_cfg.body_ids, slice):
+        ids, _ = asset.find_bodies(("left_ankle_roll_link", "right_ankle_roll_link"))
+        l_id, r_id = int(ids[0]), int(ids[1])
+    else:
+        l_id, r_id = int(asset_cfg.body_ids[0]), int(asset_cfg.body_ids[1])
+    p_l = asset.data.body_link_pos_w[:, l_id]
+    p_r = asset.data.body_link_pos_w[:, r_id]
+    dp_w = p_l - p_r
+    q = asset.data.root_link_quat_w  # (N, 4) wxyz
+    qw, qx, qy, qz = q[:, 0], q[:, 1], q[:, 2], q[:, 3]
+    # Body +y unit vector in world frame
+    by_x = 2.0 * (qx * qy - qw * qz)
+    by_y = 1.0 - 2.0 * (qx * qx + qz * qz)
+    by_z = 2.0 * (qy * qz + qw * qx)
+    lat_sep = dp_w[:, 0] * by_x + dp_w[:, 1] * by_y + dp_w[:, 2] * by_z
+    # Reward clean positive lateral separation centered on target_width, penalize < min_width
+    r_sep = torch.exp(-torch.square(lat_sep - target_width) / (std * std))
+    scissor_pen = torch.clamp(min_width - lat_sep, min=0.0) * 4.0
+    return active * (r_sep - scissor_pen)
+
+
+def strafe_lateral_smoothness(
+    env: ManagerBasedRlEnv,
+    twist_command_name: str = "twist",
+    min_lat_cmd: float = 0.20,
+) -> torch.Tensor:
+    """Penalize high-frequency action jitter on lateral-dominant leg DOFs (hip_roll, hip_yaw, ankle_roll) while strafing."""
+    cmd = env.command_manager.get_command(twist_command_name)
+    assert cmd is not None
+    active = (torch.abs(cmd[:, 1]) >= min_lat_cmd).float()
+    act = env.action_manager.action
+    prev = env.action_manager.prev_action
+    # 12-DOF leg action order: [L_hip_p, L_hip_r, L_hip_y, L_knee, L_ank_p, L_ank_r, R_hip_p, R_hip_r, R_hip_y, R_knee, R_ank_p, R_ank_r]
+    lat_idx = (1, 2, 5, 7, 8, 11)
+    diff = act[:, lat_idx] - prev[:, lat_idx]
+    return active * torch.sum(torch.square(diff), dim=1)
+
+
+def strafe_yaw_hold(
+    env: ManagerBasedRlEnv,
+    twist_command_name: str = "twist",
+    min_lat_cmd: float = 0.25,
+    max_wz_cmd: float = 0.08,
+    wz_std: float = 0.18,
+    asset_cfg: SceneEntityCfg = _DEFAULT_ASSET_CFG,
+) -> torch.Tensor:
+    """Reward zero yaw-rate drift while strafing straight (|vy_cmd| >= min_lat_cmd and |wz_cmd| <= max_wz_cmd)."""
+    asset: Entity = env.scene[asset_cfg.name]
+    cmd = env.command_manager.get_command(twist_command_name)
+    assert cmd is not None
+    active = ((torch.abs(cmd[:, 1]) >= min_lat_cmd) & (torch.abs(cmd[:, 2]) <= max_wz_cmd)).float()
+    wz_sq = torch.square(asset.data.root_link_ang_vel_b[:, 2])
+    return active * torch.exp(-wz_sq / (wz_std * wz_std))

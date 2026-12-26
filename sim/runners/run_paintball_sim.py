@@ -796,6 +796,15 @@ def compose_g1_arena_xml(
         if elem is not None:
             merged.append(elem)
 
+    # Render laser rangefinder beam in red (distinct from yellow ballistic bullet trails)
+    vis_el = merged.find("visual")
+    if vis_el is None:
+        vis_el = ET.SubElement(merged, "visual")
+    rgba_el = vis_el.find("rgba")
+    if rgba_el is None:
+        rgba_el = ET.SubElement(vis_el, "rgba")
+    rgba_el.set("rangefinder", "0.98 0.12 0.12 0.85")
+
     # Merge <default> blocks: arena ground defaults + G1 motor classes
     default_el = ET.SubElement(merged, "default")
     arena_def = arena_root.find("default")

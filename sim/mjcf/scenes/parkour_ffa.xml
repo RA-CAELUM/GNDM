@@ -1,0 +1,266 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mujoco model="gndm_parkour_ffa">
+  <compiler angle="radian" coordinate="local" />
+  <option timestep="0.005" gravity="0 0 -9.81" />
+  <default>
+    <geom friction="0.9 0.005 0.0001" condim="3" />
+  </default>
+  <visual>
+    <headlight ambient="0.48 0.50 0.54" diffuse="0.68 0.68 0.65" specular="0.25 0.25 0.25" />
+    <global offwidth="1920" offheight="1080" />
+    <quality shadowsize="4096" />
+    <map znear="0.002" zfar="120.0" />
+  </visual>
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.52 0.70 0.88" rgb2="0.18 0.24 0.34" width="512" height="2048" />
+    <texture name="tex_floor" type="2d" builtin="checker" rgb1="0.33 0.35 0.38" rgb2="0.28 0.30 0.33" width="512" height="512" />
+    <material name="mat_floor" texture="tex_floor" texrepeat="32 32" reflectance="0.04" />
+    <material name="mat_concrete" rgba="0.6400 0.6500 0.6300 1.0000" specular="0.22" shininess="0.22" />
+    <material name="mat_vault" rgba="0.9000 0.4200 0.1000 1.0000" specular="0.22" shininess="0.22" />
+    <material name="mat_platform" rgba="0.2400 0.2800 0.3400 1.0000" specular="0.22" shininess="0.22" />
+    <material name="mat_skybridge" rgba="0.2000 0.2400 0.3000 1.0000" specular="0.22" shininess="0.22" />
+    <material name="mat_wallrun" rgba="0.1800 0.5200 0.6200 1.0000" specular="0.22" shininess="0.22" />
+    <material name="mat_pillar" rgba="0.4200 0.4500 0.4900 1.0000" specular="0.22" shininess="0.22" />
+    <material name="mat_ramp" rgba="0.3800 0.4200 0.4600 1.0000" specular="0.22" shininess="0.22" />
+    <material name="mat_step" rgba="0.4800 0.5000 0.5300 1.0000" specular="0.22" shininess="0.22" />
+    <material name="mat_wall" rgba="0.4600 0.4800 0.4700 1.0000" specular="0.22" shininess="0.22" />
+    <material name="mat_target_bg" rgba="0.9500 0.9500 0.9300 1.0000" specular="0.22" shininess="0.22" />
+    <material name="mat_target_ring" rgba="0.1400 0.1400 0.1600 1.0000" specular="0.22" shininess="0.22" />
+    <material name="mat_target_bull" rgba="0.9000 0.1400 0.1200 1.0000" specular="0.22" shininess="0.22" />
+  </asset>
+  <worldbody>
+    <light name="sun_main" directional="true" castshadow="true" pos="18 14 38" dir="-0.40 -0.30 -0.86" diffuse="1.08 1.05 0.98" ambient="0.34 0.36 0.38" />
+    <light name="sun_fill" directional="true" castshadow="false" pos="-20 -16 28" dir="0.45 0.35 -0.82" diffuse="0.48 0.50 0.54" />
+    <geom name="floor" type="plane" size="28 28 0.1" material="mat_floor" />
+    <geom name="wall_n" type="box" pos="0.0000 16.5000 1.8000" size="17.0000 0.5000 1.8000" material="mat_wall" />
+    <geom name="wall_s" type="box" pos="0.0000 -16.5000 1.8000" size="17.0000 0.5000 1.8000" material="mat_wall" />
+    <geom name="wall_e" type="box" pos="16.5000 0.0000 1.8000" size="0.5000 17.0000 1.8000" material="mat_wall" />
+    <geom name="wall_w" type="box" pos="-16.5000 0.0000 1.8000" size="0.5000 17.0000 1.8000" material="mat_wall" />
+    <geom name="col_cw_n" type="box" pos="-2.8000 1.6000 1.1200" size="0.3200 0.3200 1.1200" material="mat_pillar" />
+    <geom name="col_cw_s" type="box" pos="-2.8000 -1.6000 1.1200" size="0.3200 0.3200 1.1200" material="mat_pillar" />
+    <geom name="col_ce_n" type="box" pos="2.8000 1.6000 1.1200" size="0.3200 0.3200 1.1200" material="mat_pillar" />
+    <geom name="col_ce_s" type="box" pos="2.8000 -1.6000 1.1200" size="0.3200 0.3200 1.1200" material="mat_pillar" />
+    <geom name="tier2_citadel_w" type="box" pos="-2.3500 0.0000 2.2800" size="1.6000 2.2000 0.1200" material="mat_skybridge" />
+    <geom name="tier2_citadel_e" type="box" pos="2.3500 0.0000 2.2800" size="1.6000 2.2000 0.1200" material="mat_skybridge" />
+    <geom name="tier2_lip_w" type="box" pos="-0.8500 0.0000 2.4400" size="0.1000 2.1500 0.0500" material="mat_vault" />
+    <geom name="tier2_lip_e" type="box" pos="0.8500 0.0000 2.4400" size="0.1000 2.1500 0.0500" material="mat_vault" />
+    <geom name="tier2_cover_w" type="box" pos="-3.8000 0.8500 2.8200" size="0.1400 1.1500 0.4200" material="mat_vault" />
+    <geom name="tier2_cover_e" type="box" pos="3.8000 -0.8500 2.8200" size="0.1400 1.1500 0.4200" material="mat_vault" />
+    <geom name="skybridge_n" type="box" pos="0.0000 6.2000 2.2800" size="0.7000 3.6000 0.1200" material="mat_skybridge" />
+    <geom name="skybridge_s" type="box" pos="0.0000 -6.2000 2.2800" size="0.7000 3.6000 0.1200" material="mat_skybridge" />
+    <geom name="skybridge_w" type="box" pos="-6.8000 0.0000 2.2800" size="2.5000 0.7000 0.1200" material="mat_skybridge" />
+    <geom name="skybridge_e" type="box" pos="6.8000 0.0000 2.2800" size="2.5000 0.7000 0.1200" material="mat_skybridge" />
+    <geom name="col_sbn" type="box" pos="0.0000 9.5000 1.1200" size="0.2800 0.2800 1.1200" material="mat_pillar" />
+    <geom name="col_sbs" type="box" pos="0.0000 -9.5000 1.1200" size="0.2800 0.2800 1.1200" material="mat_pillar" />
+    <geom name="col_sbw" type="box" pos="-9.0000 0.0000 1.1200" size="0.2800 0.2800 1.1200" material="mat_pillar" />
+    <geom name="col_sbe" type="box" pos="9.0000 0.0000 1.1200" size="0.2800 0.2800 1.1200" material="mat_pillar" />
+    <geom name="deck_nw_main" type="box" pos="-8.2000 7.8000 0.6000" size="2.4000 2.2000 0.6000" material="mat_platform" />
+    <geom name="deck_nw_pad" type="box" pos="-3.8000 8.8000 0.6000" size="1.2500 1.3500 0.6000" material="mat_platform" />
+    <geom name="deck_nw_vault" type="box" pos="-6.0000 7.8000 1.6100" size="0.1600 1.8000 0.4100" material="mat_vault" />
+    <geom name="step_nw_1" type="box" pos="-11.4000 6.4000 0.2000" size="0.6500 0.8500 0.2000" material="mat_step" />
+    <geom name="step_nw_2" type="box" pos="-11.4000 8.1000 0.4000" size="0.6500 0.8500 0.4000" material="mat_step" />
+    <geom name="climb_nw_hi" type="box" pos="-8.2000 4.5000 0.9000" size="0.9500 0.9500 0.9000" material="mat_step" />
+    <geom name="ramp_nw" type="box" pos="-8.2000 11.6000 0.5600" size="1.1500 1.8500 0.1000" material="mat_ramp" euler="-0.3000 0.0000 0.0000" />
+    <geom name="deck_ne_main" type="box" pos="8.2000 7.8000 0.6000" size="2.4000 2.2000 0.6000" material="mat_platform" />
+    <geom name="deck_ne_pad" type="box" pos="3.8000 8.8000 0.6000" size="1.2500 1.3500 0.6000" material="mat_platform" />
+    <geom name="deck_ne_vault" type="box" pos="6.0000 7.8000 1.6100" size="0.1600 1.8000 0.4100" material="mat_vault" />
+    <geom name="step_ne_1" type="box" pos="11.4000 6.4000 0.2000" size="0.6500 0.8500 0.2000" material="mat_step" />
+    <geom name="step_ne_2" type="box" pos="11.4000 8.1000 0.4000" size="0.6500 0.8500 0.4000" material="mat_step" />
+    <geom name="climb_ne_hi" type="box" pos="8.2000 4.5000 0.9000" size="0.9500 0.9500 0.9000" material="mat_step" />
+    <geom name="ramp_ne" type="box" pos="8.2000 11.6000 0.5600" size="1.1500 1.8500 0.1000" material="mat_ramp" euler="-0.3000 0.0000 0.0000" />
+    <geom name="deck_sw_main" type="box" pos="-8.2000 -7.8000 0.6000" size="2.4000 2.2000 0.6000" material="mat_platform" />
+    <geom name="deck_sw_pad" type="box" pos="-3.8000 -8.8000 0.6000" size="1.2500 1.3500 0.6000" material="mat_platform" />
+    <geom name="deck_sw_vault" type="box" pos="-6.0000 -7.8000 1.6100" size="0.1600 1.8000 0.4100" material="mat_vault" />
+    <geom name="step_sw_1" type="box" pos="-11.4000 -6.4000 0.2000" size="0.6500 0.8500 0.2000" material="mat_step" />
+    <geom name="step_sw_2" type="box" pos="-11.4000 -8.1000 0.4000" size="0.6500 0.8500 0.4000" material="mat_step" />
+    <geom name="climb_sw_hi" type="box" pos="-8.2000 -4.5000 0.9000" size="0.9500 0.9500 0.9000" material="mat_step" />
+    <geom name="ramp_sw" type="box" pos="-8.2000 -11.6000 0.5600" size="1.1500 1.8500 0.1000" material="mat_ramp" euler="0.3000 0.0000 0.0000" />
+    <geom name="deck_se_main" type="box" pos="8.2000 -7.8000 0.6000" size="2.4000 2.2000 0.6000" material="mat_platform" />
+    <geom name="deck_se_pad" type="box" pos="3.8000 -8.8000 0.6000" size="1.2500 1.3500 0.6000" material="mat_platform" />
+    <geom name="deck_se_vault" type="box" pos="6.0000 -7.8000 1.6100" size="0.1600 1.8000 0.4100" material="mat_vault" />
+    <geom name="step_se_1" type="box" pos="11.4000 -6.4000 0.2000" size="0.6500 0.8500 0.2000" material="mat_step" />
+    <geom name="step_se_2" type="box" pos="11.4000 -8.1000 0.4000" size="0.6500 0.8500 0.4000" material="mat_step" />
+    <geom name="climb_se_hi" type="box" pos="8.2000 -4.5000 0.9000" size="0.9500 0.9500 0.9000" material="mat_step" />
+    <geom name="ramp_se" type="box" pos="8.2000 -11.6000 0.5600" size="1.1500 1.8500 0.1000" material="mat_ramp" euler="0.3000 0.0000 0.0000" />
+    <geom name="mono_n1" type="box" pos="-3.5000 12.2000 1.1500" size="0.2400 1.9000 1.1500" material="mat_concrete" />
+    <geom name="mono_n2" type="box" pos="3.5000 12.2000 1.1500" size="0.2400 1.9000 1.1500" material="mat_concrete" />
+    <geom name="mono_s1" type="box" pos="-3.5000 -12.2000 1.1500" size="0.2400 1.9000 1.1500" material="mat_concrete" />
+    <geom name="mono_s2" type="box" pos="3.5000 -12.2000 1.1500" size="0.2400 1.9000 1.1500" material="mat_concrete" />
+    <geom name="mono_w1" type="box" pos="-12.5000 3.0000 1.1500" size="1.7000 0.2400 1.1500" material="mat_concrete" />
+    <geom name="mono_w2" type="box" pos="-12.5000 -3.0000 1.1500" size="1.7000 0.2400 1.1500" material="mat_concrete" />
+    <geom name="mono_e1" type="box" pos="12.5000 3.0000 1.1500" size="1.7000 0.2400 1.1500" material="mat_concrete" />
+    <geom name="mono_e2" type="box" pos="12.5000 -3.0000 1.1500" size="1.7000 0.2400 1.1500" material="mat_concrete" />
+    <geom name="wallrun_nw" type="box" pos="-4.8000 4.8000 1.0000" size="1.5000 0.1800 1.0000" material="mat_wallrun" euler="0.0000 0.0000 0.5200" />
+    <geom name="wallrun_ne" type="box" pos="4.8000 4.8000 1.0000" size="1.5000 0.1800 1.0000" material="mat_wallrun" euler="0.0000 0.0000 -0.5200" />
+    <geom name="wallrun_sw" type="box" pos="-4.8000 -4.8000 1.0000" size="1.5000 0.1800 1.0000" material="mat_wallrun" euler="0.0000 0.0000 -0.5200" />
+    <geom name="wallrun_se" type="box" pos="4.8000 -4.8000 1.0000" size="1.5000 0.1800 1.0000" material="mat_wallrun" euler="0.0000 0.0000 0.5200" />
+    <geom name="wallrun_n" type="box" pos="0.0000 13.8000 1.0000" size="2.1000 0.1800 1.0000" material="mat_wallrun" />
+    <geom name="wallrun_s" type="box" pos="0.0000 -13.8000 1.0000" size="2.1000 0.1800 1.0000" material="mat_wallrun" />
+    <geom name="gvault_c_n" type="box" pos="0.0000 3.2000 0.4100" size="1.5500 0.2200 0.4100" material="mat_vault" />
+    <geom name="gvault_c_s" type="box" pos="0.0000 -3.2000 0.4100" size="1.5500 0.2200 0.4100" material="mat_vault" />
+    <geom name="gvault_w_m" type="box" pos="-5.6000 0.0000 0.4100" size="0.2200 1.6500 0.4100" material="mat_vault" />
+    <geom name="gvault_e_m" type="box" pos="5.6000 0.0000 0.4100" size="0.2200 1.6500 0.4100" material="mat_vault" />
+    <geom name="gvault_nw" type="box" pos="-12.2000 10.5000 0.4100" size="1.6000 0.2200 0.4100" material="mat_vault" />
+    <geom name="gvault_ne" type="box" pos="12.2000 10.5000 0.4100" size="1.6000 0.2200 0.4100" material="mat_vault" />
+    <geom name="gvault_sw" type="box" pos="-12.2000 -10.5000 0.4100" size="1.6000 0.2200 0.4100" material="mat_vault" />
+    <geom name="gvault_se" type="box" pos="12.2000 -10.5000 0.4100" size="1.6000 0.2200 0.4100" material="mat_vault" />
+    <geom name="hurdle_w1" type="box" pos="-13.5000 0.0000 0.2300" size="1.3000 0.1600 0.2300" material="mat_vault" />
+    <geom name="hurdle_e1" type="box" pos="13.5000 0.0000 0.2300" size="1.3000 0.1600 0.2300" material="mat_vault" />
+    <geom name="hurdle_n1" type="box" pos="-7.2000 14.2000 0.2300" size="0.1600 1.3000 0.2300" material="mat_vault" />
+    <geom name="hurdle_n2" type="box" pos="7.2000 14.2000 0.2300" size="0.1600 1.3000 0.2300" material="mat_vault" />
+    <geom name="hurdle_s1" type="box" pos="-7.2000 -14.2000 0.2300" size="0.1600 1.3000 0.2300" material="mat_vault" />
+    <geom name="hurdle_s2" type="box" pos="7.2000 -14.2000 0.2300" size="0.1600 1.3000 0.2300" material="mat_vault" />
+    <body name="target_T01" pos="-14.8000 -7.5000 1.3000" euler="0.0000 0.0000 0.0000">
+      <geom name="tgt_T01_post" type="cylinder" pos="0 0 -0.650" size="0.032 0.650" material="mat_pillar" />
+      <geom name="tgt_T01_outer" type="cylinder" pos="0 0 0" euler="0 1.5708 0" size="0.36 0.02" material="mat_target_bg" />
+      <geom name="tgt_T01_mid" type="cylinder" pos="0.012 0 0" euler="0 1.5708 0" size="0.22 0.015" material="mat_target_ring" />
+      <geom name="tgt_T01_bull" type="cylinder" pos="0.022 0 0" euler="0 1.5708 0" size="0.095 0.012" material="mat_target_bull" />
+    </body>
+    <body name="target_T02" pos="-14.8000 7.5000 1.3000" euler="0.0000 0.0000 0.0000">
+      <geom name="tgt_T02_post" type="cylinder" pos="0 0 -0.650" size="0.032 0.650" material="mat_pillar" />
+      <geom name="tgt_T02_outer" type="cylinder" pos="0 0 0" euler="0 1.5708 0" size="0.36 0.02" material="mat_target_bg" />
+      <geom name="tgt_T02_mid" type="cylinder" pos="0.012 0 0" euler="0 1.5708 0" size="0.22 0.015" material="mat_target_ring" />
+      <geom name="tgt_T02_bull" type="cylinder" pos="0.022 0 0" euler="0 1.5708 0" size="0.095 0.012" material="mat_target_bull" />
+    </body>
+    <body name="target_T03" pos="14.8000 -7.5000 1.3000" euler="0.0000 0.0000 3.1416">
+      <geom name="tgt_T03_post" type="cylinder" pos="0 0 -0.650" size="0.032 0.650" material="mat_pillar" />
+      <geom name="tgt_T03_outer" type="cylinder" pos="0 0 0" euler="0 1.5708 0" size="0.36 0.02" material="mat_target_bg" />
+      <geom name="tgt_T03_mid" type="cylinder" pos="0.012 0 0" euler="0 1.5708 0" size="0.22 0.015" material="mat_target_ring" />
+      <geom name="tgt_T03_bull" type="cylinder" pos="0.022 0 0" euler="0 1.5708 0" size="0.095 0.012" material="mat_target_bull" />
+    </body>
+    <body name="target_T04" pos="14.8000 7.5000 1.3000" euler="0.0000 0.0000 3.1416">
+      <geom name="tgt_T04_post" type="cylinder" pos="0 0 -0.650" size="0.032 0.650" material="mat_pillar" />
+      <geom name="tgt_T04_outer" type="cylinder" pos="0 0 0" euler="0 1.5708 0" size="0.36 0.02" material="mat_target_bg" />
+      <geom name="tgt_T04_mid" type="cylinder" pos="0.012 0 0" euler="0 1.5708 0" size="0.22 0.015" material="mat_target_ring" />
+      <geom name="tgt_T04_bull" type="cylinder" pos="0.022 0 0" euler="0 1.5708 0" size="0.095 0.012" material="mat_target_bull" />
+    </body>
+    <body name="target_T05" pos="-6.5000 -15.0000 1.3000" euler="0.0000 0.0000 1.5708">
+      <geom name="tgt_T05_post" type="cylinder" pos="0 0 -0.650" size="0.032 0.650" material="mat_pillar" />
+      <geom name="tgt_T05_outer" type="cylinder" pos="0 0 0" euler="0 1.5708 0" size="0.36 0.02" material="mat_target_bg" />
+      <geom name="tgt_T05_mid" type="cylinder" pos="0.012 0 0" euler="0 1.5708 0" size="0.22 0.015" material="mat_target_ring" />
+      <geom name="tgt_T05_bull" type="cylinder" pos="0.022 0 0" euler="0 1.5708 0" size="0.095 0.012" material="mat_target_bull" />
+    </body>
+    <body name="target_T06" pos="6.5000 -15.0000 1.3000" euler="0.0000 0.0000 1.5708">
+      <geom name="tgt_T06_post" type="cylinder" pos="0 0 -0.650" size="0.032 0.650" material="mat_pillar" />
+      <geom name="tgt_T06_outer" type="cylinder" pos="0 0 0" euler="0 1.5708 0" size="0.36 0.02" material="mat_target_bg" />
+      <geom name="tgt_T06_mid" type="cylinder" pos="0.012 0 0" euler="0 1.5708 0" size="0.22 0.015" material="mat_target_ring" />
+      <geom name="tgt_T06_bull" type="cylinder" pos="0.022 0 0" euler="0 1.5708 0" size="0.095 0.012" material="mat_target_bull" />
+    </body>
+    <body name="target_T07" pos="-6.5000 15.0000 1.3000" euler="0.0000 0.0000 -1.5708">
+      <geom name="tgt_T07_post" type="cylinder" pos="0 0 -0.650" size="0.032 0.650" material="mat_pillar" />
+      <geom name="tgt_T07_outer" type="cylinder" pos="0 0 0" euler="0 1.5708 0" size="0.36 0.02" material="mat_target_bg" />
+      <geom name="tgt_T07_mid" type="cylinder" pos="0.012 0 0" euler="0 1.5708 0" size="0.22 0.015" material="mat_target_ring" />
+      <geom name="tgt_T07_bull" type="cylinder" pos="0.022 0 0" euler="0 1.5708 0" size="0.095 0.012" material="mat_target_bull" />
+    </body>
+    <body name="target_T08" pos="6.5000 15.0000 1.3000" euler="0.0000 0.0000 -1.5708">
+      <geom name="tgt_T08_post" type="cylinder" pos="0 0 -0.650" size="0.032 0.650" material="mat_pillar" />
+      <geom name="tgt_T08_outer" type="cylinder" pos="0 0 0" euler="0 1.5708 0" size="0.36 0.02" material="mat_target_bg" />
+      <geom name="tgt_T08_mid" type="cylinder" pos="0.012 0 0" euler="0 1.5708 0" size="0.22 0.015" material="mat_target_ring" />
+      <geom name="tgt_T08_bull" type="cylinder" pos="0.022 0 0" euler="0 1.5708 0" size="0.095 0.012" material="mat_target_bull" />
+    </body>
+    <body name="target_T09" pos="-2.0000 -4.2000 1.3000" euler="0.0000 0.0000 0.0000">
+      <geom name="tgt_T09_post" type="cylinder" pos="0 0 -0.650" size="0.032 0.650" material="mat_pillar" />
+      <geom name="tgt_T09_outer" type="cylinder" pos="0 0 0" euler="0 1.5708 0" size="0.36 0.02" material="mat_target_bg" />
+      <geom name="tgt_T09_mid" type="cylinder" pos="0.012 0 0" euler="0 1.5708 0" size="0.22 0.015" material="mat_target_ring" />
+      <geom name="tgt_T09_bull" type="cylinder" pos="0.022 0 0" euler="0 1.5708 0" size="0.095 0.012" material="mat_target_bull" />
+    </body>
+    <body name="target_T10" pos="2.0000 4.2000 1.3000" euler="0.0000 0.0000 3.1416">
+      <geom name="tgt_T10_post" type="cylinder" pos="0 0 -0.650" size="0.032 0.650" material="mat_pillar" />
+      <geom name="tgt_T10_outer" type="cylinder" pos="0 0 0" euler="0 1.5708 0" size="0.36 0.02" material="mat_target_bg" />
+      <geom name="tgt_T10_mid" type="cylinder" pos="0.012 0 0" euler="0 1.5708 0" size="0.22 0.015" material="mat_target_ring" />
+      <geom name="tgt_T10_bull" type="cylinder" pos="0.022 0 0" euler="0 1.5708 0" size="0.095 0.012" material="mat_target_bull" />
+    </body>
+    <body name="target_T11" pos="-8.2000 7.8000 2.4500" euler="0.0000 0.0000 -0.6000">
+      <geom name="tgt_T11_post" type="cylinder" pos="0 0 -0.620" size="0.032 0.620" material="mat_pillar" />
+      <geom name="tgt_T11_outer" type="cylinder" pos="0 0 0" euler="0 1.5708 0" size="0.36 0.02" material="mat_target_bg" />
+      <geom name="tgt_T11_mid" type="cylinder" pos="0.012 0 0" euler="0 1.5708 0" size="0.22 0.015" material="mat_target_ring" />
+      <geom name="tgt_T11_bull" type="cylinder" pos="0.022 0 0" euler="0 1.5708 0" size="0.095 0.012" material="mat_target_bull" />
+    </body>
+    <body name="target_T12" pos="8.2000 7.8000 2.4500" euler="0.0000 0.0000 -2.5000">
+      <geom name="tgt_T12_post" type="cylinder" pos="0 0 -0.620" size="0.032 0.620" material="mat_pillar" />
+      <geom name="tgt_T12_outer" type="cylinder" pos="0 0 0" euler="0 1.5708 0" size="0.36 0.02" material="mat_target_bg" />
+      <geom name="tgt_T12_mid" type="cylinder" pos="0.012 0 0" euler="0 1.5708 0" size="0.22 0.015" material="mat_target_ring" />
+      <geom name="tgt_T12_bull" type="cylinder" pos="0.022 0 0" euler="0 1.5708 0" size="0.095 0.012" material="mat_target_bull" />
+    </body>
+    <body name="target_T13" pos="-8.2000 -7.8000 2.4500" euler="0.0000 0.0000 0.6000">
+      <geom name="tgt_T13_post" type="cylinder" pos="0 0 -0.620" size="0.032 0.620" material="mat_pillar" />
+      <geom name="tgt_T13_outer" type="cylinder" pos="0 0 0" euler="0 1.5708 0" size="0.36 0.02" material="mat_target_bg" />
+      <geom name="tgt_T13_mid" type="cylinder" pos="0.012 0 0" euler="0 1.5708 0" size="0.22 0.015" material="mat_target_ring" />
+      <geom name="tgt_T13_bull" type="cylinder" pos="0.022 0 0" euler="0 1.5708 0" size="0.095 0.012" material="mat_target_bull" />
+    </body>
+    <body name="target_T14" pos="8.2000 -7.8000 2.4500" euler="0.0000 0.0000 2.5000">
+      <geom name="tgt_T14_post" type="cylinder" pos="0 0 -0.620" size="0.032 0.620" material="mat_pillar" />
+      <geom name="tgt_T14_outer" type="cylinder" pos="0 0 0" euler="0 1.5708 0" size="0.36 0.02" material="mat_target_bg" />
+      <geom name="tgt_T14_mid" type="cylinder" pos="0.012 0 0" euler="0 1.5708 0" size="0.22 0.015" material="mat_target_ring" />
+      <geom name="tgt_T14_bull" type="cylinder" pos="0.022 0 0" euler="0 1.5708 0" size="0.095 0.012" material="mat_target_bull" />
+    </body>
+    <body name="target_T15" pos="-3.8000 8.8000 2.4500" euler="0.0000 0.0000 -1.5708">
+      <geom name="tgt_T15_post" type="cylinder" pos="0 0 -0.620" size="0.032 0.620" material="mat_pillar" />
+      <geom name="tgt_T15_outer" type="cylinder" pos="0 0 0" euler="0 1.5708 0" size="0.36 0.02" material="mat_target_bg" />
+      <geom name="tgt_T15_mid" type="cylinder" pos="0.012 0 0" euler="0 1.5708 0" size="0.22 0.015" material="mat_target_ring" />
+      <geom name="tgt_T15_bull" type="cylinder" pos="0.022 0 0" euler="0 1.5708 0" size="0.095 0.012" material="mat_target_bull" />
+    </body>
+    <body name="target_T16" pos="3.8000 8.8000 2.4500" euler="0.0000 0.0000 -1.5708">
+      <geom name="tgt_T16_post" type="cylinder" pos="0 0 -0.620" size="0.032 0.620" material="mat_pillar" />
+      <geom name="tgt_T16_outer" type="cylinder" pos="0 0 0" euler="0 1.5708 0" size="0.36 0.02" material="mat_target_bg" />
+      <geom name="tgt_T16_mid" type="cylinder" pos="0.012 0 0" euler="0 1.5708 0" size="0.22 0.015" material="mat_target_ring" />
+      <geom name="tgt_T16_bull" type="cylinder" pos="0.022 0 0" euler="0 1.5708 0" size="0.095 0.012" material="mat_target_bull" />
+    </body>
+    <body name="target_T17" pos="-3.8000 -8.8000 2.4500" euler="0.0000 0.0000 1.5708">
+      <geom name="tgt_T17_post" type="cylinder" pos="0 0 -0.620" size="0.032 0.620" material="mat_pillar" />
+      <geom name="tgt_T17_outer" type="cylinder" pos="0 0 0" euler="0 1.5708 0" size="0.36 0.02" material="mat_target_bg" />
+      <geom name="tgt_T17_mid" type="cylinder" pos="0.012 0 0" euler="0 1.5708 0" size="0.22 0.015" material="mat_target_ring" />
+      <geom name="tgt_T17_bull" type="cylinder" pos="0.022 0 0" euler="0 1.5708 0" size="0.095 0.012" material="mat_target_bull" />
+    </body>
+    <body name="target_T18" pos="3.8000 -8.8000 2.4500" euler="0.0000 0.0000 1.5708">
+      <geom name="tgt_T18_post" type="cylinder" pos="0 0 -0.620" size="0.032 0.620" material="mat_pillar" />
+      <geom name="tgt_T18_outer" type="cylinder" pos="0 0 0" euler="0 1.5708 0" size="0.36 0.02" material="mat_target_bg" />
+      <geom name="tgt_T18_mid" type="cylinder" pos="0.012 0 0" euler="0 1.5708 0" size="0.22 0.015" material="mat_target_ring" />
+      <geom name="tgt_T18_bull" type="cylinder" pos="0.022 0 0" euler="0 1.5708 0" size="0.095 0.012" material="mat_target_bull" />
+    </body>
+    <body name="target_T19" pos="-2.3500 1.5000 3.5500" euler="0.0000 0.0000 -1.5708">
+      <geom name="tgt_T19_post" type="cylinder" pos="0 0 -0.580" size="0.032 0.580" material="mat_pillar" />
+      <geom name="tgt_T19_outer" type="cylinder" pos="0 0 0" euler="0 1.5708 0" size="0.36 0.02" material="mat_target_bg" />
+      <geom name="tgt_T19_mid" type="cylinder" pos="0.012 0 0" euler="0 1.5708 0" size="0.22 0.015" material="mat_target_ring" />
+      <geom name="tgt_T19_bull" type="cylinder" pos="0.022 0 0" euler="0 1.5708 0" size="0.095 0.012" material="mat_target_bull" />
+    </body>
+    <body name="target_T20" pos="2.3500 -1.5000 3.5500" euler="0.0000 0.0000 1.5708">
+      <geom name="tgt_T20_post" type="cylinder" pos="0 0 -0.580" size="0.032 0.580" material="mat_pillar" />
+      <geom name="tgt_T20_outer" type="cylinder" pos="0 0 0" euler="0 1.5708 0" size="0.36 0.02" material="mat_target_bg" />
+      <geom name="tgt_T20_mid" type="cylinder" pos="0.012 0 0" euler="0 1.5708 0" size="0.22 0.015" material="mat_target_ring" />
+      <geom name="tgt_T20_bull" type="cylinder" pos="0.022 0 0" euler="0 1.5708 0" size="0.095 0.012" material="mat_target_bull" />
+    </body>
+    <body name="target_T21" pos="0.0000 8.2000 3.5500" euler="0.0000 0.0000 -1.5708">
+      <geom name="tgt_T21_post" type="cylinder" pos="0 0 -0.580" size="0.032 0.580" material="mat_pillar" />
+      <geom name="tgt_T21_outer" type="cylinder" pos="0 0 0" euler="0 1.5708 0" size="0.36 0.02" material="mat_target_bg" />
+      <geom name="tgt_T21_mid" type="cylinder" pos="0.012 0 0" euler="0 1.5708 0" size="0.22 0.015" material="mat_target_ring" />
+      <geom name="tgt_T21_bull" type="cylinder" pos="0.022 0 0" euler="0 1.5708 0" size="0.095 0.012" material="mat_target_bull" />
+    </body>
+    <body name="target_T22" pos="0.0000 -8.2000 3.5500" euler="0.0000 0.0000 1.5708">
+      <geom name="tgt_T22_post" type="cylinder" pos="0 0 -0.580" size="0.032 0.580" material="mat_pillar" />
+      <geom name="tgt_T22_outer" type="cylinder" pos="0 0 0" euler="0 1.5708 0" size="0.36 0.02" material="mat_target_bg" />
+      <geom name="tgt_T22_mid" type="cylinder" pos="0.012 0 0" euler="0 1.5708 0" size="0.22 0.015" material="mat_target_ring" />
+      <geom name="tgt_T22_bull" type="cylinder" pos="0.022 0 0" euler="0 1.5708 0" size="0.095 0.012" material="mat_target_bull" />
+    </body>
+    <body name="target_T23" pos="-7.8000 0.0000 3.5500" euler="0.0000 0.0000 0.0000">
+      <geom name="tgt_T23_post" type="cylinder" pos="0 0 -0.580" size="0.032 0.580" material="mat_pillar" />
+      <geom name="tgt_T23_outer" type="cylinder" pos="0 0 0" euler="0 1.5708 0" size="0.36 0.02" material="mat_target_bg" />
+      <geom name="tgt_T23_mid" type="cylinder" pos="0.012 0 0" euler="0 1.5708 0" size="0.22 0.015" material="mat_target_ring" />
+      <geom name="tgt_T23_bull" type="cylinder" pos="0.022 0 0" euler="0 1.5708 0" size="0.095 0.012" material="mat_target_bull" />
+    </body>
+    <body name="target_T24" pos="7.8000 0.0000 3.5500" euler="0.0000 0.0000 3.1416">
+      <geom name="tgt_T24_post" type="cylinder" pos="0 0 -0.580" size="0.032 0.580" material="mat_pillar" />
+      <geom name="tgt_T24_outer" type="cylinder" pos="0 0 0" euler="0 1.5708 0" size="0.36 0.02" material="mat_target_bg" />
+      <geom name="tgt_T24_mid" type="cylinder" pos="0.012 0 0" euler="0 1.5708 0" size="0.22 0.015" material="mat_target_ring" />
+      <geom name="tgt_T24_bull" type="cylinder" pos="0.022 0 0" euler="0 1.5708 0" size="0.095 0.012" material="mat_target_bull" />
+    </body>
+    <site name="ffa_spawn_0" type="cylinder" pos="-14.0000 -14.0000 0.0100" size="0.52 0.012" rgba="0.15 0.72 0.92 0.55" />
+    <site name="ffa_spawn_1" type="cylinder" pos="14.0000 -14.0000 0.0100" size="0.52 0.012" rgba="0.15 0.72 0.92 0.55" />
+    <site name="ffa_spawn_2" type="cylinder" pos="14.0000 14.0000 0.0100" size="0.52 0.012" rgba="0.15 0.72 0.92 0.55" />
+    <site name="ffa_spawn_3" type="cylinder" pos="-14.0000 14.0000 0.0100" size="0.52 0.012" rgba="0.15 0.72 0.92 0.55" />
+    <site name="ffa_spawn_4" type="cylinder" pos="-9.5000 -8.8000 1.2100" size="0.52 0.012" rgba="0.15 0.72 0.92 0.55" />
+    <site name="ffa_spawn_5" type="cylinder" pos="9.5000 -8.8000 1.2100" size="0.52 0.012" rgba="0.15 0.72 0.92 0.55" />
+    <site name="ffa_spawn_6" type="cylinder" pos="9.5000 8.8000 1.2100" size="0.52 0.012" rgba="0.15 0.72 0.92 0.55" />
+    <site name="ffa_spawn_7" type="cylinder" pos="-9.5000 8.8000 1.2100" size="0.52 0.012" rgba="0.15 0.72 0.92 0.55" />
+  </worldbody>
+</mujoco>

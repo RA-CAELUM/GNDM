@@ -73,8 +73,8 @@ class TurnInPlaceVelocityCommand(UniformVelocityCommand):
 
 
     def _apply_strafe(self, ids: torch.Tensor) -> None:
-        """Strafe envs: mostly-lateral velocity while HOLDING the current heading (heading controller, or wz = 0 when
-        the command has no heading mode). COMBAT v4-v6 strafed 10-25 % of a 0.5 m/s lateral command and yawed away."""
+        """Strafe envs: lateral + diagonal + optional circle-strafe velocity while holding heading (or turning
+        smoothly when `strafe_wz > 0` on 30 % of strafe envs)."""
         m = len(ids)
         if m == 0:
             return
@@ -84,12 +84,22 @@ class TurnInPlaceVelocityCommand(UniformVelocityCommand):
         vy = vy * torch.where(torch.rand(m, device=self.device) < c.strafe_right_frac, -1.0, 1.0)
         self.vel_command_b[ids, 0] = torch.empty(m, device=self.device).uniform_(*c.strafe_vx)
         self.vel_command_b[ids, 1] = vy
-        self.vel_command_b[ids, 2] = 0.0
+        if c.strafe_wz > 0.0:
+            circle = torch.rand(m, device=self.device) < 0.30
+            wz = torch.where(
+                circle,
+                torch.empty(m, device=self.device).uniform_(-c.strafe_wz, c.strafe_wz),
+                torch.zeros(m, device=self.device),
+            )
+            self.vel_command_b[ids, 2] = wz
+        else:
+            circle = torch.zeros(m, dtype=torch.bool, device=self.device)
+            self.vel_command_b[ids, 2] = 0.0
         self.is_standing_env[ids] = False
         self.is_world_env[ids] = False
         self.is_forward_env[ids] = False
         if self.cfg.heading_command:
-            self.is_heading_env[ids] = True
+            self.is_heading_env[ids] = ~circle
             self.heading_target[ids] = self.robot.data.heading_w[ids]
         self.vel_command_w[ids] = self.vel_command_b[ids]
 
@@ -148,6 +158,7 @@ class TurnInPlaceVelocityCommandCfg(UniformVelocityCommandCfg):
     rel_strafe_envs: float = 0.0
     strafe_vy: tuple[float, float] = (0.25, 0.60)
     strafe_vx: tuple[float, float] = (-0.30, 0.30)
+    strafe_wz: float = 0.0
     strafe_right_frac: float = 0.5
     rel_line_envs: float = 0.0
     line_heading: float = 0.0          # world yaw (rad); the straight training flights run along +X

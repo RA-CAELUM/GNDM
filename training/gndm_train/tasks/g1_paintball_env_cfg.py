@@ -711,6 +711,84 @@ def gndm_multiweapon_stride_v5_env_cfg(play: bool = False) -> ManagerBasedRlEnvC
     return cfg
 
 
+def gndm_multiweapon_fast_strafe_v6_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
+    """Fast & smooth athletic strafing v6 (resumes mw_stride_v5 directly; identical 297-D obs space):
+    * Expands lateral velocity range to +/-1.35 m/s (vs +/-0.50 m/s) across 35% strafe/diagonal/circle-strafe envs
+    * Dedicated tight lateral velocity tracking (track_lin_vel_y, weight=3.5, std=0.15)
+    * Low-bob roll/pitch & vertical stability while strafing (strafe_low_bob_stability)
+    * Anti-scissor stance-width clearance (strafe_stance_width_clearance) so feet never clip ankles at 1.2+ m/s
+    * Lateral-joint action smoothness penalty on hip_roll/hip_yaw/ankle_roll (strafe_lateral_smoothness)"""
+    import dataclasses
+    from gndm_train.mdp.turn_command import TurnInPlaceVelocityCommandCfg
+    from gndm_train.mdp.tactical_rewards import (
+        track_lin_vel_y,
+        strafe_low_bob_stability,
+        strafe_stance_width_clearance,
+        strafe_lateral_smoothness,
+    )
+
+    cfg = gndm_multiweapon_stride_v5_env_cfg(play=play)
+    tw = cfg.commands["twist"]
+    base_kw = {f.name: getattr(tw, f.name) for f in dataclasses.fields(UniformVelocityCommandCfg)}
+    tw_fast = TurnInPlaceVelocityCommandCfg(
+        **base_kw,
+        rel_pivot_envs=0.0,
+        rel_creep_envs=0.0,
+        rel_slow_envs=0.0,
+        rel_strafe_envs=0.35,
+        strafe_vy=(0.35, 1.35),
+        strafe_vx=(-0.50, 0.70),
+        strafe_wz=0.45,
+        strafe_right_frac=0.55,
+    )
+    tw_fast.ranges.lin_vel_y = (-1.35, 1.35)
+    cfg.commands["twist"] = tw_fast
+
+    cfg.rewards["track_lateral_velocity"] = RewardTermCfg(
+        func=track_lin_vel_y, weight=3.5, params={"std": 0.15, "min_cmd": 0.10}
+    )
+    cfg.rewards["strafe_low_bob"] = RewardTermCfg(
+        func=strafe_low_bob_stability, weight=1.2, params={"min_lat_cmd": 0.25, "ang_vel_std": 0.28, "vert_vel_std": 0.20}
+    )
+    cfg.rewards["strafe_stance_width"] = RewardTermCfg(
+        func=strafe_stance_width_clearance, weight=0.8, params={"min_lat_cmd": 0.25, "min_width": 0.20, "target_width": 0.28, "std": 0.08}
+    )
+    cfg.rewards["strafe_lat_smooth"] = RewardTermCfg(
+        func=strafe_lateral_smoothness, weight=-0.04, params={"min_lat_cmd": 0.20}
+    )
+    return cfg
+
+
+def gndm_multiweapon_apex_v7_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
+    """Apex G1 speed + maneuverability + FCS-suspension v7 (resumes mw_fast_strafe_v6 directly; 297-D obs):
+    * Targets >3.3 m/s Unitree G1 record: lin_vel_x (-1.2, 4.0) m/s, lin_vel_y (-1.4, 1.4) m/s, ang_vel_z (-1.6, 1.6) rad/s
+    * Stronger lateral tracking (weight=5.0, std=0.14) + explicit strafe_yaw_hold (eliminates right-strafe yaw drift)
+    * Full-envelope low-bob stability (sprint_aim_low_bob_stability + strafe_low_bob_stability) so the legs act as
+      active suspension for the 500 Hz FCS at 3.5+ m/s sprint and 1.2+ m/s strafe."""
+    from gndm_train.mdp.tactical_rewards import sprint_aim_low_bob_stability, strafe_yaw_hold
+
+    cfg = gndm_multiweapon_fast_strafe_v6_env_cfg(play=play)
+    tw = cfg.commands["twist"]
+    tw.ranges.lin_vel_x = (-1.2, 4.0)
+    tw.ranges.lin_vel_y = (-1.4, 1.4)
+    tw.ranges.ang_vel_z = (-1.6, 1.6)
+    tw.rel_strafe_envs = 0.35
+    tw.strafe_vy = (0.45, 1.40)
+    tw.strafe_vx = (-0.60, 0.90)
+    tw.strafe_wz = 0.65
+    tw.strafe_right_frac = 0.58
+
+    cfg.rewards["track_lateral_velocity"].weight = 5.0
+    cfg.rewards["track_lateral_velocity"].params["std"] = 0.14
+    cfg.rewards["strafe_yaw_hold"] = RewardTermCfg(
+        func=strafe_yaw_hold, weight=1.5, params={"min_lat_cmd": 0.25, "max_wz_cmd": 0.08, "wz_std": 0.18}
+    )
+    cfg.rewards["sprint_aim_low_bob"] = RewardTermCfg(
+        func=sprint_aim_low_bob_stability, weight=1.5, params={"min_fwd_cmd": 1.2, "ang_vel_std": 0.30, "vert_vel_std": 0.22}
+    )
+    return cfg
+
+
 def gndm_paintball_decoupled_v4_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
     """v4 COMBAT: v3 + M4A1 collision proxies on the in-hand rifle (muzzle can no longer pass through walls / door
     frames) and a rifle-world contact penalty. Same 297-D observation as v3 (resumes from v3 directly)."""
@@ -1091,6 +1169,22 @@ def register_gndm_tasks() -> None:
         runner_cls=VelocityOnPolicyRunner,
     )
 
+    register_mjlab_task(
+        task_id="GNDM-Combat-FastStrafe-G1-v6",
+        env_cfg=gndm_multiweapon_fast_strafe_v6_env_cfg(play=False),
+        play_env_cfg=gndm_multiweapon_fast_strafe_v6_env_cfg(play=True),
+        rl_cfg=mw_rl_cfg,
+        runner_cls=VelocityOnPolicyRunner,
+    )
+
+    register_mjlab_task(
+        task_id="GNDM-Combat-ApexG1-v7",
+        env_cfg=gndm_multiweapon_apex_v7_env_cfg(play=False),
+        play_env_cfg=gndm_multiweapon_apex_v7_env_cfg(play=True),
+        rl_cfg=mw_rl_cfg,
+        runner_cls=VelocityOnPolicyRunner,
+    )
+
     # Stair Soldier v0: from-scratch stair specialist (rifle held + aiming / slung), COMBAT interface
     stair_rl_cfg = gndm_paintball_ppo_runner_cfg("gndm_g1_stair_soldier")
     stair_rl_cfg.save_interval = 500
@@ -1290,4 +1384,20 @@ def register_gndm_tasks() -> None:
     from gndm_train.tasks.g1_motion_library_cfg import register_motion_library_tasks
 
     register_motion_library_tasks(register_mjlab_task)
+    # Stage-2 1-Hand Glock 17 Parkour motion tracker (MimicNow Thompson + pistol mass DR)
+    from gndm_train.tasks.g1_parkour_1h_cfg import register_parkour_1h_tasks
+
+    register_parkour_1h_tasks(register_mjlab_task)
+    # Part-2 Perceptive Terrain Parkour (Elevated Gap Jumps + Box Climbs + High Hurdles)
+    from gndm_train.tasks.g1_parkour_terrain_cfg import register_parkour_terrain_tasks
+
+    register_parkour_terrain_tasks(register_mjlab_task)
+
+    from gndm_train.tasks.g1_frontflip_cfg import register_frontflip_tasks
+
+    register_frontflip_tasks(register_mjlab_task)
+
+    from gndm_train.tasks.g1_fast_dodge_cfg import register_fast_dodge_tasks
+
+    register_fast_dodge_tasks(register_mjlab_task)
     _TASKS_REGISTERED = True

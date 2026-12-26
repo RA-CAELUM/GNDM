@@ -395,8 +395,8 @@ class BulletSystem:
             frac = max(0.0, 1.0 - (t.age / t.lifetime))
             alpha = 0.92 * (frac ** 1.35)
             rad = t.radius * (0.35 + 0.65 * frac)
-            # Hot bright yellow-white near muzzle/head fading to vivid orange-amber tail
-            rgba = (1.0, 0.45 + 0.50 * frac, 0.08 + 0.55 * (frac ** 2), alpha)
+            # Vivid yellow ballistic tracer trail
+            rgba = (1.0, 0.90 + 0.10 * frac, 0.08 + 0.25 * (frac ** 2), alpha)
             self._add_capsule(scene, t.p0, t.p1, rad, rgba, emission=1.0)
 
         # 3. Active glowing tracer bullet heads

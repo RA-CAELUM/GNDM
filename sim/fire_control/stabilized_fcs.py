@@ -264,6 +264,7 @@ class HighRateStabilizedFCS:
     IDX_L_SH_PITCH = 3
     IDX_R_SH_PITCH = 10
     IDX_R_SH_YAW = 12
+    IDX_R_WRIST_ROLL = 14
     IDX_R_WRIST_PITCH = 15
     IDX_R_WRIST_YAW = 16
 
@@ -357,6 +358,9 @@ class HighRateStabilizedFCS:
         *,
         fire_tol_deg: float = 0.35,
         max_barrel_rate_deg_s: float = 28.0,
+        one_handed_parkour: bool = False,
+        right_hand_push: bool = False,
+        flip_active: bool = False,
     ) -> tuple[float, float, np.ndarray, FCSDiagnostics]:
         """Run ONE 200/500 Hz cascaded stabilization + EKF + optics tick.
 
@@ -410,14 +414,32 @@ class HighRateStabilizedFCS:
         u_yaw = float(np.clip(self.kp_inner * err_yaw - (self.kd_inner * 0.94) * self.barrel_ekf.yaw_rate, -0.30, 0.30))
 
         self.upper_delta_17[:] = 0.0
-        self.upper_delta_17[self.IDX_WAIST_YAW] = self.w_waist_yaw * u_yaw
-        self.upper_delta_17[self.IDX_R_SH_YAW] = 0.25 * u_yaw
-        self.upper_delta_17[self.IDX_R_WRIST_YAW] = float(np.clip(self.w_wrist * u_yaw, -0.12, 0.12))
+        if one_handed_parkour:
+            # Contact-aware right-arm residual FCS: leaves all 7 left-arm DOFs 100% free for parkour vaults/balance;
+            # yields smoothly during a right-hand forearm/palm wall push or 360-deg flip, snaps back in 0.15 s!
+            w_cur = float(getattr(self, "_parkour_fcs_w", 1.0))
+            if right_hand_push or flip_active:
+                w_cur = max(0.0, w_cur - dt / 0.06)
+            else:
+                w_cur = min(1.0, w_cur + dt / 0.15)
+            self._parkour_fcs_w = w_cur
+            self.upper_delta_17[self.IDX_WAIST_YAW] = w_cur * (0.35 * self.w_waist_yaw * u_yaw)
+            self.upper_delta_17[self.IDX_R_SH_YAW] = w_cur * (0.45 * u_yaw)
+            self.upper_delta_17[self.IDX_R_WRIST_YAW] = w_cur * float(np.clip(self.w_wrist * 1.25 * u_yaw, -0.18, 0.18))
+            self.upper_delta_17[self.IDX_R_SH_PITCH] = w_cur * (self.w_sh_pitch * u_pit)
+            self.upper_delta_17[self.IDX_R_WRIST_PITCH] = w_cur * float(np.clip(self.w_wrist * 1.25 * u_pit, -0.18, 0.18))
+            if right_hand_push:
+                # Rotate right wrist outboard ~26 deg so ulnar heel/forearm pushes off wall with muzzle clear
+                self.upper_delta_17[self.IDX_R_WRIST_ROLL] = 0.45 * (1.0 - w_cur)
+        else:
+            self.upper_delta_17[self.IDX_WAIST_YAW] = self.w_waist_yaw * u_yaw
+            self.upper_delta_17[self.IDX_R_SH_YAW] = 0.25 * u_yaw
+            self.upper_delta_17[self.IDX_R_WRIST_YAW] = float(np.clip(self.w_wrist * u_yaw, -0.12, 0.12))
 
-        self.upper_delta_17[self.IDX_WAIST_PITCH] = 0.35 * u_pit
-        self.upper_delta_17[self.IDX_L_SH_PITCH] = self.w_sh_pitch * u_pit
-        self.upper_delta_17[self.IDX_R_SH_PITCH] = self.w_sh_pitch * u_pit
-        self.upper_delta_17[self.IDX_R_WRIST_PITCH] = float(np.clip(self.w_wrist * u_pit, -0.12, 0.12))
+            self.upper_delta_17[self.IDX_WAIST_PITCH] = 0.35 * u_pit
+            self.upper_delta_17[self.IDX_L_SH_PITCH] = self.w_sh_pitch * u_pit
+            self.upper_delta_17[self.IDX_R_SH_PITCH] = self.w_sh_pitch * u_pit
+            self.upper_delta_17[self.IDX_R_WRIST_PITCH] = float(np.clip(self.w_wrist * u_pit, -0.12, 0.12))
 
         # 7. Tank-style Coincidence Fire Gate (tight angular error AND low barrel angular velocity!)
         rate = self.barrel_ekf.rate_mag_deg_s

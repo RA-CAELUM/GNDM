@@ -1,0 +1,5 @@
+# Stage-2 1-Hand Glock 17 Parkour Motion Tracker (MimicNow Thompson Curriculum + 0.47 kg pistol mass DR)
+# Runs on compact datasets/motion_lib/parkour_subset.npz (2,752 parkour clips: jump, run, stairs, turn,
+# backward, crouch, kick, push_pull, strafe, balance, fall_getup).
+# Run locally on RTX 5070 with NUM_ENVS=1024-1536, or on cloud L4/H100 with NUM_ENVS=4096-8192.
+GNDM-Parkour-1HGlock-G1-v0|gndm_g1_parkour_1h|-|parkour_1h_v0|15000|0|gndm_g1_parkour_1h|4096

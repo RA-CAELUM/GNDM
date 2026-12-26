@@ -1483,6 +1483,11 @@ class StairPolicyRouter:
             pol, name = self._base_policy, "main"
         if pol is not self.policy:
             self.policy = pol
+            blend_s = float(self.router_cfg.get("network_handoff_blend_s", 0.14))
+            if blend_s > 0.0:
+                self._net_blend_total = blend_s
+                self._net_blend_rem = blend_s
+                self._net_blend_from = self._last_action.copy()
             print(f"[StairRouter] COMBAT network -> {name}", flush=True)
 
     def set_palm_push_crate(self, body_id: int | None) -> None:
@@ -1822,7 +1827,17 @@ class StairPolicyRouter:
                 # v2: cancel the checkpoint's small yaw-rate bias at full sprint (config-driven, default off)
                 cmd_tgt[2] += float(yaw_trim) * min(1.0, (cmd_tgt[0] - 1.5) / 2.0)
             diff = cmd_tgt - self._cmd_vel
-            self._cmd_vel += np.clip(diff, -slew, slew)
+            # Dedicated smooth lateral acceleration / crisp deceleration ramp for strafing (config-driven)
+            lat_acc = self.pol_cfg.get("lat_cmd_slew_rate", None)
+            if lat_acc is not None:
+                lat_dec = float(self.pol_cfg.get("lat_cmd_decel_rate", float(lat_acc) * 1.6))
+                decelerating_y = (abs(float(cmd_tgt[1])) < abs(float(self._cmd_vel[1]))) or (float(cmd_tgt[1]) * float(self._cmd_vel[1]) < 0.0)
+                slew_y = (lat_dec if decelerating_y else float(lat_acc)) * sim_dt
+                self._cmd_vel[0] += float(np.clip(diff[0], -slew, slew))
+                self._cmd_vel[1] += float(np.clip(diff[1], -slew_y, slew_y))
+                self._cmd_vel[2] += float(np.clip(diff[2], -slew, slew))
+            else:
+                self._cmd_vel += np.clip(diff, -slew, slew)
 
             h_alpha = 1.0 - math.exp(-6.0 * sim_dt)
             self._stance_height += h_alpha * (self._stance_height_target - self._stance_height)
@@ -1915,7 +1930,18 @@ class StairPolicyRouter:
                     act = active_pol.infer(obs)
                     clip_a = float(self.pol_cfg.get("clip_actions", 100.0))
                     act = np.clip(act, -clip_a, clip_a)
-                    self._last_action = act[: self.action_dof]
+                    new_act = act[: self.action_dof]
+                    nb_rem = float(getattr(self, "_net_blend_rem", 0.0))
+                    if nb_rem > 0.0:
+                        nb_tot = max(float(getattr(self, "_net_blend_total", 0.14)), 1e-4)
+                        alpha = 1.0 - (nb_rem / nb_tot)
+                        # Smoothstep 3a^2 - 2a^3 blend across COMBAT network handoff
+                        s_a = alpha * alpha * (3.0 - 2.0 * alpha)
+                        nb_from = getattr(self, "_net_blend_from", new_act)
+                        if nb_from.shape == new_act.shape:
+                            new_act = (1.0 - s_a) * nb_from + s_a * new_act
+                        self._net_blend_rem = max(0.0, nb_rem - self.ctrl_dt)
+                    self._last_action = new_act
 
                     if self.joint_order == "isaaclab_g1_37":
                         for i37, (m29, dpos) in enumerate(ISAACLAB_G1_37_SPEC):
