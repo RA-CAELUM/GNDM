@@ -61,3 +61,11 @@ docker exec gndm-dev /workspace/.venv_train/bin/python \
 docker exec gndm-dev env PYTHONPATH=/workspace /workspace/.venv_train/bin/python \
   /workspace/sim/weapons/test_magnum_1h_2h_transition.py
 ```
+
+## References
+
+- **PAC-MAN:** L. Yang, J. Li, and A. D. Ames, *PAC-MAN: Perception-Aware CBF-RL for Whole-Body Safety in Humanoid Dodgeball*, Caltech AMBER Lab, 2026. [[arXiv:2607.28623]](https://arxiv.org/abs/2607.28623) [[code]](https://github.com/lzyang2000/perceptive_cbf_rl)
+- **Beyond Dodge Rate:** K. Kuan, S. J. Chew, K. L. Aw, and B. Ong, *Beyond Dodge Rate: Testing Humanoid Dodgeball Under Camera Failures*. [[code]](https://github.com/Hebbian-Robotics/beyond-dodge-rate)
+- **Attention-based Contacts (`instantACP`):** J. He, K. Wen, C. Zhang, C. Schwarke, Z. Zhang, K. Qu, S. Hu, M. Müller, V. Koltun, and M. Hutter, *Humanoid Mobility via Attention-based Contacts*. [[instantACP]](https://github.com/RoboticsResearchHubVN/instantACP)
+- **Perceptive Humanoid Parkour:** Z. Wu, X. Huang, L. Yang, Y. Zhang, X. Chen, P. Abbeel, R. Duan, A. Kanazawa, C. Sferrazza, G. Shi, and C. K. Liu, *Perceptive Humanoid Parkour: Chaining Dynamic Human Skills via Motion Matching*. [[code]](https://github.com/amazon-far/php_parkour)
+- **Simulation & RL:** [mjlab](https://github.com/mujocolab/mjlab) (MuJoCo-Warp), [rsl_rl](https://github.com/leggedrobotics/rsl_rl).
