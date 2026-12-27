@@ -34,6 +34,7 @@ import onnxruntime as ort
 from PIL import Image, ImageDraw, ImageFont
 from scipy.spatial.transform import Rotation as R
 import torch
+import yaml
 
 from sim.tactical_evasion.cover_net import (
     CoverInferenceNet,
@@ -57,9 +58,16 @@ from sim.tactical_evasion.test_motionbricks_g1_combo import (
     place_window_ahead,
     yaw_from_xyzw,
 )
+from sim.weapons.blaster_awareness_net import UPPER_MJ_IDX, UPPER_MJ_IN_IL
+from sim.weapons.build_g1_inspire_magnum_xml import build_sonic_inspire_magnum_xml
+from sim.weapons.dynamic_blaster_controller import DynamicBlasterController
+from sim.weapons.kimodo_blaster_controller import KimodoConstrainedBlasterController
+from sim.weapons.rl_blaster_controller import RLBlasterController
+from sim.weapons.test_magnum_physics_recoil import POSE_2H_PATH
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 COVER_CKPT = REPO_ROOT / "sim" / "tactical_evasion" / "checkpoints" / "cover_net_v2.pt"
+MAGNUM_ASSET_DIR = REPO_ROOT / "sim" / "assets" / "halo_ce_magnum"
 MUZZLE_MPS = 18.29  # 60 fps optimal dart-tag speed
 DRAG_K = 0.0451     # quadratic air drag for 19 mm Nerf Mega dart
 
@@ -249,6 +257,14 @@ def _resample_30_to_50(seg_30: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.n
     return q_50, dq_50, quat_wxyz, pos_50
 
 
+def _load_kimodo_for_mb(name: str) -> np.ndarray:
+    """Load 30 Hz Kimodo-G1 CSV (WXYZ root quat) and convert to MotionBricks XYZW format."""
+    arr = np.loadtxt(REPO_ROOT / "sim" / "weapons" / "kimodo_clips" / f"{name}.csv", delimiter=",", dtype=np.float32)
+    arr_mb = arr.copy()
+    arr_mb[:, 3:7] = arr[:, [4, 5, 6, 3]]  # WXYZ -> XYZW
+    return arr_mb
+
+
 def _wrap_angle(a: float) -> float:
     return (a + math.pi) % (2.0 * math.pi) - math.pi
 
@@ -257,19 +273,43 @@ def main() -> None:
     bunkers = DENSITY_MAPS["mid"]  # 9 bunkers: 3 tall gray + 6 waist-high 0.95 m brown duck boxes!
     device = torch.device("cpu")
 
-    # 1. Load CoverInferenceNet v2
+    # 1. Load CoverInferenceNet v2 + Emergent 17-DOF BlasterRL + ConstrainedMimic 3D-SDF safety filter
     cover_net = CoverInferenceNet(d_model=64, n_heads=4).to(device)
     cover_net.load_state_dict(torch.load(COVER_CKPT, map_location=device, weights_only=False)["model"])
     cover_net.eval()
 
-    # 2. Load MotionBricks-G1 ONNX + tactical skill clip library
+    blaster_mode = os.environ.get("BLASTER_CTRL", "kimodo")
+    if blaster_mode == "kimodo":
+        blaster_ctrl = KimodoConstrainedBlasterController()
+    elif blaster_mode == "rl":
+        blaster_ctrl = RLBlasterController()
+    else:
+        blaster_ctrl = DynamicBlasterController()
+
+    # 2. Load MotionBricks-G1 ONNX + full Group A (MotionBricks) + Group B (Kimodo-G1) CQB skill library!
     mb_sess = ort.InferenceSession(str(ONNX_PATH), providers=["CPUExecutionProvider"])
     clip_lib = {
-        "WALK":        (load_g1_csv_30hz("locomotion/bs_1d_linear/Neutral_walk_forward_002__A057.csv"), 1.3),
-        "SPRINT":      (load_g1_csv_30hz("locomotion/bs_1d_linear/run_loop_180_R_003__A326.csv"), 2.1),
-        "CROUCH_RUN":  (load_g1_csv_30hz("locomotion/bs_2d_directional_crouch/crouch_ff_loop_180_R_001__A196.csv"), 1.7),
-        "DUCK_JOG":    (load_g1_csv_30hz("avoidance/neutral_avoid_obstacle_bend_down_jog_ff_180_R_001__A544.csv"), 1.8),
-        "COMBAT_STEP": (load_g1_csv_30hz("variations/combat_quickstep_ff_idle_180_R_002__A365.csv"), 1.2),
+        # Core + Group A (MotionBricks built-in Unitree G1 CQB primitives)
+        "WALK":            (load_g1_csv_30hz("locomotion/bs_1d_linear/Neutral_walk_forward_002__A057.csv"), 1.3),
+        "SPRINT":          (load_g1_csv_30hz("locomotion/bs_1d_linear/run_loop_180_R_003__A326.csv"), 2.1),
+        "GUN_WALK":        (load_g1_csv_30hz("variations/angry_gun_walk_ff_loop_090_R_001__A393.csv"), 1.4),
+        "CROUCH_RUN":      (load_g1_csv_30hz("locomotion/bs_2d_directional_crouch/crouch_ff_loop_180_R_001__A196.csv"), 1.6),
+        "CROUCH_HOLD":     (load_g1_csv_30hz("locomotion/idle/crouch_idle_001__A529.csv"), 0.25),
+        "CROUCH_STRAFE_L": (load_g1_csv_30hz("locomotion/bs_2d_directional_crouch/crouch_ff_loop_270_R_002__A196.csv"), 1.3),
+        "CROUCH_STRAFE_R": (load_g1_csv_30hz("locomotion/bs_2d_directional_crouch/crouch_ff_loop_270_R_002__A196_M.csv"), 1.3),
+        "STRAFE_L":        (load_g1_csv_30hz("locomotion/bs_2d_directional/jog_ff_loop_270_R_very_fast_002__A455.csv"), 1.6),
+        "STRAFE_R":        (load_g1_csv_30hz("locomotion/bs_2d_directional/jog_ff_loop_270_R_very_fast_002__A455_M.csv"), 1.6),
+        "BACKPEDAL":       (load_g1_csv_30hz("locomotion/bs_2d_directional/jog_ff_loop_360_R_very_fast_001__A454.csv"), 1.2),
+        "DUCK_JOG":        (load_g1_csv_30hz("avoidance/neutral_avoid_obstacle_bend_down_jog_ff_180_R_001__A544.csv"), 1.7),
+        "COMBAT_STEP":     (load_g1_csv_30hz("variations/combat_quickstep_ff_idle_180_R_002__A365.csv"), 1.1),
+        "QUICKSTEP_L":     (load_g1_csv_30hz("variations/angry_combat_quickstep_ff_idle_090_R_001__A365.csv"), 1.1),
+        "QUICKSTEP_R":     (load_g1_csv_30hz("variations/angry_combat_quickstep_ff_idle_090_R_001__A365_M.csv"), 1.1),
+        "VAULT_0_75M":     (load_g1_csv_30hz("jump/jump_over_obstacle_no_hand_0_75m_R_103__A416.csv"), 1.7),
+        # Group B (Kimodo-G1 locally generated CQB primitives — excluding reload)
+        "LEAN_PEEK_L":     (_load_kimodo_for_mb("lean_peek_left"), 0.35),
+        "LEAN_PEEK_R":     (_load_kimodo_for_mb("lean_peek_right"), 0.35),
+        "KNEEL_SHOOT":     (_load_kimodo_for_mb("kneel_shoot"), 0.30),
+        "SLIDE_TO_COVER":  (_load_kimodo_for_mb("slide_to_cover"), 1.7),
     }
     ones8 = np.ones((1, 8), dtype=np.int32)
     allowed = np.ones((1, 11), dtype=np.int32)
@@ -287,42 +327,38 @@ def main() -> None:
     enc_in = enc_sess.get_inputs()[0].name
     dec_in = dec_sess.get_inputs()[0].name
 
-    # 4. Build MuJoCo Speedball Arena scene with Unitree G1 + 9 Mid-density bunkers (6 brown 0.95 m duck boxes!)
-    spec = mujoco.MjSpec.from_file(str(G1_XML))
-    spec.option.timestep = 0.002
-    for name, cx, cy, hx, hy, hz, rgba, _ in bunkers:
-        b = spec.worldbody.add_geom()
-        b.name = name
-        b.type = mujoco.mjtGeom.mjGEOM_BOX
-        b.pos = [cx, cy, hz]
-        b.size = [hx, hy, hz]
-        b.rgba = list(rgba)
-        b.contype = 1
-        b.conaffinity = 1
-    # Physical Speedball arena boundary rails (no running outside the field!)
-    for wname, pos, size in (
-        ("wall_north", [8.5,  4.45, 0.35], [10.2, 0.12, 0.35]),
-        ("wall_south", [8.5, -4.45, 0.35], [10.2, 0.12, 0.35]),
-        ("wall_west",  [-1.6, 0.0,  0.35], [0.12, 4.55, 0.35]),
-        ("wall_east",  [18.6, 0.0,  0.35], [0.12, 4.55, 0.35]),
-    ):
-        w = spec.worldbody.add_geom()
-        w.name = wname
-        w.type = mujoco.mjtGeom.mjGEOM_BOX
-        w.pos = pos
-        w.size = size
-        w.rgba = [0.18, 0.24, 0.32, 0.65]
-        w.contype = 1
-        w.conaffinity = 1
-    light = spec.worldbody.add_light()
-    light.name = "sun"
-    light.type = mujoco.mjtLightType.mjLIGHT_DIRECTIONAL
-    light.pos = [8.0, -8.0, 14.0]
-    light.dir = [-0.2, 0.2, -1.0]
-    light.diffuse = [0.9, 0.9, 0.9]
-
-    model = spec.compile()
+    # 4. Build MuJoCo Speedball Arena scene with Unitree G1 + 24-DOF Inspire DFQ 5-Finger Hands + Halo CE Magnum
+    xml_path, finger_joints = build_sonic_inspire_magnum_xml(bunkers)
+    model = mujoco.MjModel.from_xml_path(str(xml_path))
+    j_slide_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, "magnum_slide_joint")
+    model.jnt_stiffness[j_slide_id] = 380.0
+    model.dof_damping[model.jnt_dofadr[j_slide_id]] = 6.8
     data = mujoco.MjData(model)
+
+    # Finger PD indices + solved thumbs-forward 2H grasp targets from halo_ce_magnum_2h_pose.yaml
+    pose_2h = yaml.safe_load(POSE_2H_PATH.read_text())["joint_angles"]
+    f_qadr = np.array([int(model.jnt_qposadr[mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, jn)]) for jn in finger_joints])
+    f_vadr = np.array([int(model.jnt_dofadr[mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, jn)]) for jn in finger_joints])
+    f_act = np.array([mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_ACTUATOR, f"act_{jn}") for jn in finger_joints])
+    # Stabilize micro-inertia Inspire DFQ finger DOFs with rotor armature + passive damping
+    model.dof_armature[f_vadr] = np.maximum(model.dof_armature[f_vadr], 0.0025)
+    model.dof_damping[f_vadr] = np.maximum(model.dof_damping[f_vadr], 0.08)
+    f_target_2h = np.array([float(pose_2h.get(jn, 0.3)) for jn in finger_joints], dtype=np.float32)
+    f_target_1h = f_target_2h.copy()
+    for i, jn in enumerate(finger_joints):
+        if jn.startswith("L_"):
+            f_target_1h[i] = 0.20  # relaxed open left hand during 1H sprint / balance
+    idx_r_idx_prox = finger_joints.index("R_index_proximal_joint") if "R_index_proximal_joint" in finger_joints else -1
+    idx_r_idx_int = finger_joints.index("R_index_intermediate_joint") if "R_index_intermediate_joint" in finger_joints else -1
+
+    eq_brace = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_EQUALITY, "left_hand_brace")
+    s_lh = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_SITE, "left_palm_site")
+    s_sup = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_SITE, "magnum_support_site")
+    data.eq_active[eq_brace] = 0
+    brace_engaged_frames = 0
+    geom_names = [mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_GEOM, i) or "" for i in range(model.ngeom)]
+    finger_gun_contacts = 0
+    gun_wall_contacts = 0
 
     manifest = json.loads(MANIFEST_PATH.read_text())
     joint_names = manifest["joint_names"]
@@ -338,12 +374,17 @@ def main() -> None:
     ], dtype=np.float64)
     model.dof_armature[vadr] = np.maximum(model.dof_armature[vadr], g1_armature)
     act_ids = np.array([mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_ACTUATOR, jn) for jn in joint_names])
+    act_blowback = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_ACTUATOR, "act_magnum_blowback")
+    s_muzzle = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_SITE, "magnum_muzzle_site")
     body_names = [mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_BODY, i) or "" for i in range(model.nbody)]
 
-    # Spawn cleanly at origin facing +X behind home_bunker
+    # Spawn cleanly at origin facing +X behind home_bunker with right hand & arms already in ready grasp!
     data.qpos[0:3] = [0.0, 0.0, 0.79]
     data.qpos[3:7] = [1.0, 0.0, 0.0, 0.0]
     data.qpos[qadr] = default_q_mj
+    if hasattr(blaster_ctrl, "q_cur"):
+        data.qpos[qadr[12:29]] = blaster_ctrl.q_cur
+    data.qpos[f_qadr] = f_target_1h
     data.qvel[:] = 0.0
     mujoco.mj_forward(model, data)
 
@@ -418,12 +459,19 @@ def main() -> None:
     dt = 0.02  # 50 Hz
     max_steps = int(22.0 / dt)  # 22 s closed-loop Speedball assault!
     active_darts: list[dict] = []
+    friendly_darts: list[dict] = []
     rng = np.random.default_rng(7)
     next_shot_step = 35
     burst_rem = 0
+    last_friendly_fire_step = -100
+    blowback_rem_steps = 0
+    blaster_is_tucked = False
+    blaster_unfold = 0.7
+    weapon_mode_counts: dict[str, int] = {}
 
     stats = {
         "fired": 0, "blocked": 0, "dodged": 0, "hits": 0,
+        "rob_fired": 0, "rob_tags": 0, "wall_clips": 0,
         "max_x": 0.0, "max_spd": 0.0, "min_z": 2.0, "fell": False, "closed_t": None, "cheat": 0.0,
     }
     rendered = 0
@@ -583,7 +631,9 @@ def main() -> None:
             nav_wp = _apf_steer(robot_xy, tgt_xy, bunkers, step_ahead=2.6)
             base_yaw = float(np.clip(math.atan2(float(nav_wp[1] - robot_xy[1]), float(nav_wp[0] - robot_xy[0])), -1.15, 1.15))
 
-            # Lookahead collision check (2.2 m ahead) against inflated bunkers + arena walls (forward headings only!)
+            # Blaster-aware tactical coupling: if blaster is tucked against a bunker and no dart is
+            # imminent, widen the lookahead clearance margin (pie the corner / create standoff to unfold!)
+            bunker_pad = 0.72 if (blaster_is_tucked and not imminent_dart) else 0.48
             def _heading_clear(ang: float) -> bool:
                 if abs(ang) > 1.25:
                     return False
@@ -593,7 +643,7 @@ def main() -> None:
                     if abs(py) > 3.75 or px < -1.0:
                         return False
                     for _, cx, cy, hx, hy, _, _, _ in bunkers:
-                        if abs(px - cx) < hx + 0.45 and abs(py - cy) < hy + 0.45:
+                        if abs(px - cx) < hx + bunker_pad and abs(py - cy) < hy + bunker_pad:
                             return False
                 return True
 
@@ -604,18 +654,134 @@ def main() -> None:
                         desired_yaw = base_yaw + off
                         break
 
-            # Skill selection driven by CoverInferenceNet v2 + bunker height + threats:
+            # Check if near a tall gray bunker edge (candidate for LEAN_PEEK_L/R)
+            near_tall_edge = None
+            for _, cx, cy, hx, hy, _, _, is_full in bunkers:
+                if is_full and (cx - hx - 1.3 <= robot_xy[0] <= cx + hx + 0.4) and abs(robot_xy[1] - cy) < hy + 0.9:
+                    near_tall_edge = "L" if robot_xy[1] >= cy else "R"
+                    break
+
+            # Full Group A + Group B CQB tactical skill selection:
+            dyaw_to_opp = abs(_wrap_angle(desired_yaw - math.atan2(float(opp_pos[1] - robot_xy[1]), float(opp_pos[0] - robot_xy[0]))))
             if stats["closed_t"] is not None:
-                skill = "COMBAT_STEP"
+                skill = "BACKPEDAL" if dist_opp < 2.2 else "COMBAT_STEP"
             elif imminent_dart:
-                skill = "DUCK_JOG"
+                if horiz_spd > 1.85 and near_brown_box and skill_counts.get("SLIDE_TO_COVER", 0) < 2:
+                    skill = "SLIDE_TO_COVER"
+                elif near_brown_box and abs(robot_xy[1]) < 2.2:
+                    skill = "CROUCH_HOLD" if (step % 120 < 45) else ("CROUCH_STRAFE_L" if desired_yaw >= 0 else "CROUCH_STRAFE_R")
+                elif dyaw_to_opp > 0.55:
+                    skill = "QUICKSTEP_L" if desired_yaw >= 0 else "QUICKSTEP_R"
+                else:
+                    skill = "DUCK_JOG"
+            elif near_tall_edge is not None and not imminent_dart and skill_counts.get(f"LEAN_PEEK_{near_tall_edge}", 0) < 2:
+                skill = f"LEAN_PEEK_{near_tall_edge}"
+            elif (not blaster_is_tucked) and blaster_unfold > 0.65 and has_head_los and robot_xy[0] > 4.5:
+                if near_brown_box and skill_counts.get("KNEEL_SHOOT", 0) < 2:
+                    skill = "KNEEL_SHOOT"
+                elif dyaw_to_opp > 0.45:
+                    skill = "STRAFE_L" if desired_yaw >= 0 else "STRAFE_R"
+                else:
+                    skill = "GUN_WALK"
             elif out.stance_crouch or near_brown_box:
-                skill = "CROUCH_RUN"
+                skill = "CROUCH_STRAFE_L" if (dyaw_to_opp > 0.5 and desired_yaw >= 0) else (
+                    "CROUCH_STRAFE_R" if dyaw_to_opp > 0.5 else "CROUCH_RUN"
+                )
             else:
                 skill = "SPRINT"
             append_motionbricks_chunk(skill, desired_yaw)
 
-        # GR00T SONIC 50 Hz tracking step (pure joint PD torques, zero cheat forces!)
+        # GR00T SONIC 50 Hz tracking step (MotionBricks lower-body + 17-DOF BlasterRL/SDF upper-body!)
+        mb_ref_q_mj = ref_q_il_buf[min(len(ref_q_il_buf) - 1, ref_cursor)][ISAACLAB_TO_MUJOCO]
+        if isinstance(blaster_ctrl, RLBlasterController):
+            bstate = blaster_ctrl.step(
+                robot_pos=robot_pos,
+                robot_quat_wxyz=quat_wxyz,
+                robot_yaw=robot_yaw,
+                horiz_spd=horiz_spd,
+                opp_pos=opp_pos,
+                has_los=has_head_los,
+                mb_ref_q_mj=mb_ref_q_mj,
+                bunkers=bunkers,
+                cur_q_upper=data.qpos[qadr][UPPER_MJ_IDX].astype(np.float32),
+                cur_dq_upper=data.qvel[vadr][UPPER_MJ_IDX].astype(np.float32),
+                dt=dt,
+                muzzle_mps=MUZZLE_MPS,
+            )
+        else:
+            bstate = blaster_ctrl.step(
+                robot_pos=robot_pos,
+                robot_quat_wxyz=quat_wxyz,
+                robot_yaw=robot_yaw,
+                horiz_spd=horiz_spd,
+                opp_pos=opp_pos,
+                has_los=has_head_los,
+                mb_ref_q_mj=mb_ref_q_mj,
+                bunkers=bunkers,
+                dt=dt,
+                muzzle_mps=MUZZLE_MPS,
+            )
+        blaster_is_tucked = bstate.is_tucked
+        blaster_unfold = bstate.unfold_frac
+        b_bucket = "TUCKED" if bstate.is_tucked else ("2H_AIM" if bstate.brace_weight > 0.55 else "1H_DYN")
+        weapon_mode_counts[b_bucket] = weapon_mode_counts.get(b_bucket, 0) + 1
+
+        # Verify physical muzzle clearance against all bunkers (quantifies blaster-to-wall crashes!)
+        mp = data.site_xpos[s_muzzle]
+        for _, cx, cy, hx, hy, hz, _, _ in bunkers:
+            if (cx - hx <= mp[0] <= cx + hx) and (cy - hy <= mp[1] <= cy + hy) and (0.0 <= mp[2] <= 2.0 * hz):
+                stats["wall_clips"] += 1
+                break
+
+        # 2) Return fire from physical magnum_muzzle_site (NO FCS — tighter sight-picture gate on stable platform!)
+        if bstate.can_fire and (step - last_friendly_fire_step) >= 22 and stats["closed_t"] is None:
+            muz_pos = data.site_xpos[s_muzzle].copy()
+            muz_dir = data.site_xmat[s_muzzle].reshape(3, 3)[:, 0].copy()
+            muz_dir /= max(1e-6, float(np.linalg.norm(muz_dir)))
+            to_opp = (opp_pos - muz_pos)
+            to_opp_n = to_opp / max(1e-6, float(np.linalg.norm(to_opp)))
+            if float(np.dot(muz_dir, to_opp_n)) > 0.92 and not _segment_hits(muz_pos, muz_pos + 0.55 * muz_dir, bunkers):
+                spread = math.radians(0.8 * bstate.brace_weight + 2.8 * (1.0 - bstate.brace_weight))
+                jitter = rng.normal(0.0, spread, size=3)
+                shot_dir = muz_dir + jitter
+                shot_dir /= max(1e-6, float(np.linalg.norm(shot_dir)))
+                friendly_darts.append({
+                    "pos": muz_pos.copy(),
+                    "vel": (shot_dir * MUZZLE_MPS).astype(np.float64),
+                    "scored": False,
+                })
+                stats["rob_fired"] += 1
+                last_friendly_fire_step = step
+                blowback_rem_steps = 2
+                if isinstance(blaster_ctrl, KimodoConstrainedBlasterController):
+                    blaster_ctrl.on_shot_fired(bstate.brace_weight)
+
+        # Step friendly darts (quadratic drag + bunker & opponent capsule hit check)
+        next_f_darts = []
+        for fd in friendly_darts:
+            p0 = fd["pos"].copy()
+            pos = p0.copy()
+            vel = fd["vel"].copy()
+            for _ in range(4):
+                spd = float(np.linalg.norm(vel))
+                acc = -DRAG_K * spd * vel
+                acc[2] -= 9.81
+                vel = vel + acc * sub_dt
+                pos = pos + vel * sub_dt
+            fd["vel"] = vel
+            p1 = pos
+            if _segment_hits(p0, p1, bunkers):
+                continue
+            # Check opponent capsule hit (radius 0.24 m, z in [0.05, 1.55])
+            if not fd["scored"] and float(np.linalg.norm(p1[:2] - opp_pos[:2])) < 0.28 and 0.05 <= p1[2] <= 1.55:
+                stats["rob_tags"] += 1
+                fd["scored"] = True
+                continue
+            fd["pos"] = p1
+            if float(np.linalg.norm(p1[:2] - robot_xy)) < 25.0 and p1[2] > 0.05:
+                next_f_darts.append(fd)
+        friendly_darts = next_f_darts
+
         angvel_b = data.qvel[3:6].astype(np.float32)
         grav_b = (R_base.T @ np.array([0.0, 0.0, -1.0], dtype=np.float32)).astype(np.float32)
         q_il_rel = (data.qpos[qadr].astype(np.float32) - default_q_mj)[MUJOCO_TO_ISAACLAB]
@@ -637,8 +803,13 @@ def main() -> None:
         n_buf = len(ref_q_il_buf)
         for k in range(10):
             fi = min(n_buf - 1, ref_cursor + k * 5)
-            enc_obs[0, 4 + k * 29 : 4 + (k + 1) * 29] = ref_q_il_buf[fi]
-            enc_obs[0, 294 + k * 29 : 294 + (k + 1) * 29] = ref_dq_il_buf[fi]
+            q_frame = ref_q_il_buf[fi].copy()
+            dq_frame = ref_dq_il_buf[fi].copy()
+            # Native GR00T SONIC 17-DOF upper-body override (g1_deploy_onnx_ref.cpp:790)
+            q_frame[UPPER_MJ_IN_IL] = bstate.upper_q
+            dq_frame[UPPER_MJ_IN_IL] = bstate.upper_dq
+            enc_obs[0, 4 + k * 29 : 4 + (k + 1) * 29] = q_frame
+            enc_obs[0, 294 + k * 29 : 294 + (k + 1) * 29] = dq_frame
             rq = ref_quat_buf[fi]
             R_ref = R.from_quat([rq[1], rq[2], rq[3], rq[0]]).as_matrix().astype(np.float32)
             enc_obs[0, 601 + k * 6 : 601 + (k + 1) * 6] = (R_base.T @ R_ref)[:, :2].reshape(6)
@@ -657,11 +828,53 @@ def main() -> None:
         last_act_il = act_il.copy()
         target_q_mj = act_il[ISAACLAB_TO_MUJOCO] * scale_mj + default_q_mj
 
+        # Decoupled FALCON/HOVER-style direct crisp PD on the 14 arm/wrist joints (15..28),
+        # bypassing SONIC's loose locomotion arm decoder while SONIC balances legs + waist (0..14)!
+        target_q_mj[15:29] = bstate.upper_q[3:17]
+        kp_step = kp_mj.copy()
+        kd_step = kd_mj.copy()
+        kp_step[15:29] = np.array([115, 115, 90, 100, 48, 48, 48, 115, 115, 90, 100, 48, 48, 48], dtype=np.float32)
+        kd_step[15:29] = np.array([7.0, 7.0, 5.5, 6.0, 3.0, 3.0, 3.0, 7.0, 7.0, 5.5, 6.0, 3.0, 3.0, 3.0], dtype=np.float32)
+
+        # 24-DOF Inspire DFQ finger PD targets:
+        #   - Right hand: tight Magnum grip + real trigger-finger discipline (straight when tucked, pulls on fire!)
+        #   - Left hand:  blends smoothly from relaxed 1H sprint to tightly curled 2H support grip
+        f_des = (1.0 - bstate.brace_weight) * f_target_1h + bstate.brace_weight * f_target_2h
+        if idx_r_idx_prox >= 0 and idx_r_idx_int >= 0:
+            if blowback_rem_steps > 0:
+                f_des[idx_r_idx_prox] = 0.85
+                f_des[idx_r_idx_int] = 1.45
+            elif bstate.is_tucked:
+                f_des[idx_r_idx_prox] = 0.18  # trigger discipline off trigger when tucked!
+                f_des[idx_r_idx_int] = 0.22
+
+        # Proximity-gated 2H bimanual brace (`left_palm_site` -> `magnum_support_site`, zero snap!)
+        lh_err = float(np.linalg.norm(data.site_xpos[s_lh] - data.site_xpos[s_sup]))
+        if (not bstate.is_tucked) and bstate.brace_weight > 0.62 and lh_err < 0.085:
+            data.eq_active[eq_brace] = 1
+            brace_engaged_frames += 1
+        elif bstate.is_tucked or bstate.brace_weight < 0.45:
+            data.eq_active[eq_brace] = 0
+
+        bb_force = 48.0 if blowback_rem_steps > 0 else 0.0
+        if blowback_rem_steps > 0:
+            blowback_rem_steps -= 1
         for _ in range(10):
-            tau = np.clip(kp_mj * (target_q_mj - data.qpos[qadr]) - kd_mj * data.qvel[vadr], -eff_lim_mj, eff_lim_mj)
+            tau = np.clip(kp_step * (target_q_mj - data.qpos[qadr]) - kd_step * data.qvel[vadr], -eff_lim_mj, eff_lim_mj)
             data.ctrl[act_ids] = tau
+            tau_f = np.clip(2.2 * (f_des - data.qpos[f_qadr]) - 0.14 * data.qvel[f_vadr], -1.0, 1.0)
+            data.ctrl[f_act] = tau_f
+            data.ctrl[act_blowback] = bb_force
             mujoco.mj_step(model, data)
             stats["cheat"] = max(stats["cheat"], float(np.abs(data.qfrc_applied).max()) + float(np.abs(data.xfrc_applied).max()))
+        for ci in range(data.ncon):
+            g1, g2 = geom_names[data.contact[ci].geom1], geom_names[data.contact[ci].geom2]
+            if ("col_magnum" in g1 or "col_magnum" in g2):
+                other = g2 if "col_magnum" in g1 else g1
+                if other.startswith("col_"):
+                    finger_gun_contacts += 1
+                else:
+                    gun_wall_contacts += 1
 
         ref_cursor += 1
 
@@ -672,6 +885,15 @@ def main() -> None:
         draw_tactical_inference(
             renderer.scene, robot_xy, robot_yaw, out, walkable, active_darts, esc_vec, obstacle_boxes=bunkers
         )
+        # Render friendly cyan Magnum darts
+        for fd in friendly_darts:
+            p = fd["pos"]
+            v = fd["vel"]
+            vn = max(1e-4, float(np.linalg.norm(v)))
+            u = v / vn
+            _add_connector(renderer.scene, mujoco.mjtGeom.mjGEOM_CAPSULE, 0.015, p - 0.08 * u, p + 0.08 * u, (0.15, 0.88, 1.0, 0.98))
+            _add_connector(renderer.scene, mujoco.mjtGeom.mjGEOM_CAPSULE, 0.005, p, p + 1.8 * u, (0.25, 0.85, 1.0, 0.45))
+
         rgb = renderer.render()
         img = Image.fromarray(rgb)
         draw = ImageDraw.Draw(img)
@@ -679,7 +901,10 @@ def main() -> None:
             font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 18)
         except OSError:
             font = ImageFont.load_default()
-        txt = f"shots: {stats['fired']}  dodged: {stats['dodged']}  blocked: {stats['blocked']}  hits: {stats['hits']}"
+        txt = (
+            f"shots: {stats['fired']}  dodged: {stats['dodged']}  blocked: {stats['blocked']}  hits: {stats['hits']}"
+            f"  |  fired: {stats['rob_fired']}  tags: {stats['rob_tags']}  {bstate.label}"
+        )
         draw.text((15, 13), txt, fill=(0, 0, 0), font=font)
         draw.text((14, 12), txt, fill=(255, 255, 255), font=font)
         ffmpeg.stdin.write(np.asarray(img, dtype=np.uint8).tobytes())
@@ -704,8 +929,10 @@ def main() -> None:
     print(
         f"[PATH-A SPEEDBALL 60fps] closed_t={stats['closed_t']} max_x={stats['max_x']:.2f}m | "
         f"fired={stats['fired']} blocked={stats['blocked']} dodged={stats['dodged']} hits={stats['hits']} | "
+        f"rob_fired={stats['rob_fired']} rob_tags={stats['rob_tags']} wall_clips={stats['wall_clips']} "
+        f"2h_lock={brace_engaged_frames}f finger_con={finger_gun_contacts} wall_con={gun_wall_contacts} | "
         f"max_spd={stats['max_spd']:.2f}m/s min_z={stats['min_z']:.2f}m fell={stats['fell']} | "
-        f"skills={skill_counts} | cheat={stats['cheat']:.6f}",
+        f"skills={skill_counts} | weapon={weapon_mode_counts} | cheat={stats['cheat']:.6f}",
         flush=True,
     )
 
