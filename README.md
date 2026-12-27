@@ -1,14 +1,15 @@
 <p align="center">
-  <img src="docs/assets/gndm-banner.svg" alt="gndm banner" width="100%">
+  <img src="docs/assets/gndm_thumbnail.png" alt="gndm" width="100%">
 </p>
 
-<p align="center">
-  <img src="sim/assets/classes_thumbnail_breakstuff.png" alt="gndm">
-</p>
-
-RL controllers for projectile evasion, cover inference, and parkour on a 29-DOF Unitree G1 humanoid in MuJoCo / MuJoCo-Warp (`mjlab`, RSL-RL, `instantACP`, `perceptive_cbf_rl`). No cheat forces (`qfrc_applied == 0`, `xfrc_applied == 0`) — all motion is joint torques only. Simulation only; nothing here has run on hardware.
+RL controllers for projectile evasion, cover inference, and parkour on a 29-DOF Unitree G1 humanoid in MuJoCo / MuJoCo-Warp (`mjlab`, RSL-RL, `instantACP`, `perceptive_cbf_rl`, `MotionBricks`, `GR00T SONIC`). No cheat forces (`qfrc_applied == 0`, `xfrc_applied == 0`) — all motion is joint torques only. Simulation only; nothing here has run on hardware.
 
 ## Footage
+
+**Closed-loop Speedball arena — `CoverInferenceNet v2` + online `MotionBricks-G1` → `GR00T SONIC` (60 fps darts, zero training):**
+<p align="center">
+  <img src="docs/assets/gifs/motionbricks_speedball_60fps.gif" alt="MotionBricks and GR00T SONIC Speedball arena" width="85%">
+</p>
 
 **Cover inference + full-body dodging under 700 RPM fire** (`sim/tactical_evasion/`):
 <p align="center">
@@ -68,4 +69,6 @@ docker exec gndm-dev env PYTHONPATH=/workspace /workspace/.venv_train/bin/python
 - **Beyond Dodge Rate:** K. Kuan, S. J. Chew, K. L. Aw, and B. Ong, *Beyond Dodge Rate: Testing Humanoid Dodgeball Under Camera Failures*. [[code]](https://github.com/Hebbian-Robotics/beyond-dodge-rate)
 - **Attention-based Contacts (`instantACP`):** J. He, K. Wen, C. Zhang, C. Schwarke, Z. Zhang, K. Qu, S. Hu, M. Müller, V. Koltun, and M. Hutter, *Humanoid Mobility via Attention-based Contacts*. [[instantACP]](https://github.com/RoboticsResearchHubVN/instantACP)
 - **Perceptive Humanoid Parkour:** Z. Wu, X. Huang, L. Yang, Y. Zhang, X. Chen, P. Abbeel, R. Duan, A. Kanazawa, C. Sferrazza, G. Shi, and C. K. Liu, *Perceptive Humanoid Parkour: Chaining Dynamic Human Skills via Motion Matching*. [[code]](https://github.com/amazon-far/php_parkour)
+- **MotionBricks:** NVIDIA Research, *MotionBricks: Composable Online Humanoid Motion Synthesis*. [[code]](https://github.com/NVlabs/motionbricks)
+- **GR00T WholeBodyControl (SONIC):** NVIDIA GEAR, *GR00T-WholeBodyControl*. [[code]](https://github.com/NVlabs/GR00T-WholeBodyControl)
 - **Simulation & RL:** [mjlab](https://github.com/mujocolab/mjlab) (MuJoCo-Warp), [rsl_rl](https://github.com/leggedrobotics/rsl_rl).
