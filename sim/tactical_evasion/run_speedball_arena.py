@@ -43,7 +43,7 @@ from mjlab.rl import RslRlVecEnvWrapper
 from mjlab.tasks.registry import load_rl_cfg
 
 import src.tasks  # noqa: F401
-from src.rl.amp_on_policy_runner import AMPOnPolicyRunner
+from src.tasks.amp_loco.rl.runner import AMPOnPolicyRunner
 from src.tasks.amp_loco.config.g1.dodge_env_cfgs import g1_amp_dodge_mimickit_flat_env_cfg
 
 from sim.tactical_evasion.cover_net import (

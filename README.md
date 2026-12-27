@@ -10,20 +10,20 @@ RL controllers for projectile evasion, cover inference, and parkour on a 29-DOF 
 
 ## Footage
 
-**Cover inference + full-body dodging under 700 RPM fire** (`sim/tactical_evasion/`):
+**Cover inference + full-body dodging under 700 RPM fire** ([assault_gauntlet_full_physics.mp4](docs/assets/videos/assault_gauntlet_full_physics.mp4)):
 <p align="center">
-  <img src="docs/assets/gifs/assault_gauntlet_full_physics.gif" alt="Assault gauntlet with CoverInferenceNet and PAC-MAN" width="85%">
+  <video src="docs/assets/videos/assault_gauntlet_full_physics.mp4" controls autoplay loop muted playsinline width="85%"></video>
 </p>
 
-**PAC-MAN full-body dodging on 19 mm Nerf Mega darts** (`thirdparty/perceptive_cbf_rl/`):
+**PAC-MAN full-body dodging on 19 mm Nerf Mega darts** ([pacman_nerf_mega_it3000.mp4](docs/assets/videos/pacman_nerf_mega_it3000.mp4)):
 <p align="center">
-  <img src="docs/assets/gifs/pacman_nerf_mega_it3000.gif" alt="PAC-MAN Nerf Mega dart dodging" width="85%">
+  <video src="docs/assets/videos/pacman_nerf_mega_it3000.mp4" controls autoplay loop muted playsinline width="85%"></video>
 </p>
 
-**High-speed projectile dodging progression — 40 fps & 50 fps Nerf Mega:**
-| 40 fps | 50 fps |
+**High-speed projectile dodging — 40 fps & 50 fps Nerf Mega:**
+| [40 fps](docs/assets/videos/fastdodge_v2_40fps.mp4) | [50 fps Nerf Mega](docs/assets/videos/nerf_mega_50fps.mp4) |
 |---|---|
-| ![40 fps dodge](docs/assets/gifs/fastdodge_v2_40fps.gif) | ![50 fps Nerf Mega dodge](docs/assets/gifs/nerf_mega_50fps.gif) |
+| <video src="docs/assets/videos/fastdodge_v2_40fps.mp4" controls autoplay loop muted playsinline width="100%"></video> | <video src="docs/assets/videos/nerf_mega_50fps.mp4" controls autoplay loop muted playsinline width="100%"></video> |
 
 ## What's in here
 
