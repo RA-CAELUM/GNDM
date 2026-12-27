@@ -1,0 +1,87 @@
+id: halo_ce_magnum
+name: UNSC M6D Magnum (Halo CE)
+class: Assault
+eligible_classes:
+- Assault
+- Recon
+- Support
+slot: secondary
+category: pistol
+grasp_style: pistol_one_hand_parkour
+coordinate_frame:
+  origin: main_grip
+  x_axis: forward (toward muzzle)
+  y_axis: left
+  z_axis: up (toward top rail / optics)
+  units: meters
+g1_scaling:
+  robot_model: Unitree G1 (1.32 m, 35 kg)
+  real_length_m: 0.267
+  scaled_length_m: 0.22
+  length_scale_ratio: 0.824
+  real_mass_kg: 1.4
+  scaled_mass_kg: 0.52
+  mass_scale_ratio: 0.371
+physics:
+  mass_kg: 0.52
+  center_of_mass_m:
+  - 0.0246
+  - 0.0003
+  - -0.0019
+  diag_inertia_kgm2:
+  - 0.002391
+  - 0.00443
+  - 0.002156
+  bbox_min_m:
+  - -0.0854
+  - -0.0182
+  - -0.1179
+  bbox_max_m:
+  - 0.1346
+  - 0.0187
+  - 0.1141
+ballistics:
+  caliber_real: 12.7x40mm Sci-Fi Dart/Sim
+  caliber_g1: 12.7mm Sim-Dart
+  projectile_mass_kg: 0.0048
+  muzzle_velocity_mps: 310.0
+  muzzle_energy_j: 230.6
+  rate_of_fire_rpm: 210
+  magazine_capacity: 12
+  fire_modes:
+  - semi
+recoil:
+  gas_recoil_factor: 1.15
+  recoil_impulse_ns: 1.711
+  recoil_duration_s: 0.008
+  avg_recoil_force_n: 213.9
+  peak_recoil_force_n: 342.2
+  free_recoil_energy_j: 2.82
+landmarks:
+  main_grip:
+  - 0.0
+  - 0.0
+  - 0.0
+  support_grip:
+  - 0.0202
+  - 0.0
+  - -0.0135
+  buttstock: null
+  muzzle:
+  - 0.1346
+  - 0.0
+  - 0.0803
+  top_rail: &id001
+  - 0.079
+  - 0.0
+  - 0.1123
+fire_control_mount:
+  mount_point: top_rail
+  position_m: *id001
+  sensors:
+  - gun_camera_rgb
+  - laser_rangefinder
+  boresight_axis:
+  - 1.0
+  - 0.0
+  - 0.0

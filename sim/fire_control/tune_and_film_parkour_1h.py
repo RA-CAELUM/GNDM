@@ -60,7 +60,7 @@ DEFAULT_1H_PARAMS = {
 
 
 class Parkour1HFCSEvaluator:
-    def __init__(self, policy_cfg: Path, weapon_id: str = "glock_17_1h") -> None:
+    def __init__(self, policy_cfg: Path, weapon_id: str = "halo_ce_magnum_1h") -> None:
         from sim.runners import run_paintball_sim as rps
 
         self.policy_cfg = policy_cfg
@@ -492,7 +492,7 @@ def make_matplotlib_report(
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--config", type=Path, default=REPO_ROOT / ".agents" / "stack_apex_v7.yaml")
-    ap.add_argument("--weapon", type=str, default="glock_17_1h")
+    ap.add_argument("--weapon", type=str, default="halo_ce_magnum_1h")
     ap.add_argument("--trials", type=int, default=24)
     ap.add_argument("--out-dir", type=Path, default=REPO_ROOT / ".agents")
     ap.add_argument("--record-only", action="store_true", help="Reuse best_params from existing report JSON and re-record MP4")

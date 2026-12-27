@@ -1,0 +1,78 @@
+{
+  "id": "halo_ce_magnum",
+  "source": "sim/assets/halo_ce_magnum/halo_ce_-_unsc_pistol.glb",
+  "target_length_m": 0.22,
+  "bbox_min": [
+    -0.0854,
+    -0.0182,
+    -0.1179
+  ],
+  "bbox_max": [
+    0.1346,
+    0.0187,
+    0.1141
+  ],
+  "landmarks": {
+    "main_grip": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "support_grip": [
+      0.0202,
+      0.0,
+      -0.0135
+    ],
+    "buttstock": null,
+    "muzzle": [
+      0.1346,
+      0.0,
+      0.0803
+    ],
+    "top_rail": [
+      0.079,
+      0.0,
+      0.1123
+    ],
+    "grip": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "foregrip": [
+      0.0202,
+      0.0,
+      -0.0135
+    ],
+    "stock": null
+  },
+  "marked_glb": "halo_ce_magnum_marked.glb",
+  "parts": [
+    {
+      "name": "halo_ce_magnum_part_00",
+      "source_node": "pistola_blinn4_0",
+      "file": "halo_ce_magnum_part_00.obj",
+      "rgba": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "n_verts": 1290,
+      "n_tris": 1198
+    },
+    {
+      "name": "halo_ce_magnum_part_01",
+      "source_node": "pistola_blinn3_0",
+      "file": "halo_ce_magnum_part_01.obj",
+      "rgba": [
+        0.3776,
+        0.3776,
+        0.3776,
+        1.0
+      ],
+      "n_verts": 4428,
+      "n_tris": 4684
+    }
+  ]
+}

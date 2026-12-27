@@ -37,7 +37,7 @@ from sim.fire_control.stabilized_fcs import HighRateStabilizedFCS  # noqa: E402
 from sim.runners.eval_combat_locomotion import Harness  # noqa: E402
 
 WEAPON_CFG_DIR = REPO_ROOT / "sim" / "weapons" / "configs"
-DEFAULT_WEAPONS = ["glock_17", "m4a1", "xm29_oicw", "barrett_mrad_elr"]
+DEFAULT_WEAPONS = ["halo_ce_magnum", "m4a1", "xm29_oicw", "barrett_mrad_elr"]
 YAW_GRID_DEG = [-45.0, -30.0, -15.0, 0.0, 15.0, 30.0, 45.0]
 PITCH_GRID_DEG = [-20.0, -10.0, 0.0, 15.0, 30.0]
 

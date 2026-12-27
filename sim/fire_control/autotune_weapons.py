@@ -42,7 +42,7 @@ DEFAULT_GAINS_YAML = REPO_ROOT / "sim" / "fire_control" / "weapon_fcs_gains.yaml
 
 # Representative weapons spanning all classes & masses (0.3 kg pistol -> 3.0 kg sniper/LMG)
 DEFAULT_WEAPONS = [
-    "glock_17",
+    "halo_ce_magnum",
     "bt_apc9",
     "m4a1",
     "sig_mcx_spear",

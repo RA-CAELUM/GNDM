@@ -1,0 +1,48 @@
+units: radians
+weapon_id: halo_ce_magnum
+grasp_style: pistol_one_hand_parkour
+mass_kg: 0.52
+joint_angles:
+  waist_yaw_joint: 0.0
+  waist_roll_joint: 0.0
+  waist_pitch_joint: 0.03
+  # Left arm 100% FREE & athletic parkour-ready (open palm ready for vaults, wall-pushes, and balance)
+  left_shoulder_pitch_joint: 0.22
+  left_shoulder_roll_joint: 0.28
+  left_shoulder_yaw_joint: -0.14
+  left_elbow_joint: 0.92
+  left_wrist_roll_joint: 0.15
+  left_wrist_pitch_joint: -0.10
+  left_wrist_yaw_joint: 0.0
+  L_thumb_proximal_yaw_joint: 0.25
+  L_thumb_proximal_pitch_joint: 0.10
+  L_thumb_intermediate_joint: 0.10
+  L_thumb_distal_joint: 0.10
+  L_index_proximal_joint: 0.18
+  L_index_intermediate_joint: 0.15
+  L_middle_proximal_joint: 0.18
+  L_middle_intermediate_joint: 0.15
+  L_ring_proximal_joint: 0.20
+  L_ring_intermediate_joint: 0.15
+  L_pinky_proximal_joint: 0.22
+  L_pinky_intermediate_joint: 0.15
+  # Right arm combat 1-hand Halo CE Magnum aiming pose (natural elbow bend, bore dead-level horizontal)
+  right_shoulder_pitch_joint: -1.05
+  right_shoulder_roll_joint: -0.04
+  right_shoulder_yaw_joint: 0.04
+  right_elbow_joint: 1.05
+  right_wrist_roll_joint: 0.20
+  right_wrist_pitch_joint: 0.02
+  right_wrist_yaw_joint: -0.22
+  R_thumb_proximal_yaw_joint: 1.24
+  R_thumb_proximal_pitch_joint: 0.34
+  R_thumb_intermediate_joint: 0.30
+  R_thumb_distal_joint: 0.24
+  R_index_proximal_joint: 0.56
+  R_index_intermediate_joint: 1.28
+  R_middle_proximal_joint: 1.48
+  R_middle_intermediate_joint: 1.55
+  R_ring_proximal_joint: 1.50
+  R_ring_intermediate_joint: 1.55
+  R_pinky_proximal_joint: 1.50
+  R_pinky_intermediate_joint: 1.55

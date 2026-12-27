@@ -47,7 +47,7 @@ optuna.logging.set_verbosity(optuna.logging.WARNING)
 
 WEAPON_CFG_DIR = REPO_ROOT / "sim" / "weapons" / "configs"
 DEFAULT_GAINS_YAML = REPO_ROOT / "sim" / "fire_control" / "weapon_fcs_gains.yaml"
-DEFAULT_WEAPONS = ["glock_17", "m4a1", "xm29_oicw", "barrett_mrad_elr"]
+DEFAULT_WEAPONS = ["halo_ce_magnum", "m4a1", "xm29_oicw", "barrett_mrad_elr"]
 
 PARAM_NAMES = [
     "kp_inner",
@@ -236,7 +236,7 @@ def save_dashboard(all_results: dict[str, Any], out_png: Path) -> None:
     import matplotlib.pyplot as plt
 
     weapons = list(all_results.keys())
-    colors = {"glock_17": "#1f77b4", "m4a1": "#2ca02c", "xm29_oicw": "#ff7f0e", "barrett_mrad_elr": "#d62728"}
+    colors = {"halo_ce_magnum": "#1f77b4", "m4a1": "#2ca02c", "xm29_oicw": "#ff7f0e", "barrett_mrad_elr": "#d62728"}
 
     fig = plt.figure(figsize=(18, 11.5))
     gs = fig.add_gridspec(2, 2, hspace=0.34, wspace=0.25)

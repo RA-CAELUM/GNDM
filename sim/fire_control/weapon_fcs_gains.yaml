@@ -66,6 +66,18 @@ glock_17:
   sprint_rms_moa: 69.66
   composite_moa: 69.1
   fell: false
+halo_ce_magnum:
+  mass_kg: 0.52
+  category: pistol
+  gain_set: optuna_7p
+  kp_inner: 9.964
+  kd_inner: 0.9609
+  ki_outer: 1.7559
+  w_waist_yaw: 0.7185
+  w_sh_pitch: 0.8683
+  w_wrist: 0.584
+  alpha_rate: 0.6224
+  fell: false
 glock_34:
   mass_kg: 0.49
   category: pistol
