@@ -20,6 +20,11 @@ RL controllers for projectile evasion, cover inference, and parkour on a 29-DOF 
   <img src="docs/assets/gifs/pacman_nerf_mega_it3000.gif" alt="PAC-MAN Nerf Mega dart dodging" width="85%">
 </p>
 
+**Parkour + 50 fps Nerf Mega evasion course:**
+<p align="center">
+  <img src="docs/assets/gifs/php_parkour_nerf_mega_50fps.gif" alt="Parkour and 50 fps Nerf Mega evasion" width="85%">
+</p>
+
 **High-speed projectile dodging — 40 fps & 50 fps Nerf Mega:**
 | 40 fps | 50 fps Nerf Mega |
 |---|---|

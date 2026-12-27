@@ -56,21 +56,23 @@ from sim.tactical_evasion.cover_net import (
 from sim.tactical_evasion.mujoco_viz import _add_connector, draw_tactical_inference
 
 COVER_CKPT = REPO_ROOT / "sim" / "tactical_evasion" / "checkpoints" / "cover_net_v2.pt"
-AIRSOFT_MUZZLE_MPS = 97.54  # 320 fps
+CQB_MUZZLE_MPS = 54.86      # 180 fps CQB muzzle (0.43-0.59 s flight time at 16-20 m)
 DRAG_K = 0.0451             # quadratic drag for 19 mm Nerf Mega dart
 
 # Symmetric 20 m x 12 m Speedball / CQB Arena:
 # (name, cx, cy, hx, hy, hz, rgba, is_full_cover)
 ARENA_BUNKERS = [
+    # Starting Home Bunker directly in front of spawn (X=0, Y=0) — G1 starts safely behind cover!
+    ("home_bunker", 1.55,  0.00, 0.35, 0.72, 0.92, (0.24, 0.36, 0.44, 1.0), True),
     # High flanking Dorito / Temple bunkers (full-body cover, 1.85 m tall)
-    ("dorito_L",  5.2,  2.75, 0.35, 0.65, 0.92, (0.28, 0.33, 0.40, 1.0), True),
-    ("dorito_R",  5.2, -2.75, 0.35, 0.65, 0.92, (0.28, 0.33, 0.40, 1.0), True),
-    ("temple_L", 10.6,  3.15, 0.35, 0.70, 0.92, (0.30, 0.35, 0.42, 1.0), True),
-    ("temple_R", 10.6, -3.15, 0.35, 0.70, 0.92, (0.30, 0.35, 0.42, 1.0), True),
+    ("dorito_L",    5.60,  2.75, 0.35, 0.65, 0.92, (0.28, 0.33, 0.40, 1.0), True),
+    ("dorito_R",    5.60, -2.75, 0.35, 0.65, 0.92, (0.28, 0.33, 0.40, 1.0), True),
+    ("temple_L",   10.80,  3.15, 0.35, 0.70, 0.92, (0.30, 0.35, 0.42, 1.0), True),
+    ("temple_R",   10.80, -3.15, 0.35, 0.70, 0.92, (0.30, 0.35, 0.42, 1.0), True),
     # Waist-high central Snake / Vault boxes (0.72 m tall — crouch cover + future instantACP vault!)
-    ("center_X",  7.8,  0.00, 0.45, 0.75, 0.36, (0.45, 0.36, 0.24, 1.0), False),
-    ("snake_L",  13.2,  1.50, 0.35, 0.60, 0.36, (0.45, 0.36, 0.24, 1.0), False),
-    ("snake_R",  13.2, -1.50, 0.35, 0.60, 0.36, (0.45, 0.36, 0.24, 1.0), False),
+    ("center_X",    8.00,  0.00, 0.45, 0.75, 0.36, (0.45, 0.36, 0.24, 1.0), False),
+    ("snake_L",    13.40,  1.50, 0.35, 0.60, 0.36, (0.45, 0.36, 0.24, 1.0), False),
+    ("snake_R",    13.40, -1.50, 0.35, 0.60, 0.36, (0.45, 0.36, 0.24, 1.0), False),
 ]
 
 
@@ -79,8 +81,8 @@ def _resolve_pacman_ckpt(explicit: str | None = None) -> Path:
         p = Path(explicit)
         if p.exists():
             return p
-    # Prefer unified Run-and-Dodge checkpoint, fall back to native 320 fps PAC-MAN
-    for exp in ("pacman_run_dodge_5070", "nerf_mega_airsoft320_5070"):
+    # Prefer CQB 180 fps unified Run-and-Dodge checkpoint
+    for exp in ("pacman_run_dodge_cqb180_5070", "pacman_run_dodge_5070", "nerf_mega_airsoft320_5070"):
         root = CBF_ROOT / "logs" / "rsl_rl" / exp
         if root.exists():
             pts = sorted(root.rglob("model_*.pt"), key=lambda x: x.stat().st_mtime, reverse=True)
@@ -347,11 +349,11 @@ def run_arena(mode: str = "full", ckpt: str | None = None, duration_s: float = 3
 
     def fire_dart(origin: np.ndarray, target: np.ndarray, tag: str = "single"):
         dxy = max(0.5, float(np.linalg.norm(target[:2] - origin[:2])))
-        T = (math.exp(DRAG_K * dxy) - 1.0) / (DRAG_K * AIRSOFT_MUZZLE_MPS)
+        T = (math.exp(DRAG_K * dxy) - 1.0) / (DRAG_K * CQB_MUZZLE_MPS)
         ux = (target[0] - origin[0]) / dxy
         uy = (target[1] - origin[1]) / dxy
         vz = (target[2] - origin[2] + 0.42 * 9.81 * T * T) / max(0.08, T)
-        vh = math.sqrt(max(1.0, AIRSOFT_MUZZLE_MPS ** 2 - vz ** 2))
+        vh = math.sqrt(max(1.0, CQB_MUZZLE_MPS ** 2 - vz ** 2))
         active_darts.append({
             "pos": origin.copy(),
             "vel": np.array([ux * vh, uy * vh, vz], dtype=np.float64),
