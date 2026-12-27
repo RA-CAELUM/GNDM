@@ -54,25 +54,36 @@ from sim.tactical_evasion.cover_net import (
     MODE_TAKE_COVER,
 )
 from sim.tactical_evasion.mujoco_viz import _add_connector, draw_tactical_inference
+from sim.tactical_evasion.run_advancing_under_fire import OnnxWalkPolicy
 
 COVER_CKPT = REPO_ROOT / "sim" / "tactical_evasion" / "checkpoints" / "cover_net_v2.pt"
-CQB_MUZZLE_MPS = 54.86      # 180 fps CQB muzzle (0.43-0.59 s flight time at 16-20 m)
+WALK_ONNX = CBF_ROOT / "deploy" / "ckpts" / "walk_policy.onnx"
+CQB_MUZZLE_MPS = 30.48      # 100 fps CQB muzzle (0.52-0.77 s flight time at 12-16 m)
 DRAG_K = 0.0451             # quadratic drag for 19 mm Nerf Mega dart
 
-# Symmetric 20 m x 12 m Speedball / CQB Arena:
+# Dense Symmetric 20 m x 12 m NXL-Style Speedball / CQB Arena (15 staggered bunkers every ~3 m):
 # (name, cx, cy, hx, hy, hz, rgba, is_full_cover)
 ARENA_BUNKERS = [
-    # Starting Home Bunker directly in front of spawn (X=0, Y=0) — G1 starts safely behind cover!
-    ("home_bunker", 1.55,  0.00, 0.35, 0.72, 0.92, (0.24, 0.36, 0.44, 1.0), True),
-    # High flanking Dorito / Temple bunkers (full-body cover, 1.85 m tall)
-    ("dorito_L",    5.60,  2.75, 0.35, 0.65, 0.92, (0.28, 0.33, 0.40, 1.0), True),
-    ("dorito_R",    5.60, -2.75, 0.35, 0.65, 0.92, (0.28, 0.33, 0.40, 1.0), True),
-    ("temple_L",   10.80,  3.15, 0.35, 0.70, 0.92, (0.30, 0.35, 0.42, 1.0), True),
-    ("temple_R",   10.80, -3.15, 0.35, 0.70, 0.92, (0.30, 0.35, 0.42, 1.0), True),
-    # Waist-high central Snake / Vault boxes (0.72 m tall — crouch cover + future instantACP vault!)
-    ("center_X",    8.00,  0.00, 0.45, 0.75, 0.36, (0.45, 0.36, 0.24, 1.0), False),
-    ("snake_L",    13.40,  1.50, 0.35, 0.60, 0.36, (0.45, 0.36, 0.24, 1.0), False),
-    ("snake_R",    13.40, -1.50, 0.35, 0.60, 0.36, (0.45, 0.36, 0.24, 1.0), False),
+    # Tier 1: Home Bunker + Back Bricks (X = 2.6 - 3.4 m)
+    ("home_bunker", 2.60, -0.35, 0.35, 0.72, 0.92, (0.24, 0.36, 0.44, 1.0), True),
+    ("brick_L1",    3.40,  3.10, 0.40, 0.75, 0.92, (0.28, 0.33, 0.40, 1.0), True),
+    ("brick_R1",    3.40, -3.40, 0.40, 0.75, 0.92, (0.28, 0.33, 0.40, 1.0), True),
+    # Tier 2: Inner Cans + Flanking Doritos (X = 5.6 - 6.2 m)
+    ("can_L1",      5.60,  1.25, 0.35, 0.55, 0.88, (0.30, 0.35, 0.42, 1.0), True),
+    ("can_R1",      5.80, -1.65, 0.35, 0.55, 0.88, (0.30, 0.35, 0.42, 1.0), True),
+    ("dorito_L",    6.20,  3.80, 0.38, 0.65, 0.92, (0.26, 0.32, 0.38, 1.0), True),
+    ("dorito_R",    6.20, -3.80, 0.38, 0.65, 0.92, (0.26, 0.32, 0.38, 1.0), True),
+    # Tier 3: Center X-Box + Mid-Field Snake/Vault Boxes (X = 8.4 - 9.0 m)
+    ("center_X",    8.40,  0.00, 0.48, 0.82, 0.42, (0.45, 0.36, 0.24, 1.0), False),
+    ("temple_L",    9.00,  2.45, 0.38, 0.72, 0.92, (0.28, 0.34, 0.42, 1.0), True),
+    ("temple_R",    9.00, -2.45, 0.38, 0.72, 0.92, (0.28, 0.34, 0.42, 1.0), True),
+    # Tier 4: Forward Pins + Snake Wings (X = 11.6 - 12.2 m)
+    ("pin_L",      11.60,  1.15, 0.35, 0.60, 0.90, (0.30, 0.36, 0.44, 1.0), True),
+    ("pin_R",      11.60, -1.35, 0.35, 0.60, 0.90, (0.30, 0.36, 0.44, 1.0), True),
+    ("wing_L",     12.20,  3.65, 0.40, 0.70, 0.92, (0.26, 0.32, 0.38, 1.0), True),
+    ("wing_R",     12.20, -3.65, 0.40, 0.70, 0.92, (0.26, 0.32, 0.38, 1.0), True),
+    # Tier 5: Opponent Front Snake Cover (X = 14.2 m)
+    ("snake_C",    14.20,  0.00, 0.40, 0.85, 0.38, (0.45, 0.36, 0.24, 1.0), False),
 ]
 
 
@@ -201,21 +212,24 @@ def apf_steer_goal(robot_xy: np.ndarray, target_xy: np.ndarray, step_ahead: floa
     f_att = diff / dist
 
     f_rep = np.zeros(2, dtype=np.float64)
-    for _, cx, cy, hx, hy, _, _, _ in ARENA_BUNKERS:
+    # Break out of home bunker around the left flank before pursuing the moving opponent
+    for bname, cx, cy, hx, hy, _, _, _ in ARENA_BUNKERS:
         # Closest point on expanded bunker AABB
         px = float(np.clip(robot_xy[0], cx - hx, cx + hx))
         py = float(np.clip(robot_xy[1], cy - hy, cy + hy))
         v = robot_xy - np.array([px, py])
         d = float(np.linalg.norm(v))
-        margin = 1.05
+        margin = 1.25
         if d < margin:
             n = v / max(1e-3, d)
-            strength = 1.8 * ((margin - d) / margin) ** 2
-            # Add tangential swirl toward open flank so robot flows smoothly past cover
+            strength = 2.4 * ((margin - d) / margin) ** 2
+            # Always swirl cleanly around the open side (break Y=0 saddle symmetry toward +Y)
             tang = np.array([-n[1], n[0]])
-            if float(np.dot(tang, f_att)) < 0.0:
+            if abs(float(np.dot(tang, f_att))) < 0.15:
+                tang = np.array([0.0, 1.0]) if robot_xy[1] >= cy else np.array([0.0, -1.0])
+            elif float(np.dot(tang, f_att)) < 0.0:
                 tang = -tang
-            f_rep += strength * (n + 0.65 * tang)
+            f_rep += strength * (n + 1.15 * tang)
 
     dir_vec = f_att + f_rep
     dn = max(1e-4, float(np.linalg.norm(dir_vec)))
@@ -268,8 +282,8 @@ def run_arena(mode: str = "full", ckpt: str | None = None, duration_s: float = 3
 
     env_cfg = g1_amp_dodge_mimickit_flat_env_cfg(play=True)
     env_cfg.scene.num_envs = 1
-    env_cfg.sim.nconmax = 256
-    env_cfg.sim.njmax = 1024
+    env_cfg.sim.nconmax = 384
+    env_cfg.sim.njmax = 1280
     env_cfg.scene.entities = {**env_cfg.scene.entities, "speedball": _make_arena_entity_cfg()}
     env_cfg.events.pop("throw_ball_on_dwell", None)
     env_cfg.events.pop("reset_from_motion", None)
@@ -283,11 +297,11 @@ def run_arena(mode: str = "full", ckpt: str | None = None, duration_s: float = 3
     twist_cfg.back_offset = 0.0
     twist_cfg.home_goal = False
     twist_cfg.simple_heading = True
-    twist_cfg.kp = 2.4
+    twist_cfg.kp = 1.5
     twist_cfg.kp_yaw = 1.4
-    twist_cfg.max_lin_vel_x = 2.2
-    twist_cfg.max_lin_vel_y = 1.5
-    twist_cfg.max_ang_vel_z = 1.0
+    twist_cfg.max_lin_vel_x = 1.15
+    twist_cfg.max_lin_vel_y = 0.95
+    twist_cfg.max_ang_vel_z = 0.65
     twist_cfg.rel_standing_envs = 0.0
     twist_cfg.rel_inplace_throw_envs = 0.0
     twist_cfg.resampling_time_range = (1e6, 1e6)
@@ -299,7 +313,8 @@ def run_arena(mode: str = "full", ckpt: str | None = None, duration_s: float = 3
     agent_cfg = load_rl_cfg("Unitree-G1-AMP-Dodge-MimicKit-Flat")
     runner = AMPOnPolicyRunner(vec_env, asdict(agent_cfg), log_dir=None, device=str(device))
     runner.load(str(pacman_ckpt), map_location=str(device))
-    policy = runner.get_inference_policy(device=str(device))
+    dodge_policy = runner.get_inference_policy(device=str(device))
+    walk_policy = OnnxWalkPolicy(WALK_ONNX, device=device)
 
     robot = raw_env.scene["robot"]
     ball = raw_env.scene["ball"]
@@ -343,6 +358,8 @@ def run_arena(mode: str = "full", ckpt: str | None = None, duration_s: float = 3
     }
     cover_hold = 0
     latched_cover = None
+    dodge_blend = 0.0
+    dodge_cooldown = 0
     next_shot_step = 40
     burst_rem = 0
     post_close = 0
@@ -390,24 +407,26 @@ def run_arena(mode: str = "full", ckpt: str | None = None, duration_s: float = 3
             stats["closed_t"] = t
             print(f"  [TARGET CLOSED!] t={t:.2f}s dist={dist_to_opp:.2f}m", flush=True)
 
-        # Semi-auto Halo CE Magnum fire cadence from moving opponent
-        if stats["closed_t"] is None and step >= next_shot_step:
+        # Semi-auto Halo CE Magnum fire cadence from moving opponent — ONLY when opponent has clear LOS!
+        rob_chest_now = np.array([robot_xy[0], robot_xy[1], 0.85], dtype=np.float64)
+        has_los = not segment_hits_bunker(opp_pos, rob_chest_now)
+        if stats["closed_t"] is None and step >= next_shot_step and (has_los or burst_rem > 0):
             if burst_rem > 0:
-                lead = robot_xy + 0.14 * root_vel[:2]
+                lead = robot_xy + 0.16 * root_vel[:2]
                 z_tgt = float(rng.choice([0.96, 0.72, 0.24]))
                 fire_dart(opp_pos, np.array([lead[0], lead[1], z_tgt]), tag="burst")
                 burst_rem -= 1
                 next_shot_step = step + 10  # ~300 RPM semi-auto Magnum burst
             else:
-                # Alternate between single aimed flanking shots and 3-round suppressive bursts
+                # Alternate between single aimed open-lane shots and 3-round suppressive bursts
                 if rng.random() < 0.35:
                     burst_rem = 3
                     next_shot_step = step + 1
                 else:
-                    lead = robot_xy + 0.16 * root_vel[:2]
+                    lead = robot_xy + 0.18 * root_vel[:2]
                     z_tgt = float(rng.choice([0.98, 0.70, 0.20]))
                     fire_dart(opp_pos, np.array([lead[0], lead[1], z_tgt]), tag="single")
-                    next_shot_step = step + int(rng.integers(55, 90))
+                    next_shot_step = step + int(rng.integers(38, 65))
 
         # Advance active darts with quadratic air drag
         next_darts = []
@@ -426,7 +445,9 @@ def run_arena(mode: str = "full", ckpt: str | None = None, duration_s: float = 3
             dart["vel"] = vel
             p1 = pos
             if segment_hits_bunker(p0, p1):
-                stats["blocked"] += 1
+                if not dart["scored"]:
+                    stats["blocked"] += 1
+                    dart["scored"] = True
                 continue
             if not dart["scored"] and segment_hits_robot(p0, p1, body_xpos, robot.body_names):
                 stats["hits"] += 1
@@ -459,10 +480,12 @@ def run_arena(mode: str = "full", ckpt: str | None = None, duration_s: float = 3
             torch.from_numpy(rstate).to(device),
         )
 
-        # In `full` mode, bound to cover during multi-dart bursts; in `dodge_only` / `blind_sprint`, pursue directly
-        if mode == "full" and stats["closed_t"] is None and out.mode == MODE_TAKE_COVER and out.cover_score > 0.22 and len(active_darts) >= 2:
-            cmap = out.cover_map.detach().cpu().numpy()
+        # In `full` mode, bound to forward cover during multi-dart bursts (after breaking out of home bunker X > 2.5)
+        if mode == "full" and stats["closed_t"] is None and robot_xy[0] > 2.5 and out.mode == MODE_TAKE_COVER and out.cover_score > 0.22 and len(active_darts) >= 2:
+            cmap = out.cover_map.detach().cpu().numpy().copy()
             half = (GRID_SIZE - 1) * 0.5
+            xs_ego = (np.arange(GRID_SIZE) - half) * GRID_RES_M
+            cmap[:, xs_ego < -0.15] *= 0.10
             iy, ix = np.unravel_index(int(np.argmax(cmap)), cmap.shape)
             lx = (ix - half) * GRID_RES_M
             ly = (iy - half) * GRID_RES_M
@@ -474,18 +497,30 @@ def run_arena(mode: str = "full", ckpt: str | None = None, duration_s: float = 3
         elif cover_hold > 0:
             cover_hold -= 1
 
-        target_xy = latched_cover if (cover_hold > 0 and latched_cover is not None) else opp_pos[:2]
-        nav_wp = apf_steer_goal(robot_xy, target_xy, step_ahead=2.8)
+        target_xy = latched_cover if (cover_hold > 0 and latched_cover is not None) else (
+            np.array([3.2, 2.0], dtype=np.float64) if (robot_xy[0] < 3.0 and robot_xy[1] < 1.25) else opp_pos[:2]
+        )
+        nav_wp = apf_steer_goal(robot_xy, target_xy, step_ahead=2.6)
+        cmd_term.cfg.max_lin_vel_x = float(min(2.05, max(1.15, horiz_spd + 0.75)))
         cmd_term.goal_pos_w[0, 0] = float(nav_wp[0])
         cmd_term.goal_pos_w[0, 1] = float(nav_wp[1])
         cmd_term.dwell_counter[:] = 0
         cmd_term.is_standing_env[:] = False
         cmd_term.is_inplace_env[:] = False
 
-        # Feed nearest approaching dart to unified PAC-MAN (unless blind_sprint ablation)
-        approaching = [d for d in active_darts if not d["scored"]]
+        # Feed nearest UNBLOCKED approaching dart to PAC-MAN (ignore darts already stopped by bunkers!)
+        rob_chest = np.array([robot_xy[0], robot_xy[1], 0.85], dtype=np.float64)
+        approaching = [
+            d for d in active_darts
+            if (not d["scored"]) and (not segment_hits_bunker(d["pos"], rob_chest))
+        ]
+        in_threat = False
         if approaching and mode != "blind_sprint":
             nearest = min(approaching, key=lambda d: float(np.linalg.norm(d["pos"][:2] - robot_xy)))
+            d_dist = float(np.linalg.norm(nearest["pos"][:2] - robot_xy))
+            if d_dist < 14.0 and cover_hold == 0:
+                in_threat = True
+                dodge_cooldown = 8
             bp = torch.tensor([[nearest["pos"][0], nearest["pos"][1], max(0.10, nearest["pos"][2]), 1.0, 0.0, 0.0, 0.0]], device=device, dtype=torch.float32)
             bv = torch.tensor([[nearest["vel"][0], nearest["vel"][1], nearest["vel"][2], 0.0, 0.0, 0.0]], device=device, dtype=torch.float32)
             ball.write_root_link_pose_to_sim(bp)
@@ -494,8 +529,22 @@ def run_arena(mode: str = "full", ckpt: str | None = None, duration_s: float = 3
             ball.write_root_link_pose_to_sim(park_pose)
             ball.write_root_link_velocity_to_sim(park_vel)
 
+        if not in_threat and dodge_cooldown > 0:
+            dodge_cooldown -= 1
+        if in_threat or dodge_cooldown > 0:
+            dodge_blend = min(1.0, dodge_blend + 0.40)
+        else:
+            dodge_blend = max(0.0, dodge_blend - 0.14)
+
         with torch.no_grad():
-            actions = policy(obs)
+            walk_act = walk_policy(obs["actor"][:, :384])
+            if dodge_blend > 0.01:
+                obs_d = obs.clone()
+                obs_d["actor"][:, 24:36] = 0.0
+                dodge_act = dodge_policy(obs_d)
+                actions = (1.0 - dodge_blend) * walk_act + dodge_blend * dodge_act
+            else:
+                actions = walk_act
         obs, _, dones, _ = vec_env.step(actions)
         if bool(dones[0].item()):
             stats["falls"] += 1
@@ -509,7 +558,9 @@ def run_arena(mode: str = "full", ckpt: str | None = None, duration_s: float = 3
         renderer.update_scene(mj_data, camera=cam)
 
         _draw_opponent(renderer.scene, opp_pos, engaged=(stats["closed_t"] is not None))
-        draw_tactical_inference(renderer.scene, robot_xy, robot_yaw, out, walkable, active_darts, esc_vec)
+        draw_tactical_inference(
+            renderer.scene, robot_xy, robot_yaw, out, walkable, active_darts, esc_vec, obstacle_boxes=ARENA_BUNKERS
+        )
         ffmpeg.stdin.write(renderer.render().tobytes())
         rendered_frames += 1
 

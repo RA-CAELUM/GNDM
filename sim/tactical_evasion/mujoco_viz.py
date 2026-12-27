@@ -62,6 +62,36 @@ def _add_connector(scn: mujoco.MjvScene, gtype: int, width: float, p0, p1, rgba)
     scn.ngeom += 1
 
 
+def _clip_ray_to_boxes(p0: np.ndarray, vdir: np.ndarray, max_len: float, boxes) -> float:
+    best_t = max_len
+    if not boxes:
+        return best_t
+    for b in boxes:
+        cx, cy, hx, hy, hz = float(b[1]), float(b[2]), float(b[3]), float(b[4]), float(b[5])
+        bmin = np.array([cx - hx, cy - hy, 0.0])
+        bmax = np.array([cx + hx, cy + hy, 2.0 * hz])
+        tmin, tmax = 0.0, best_t
+        hit = True
+        for i in range(3):
+            if abs(vdir[i]) < 1e-8:
+                if p0[i] < bmin[i] or p0[i] > bmax[i]:
+                    hit = False
+                    break
+            else:
+                t1 = (bmin[i] - p0[i]) / vdir[i]
+                t2 = (bmax[i] - p0[i]) / vdir[i]
+                if t1 > t2:
+                    t1, t2 = t2, t1
+                tmin = max(tmin, t1)
+                tmax = min(tmax, t2)
+                if tmin > tmax:
+                    hit = False
+                    break
+        if hit and 0.0 <= tmin < best_t:
+            best_t = tmin
+    return best_t
+
+
 def draw_tactical_inference(
     scn: mujoco.MjvScene,
     robot_xy: np.ndarray,
@@ -70,6 +100,7 @@ def draw_tactical_inference(
     walkable_mask: np.ndarray,          # (21, 21) bool
     active_darts: list[dict],           # each: {"pos": (3,), "vel": (3,), "origin": (3,)}
     escape_dir_w: np.ndarray | None = None,  # (2,) unit xy escape vector in world frame
+    obstacle_boxes: list | None = None,
 ) -> None:
     """Inject clean 3D tactical inference visuals into MuJoCo scene."""
     rx, ry = float(robot_xy[0]), float(robot_xy[1])
@@ -156,7 +187,9 @@ def draw_tactical_inference(
         if vn < 1e-3:
             continue
         vdir = vel / vn
-        # Predicted ballistic ray ahead of dart (yellow-red)
-        _add_connector(scn, mujoco.mjtGeom.mjGEOM_CAPSULE, 0.006, pos, pos + vdir * 4.5, [1.0, 0.78, 0.12, 0.55])
+        # Predicted ballistic ray ahead of dart (clipped cleanly at bunker/wall faces!)
+        ray_len = _clip_ray_to_boxes(pos, vdir, 4.5, obstacle_boxes)
+        if ray_len > 0.08:
+            _add_connector(scn, mujoco.mjtGeom.mjGEOM_CAPSULE, 0.006, pos, pos + vdir * ray_len, [1.0, 0.78, 0.12, 0.55])
         # Actual 19 mm x 95 mm Nerf Mega dart body (bright crimson)
         _add_connector(scn, mujoco.mjtGeom.mjGEOM_CAPSULE, 0.014, pos - vdir * 0.047, pos + vdir * 0.047, [0.96, 0.14, 0.14, 1.0])
