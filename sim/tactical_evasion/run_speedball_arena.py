@@ -440,7 +440,7 @@ def run_arena(mode: str = "full", ckpt: str | None = None, duration_s: float = 3
         active_darts = next_darts
 
         # CoverInferenceNet v2 inference
-        hmap, _ = build_heightmap(robot_xy, robot_yaw, opp_pos[:2])
+        hmap, walkable = build_heightmap(robot_xy, robot_yaw, opp_pos[:2])
         th_arr, esc_vec = encode_threats(active_darts, robot_xy, robot_yaw)
         dg = opp_pos[:2] - robot_xy
         dgn = max(1e-4, float(np.linalg.norm(dg)))
@@ -507,16 +507,7 @@ def run_arena(mode: str = "full", ckpt: str | None = None, duration_s: float = 3
         renderer.update_scene(mj_data, camera=cam)
 
         _draw_opponent(renderer.scene, opp_pos, engaged=(stats["closed_t"] is not None))
-        draw_tactical_inference(
-            renderer.scene,
-            robot_xy=robot_xy,
-            robot_yaw=robot_yaw,
-            cover_map=out.cover_map.detach().cpu().numpy(),
-            mode=out.mode,
-            cover_world=latched_cover if cover_hold > 0 else None,
-            escape_vec=esc_vec,
-            active_darts=active_darts,
-        )
+        draw_tactical_inference(renderer.scene, robot_xy, robot_yaw, out, walkable, active_darts, esc_vec)
         ffmpeg.stdin.write(renderer.render().tobytes())
         rendered_frames += 1
 
