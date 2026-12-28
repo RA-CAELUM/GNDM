@@ -6,6 +6,11 @@ RL controllers for projectile evasion, cover inference, and parkour on a 29-DOF 
 
 ## Footage
 
+**31-DOF Unitree G1+ zero-weld CQB course — `GR00T SONIC` + native `Kimodo-G1` + 2-DOF active-vision head (`head_rgbd` RGB+Depth) + 20-hull CoACD Inspire DFQ `DexGraspNet` hands:**
+<p align="center">
+  <img src="docs/assets/gifs/sonic_kimodo_g1_plus_cqb_course.gif" alt="Unitree G1+ SONIC, Kimodo-G1, and 2-DOF active-vision head CQB course" width="85%">
+</p>
+
 **Closed-loop Speedball arena — `CoverInferenceNet v2` + online `MotionBricks-G1` → `GR00T SONIC` (60 fps darts, zero training):**
 <p align="center">
   <img src="docs/assets/gifs/motionbricks_speedball_60fps.gif" alt="MotionBricks and GR00T SONIC Speedball arena" width="85%">
