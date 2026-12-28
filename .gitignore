@@ -67,3 +67,12 @@ datasets/reload_video/
 .vscode/
 sim/mjcf/scenes/ops_compound_breach.xml
 sim/mjcf/scenes/theater/
+
+# Generated Kimodo-G1 motion datasets, packed AMP npz, and RL checkpoints (bucket only)
+sim/weapons/kimodo_cqb_dataset/
+sim/weapons/kimodo_composite_cqb/
+sim/weapons/kimodo_aiming_edge_cases/
+sim/weapons/kimodo_clips/
+sim/unified_wbc/*.npz
+sim/unified_wbc/checkpoints/
+MUJOCO_LOG.TXT

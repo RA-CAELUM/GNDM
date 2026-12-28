@@ -1,0 +1,150 @@
+meta:
+  method: PKU-EPIC/DexGraspNet force-closure directly on Inspire DFQ + 30-hull CoACD
+    Halo CE Magnum
+  touch_sensors:
+  - touch_R_palm
+  - touch_R_thumb
+  - touch_R_index
+  - touch_R_middle
+  - touch_R_ring
+  - touch_R_pinky
+  - touch_L_palm
+  - touch_L_thumb
+  - touch_L_index
+  - touch_L_middle
+  - touch_L_ring
+  - touch_L_pinky
+  verify_stats:
+    aim_2h:
+      R_force_N: 147.5527949502066
+      L_force_N: 37.24501824872392
+      R_pads: 3.0
+      L_pads: 1.0
+      grip_ok: 1.0
+      brace_2h_ok: 0.0
+      cheat: 0.0
+    tuck_canted_2h:
+      R_force_N: 435.8816701762513
+      L_force_N: 248.8162639686451
+      R_pads: 3.0
+      L_pads: 1.0
+      grip_ok: 1.0
+      brace_2h_ok: 0.0
+      cheat: 0.0
+    trigger_pull_2h:
+      R_force_N: 654.6066098878175
+      L_force_N: 399.60397777403386
+      R_pads: 3.0
+      L_pads: 1.0
+      grip_ok: 1.0
+      brace_2h_ok: 0.0
+      cheat: 0.0
+    retain_1h:
+      R_force_N: 33.93602752108658
+      L_force_N: 0.0
+      R_pads: 3.0
+      L_pads: 0.0
+      grip_ok: 1.0
+      brace_2h_ok: 0.0
+      cheat: 0.0
+grasps:
+  aim_2h:
+    R_thumb_proximal_yaw_joint: 1.277566909790039
+    R_thumb_proximal_pitch_joint: 0.39060428738594055
+    R_thumb_intermediate_joint: 0.4580434262752533
+    R_thumb_distal_joint: 0.6384468674659729
+    R_index_proximal_joint: 0.5510077476501465
+    R_index_intermediate_joint: 1.438743233680725
+    R_middle_proximal_joint: 1.096393346786499
+    R_middle_intermediate_joint: 1.6053389310836792
+    R_ring_proximal_joint: 1.437049388885498
+    R_ring_intermediate_joint: 1.7000000476837158
+    R_pinky_proximal_joint: 0.7693575024604797
+    R_pinky_intermediate_joint: 1.3869253396987915
+    L_thumb_proximal_yaw_joint: 0.4887123703956604
+    L_thumb_proximal_pitch_joint: 0.5567554235458374
+    L_thumb_intermediate_joint: 0.4039909243583679
+    L_thumb_distal_joint: 0.0
+    L_index_proximal_joint: 0.7096052169799805
+    L_index_intermediate_joint: 0.6964391469955444
+    L_middle_proximal_joint: 1.2450942993164062
+    L_middle_intermediate_joint: 1.083054780960083
+    L_ring_proximal_joint: 1.0090446472167969
+    L_ring_intermediate_joint: 1.5724053382873535
+    L_pinky_proximal_joint: 1.1647210121154785
+    L_pinky_intermediate_joint: 1.3716745376586914
+  tuck_canted_2h:
+    R_thumb_proximal_yaw_joint: 1.2387839555740356
+    R_thumb_proximal_pitch_joint: 0.3760840892791748
+    R_thumb_intermediate_joint: 0.269881010055542
+    R_thumb_distal_joint: 0.19076620042324066
+    R_index_proximal_joint: 0.027383070439100266
+    R_index_intermediate_joint: 0.0802544429898262
+    R_middle_proximal_joint: 1.4516851902008057
+    R_middle_intermediate_joint: 1.208214521408081
+    R_ring_proximal_joint: 0.9946969747543335
+    R_ring_intermediate_joint: 1.7000000476837158
+    R_pinky_proximal_joint: 1.147711992263794
+    R_pinky_intermediate_joint: 1.7000000476837158
+    L_thumb_proximal_yaw_joint: 0.4887123703956604
+    L_thumb_proximal_pitch_joint: 0.5567554235458374
+    L_thumb_intermediate_joint: 0.4039909243583679
+    L_thumb_distal_joint: 0.0
+    L_index_proximal_joint: 0.7096052169799805
+    L_index_intermediate_joint: 0.6964391469955444
+    L_middle_proximal_joint: 1.2450942993164062
+    L_middle_intermediate_joint: 1.083054780960083
+    L_ring_proximal_joint: 1.0090446472167969
+    L_ring_intermediate_joint: 1.5724053382873535
+    L_pinky_proximal_joint: 1.1647210121154785
+    L_pinky_intermediate_joint: 1.3716745376586914
+  trigger_pull_2h:
+    R_thumb_proximal_yaw_joint: 1.2351858615875244
+    R_thumb_proximal_pitch_joint: 0.4348728060722351
+    R_thumb_intermediate_joint: 0.07595319300889969
+    R_thumb_distal_joint: 0.0
+    R_index_proximal_joint: 0.7742182612419128
+    R_index_intermediate_joint: 1.7000000476837158
+    R_middle_proximal_joint: 1.2926198244094849
+    R_middle_intermediate_joint: 1.4172234535217285
+    R_ring_proximal_joint: 1.4483611583709717
+    R_ring_intermediate_joint: 1.6982492208480835
+    R_pinky_proximal_joint: 1.1853986978530884
+    R_pinky_intermediate_joint: 1.6998142004013062
+    L_thumb_proximal_yaw_joint: 0.4887123703956604
+    L_thumb_proximal_pitch_joint: 0.5567554235458374
+    L_thumb_intermediate_joint: 0.4039909243583679
+    L_thumb_distal_joint: 0.0
+    L_index_proximal_joint: 0.7096052169799805
+    L_index_intermediate_joint: 0.6964391469955444
+    L_middle_proximal_joint: 1.2450942993164062
+    L_middle_intermediate_joint: 1.083054780960083
+    L_ring_proximal_joint: 1.0090446472167969
+    L_ring_intermediate_joint: 1.5724053382873535
+    L_pinky_proximal_joint: 1.1647210121154785
+    L_pinky_intermediate_joint: 1.3716745376586914
+  retain_1h:
+    R_thumb_proximal_yaw_joint: 1.2387839555740356
+    R_thumb_proximal_pitch_joint: 0.3760840892791748
+    R_thumb_intermediate_joint: 0.269881010055542
+    R_thumb_distal_joint: 0.19076620042324066
+    R_index_proximal_joint: 0.027383070439100266
+    R_index_intermediate_joint: 0.0802544429898262
+    R_middle_proximal_joint: 1.4516851902008057
+    R_middle_intermediate_joint: 1.208214521408081
+    R_ring_proximal_joint: 0.9946969747543335
+    R_ring_intermediate_joint: 1.7000000476837158
+    R_pinky_proximal_joint: 1.147711992263794
+    R_pinky_intermediate_joint: 1.7000000476837158
+    L_thumb_proximal_yaw_joint: 0.25
+    L_thumb_proximal_pitch_joint: 0.08
+    L_thumb_intermediate_joint: 0.08
+    L_thumb_distal_joint: 0.08
+    L_index_proximal_joint: 0.08
+    L_index_intermediate_joint: 0.08
+    L_middle_proximal_joint: 0.08
+    L_middle_intermediate_joint: 0.08
+    L_ring_proximal_joint: 0.08
+    L_ring_intermediate_joint: 0.08
+    L_pinky_proximal_joint: 0.08
+    L_pinky_intermediate_joint: 0.08
