@@ -97,16 +97,56 @@ class KimodoConstrainedBlasterController:
         self.s_muz = mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_SITE, "magnum_muzzle_site")
         self.s_sup = mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_SITE, "magnum_support_site")
         self.s_lh = mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_SITE, "left_palm_site")
+        self.b_gun = mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_BODY, "halo_ce_magnum_frame")
+        self.b_lw = mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_BODY, "left_wrist_yaw_link")
 
-        self.q_cur = self.anchors["sprint_1h"].copy()
-        self.unfold_smooth = 0.65
-        self.brace_smooth = 0.2
+        # Compute exact 6-DOF left-wrist-in-gun relative pose from verified `halo_ce_magnum_2h_pose.yaml`!
+        import yaml
+        from sim.weapons.test_magnum_physics_recoil import POSE_2H_PATH
+        pose_2h = yaml.safe_load(POSE_2H_PATH.read_text())["joint_angles"]
+        self.data.qpos[:] = 0.0
+        self.data.qpos[2] = 0.79
+        self.data.qpos[3] = 1.0
+        for i, jn in enumerate(UPPER_JOINT_NAMES):
+            if jn in pose_2h:
+                self.data.qpos[self.qadr[i]] = float(pose_2h[jn])
+        mujoco.mj_forward(self.model, self.data)
+        p_g0 = self.data.xpos[self.b_gun].copy()
+        R_g0 = self.data.xmat[self.b_gun].reshape(3, 3).copy()
+        p_l0 = self.data.xpos[self.b_lw].copy()
+        R_l0 = self.data.xmat[self.b_lw].reshape(3, 3).copy()
+        self.p_lw_in_gun = R_g0.T @ (p_l0 - p_g0)
+        self.R_lw_in_gun = R_g0.T @ R_l0
+        self.anchors["aim_2h"] = np.array([float(pose_2h.get(jn, self.anchors["aim_2h"][i])) for i, jn in enumerate(UPPER_JOINT_NAMES)], dtype=np.float64)
+        # Clean, anatomical 2H High-Compressed Chest-Tuck (elbows tucked into ribs, Magnum tight to sternum — NEVER overhead!)
+        q_tuck_clean = self.anchors["aim_2h"].copy()
+        # Pull shoulders back/down & bend elbows deeply so Magnum sits 18 cm in front of sternum, elbows tight to ribs:
+        # [0..2]=waist, [3..9]=L(sp,sr,sy,el,wr,wp,wy), [10..16]=R(sp,sr,sy,el,wr,wp,wy)
+        q_tuck_clean[3]  = -0.35   # left_shoulder_pitch (lowered, NOT overhead!)
+        q_tuck_clean[4]  =  0.12   # left_shoulder_roll (tucked in)
+        q_tuck_clean[5]  = -0.18   # left_shoulder_yaw
+        q_tuck_clean[6]  =  1.65   # left_elbow bent tight
+        q_tuck_clean[10] = -0.32   # right_shoulder_pitch (lowered, NOT overhead!)
+        q_tuck_clean[11] = -0.12   # right_shoulder_roll (tucked in)
+        q_tuck_clean[12] =  0.22   # right_shoulder_yaw
+        q_tuck_clean[13] =  1.62   # right_elbow bent tight
+        q_tuck_clean[14] =  0.10   # right_wrist_roll
+        q_tuck_clean[15] =  0.18   # right_wrist_pitch (muzzle slightly angled down/forward, safe!)
+        q_tuck_clean[16] = -0.22   # right_wrist_yaw
+        self.anchors["tuck"] = q_tuck_clean
+        self.anchors["crouch_tuck"] = q_tuck_clean.copy()
+
+        self.q_cur = self.anchors["aim_2h"].copy()
+        self.unfold_smooth = 0.85
+        self.brace_smooth = 1.0
         self.recoil_pitch = 0.0  # FALCON-style physical recoil recovery state
 
         self._jacp_m = np.zeros((3, self.model.nv))
         self._jacr_m = np.zeros((3, self.model.nv))
-        self._jacp_s = np.zeros((3, self.model.nv))
+        self._jacp_g = np.zeros((3, self.model.nv))
+        self._jacr_g = np.zeros((3, self.model.nv))
         self._jacp_l = np.zeros((3, self.model.nv))
+        self._jacr_l = np.zeros((3, self.model.nv))
 
     def on_shot_fired(self, brace_weight: float) -> None:
         """Inject physical bore-axis muzzle flip; tighter 2H brace absorbs more recoil (FALCON)."""
@@ -177,8 +217,9 @@ class KimodoConstrainedBlasterController:
         self.unfold_smooth = (1.0 - a_unf) * self.unfold_smooth + a_unf * unfold_raw
         u = self.unfold_smooth
 
-        want_2h = 1.0 if (u > 0.52 and abs(az) < math.radians(65.0) and horiz_spd < 1.95 and has_los) else 0.0
-        self.brace_smooth = 0.80 * self.brace_smooth + 0.20 * want_2h
+        # Enforce strictly 2H grip whenever aiming/shooting (no floppy 1H shooting!)
+        want_2h = 1.0 if (u > 0.35 and abs(az) < math.radians(82.0)) else 0.75
+        self.brace_smooth = 0.75 * self.brace_smooth + 0.25 * want_2h
         bw = self.brace_smooth
 
         # 1) Sample live Kimodo-G1 mocap upper-body style prior!
@@ -191,7 +232,12 @@ class KimodoConstrainedBlasterController:
         jw[2] = 0.12
 
         q = self.q_cur.copy()
-        up_des_w = np.array([0.0, 0.0, 1.0], dtype=np.float64)
+        # Natural operator tactical pistol cant (Center-Axis Relock): cant inward ~35 deg when
+        # close-quarters tucked / leaning around cover, smoothly leveling to ~10 deg when fully extended!
+        cant_rad = math.radians(38.0 * (1.0 - u) + 10.0 * u)
+        # Inboard cant rotates gun's local +Z (top of slide) toward the robot's left (+Y in body frame)
+        up_des_b = np.array([0.0, math.sin(cant_rad), math.cos(cant_rad)], dtype=np.float64)
+        up_des_w = R_yaw @ up_des_b
         sternum_w = robot_pos + R_yaw @ np.array([0.20, -0.02, 0.22])
 
         for _ in range(7):
@@ -218,21 +264,39 @@ class KimodoConstrainedBlasterController:
                 rows_J.append(w_aim * Jm_r)
                 rows_e.append(w_aim * e_rot)
 
-            # ConstrainedMimic hard 3D-SDF/CBF safety barrier whenever muzzle gets within 0.28 m of any bunker!
-            if d_m < 0.28:
-                e_cbf = (0.28 - d_m) * 3.0 * n_m + 0.45 * (sternum_w - p_m)
-                rows_J.append(2.8 * Jm_p)
-                rows_e.append(2.8 * e_cbf)
+            # ConstrainedMimic hard 3D-SDF/CBF safety barrier whenever muzzle gets within 0.26 m of any bunker!
+            # Pull smoothly INWARD toward sternum (never push upward over the head!)
+            if d_m < 0.26:
+                n_horiz = np.array([n_m[0], n_m[1], 0.0], dtype=np.float64)
+                e_cbf = (0.26 - d_m) * 2.2 * n_horiz + 0.85 * (sternum_w - p_m)
+                rows_J.append(2.2 * Jm_p)
+                rows_e.append(2.2 * e_cbf)
 
-            # Crisp 2H left-palm lock onto live magnum_support_site when braced!
+            # Exact 6-DOF left-wrist lock onto halo_ce_magnum_frame (thumbs-forward 2H grasp, zero sideways clip!)
             if bw > 0.15:
-                p_s = self.data.site_xpos[self.s_sup].copy()
-                p_l = self.data.site_xpos[self.s_lh].copy()
-                mujoco.mj_jacSite(self.model, self.data, self._jacp_s, None, self.s_sup)
-                mujoco.mj_jacSite(self.model, self.data, self._jacp_l, None, self.s_lh)
-                J_lh = self._jacp_l[:, self.vadr] - self._jacp_s[:, self.vadr]
-                rows_J.append((3.0 * bw) * J_lh)
-                rows_e.append((3.0 * bw) * (p_s - p_l))
+                p_g = self.data.xpos[self.b_gun].copy()
+                R_g = self.data.xmat[self.b_gun].reshape(3, 3)
+                p_l = self.data.xpos[self.b_lw].copy()
+                R_l = self.data.xmat[self.b_lw].reshape(3, 3)
+                p_des = p_g + R_g @ self.p_lw_in_gun
+                R_des = R_g @ self.R_lw_in_gun
+                # 3D orientation error (SO(3) axis-angle via cross products of axes)
+                e_ori = 0.5 * (
+                    np.cross(R_l[:, 0], R_des[:, 0])
+                    + np.cross(R_l[:, 1], R_des[:, 1])
+                    + np.cross(R_l[:, 2], R_des[:, 2])
+                )
+                mujoco.mj_jacBody(self.model, self.data, self._jacp_g, self._jacr_g, self.b_gun)
+                mujoco.mj_jacBody(self.model, self.data, self._jacp_l, self._jacr_l, self.b_lw)
+                # Keep left arm solving for the lock (zero out right-arm columns so left hand tracks gun cleanly)
+                J_lp = self._jacp_l[:, self.vadr].copy()
+                J_lr = self._jacr_l[:, self.vadr].copy()
+                J_lp[:, 10:] = 0.0
+                J_lr[:, 10:] = 0.0
+                rows_J.append((4.2 * bw) * J_lp)
+                rows_e.append((4.2 * bw) * (p_des - p_l))
+                rows_J.append((2.4 * bw) * J_lr)
+                rows_e.append((2.4 * bw) * e_ori)
 
             if rows_J:
                 J = np.vstack(rows_J) * jw[None, :]
@@ -254,7 +318,8 @@ class KimodoConstrainedBlasterController:
         upper_dq = np.clip((self.q_cur - prev_q) / dt, -4.8, 4.8).astype(np.float32)
 
         is_tucked = u < 0.46 or min_wall_m < 0.30
-        can_fire = (not is_tucked) and has_los and (min_wall_m > 0.32) and (abs(az) < math.radians(95.0))
+        # Strictly 2H shooting only (bw > 0.75 required to discharge!)
+        can_fire = (not is_tucked) and (bw > 0.75) and has_los and (min_wall_m > 0.32) and (abs(az) < math.radians(82.0))
         if is_tucked:
             label = f"KIMODO_TUCK ({int(u*100)}%)"
         elif bw > 0.55:
