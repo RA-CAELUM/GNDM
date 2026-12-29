@@ -1,0 +1,79 @@
+{
+  "state": {
+    "left_leg": {
+      "start": 0,
+      "end": 6
+    },
+    "right_leg": {
+      "start": 6,
+      "end": 12
+    },
+    "waist": {
+      "start": 12,
+      "end": 15
+    },
+    "left_arm": {
+      "start": 15,
+      "end": 22
+    },
+    "right_arm": {
+      "start": 22,
+      "end": 29
+    },
+    "left_hand": {
+      "start": 29,
+      "end": 41
+    },
+    "right_hand": {
+      "start": 41,
+      "end": 53
+    },
+    "projected_gravity": {
+      "start": 53,
+      "end": 56
+    },
+    "neck": {
+      "start": 56,
+      "end": 58
+    },
+    "inspire_touch": {
+      "start": 58,
+      "end": 70
+    }
+  },
+  "action": {
+    "motion_token": {
+      "start": 0,
+      "end": 64
+    },
+    "left_hand_joints": {
+      "start": 64,
+      "end": 76
+    },
+    "right_hand_joints": {
+      "start": 76,
+      "end": 88
+    },
+    "neck_joints": {
+      "start": 88,
+      "end": 90
+    },
+    "arm_targets_14": {
+      "start": 90,
+      "end": 104
+    }
+  },
+  "video": {
+    "ego_view": {
+      "original_key": "observation.images.ego_view"
+    },
+    "foveated_crop": {
+      "original_key": "observation.images.foveated_crop"
+    }
+  },
+  "annotation": {
+    "human.task_description": {
+      "original_key": "annotation.human.task_description"
+    }
+  }
+}

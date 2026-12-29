@@ -1,0 +1,54 @@
+{
+  "codebase_version": "v2.0",
+  "robot_type": "unitree_g1_plus_sonic",
+  "total_episodes": 141,
+  "total_frames": 11277,
+  "total_tasks": 3,
+  "total_videos": 282,
+  "total_chunks": 1,
+  "chunks_size": 1000,
+  "fps": 25,
+  "splits": {
+    "train": "0:141"
+  },
+  "data_path": "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet",
+  "video_path": "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4",
+  "features": {
+    "observation.state": {
+      "dtype": "float32",
+      "shape": [
+        70
+      ]
+    },
+    "action": {
+      "dtype": "float32",
+      "shape": [
+        104
+      ]
+    },
+    "observation.images.ego_view": {
+      "dtype": "video",
+      "shape": [
+        240,
+        320,
+        3
+      ],
+      "video_info": {
+        "video.fps": 25.0,
+        "video.codec": "h264"
+      }
+    },
+    "observation.images.foveated_crop": {
+      "dtype": "video",
+      "shape": [
+        240,
+        320,
+        3
+      ],
+      "video_info": {
+        "video.fps": 25.0,
+        "video.codec": "h264"
+      }
+    }
+  }
+}

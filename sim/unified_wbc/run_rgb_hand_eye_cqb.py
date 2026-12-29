@@ -228,8 +228,8 @@ def run_rgb_hand_eye_cqb() -> None:
             if 0.6 < d_px < 3.5:
                 close_range_m = d_px  # beyond 3.5m -> None (100% pure RGB bearing-ray aiming!)
 
-        # One-time sight + world-gimbal zeroing at t=1.0s once SONIC settles
-        if step == 50:
+        # One-time sight + world-gimbal zeroing at t=0.24s while standing still in IDLE_READY
+        if step == 12:
             aimer.rezero_weapon_bore(data)
             stabilizer.rezero_level_frame(data)
 
@@ -240,8 +240,8 @@ def run_rgb_hand_eye_cqb() -> None:
             data=data, rgb_head=rgb_head, q_arm_2h_nom=ctrl.q_arm_2h,
             close_range_m=close_range_m, tuck_alpha=tuck_alpha,
         )
-        # Keep pure nominal POSE_2H during first 1.0s settle before engaging 6-DOF world-frame gimbal!
-        if step < 52:
+        # Keep pure nominal POSE_2H during first 0.3s settle before engaging 6-DOF world-frame gimbal!
+        if step < 15:
             q_aim = ctrl.q_arm_2h.copy()
         else:
             q_aim = stabilizer.compute_stabilized_arm_targets(
@@ -328,7 +328,10 @@ def run_rgb_hand_eye_cqb() -> None:
             des_heading = math.atan2(vy_des + rep_y, vx_des + rep_x)
 
             # Only square into the RGB bearing ray once clear of cover walls (NEVER walk into a waist wall!)
-            if in_engage_zone and (not wall_blocking):
+            if step < 15:
+                skill_id = 0
+                des_heading = 0.0
+            elif in_engage_zone and (not wall_blocking):
                 des_heading = yaw + aim_diag.des_heading_delta
                 skill_id = 0 if abs(aim_diag.est_yaw_err_deg) < 5.0 else 1
             else:
