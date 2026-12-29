@@ -1,0 +1,313 @@
+{
+  "n_clips": 28,
+  "clips": [
+    {
+      "id": 1,
+      "name": "rec_l_knock_wide_stand",
+      "category": "left_deflection",
+      "archetype": "left_wide",
+      "duration_s": 3.5,
+      "n_frames": 105,
+      "fps": 30.0,
+      "prompt": "A person standing in a balanced stance holding a handgun in their right hand has their left arm knocked wide out to the left side, then smoothly sweeps their left arm back in front of their chest to re-grip the handgun with both hands in a level aiming stance.",
+      "csv": "sim/weapons/kimodo_recovery_bank/rec_l_knock_wide_stand.csv"
+    },
+    {
+      "id": 2,
+      "name": "rec_l_knock_low_walk",
+      "category": "left_deflection",
+      "archetype": "left_low",
+      "duration_s": 4.0,
+      "n_frames": 120,
+      "fps": 30.0,
+      "prompt": "A person walking steadily forward holding a pistol in their right hand drops their left arm low near their hip, then raises their left hand smoothly up and forward to wrap around the front of the pistol into a steady two-handed aiming stance while continuing to walk.",
+      "csv": "sim/weapons/kimodo_recovery_bank/rec_l_knock_low_walk.csv"
+    },
+    {
+      "id": 3,
+      "name": "rec_l_knock_high_walk",
+      "category": "left_deflection",
+      "archetype": "left_high",
+      "duration_s": 4.0,
+      "n_frames": 120,
+      "fps": 30.0,
+      "prompt": "A person walking forward holding a handgun in their right hand has their left arm deflected upward near their shoulder, then lowers and brings their left hand cleanly back onto the handgun into a level two-handed grip.",
+      "csv": "sim/weapons/kimodo_recovery_bank/rec_l_knock_high_walk.csv"
+    },
+    {
+      "id": 4,
+      "name": "rec_l_knock_behind_turn",
+      "category": "left_deflection",
+      "archetype": "left_back",
+      "duration_s": 4.0,
+      "n_frames": 120,
+      "fps": 30.0,
+      "prompt": "A person pivoting slightly to the right while holding a pistol in their right hand has their left arm brushed back past their ribs, then drives their left elbow and hand forward to re-acquire a firm two-handed pistol grip aimed straight ahead.",
+      "csv": "sim/weapons/kimodo_recovery_bank/rec_l_knock_behind_turn.csv"
+    },
+    {
+      "id": 5,
+      "name": "rec_r_wall_brush_right",
+      "category": "right_deflection",
+      "archetype": "right_out",
+      "duration_s": 3.5,
+      "n_frames": 105,
+      "fps": 30.0,
+      "prompt": "A person holding a handgun with two hands has their right arm bumped outward to the right by a wall, immediately pulls both elbows closer to their chest to stabilize the pistol, then re-extends both arms together into a level forward aim.",
+      "csv": "sim/weapons/kimodo_recovery_bank/rec_r_wall_brush_right.csv"
+    },
+    {
+      "id": 6,
+      "name": "rec_r_muzzle_up_recoil",
+      "category": "right_deflection",
+      "archetype": "right_up",
+      "duration_s": 3.5,
+      "n_frames": 105,
+      "fps": 30.0,
+      "prompt": "A person aiming a handgun with two hands experiences heavy upward recoil that pitches both wrists upward, then actively drives both elbows and wrists back down into a tight, level two-handed aiming posture.",
+      "csv": "sim/weapons/kimodo_recovery_bank/rec_r_muzzle_up_recoil.csv"
+    },
+    {
+      "id": 7,
+      "name": "rec_r_inward_jam_tuck",
+      "category": "right_deflection",
+      "archetype": "right_in",
+      "duration_s": 3.5,
+      "n_frames": 105,
+      "fps": 30.0,
+      "prompt": "A person holding a pistol with two hands has the barrel pushed back toward their chest, tucks both elbows tight against their torso while keeping both hands joined on the pistol, then punches both arms cleanly back out to level aim.",
+      "csv": "sim/weapons/kimodo_recovery_bank/rec_r_inward_jam_tuck.csv"
+    },
+    {
+      "id": 8,
+      "name": "rec_r_slip_left_anchor",
+      "category": "right_deflection",
+      "archetype": "right_slip",
+      "duration_s": 3.5,
+      "n_frames": 105,
+      "fps": 30.0,
+      "prompt": "A person walking slowly forward holds a pistol with two hands, slightly shifts their right wrist to re-seat their grip while their left hand supports the front of the pistol steady at chest height, then locks both arms forward.",
+      "csv": "sim/weapons/kimodo_recovery_bank/rec_r_slip_left_anchor.csv"
+    },
+    {
+      "id": 9,
+      "name": "rec_bilat_jolt_stand",
+      "category": "bilateral_jolt",
+      "archetype": "bilat_wide",
+      "duration_s": 3.5,
+      "n_frames": 105,
+      "fps": 30.0,
+      "prompt": "A person standing with a handgun in both hands is jolted so both arms flare slightly apart and upward, then smoothly draws both arms back together at chest height into a tight, level two-handed aiming stance.",
+      "csv": "sim/weapons/kimodo_recovery_bank/rec_bilat_jolt_stand.csv"
+    },
+    {
+      "id": 10,
+      "name": "rec_bilat_stumble_fwd",
+      "category": "bilateral_jolt",
+      "archetype": "bilat_stumble",
+      "duration_s": 4.0,
+      "n_frames": 120,
+      "fps": 30.0,
+      "prompt": "A person walking forward stumbles slightly while holding a pistol, takes a quick recovery step with their feet while pulling both arms in toward their chest to protect the pistol, then smoothly extends both arms into a steady two-handed aim.",
+      "csv": "sim/weapons/kimodo_recovery_bank/rec_bilat_stumble_fwd.csv"
+    },
+    {
+      "id": 11,
+      "name": "rec_bilat_wall_bump_left",
+      "category": "bilateral_jolt",
+      "archetype": "bilat_wall_l",
+      "duration_s": 4.0,
+      "n_frames": 120,
+      "fps": 30.0,
+      "prompt": "A person moving forward brushes their left shoulder against a wall, recoils slightly to the right while tucking both elbows inward to keep both hands joined on the handgun, then re-centers their torso and aims straight ahead.",
+      "csv": "sim/weapons/kimodo_recovery_bank/rec_bilat_wall_bump_left.csv"
+    },
+    {
+      "id": 12,
+      "name": "rec_bilat_wall_bump_right",
+      "category": "bilateral_jolt",
+      "archetype": "bilat_wall_r",
+      "duration_s": 4.0,
+      "n_frames": 120,
+      "fps": 30.0,
+      "prompt": "A person moving forward brushes their right shoulder against a wall, steps slightly left while compressing both arms close to their sternum with both hands on the pistol, then extends both arms forward to level aim.",
+      "csv": "sim/weapons/kimodo_recovery_bank/rec_bilat_wall_bump_right.csv"
+    },
+    {
+      "id": 13,
+      "name": "rec_1h2h_stride_fwd",
+      "category": "one_to_two_hand",
+      "archetype": "1h_to_2h_fwd",
+      "duration_s": 4.0,
+      "n_frames": 120,
+      "fps": 30.0,
+      "prompt": "A person walking briskly forward holds a handgun in their right hand with their left arm swinging down at their side, then brings their left hand up and across to join their right hand on the pistol in a steady two-handed aim while walking.",
+      "csv": "sim/weapons/kimodo_recovery_bank/rec_1h2h_stride_fwd.csv"
+    },
+    {
+      "id": 14,
+      "name": "rec_1h2h_sidestep_left",
+      "category": "one_to_two_hand",
+      "archetype": "1h_to_2h_side_l",
+      "duration_s": 4.0,
+      "n_frames": 120,
+      "fps": 30.0,
+      "prompt": "A person sidestepping to the left holds a pistol in their right hand while their left arm is out for balance, then smoothly brings their left hand in to lock onto the handgun with both hands aimed forward.",
+      "csv": "sim/weapons/kimodo_recovery_bank/rec_1h2h_sidestep_left.csv"
+    },
+    {
+      "id": 15,
+      "name": "rec_1h2h_sidestep_right",
+      "category": "one_to_two_hand",
+      "archetype": "1h_to_2h_side_r",
+      "duration_s": 4.0,
+      "n_frames": 120,
+      "fps": 30.0,
+      "prompt": "A person sidestepping to the right holds a pistol in their right hand with their left arm lowered, then sweeps their left hand up to wrap around the front of the pistol into a stable two-handed aiming posture.",
+      "csv": "sim/weapons/kimodo_recovery_bank/rec_1h2h_sidestep_right.csv"
+    },
+    {
+      "id": 16,
+      "name": "rec_1h2h_backpedal",
+      "category": "one_to_two_hand",
+      "archetype": "1h_to_2h_back",
+      "duration_s": 4.0,
+      "n_frames": 120,
+      "fps": 30.0,
+      "prompt": "A person stepping carefully backward holds a handgun in their right hand with their left arm out to the side, then brings their left hand smoothly onto the pistol to establish a firm two-handed aim while moving backward.",
+      "csv": "sim/weapons/kimodo_recovery_bank/rec_1h2h_backpedal.csv"
+    },
+    {
+      "id": 17,
+      "name": "rec_crouch_drop_to_2h",
+      "category": "crouch_cover",
+      "archetype": "crouch_down",
+      "duration_s": 4.0,
+      "n_frames": 120,
+      "fps": 30.0,
+      "prompt": "A person standing with a pistol in their right hand drops smoothly into a balanced tactical crouch while bringing their left hand up to meet their right hand on the pistol in a steady two-handed aiming stance.",
+      "csv": "sim/weapons/kimodo_recovery_bank/rec_crouch_drop_to_2h.csv"
+    },
+    {
+      "id": 18,
+      "name": "rec_crouch_rise_reacquire",
+      "category": "crouch_cover",
+      "archetype": "crouch_up",
+      "duration_s": 4.0,
+      "n_frames": 120,
+      "fps": 30.0,
+      "prompt": "A person crouched low with their left hand off the pistol rises smoothly to a standing athletic stance while bringing both hands together onto the handgun at chest height and aiming level ahead.",
+      "csv": "sim/weapons/kimodo_recovery_bank/rec_crouch_rise_reacquire.csv"
+    },
+    {
+      "id": 19,
+      "name": "rec_crouch_peek_left_2h",
+      "category": "crouch_cover",
+      "archetype": "crouch_peek_l",
+      "duration_s": 4.0,
+      "n_frames": 120,
+      "fps": 30.0,
+      "prompt": "A person crouched behind cover leans gently to the left while keeping both elbows tucked and both hands re-centering a pistol at chest height to aim steadily forward.",
+      "csv": "sim/weapons/kimodo_recovery_bank/rec_crouch_peek_left_2h.csv"
+    },
+    {
+      "id": 20,
+      "name": "rec_crouch_peek_right_2h",
+      "category": "crouch_cover",
+      "archetype": "crouch_peek_r",
+      "duration_s": 4.0,
+      "n_frames": 120,
+      "fps": 30.0,
+      "prompt": "A person crouched behind cover leans gently to the right while coordinating both arms to keep a handgun level and gripped tightly with both hands.",
+      "csv": "sim/weapons/kimodo_recovery_bank/rec_crouch_peek_right_2h.csv"
+    },
+    {
+      "id": 21,
+      "name": "rec_turn_left_90_2h",
+      "category": "pivot_turn",
+      "archetype": "turn_left",
+      "duration_s": 4.0,
+      "n_frames": 120,
+      "fps": 30.0,
+      "prompt": "A person turns 90 degrees to the left while slightly compressing both arms toward their chest so their left hand stays aligned with their right hand on a handgun, then extends both arms into a level two-handed aim.",
+      "csv": "sim/weapons/kimodo_recovery_bank/rec_turn_left_90_2h.csv"
+    },
+    {
+      "id": 22,
+      "name": "rec_turn_right_90_2h",
+      "category": "pivot_turn",
+      "archetype": "turn_right",
+      "duration_s": 4.0,
+      "n_frames": 120,
+      "fps": 30.0,
+      "prompt": "A person turns 90 degrees to the right while pulling a handgun slightly closer to their torso and re-aligning both hands tightly on the grip, then pushes both arms forward to aim level.",
+      "csv": "sim/weapons/kimodo_recovery_bank/rec_turn_right_90_2h.csv"
+    },
+    {
+      "id": 23,
+      "name": "rec_walk_curve_left_2h",
+      "category": "pivot_turn",
+      "archetype": "curve_left",
+      "duration_s": 4.0,
+      "n_frames": 120,
+      "fps": 30.0,
+      "prompt": "A person walks along a curved path to the left while stabilizing a handgun with both hands at chest height, smoothly correcting their left arm back onto the pistol after a slight sway.",
+      "csv": "sim/weapons/kimodo_recovery_bank/rec_walk_curve_left_2h.csv"
+    },
+    {
+      "id": 24,
+      "name": "rec_walk_curve_right_2h",
+      "category": "pivot_turn",
+      "archetype": "curve_right",
+      "duration_s": 4.0,
+      "n_frames": 120,
+      "fps": 30.0,
+      "prompt": "A person walks along a curved path to the right while keeping a handgun level in front of their chest, smoothly drawing both elbows inward to maintain a tight two-handed grip.",
+      "csv": "sim/weapons/kimodo_recovery_bank/rec_walk_curve_right_2h.csv"
+    },
+    {
+      "id": 25,
+      "name": "rec_low_ready_to_level",
+      "category": "ready_transition",
+      "archetype": "low_ready",
+      "duration_s": 3.5,
+      "n_frames": 105,
+      "fps": 30.0,
+      "prompt": "A person holds a handgun angled downward at low ready in front of their waist with both hands, then smoothly raises both arms together to chest height and levels the pistol straight ahead.",
+      "csv": "sim/weapons/kimodo_recovery_bank/rec_low_ready_to_level.csv"
+    },
+    {
+      "id": 26,
+      "name": "rec_high_ready_to_level",
+      "category": "ready_transition",
+      "archetype": "high_ready",
+      "duration_s": 3.5,
+      "n_frames": 105,
+      "fps": 30.0,
+      "prompt": "A person holds a handgun tucked high near their collarbone with both hands, then smoothly lowers and extends both arms forward together into a steady, level two-handed aiming stance.",
+      "csv": "sim/weapons/kimodo_recovery_bank/rec_high_ready_to_level.csv"
+    },
+    {
+      "id": 27,
+      "name": "rec_compressed_tuck_punchout",
+      "category": "ready_transition",
+      "archetype": "compressed_tuck",
+      "duration_s": 3.5,
+      "n_frames": 105,
+      "fps": 30.0,
+      "prompt": "A person compresses a handgun tightly against their sternum with both elbows down to clear a tight doorway, then smoothly punches both arms straight forward into a locked two-handed aiming stance.",
+      "csv": "sim/weapons/kimodo_recovery_bank/rec_compressed_tuck_punchout.csv"
+    },
+    {
+      "id": 28,
+      "name": "rec_walk_tuck_and_reaim",
+      "category": "ready_transition",
+      "archetype": "walk_tuck",
+      "duration_s": 4.0,
+      "n_frames": 120,
+      "fps": 30.0,
+      "prompt": "A person walking forward briefly tucks both hands and a handgun close to their chest to avoid an obstacle, then smoothly extends both arms back out into a steady level two-handed aim without stopping.",
+      "csv": "sim/weapons/kimodo_recovery_bank/rec_walk_tuck_and_reaim.csv"
+    }
+  ]
+}
