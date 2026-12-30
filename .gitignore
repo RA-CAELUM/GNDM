@@ -76,4 +76,6 @@ sim/weapons/kimodo_aiming_edge_cases/
 sim/weapons/kimodo_clips/
 sim/unified_wbc/*.npz
 sim/unified_wbc/checkpoints/
+sim/vla/checkpoints/
+datasets/g1_plus_*_lerobot/
 MUJOCO_LOG.TXT

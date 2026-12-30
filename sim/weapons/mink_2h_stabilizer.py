@@ -104,7 +104,11 @@ class Mink2HWeaponStabilizer:
         self.pitch_vel = 0.0
         self.tuck_filt = 0.0
         self.tuck_vel = 0.0
+        self.ads_filt = 0.0
+        self.ads_vel = 0.0
         self.omega_n = 10.0
+        # Tactile closed-loop inward seating integrator (meters along `d_seat_in_R` toward trigger guard)
+        self.tactile_seat_m = 0.0
 
     def rezero_level_frame(self, data: mujoco.MjData) -> None:
         """Record settled horizontal right-wrist orientation & relative 2H transform (in heading frame)."""
@@ -119,11 +123,18 @@ class Mink2HWeaponStabilizer:
         lw_R0 = data.xmat[self.lw_bid].reshape(3, 3).copy()
 
         # Store settled level right-wrist pose (position in heading-pelvis frame + orientation in heading frame)!
+        # Preserve the tight t=0 Master Chief 2H relative hand transform (`p_L_in_R_nom`, `R_L_in_R_nom`)
+        # so initial settling drift never loosens the left-hand trigger-guard lock.
         pelvis_p0 = data.qpos[0:3].copy()
         self.p_rw_in_heading_0 = (R_yaw.T @ (rw_p0 - pelvis_p0)).astype(np.float64)
         self.R_rw_level_0 = (R_yaw.T @ rw_R0).astype(np.float64)
-        self.p_L_in_R_nom = (rw_R0.T @ (lw_p0 - rw_p0)).astype(np.float64)
-        self.R_L_in_R_nom = (rw_R0.T @ lw_R0).astype(np.float64)
+        if not hasattr(self, "p_L_in_R_nom"):
+            self.p_L_in_R_nom = (rw_R0.T @ (lw_p0 - rw_p0)).astype(np.float64)
+            self.R_L_in_R_nom = (rw_R0.T @ lw_R0).astype(np.float64)
+            # Onboard geometric direction in right-wrist frame from L-wrist toward the Magnum trigger guard
+            p_tg_in_R = np.array([0.190, 0.030, -0.015], dtype=np.float64)
+            d_seat = p_tg_in_R - self.p_L_in_R_nom
+            self.d_seat_in_R = d_seat / max(float(np.linalg.norm(d_seat)), 1e-6)
 
     def _step_critically_damped(self, x: float, v: float, target: float) -> tuple[float, float]:
         w = self.omega_n
@@ -138,6 +149,8 @@ class Mink2HWeaponStabilizer:
         desired_pitch_rad: float,
         tuck_alpha: float = 0.0,
         gimbal_strength: float = 0.72,
+        touch_L_N: float | None = None,
+        ads_alpha: float = 0.0,
     ) -> np.ndarray:
         """Solve coupled 14-DOF mink-style differential QP for world-gimbal + rigid 2H lock.
 
@@ -156,6 +169,9 @@ class Mink2HWeaponStabilizer:
         )
         self.tuck_filt, self.tuck_vel = self._step_critically_damped(
             self.tuck_filt, self.tuck_vel, float(np.clip(tuck_alpha, 0.0, 1.0))
+        )
+        self.ads_filt, self.ads_vel = self._step_critically_damped(
+            self.ads_filt, self.ads_vel, float(np.clip(ads_alpha, 0.0, 1.0))
         )
 
         # Onboard torso yaw & pitch/roll from IMU (pelvis quaternion)
@@ -190,36 +206,51 @@ class Mink2HWeaponStabilizer:
 
         # --- Task 1: Critically-Damped Master Chief 2H Posture (Right Firing Arm Anchor!) ---
         # Negative shoulder_pitch lifts arms UP; positive pitches muzzle DOWN onto target.
-        pitch_total = float(np.clip(self.pitch_filt, -0.38, 0.30))
+        # `ads_filt` smoothly raises the 2H stance ~10-12 cm toward head_rgbd eye-line (Aim-Down-Sights)
+        # while compensating elbow & wrist_pitch so the Magnum barrel stays DEAD LEVEL in the 3x foveated crop!
+        pitch_total = float(np.clip(self.pitch_filt, -0.45, 0.35))
         q_post = self.q_arm_nom.copy()
-        q_post[0] = np.clip(q_post[0] - pitch_total + 0.14 * self.tuck_filt, -1.55, -0.20)
-        q_post[7] = np.clip(q_post[7] - pitch_total + 0.14 * self.tuck_filt, -1.55, -0.20)
-        q_post[3] = np.clip(q_post[3] + 0.18 * self.tuck_filt, -0.20, 1.45)
-        q_post[10] = np.clip(q_post[10] + 0.18 * self.tuck_filt, -0.20, 1.45)
+        ads = float(np.clip(self.ads_filt, 0.0, 1.0))
+        q_post[0] = np.clip(q_post[0] - pitch_total + 0.14 * self.tuck_filt - 0.18 * ads, -1.65, -0.20)
+        q_post[7] = np.clip(q_post[7] - pitch_total + 0.14 * self.tuck_filt - 0.18 * ads, -1.65, -0.20)
+        q_post[3] = np.clip(q_post[3] + 0.18 * self.tuck_filt + 0.10 * ads, -0.20, 1.45)
+        q_post[10] = np.clip(q_post[10] + 0.18 * self.tuck_filt + 0.10 * ads, -0.20, 1.45)
+        # Keep barrel dead-level when shoulder lifts into ADS eye-line
+        q_post[12] = np.clip(q_post[12] - 0.08 * ads, self.lo[12], self.hi[12])
 
         # --- Task 2: `RelativeFrameTask` on Left Support Arm ONLY (tracking LIVE Right Wrist SE(3)!) ---
         # Locking L_arm to R_arm's live frame guarantees R_arm is NEVER pushed down into the knees
         # while both hands move together as one mathematically rigid Master Chief 2H triangle!
-        p_L_des_w = rw_p + rw_R @ self.p_L_in_R_nom
+        # Optional tactile closed-loop inward seating: if onboard Inspire L-hand <touch> drops below 22 N
+        # (e.g. from 10-15mm gun slip inside R-hand during cornering/recoil), smoothly nudge L_wrist
+        # up to +20 mm inward toward the trigger guard until firm contact (>22 N) is re-established!
+        if touch_L_N is not None:
+            if touch_L_N < 18.0:
+                self.tactile_seat_m = min(0.008, self.tactile_seat_m + 0.0008)
+            elif touch_L_N > 60.0:
+                self.tactile_seat_m = max(0.0, self.tactile_seat_m - 0.0006)
+        p_L_des_w = rw_p + rw_R @ (self.p_L_in_R_nom + self.tactile_seat_m * self.d_seat_in_R)
         R_L_des_w = rw_R @ self.R_L_in_R_nom
         e_p_rel = p_L_des_w - lw_p
         e_r_rel = R.from_matrix(R_L_des_w @ lw_R.T).as_rotvec()
 
         Jp_l7 = Jp_l[:, :7]
         Jr_l7 = Jr_l[:, :7]
-        w_rel_p = 4.5
-        w_rel_r = 2.0
-        w_post_l = 2.5
+        # Strongly prioritize the SE(3) relative 2H lock (meters vs radians unit scaling!)
+        # so tucking, crouching, pitch-aiming, and slide blowback NEVER pull the left hand off the trigger guard.
+        w_rel_p = 28.0
+        w_rel_r = 6.0
+        w_post_l = 0.45
 
         q_cur_L = data.qpos[self.arm_qadr[:7]].copy()
         A_L = np.vstack([w_rel_p * Jp_l7, w_rel_r * Jr_l7, w_post_l * np.eye(7)])
         b_L = np.concatenate([
-            w_rel_p * (0.65 * e_p_rel),
-            w_rel_r * (0.55 * e_r_rel),
-            w_post_l * (0.80 * (q_post[:7] - q_cur_L)),
+            w_rel_p * (0.85 * e_p_rel),
+            w_rel_r * (0.75 * e_r_rel),
+            w_post_l * (0.50 * (q_post[:7] - q_cur_L)),
         ])
-        H_L = A_L.T @ A_L + (0.20 * 0.20) * np.eye(7)
-        dq_L = np.clip(np.linalg.solve(H_L, A_L.T @ b_L), -0.08, 0.08)
+        H_L = A_L.T @ A_L + (0.15 * 0.15) * np.eye(7)
+        dq_L = np.clip(np.linalg.solve(H_L, A_L.T @ b_L), -0.14, 0.14)
 
         q_next = q_post.copy()
         q_next[:7] = np.clip(q_cur_L + dq_L, self.lo[:7], self.hi[:7])

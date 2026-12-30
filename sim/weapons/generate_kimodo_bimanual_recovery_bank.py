@@ -229,6 +229,49 @@ CLIPS: list[tuple[str, str, str, float, str]] = [
         4.0,
         "A person walking forward briefly tucks both hands and a handgun close to their chest to avoid an obstacle, then smoothly extends both arms back out into a steady level two-handed aim without stopping.",
     ),
+    # 8. Semi-Auto Firing, Blowback Recoil Bracing & Eye-Line ADS (6)
+    (
+        "fire_stand_double_tap_recoil",
+        "firing_recoil",
+        "fire_stand_dtap",
+        3.5,
+        "A person standing in a balanced isosceles stance holds a handgun firmly with both hands raised to eye level, fires two controlled semi-auto shots with crisp wrist recoil absorption while keeping the left support hand locked tightly around the front of the handgun, and immediately settles back on target.",
+    ),
+    (
+        "fire_crouch_bunker_peek",
+        "firing_recoil",
+        "fire_crouch_peek",
+        4.0,
+        "A person crouched low behind cover raises their torso slightly to peek over the barrier with both hands locked tightly on a handgun at eye level, absorbs two sharp firing recoil impulses without losing their left-hand support grip, then holds steady aim.",
+    ),
+    (
+        "fire_walk_snapshot_recoil",
+        "firing_recoil",
+        "fire_walk_snap",
+        4.0,
+        "A person walking smoothly forward keeps a handgun locked in a rigid two-handed grip at eye level, fires two controlled shots while stepping smoothly to absorb recoil through both elbows and shoulders, keeping the muzzle level throughout.",
+    ),
+    (
+        "fire_corner_pie_and_shoot",
+        "firing_recoil",
+        "fire_corner_pie",
+        4.0,
+        "A person sidesteps carefully around a blind corner with both hands locked firmly on a handgun, squares their shoulders to a target, fires two crisp shots absorbing the blowback kick with both wrists locked, and maintains a steady two-handed hold.",
+    ),
+    (
+        "fire_far_ads_precision_hold",
+        "firing_recoil",
+        "fire_far_ads",
+        3.5,
+        "A person stands very still and raises a handgun cleanly up to eye level to look straight down the iron sights with both hands clamped tightly together, fires two steady long-range shots with minimal muzzle rise, and holds rock-steady aim.",
+    ),
+    (
+        "fire_recoil_left_reclamp",
+        "firing_recoil",
+        "fire_reclamp",
+        3.5,
+        "A person firing a heavy handgun feels the slide blowback jolt both wrists slightly upward and rearward, immediately clamps their left support hand tighter around the trigger guard and drives both wrists back down to level eye-line aim.",
+    ),
 ]
 
 

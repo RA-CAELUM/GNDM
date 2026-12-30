@@ -285,6 +285,25 @@ def build_sonic_inspire_magnum_xml(
                                 fromto="0.095 0.0 0.072 0.128 0.0 0.072", size="0.016",
                                 rgba="1.0 0.4 0.1 0.35", contype="4", conaffinity="11", friction="0.8 0.01 0.002",
                             )
+                        # Real hinged spring-loaded trigger (`magnum_trigger_joint`: +Y hinge pulls blade -X toward grip)
+                        # Lives strictly in upper trigger well (`z=0.034..0.052`) so ONLY `R_index` (`z=0.040`) touches it
+                        # (zero interference from `R_middle` on the grip below!).
+                        trig_b = ET.SubElement(b, "body", name="halo_ce_magnum_trigger", pos="0.056 0.0 0.054")
+                        ET.SubElement(
+                            trig_b, "inertial", pos="0.0 0.0 -0.014", mass="0.010",
+                            diaginertia="1e-6 1e-6 1e-6",
+                        )
+                        ET.SubElement(
+                            trig_b, "joint", name="magnum_trigger_joint", type="hinge", axis="0 1 0",
+                            pos="0 0 0", limited="true", range="0 0.45",
+                            stiffness="0.40", damping="0.010", armature="0.0005",
+                        )
+                        ET.SubElement(
+                            trig_b, "geom", name="geom_magnum_trigger", type="box",
+                            pos="0.0 0.0 -0.014", size="0.0055 0.011 0.011",
+                            rgba="0.14 0.16 0.20 1.0", contype="4", conaffinity="2",
+                            friction="0.15 0.005 0.001", solref="0.012 1.0", solimp="0.90 0.98 0.002",
+                        )
                     elif bname == "halo_ce_magnum_slide":
                         if use_coacd and coacd_slide_hulls:
                             # 6 exact CoACD slide hulls (contype=4, conaffinity=11 -> ZERO slide-vs-frame self-collision!)

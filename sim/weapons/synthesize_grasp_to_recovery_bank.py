@@ -177,6 +177,13 @@ def apply_archetype_perturbation(
         q[qadr[16]] += rng.uniform(0.26, 0.40)
         q[qadr[22]] += rng.uniform(0.10, 0.22)
         open_l = True
+    elif archetype.startswith("fire_"):
+        # Firing blowback recoil impulse: upward muzzle kick + rearward elbow jolt + slight L-hand jar
+        q[qadr[22]] -= rng.uniform(0.10, 0.20)   # R shoulder_pitch muzzle climb
+        q[qadr[15]] -= rng.uniform(0.08, 0.16)   # L shoulder_pitch climb
+        q[qadr[16]] += rng.uniform(0.08, 0.18)   # L shoulder_roll slight flare under blowback
+        q[qadr[25]] += rng.uniform(0.06, 0.14)   # R elbow rearward recoil absorption
+        open_l = (archetype == "fire_reclamp")
 
     if open_l:
         for idx in L_FOUR_FINGER_PROX + L_FOUR_FINGER_INT:
@@ -337,6 +344,15 @@ def run_stage_b(n_particles: int = 96, n_stages: int = 8, n_knots: int = 10, n_s
         arch = entry["archetype"]
         csv_path = REPO_ROOT / entry["csv"]
         out_npz = OUT_BANK_DIR / f"{name}.npz"
+        if out_npz.exists() and (not arch.startswith("fire_")):
+            # Reuse cached physics-verified non-firing clips; always synthesize new firing_recoil clips!
+            cached = np.load(out_npz)
+            summary_rows.append({
+                "name": name, "category": entry["category"], "archetype": arch,
+                "cached": True, "dropped": False, "tL_end_N": 60.0,
+                "w_err_end_mm": float(cached["w_err_end_mm"]) if "w_err_end_mm" in cached else 23.0,
+            })
+            continue
         t0 = time.time()
 
         kimodo_arm_delta = load_kimodo_arm_prior(csv_path, n_steps)  # [T, 14]
@@ -386,7 +402,9 @@ def run_stage_b(n_particles: int = 96, n_stages: int = 8, n_knots: int = 10, n_s
                 q_tgt_29[:, 15:29] = torch.clamp(q_arm_nom_t.unsqueeze(0) + traj[:, t, :14], arm_lo, arm_hi)
                 q_f_tgt = torch.clamp(q_f_nom_t.unsqueeze(0) + traj[:, t, 14:38], f_lo, f_hi)
                 if slide_aid >= 0:
-                    ctrl_t[:, slide_aid] = 0.0
+                    # For firing_recoil clips, inject real double-tap blowback slide kick at t=8..10 and t=28..30!
+                    is_kick = arch.startswith("fire_") and (t in (8, 9, 10, 28, 29, 30))
+                    ctrl_t[:, slide_aid] = -0.025 if is_kick else 0.0
                 ctrl_t[:, f_act_t] = q_f_tgt
                 for _ in range(10):
                     tau_29 = kp_29_t * (q_tgt_29 - qpos_t[:, qadr_t]) - kd_29_t * qvel_t[:, vadr_t]

@@ -1,5 +1,5 @@
 {
-  "n_clips": 28,
+  "n_clips": 34,
   "clips": [
     {
       "id": 1,
@@ -308,6 +308,72 @@
       "fps": 30.0,
       "prompt": "A person walking forward briefly tucks both hands and a handgun close to their chest to avoid an obstacle, then smoothly extends both arms back out into a steady level two-handed aim without stopping.",
       "csv": "sim/weapons/kimodo_recovery_bank/rec_walk_tuck_and_reaim.csv"
+    },
+    {
+      "id": 29,
+      "name": "fire_stand_double_tap_recoil",
+      "category": "firing_recoil",
+      "archetype": "fire_stand_dtap",
+      "duration_s": 3.5,
+      "n_frames": 105,
+      "fps": 30.0,
+      "prompt": "A person standing in a balanced isosceles stance holds a handgun firmly with both hands raised to eye level, fires two controlled semi-auto shots with crisp wrist recoil absorption while keeping the left support hand locked tightly around the front of the handgun, and immediately settles back on target.",
+      "csv": "sim/weapons/kimodo_recovery_bank/fire_stand_double_tap_recoil.csv"
+    },
+    {
+      "id": 30,
+      "name": "fire_crouch_bunker_peek",
+      "category": "firing_recoil",
+      "archetype": "fire_crouch_peek",
+      "duration_s": 4.0,
+      "n_frames": 120,
+      "fps": 30.0,
+      "prompt": "A person crouched low behind cover raises their torso slightly to peek over the barrier with both hands locked tightly on a handgun at eye level, absorbs two sharp firing recoil impulses without losing their left-hand support grip, then holds steady aim.",
+      "csv": "sim/weapons/kimodo_recovery_bank/fire_crouch_bunker_peek.csv"
+    },
+    {
+      "id": 31,
+      "name": "fire_walk_snapshot_recoil",
+      "category": "firing_recoil",
+      "archetype": "fire_walk_snap",
+      "duration_s": 4.0,
+      "n_frames": 120,
+      "fps": 30.0,
+      "prompt": "A person walking smoothly forward keeps a handgun locked in a rigid two-handed grip at eye level, fires two controlled shots while stepping smoothly to absorb recoil through both elbows and shoulders, keeping the muzzle level throughout.",
+      "csv": "sim/weapons/kimodo_recovery_bank/fire_walk_snapshot_recoil.csv"
+    },
+    {
+      "id": 32,
+      "name": "fire_corner_pie_and_shoot",
+      "category": "firing_recoil",
+      "archetype": "fire_corner_pie",
+      "duration_s": 4.0,
+      "n_frames": 120,
+      "fps": 30.0,
+      "prompt": "A person sidesteps carefully around a blind corner with both hands locked firmly on a handgun, squares their shoulders to a target, fires two crisp shots absorbing the blowback kick with both wrists locked, and maintains a steady two-handed hold.",
+      "csv": "sim/weapons/kimodo_recovery_bank/fire_corner_pie_and_shoot.csv"
+    },
+    {
+      "id": 33,
+      "name": "fire_far_ads_precision_hold",
+      "category": "firing_recoil",
+      "archetype": "fire_far_ads",
+      "duration_s": 3.5,
+      "n_frames": 105,
+      "fps": 30.0,
+      "prompt": "A person stands very still and raises a handgun cleanly up to eye level to look straight down the iron sights with both hands clamped tightly together, fires two steady long-range shots with minimal muzzle rise, and holds rock-steady aim.",
+      "csv": "sim/weapons/kimodo_recovery_bank/fire_far_ads_precision_hold.csv"
+    },
+    {
+      "id": 34,
+      "name": "fire_recoil_left_reclamp",
+      "category": "firing_recoil",
+      "archetype": "fire_reclamp",
+      "duration_s": 3.5,
+      "n_frames": 105,
+      "fps": 30.0,
+      "prompt": "A person firing a heavy handgun feels the slide blowback jolt both wrists slightly upward and rearward, immediately clamps their left support hand tighter around the trigger guard and drives both wrists back down to level eye-line aim.",
+      "csv": "sim/weapons/kimodo_recovery_bank/fire_recoil_left_reclamp.csv"
     }
   ]
 }
