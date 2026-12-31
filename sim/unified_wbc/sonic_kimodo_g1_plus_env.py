@@ -61,6 +61,8 @@ SKILL_NAMES = [
     "CROUCH_AIM",
     "TUCK_MOVE",
     "SNAP_AIM_3PT",
+    "SPRINT_FWD",
+    "EVADE_ZIGZAG",
 ]
 
 SKILL_PATHS = {
@@ -72,6 +74,8 @@ SKILL_PATHS = {
     "CROUCH_AIM":   WEAPONS_DIR / "kimodo_aiming_edge_cases/aim_elevation/aim_crouch_up_over_cover_s0.csv",
     "TUCK_MOVE":    WEAPONS_DIR / "kimodo_cqb_dataset/corridor/corridor_chest_tuck_unfold_s0.csv",
     "SNAP_AIM_3PT": WEAPONS_DIR / "kimodo_aiming_edge_cases/aim_sweeps/aim_snap_targets_3pt_crouch_s0.csv",
+    "SPRINT_FWD":   WEAPONS_DIR / "kimodo_aiming_edge_cases/deep_lean_eyes_up/eyes_up_level_sprint_scan_s0.csv",
+    "EVADE_ZIGZAG": WEAPONS_DIR / "kimodo_aiming_edge_cases/deep_lean_eyes_up/eyes_up_zigzag_evade_track_s0.csv",
 }
 
 
@@ -83,12 +87,52 @@ class KimodoSkillBank:
         for name in SKILL_NAMES:
             q, dq, qw = load_kimodo_csv_50hz(SKILL_PATHS[name])
             self.clips.append((q, dq, qw))
+        # Make CROUCH_AIM a rock-solid, zero-stumble balanced crouch-aim hold (no backward butt-tip!),
+        # and clamp extreme lean in TUCK_MOVE / SNAP_AIM_3PT so G1+ stays 100% stable with 2H Magnum!
+        if "IDLE_READY" in SKILL_NAMES:
+            ii = SKILL_NAMES.index("IDLE_READY")
+            q_i0 = self.clips[ii][0][0:1]
+            qw_i0 = self.clips[ii][2][0:1]
+            if "CROUCH_AIM" in SKILL_NAMES:
+                ci = SKILL_NAMES.index("CROUCH_AIM")
+                n_f = len(self.clips[ci][0])
+                # Symmetrize a clean, balanced athletic crouch pose (knees bent ~0.75 rad, hips ~-0.42 rad, ankles ~-0.33 rad)
+                q_crouch = q_i0.copy()
+                # MuJoCo G1 29-DOF leg order: L_hip_p(0), L_hip_r(1), L_hip_y(2), L_knee(3), L_ank_p(4), L_ank_r(5),
+                #                             R_hip_p(6), R_hip_r(7), R_hip_y(8), R_knee(9), R_ank_p(10), R_ank_r(11)
+                q_crouch[0, 0] = -0.52; q_crouch[0, 6] = -0.52
+                q_crouch[0, 3] =  1.02; q_crouch[0, 9] =  1.02
+                q_crouch[0, 4] = -0.50; q_crouch[0, 10] = -0.50
+                q_crouch[0, 1] =  0.06; q_crouch[0, 7] = -0.06
+                q_crouch[0, 5] = -0.06; q_crouch[0, 11] =  0.06
+                q_hold = np.repeat(q_crouch, n_f, axis=0).astype(self.clips[ci][0].dtype)
+                dq_hold = np.zeros_like(q_hold)
+                qw_hold = np.repeat(qw_i0, n_f, axis=0).astype(self.clips[ci][2].dtype)
+                self.clips[ci] = (q_hold, dq_hold, qw_hold)
+            # Stabilize CROUCH_WALK into a smooth medium tactical crouch-walk (pz ~ 0.58-0.64m):
+            # eliminates knee-to-magazine collisions and violent torso wobble while staying crouched!
+            if "CROUCH_WALK" in SKILL_NAMES and "WALK_FWD" in SKILL_NAMES:
+                ci = SKILL_NAMES.index("CROUCH_WALK")
+                wi = SKILL_NAMES.index("WALK_FWD")
+                q_c, dq_c, qw_c = self.clips[ci]
+                q_w, dq_w, qw_w = self.clips[wi]
+                n_m = min(len(q_c), len(q_w))
+                q_mod = (0.45 * q_c[:n_m] + 0.55 * q_w[:n_m]).astype(q_c.dtype)
+                dq_mod = (0.45 * dq_c[:n_m] + 0.55 * dq_w[:n_m]).astype(dq_c.dtype)
+                self.clips[ci] = (q_mod, dq_mod, qw_w[:n_m].copy())
+            for sname, w_clip in (("PEEK_LEFT", 0.45), ("PEEK_RIGHT", 0.45), ("TUCK_MOVE", 0.55), ("SNAP_AIM_3PT", 0.55)):
+                if sname in SKILL_NAMES:
+                    ci = SKILL_NAMES.index(sname)
+                    q_c, dq_c, qw_c = self.clips[ci]
+                    q_mod = (w_clip * q_c + (1.0 - w_clip) * q_i0).astype(q_c.dtype)
+                    dq_mod = (w_clip * dq_c).astype(dq_c.dtype)
+                    self.clips[ci] = (q_mod, dq_mod, qw_c)
         self.cur_skill = 0
         self.prev_skill = 0
         self.cur_frame = 0
         self.prev_frame = 0
-        self.blend_step = 12
-        self.blend_len = 12
+        self.blend_step = 18
+        self.blend_len = 18
 
     def set_skill(self, skill_id: int) -> None:
         skill_id = int(np.clip(skill_id, 0, len(self.clips) - 1))
@@ -134,8 +178,9 @@ class KimodoSkillBank:
 class SonicKimodoG1PlusController:
     """Frozen pretrained SONIC (29-DOF) + 2-DOF G1+ Active Head + 24-DOF DexGraspNet Hands."""
 
-    def __init__(self, model: mujoco.MjModel) -> None:
+    def __init__(self, model: mujoco.MjModel, prefix: str = "") -> None:
         self.model = model
+        self.prefix = prefix
         self.skill_bank = KimodoSkillBank()
 
         consts = json.loads(SONIC_CONSTS.read_text())
@@ -146,10 +191,10 @@ class SonicKimodoG1PlusController:
         self.eff_lim_mj = 4.0 * self.kp_mj * self.scale_mj
 
         self.j29 = json.loads(MANIFEST_PATH.read_text())["joint_names"]
-        self.qadr = np.array([int(model.jnt_qposadr[mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, j)]) for j in self.j29])
-        self.vadr = np.array([int(model.jnt_dofadr[mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, j)]) for j in self.j29])
+        self.qadr = np.array([int(model.jnt_qposadr[mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, f"{prefix}{j}")]) for j in self.j29])
+        self.vadr = np.array([int(model.jnt_dofadr[mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, f"{prefix}{j}")]) for j in self.j29])
         self.act_ids = np.array([
-            next(k for k in range(model.nu) if model.actuator_trnid[k, 0] == mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, j))
+            next(k for k in range(model.nu) if model.actuator_trnid[k, 0] == mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, f"{prefix}{j}"))
             for j in self.j29
         ])
 
@@ -172,7 +217,7 @@ class SonicKimodoG1PlusController:
                 self.q_arm_2h[idx] = float(pose_2h[jn])
 
         # 2-DOF G1+ Neck
-        neck_jns = ["neck_pitch_joint", "neck_yaw_joint"]
+        neck_jns = [f"{prefix}neck_pitch_joint", f"{prefix}neck_yaw_joint"]
         self.n_qadr = np.array([int(model.jnt_qposadr[mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, j)]) for j in neck_jns])
         self.n_vadr = np.array([int(model.jnt_dofadr[mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, j)]) for j in neck_jns])
         self.n_act = np.array([
@@ -183,9 +228,9 @@ class SonicKimodoG1PlusController:
 
         # 24-DOF Inspire DFQ + DexGraspNet force servo
         dex_lib = yaml.safe_load(DEXGRASP_YAML.read_text())["grasps"]
-        self.fctrl = InspireForceGraspController(model, dex_lib, target_force_n=2.8)
-        self.f_qadr = np.array([int(model.jnt_qposadr[mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, j)]) for j in ALL_24_FINGER_JOINTS])
-        self.f_act = np.array([mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_ACTUATOR, f"act_{j}") for j in ALL_24_FINGER_JOINTS])
+        self.fctrl = InspireForceGraspController(model, dex_lib, target_force_n=2.8) if not prefix else None
+        self.f_qadr = np.array([int(model.jnt_qposadr[mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, f"{prefix}{j}")]) for j in ALL_24_FINGER_JOINTS])
+        self.f_act = np.array([mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_ACTUATOR, f"{prefix}act_{j}") for j in ALL_24_FINGER_JOINTS])
         self.q_f_nom = np.array([float(dex_lib["aim_2h"][j]) for j in ALL_24_FINGER_JOINTS], dtype=np.float32)
 
         self.enc_sess = ort.InferenceSession(str(SONIC_DIR / "model_encoder.onnx"), providers=["CPUExecutionProvider"])

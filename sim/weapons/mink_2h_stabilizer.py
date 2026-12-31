@@ -68,12 +68,14 @@ class Mink2HWeaponStabilizer:
         lw_bid: int,
         q_arm_2h_nom: np.ndarray,
         dt: float = 0.02,
+        root_qadr: int = 0,
     ) -> None:
         self.model = model
         self.arm_qadr = arm_qadr_14
         self.arm_vadr = arm_vadr_14
         self.rw_bid = rw_bid
         self.lw_bid = lw_bid
+        self.root_qadr = int(root_qadr)
         self.q_arm_nom = q_arm_2h_nom.astype(np.float64).copy()
         self.dt = dt
 
@@ -102,6 +104,8 @@ class Mink2HWeaponStabilizer:
         # Layer C: Critically damped 2nd-order filter states (`omega_n = 10 rad/s, zeta = 1.0`)
         self.pitch_filt = 0.0
         self.pitch_vel = 0.0
+        self.yaw_filt = 0.0
+        self.yaw_vel = 0.0
         self.tuck_filt = 0.0
         self.tuck_vel = 0.0
         self.ads_filt = 0.0
@@ -112,7 +116,8 @@ class Mink2HWeaponStabilizer:
 
     def rezero_level_frame(self, data: mujoco.MjData) -> None:
         """Record settled horizontal right-wrist orientation & relative 2H transform (in heading frame)."""
-        quat = data.qpos[3:7]
+        q0 = self.root_qadr
+        quat = data.qpos[q0 + 3 : q0 + 7]
         R_b = R.from_quat([quat[1], quat[2], quat[3], quat[0]]).as_matrix()
         yaw = math.atan2(float(R_b[1, 0]), float(R_b[0, 0]))
         R_yaw = R.from_euler("z", yaw).as_matrix()
@@ -125,7 +130,7 @@ class Mink2HWeaponStabilizer:
         # Store settled level right-wrist pose (position in heading-pelvis frame + orientation in heading frame)!
         # Preserve the tight t=0 Master Chief 2H relative hand transform (`p_L_in_R_nom`, `R_L_in_R_nom`)
         # so initial settling drift never loosens the left-hand trigger-guard lock.
-        pelvis_p0 = data.qpos[0:3].copy()
+        pelvis_p0 = data.qpos[q0 : q0 + 3].copy()
         self.p_rw_in_heading_0 = (R_yaw.T @ (rw_p0 - pelvis_p0)).astype(np.float64)
         self.R_rw_level_0 = (R_yaw.T @ rw_R0).astype(np.float64)
         if not hasattr(self, "p_L_in_R_nom"):
@@ -151,6 +156,7 @@ class Mink2HWeaponStabilizer:
         gimbal_strength: float = 0.72,
         touch_L_N: float | None = None,
         ads_alpha: float = 0.0,
+        desired_yaw_rad: float = 0.0,
     ) -> np.ndarray:
         """Solve coupled 14-DOF mink-style differential QP for world-gimbal + rigid 2H lock.
 
@@ -165,7 +171,10 @@ class Mink2HWeaponStabilizer:
         """
         # Layer C: Critically damped 2nd-order slew filter (zero jerk/whip!)
         self.pitch_filt, self.pitch_vel = self._step_critically_damped(
-            self.pitch_filt, self.pitch_vel, float(np.clip(desired_pitch_rad, -0.38, 0.30))
+            self.pitch_filt, self.pitch_vel, float(np.clip(desired_pitch_rad, -0.78, 0.42))
+        )
+        self.yaw_filt, self.yaw_vel = self._step_critically_damped(
+            self.yaw_filt, self.yaw_vel, float(np.clip(desired_yaw_rad, -0.26, 0.26))
         )
         self.tuck_filt, self.tuck_vel = self._step_critically_damped(
             self.tuck_filt, self.tuck_vel, float(np.clip(tuck_alpha, 0.0, 1.0))
@@ -175,7 +184,8 @@ class Mink2HWeaponStabilizer:
         )
 
         # Onboard torso yaw & pitch/roll from IMU (pelvis quaternion)
-        quat = data.qpos[3:7]
+        q0 = self.root_qadr
+        quat = data.qpos[q0 + 3 : q0 + 7]
         R_b = R.from_quat([quat[1], quat[2], quat[3], quat[0]]).as_matrix()
         yaw = math.atan2(float(R_b[1, 0]), float(R_b[0, 0]))
         R_yaw = R.from_euler("z", yaw).as_matrix()
@@ -186,10 +196,10 @@ class Mink2HWeaponStabilizer:
         rv_torso = R.from_matrix(R_torso_rel).as_rotvec()
         R_gimbal = R_yaw @ R.from_rotvec((1.0 - gimbal_strength) * rv_torso).as_matrix()
 
-        # Desired world orientation of right wrist: world-level gimbal + smooth aiming pitch
-        # (negative Y-rotation pitches muzzle UP in world +X forward frame)
-        R_pitch_aim = R.from_euler("y", -self.pitch_filt).as_matrix()
-        R_rw_des = R_gimbal @ R_pitch_aim @ self.R_rw_level_0
+        # Desired world orientation of right wrist: world-level gimbal + smooth aiming yaw & pitch
+        # (positive Z-rotation yaws muzzle LEFT; negative Y-rotation pitches muzzle UP in world +X forward frame)
+        R_aim = R.from_euler("zy", [self.yaw_filt, -self.pitch_filt]).as_matrix()
+        R_rw_des = R_gimbal @ R_aim @ self.R_rw_level_0
 
         # Current FK & Jacobians (14 arm DOFs ONLY — legs/waist owned by frozen SONIC!)
         rw_p = data.xpos[self.rw_bid]
@@ -206,13 +216,12 @@ class Mink2HWeaponStabilizer:
 
         # --- Task 1: Critically-Damped Master Chief 2H Posture (Right Firing Arm Anchor!) ---
         # Negative shoulder_pitch lifts arms UP; positive pitches muzzle DOWN onto target.
-        # `ads_filt` smoothly raises the 2H stance ~10-12 cm toward head_rgbd eye-line (Aim-Down-Sights)
-        # while compensating elbow & wrist_pitch so the Magnum barrel stays DEAD LEVEL in the 3x foveated crop!
-        pitch_total = float(np.clip(self.pitch_filt, -0.45, 0.35))
+        # Keep shoulder_yaw / wrist_yaw at nominal 2H triangle so left-hand trigger-guard lock stays >180 N!
+        pitch_total = float(np.clip(self.pitch_filt, -0.78, 0.42))
         q_post = self.q_arm_nom.copy()
         ads = float(np.clip(self.ads_filt, 0.0, 1.0))
-        q_post[0] = np.clip(q_post[0] - pitch_total + 0.14 * self.tuck_filt - 0.18 * ads, -1.65, -0.20)
-        q_post[7] = np.clip(q_post[7] - pitch_total + 0.14 * self.tuck_filt - 0.18 * ads, -1.65, -0.20)
+        q_post[0] = np.clip(q_post[0] - pitch_total + 0.14 * self.tuck_filt - 0.18 * ads, -1.65, 0.55)
+        q_post[7] = np.clip(q_post[7] - pitch_total + 0.14 * self.tuck_filt - 0.18 * ads, -1.65, 0.55)
         q_post[3] = np.clip(q_post[3] + 0.18 * self.tuck_filt + 0.10 * ads, -0.20, 1.45)
         q_post[10] = np.clip(q_post[10] + 0.18 * self.tuck_filt + 0.10 * ads, -0.20, 1.45)
         # Keep barrel dead-level when shoulder lifts into ADS eye-line
@@ -221,14 +230,14 @@ class Mink2HWeaponStabilizer:
         # --- Task 2: `RelativeFrameTask` on Left Support Arm ONLY (tracking LIVE Right Wrist SE(3)!) ---
         # Locking L_arm to R_arm's live frame guarantees R_arm is NEVER pushed down into the knees
         # while both hands move together as one mathematically rigid Master Chief 2H triangle!
-        # Optional tactile closed-loop inward seating: if onboard Inspire L-hand <touch> drops below 22 N
+        # Optional tactile closed-loop inward seating: if onboard Inspire L-hand <touch> drops below 45 N
         # (e.g. from 10-15mm gun slip inside R-hand during cornering/recoil), smoothly nudge L_wrist
-        # up to +20 mm inward toward the trigger guard until firm contact (>22 N) is re-established!
+        # up to +28 mm inward toward the trigger guard until firm contact (>45 N) is re-established!
         if touch_L_N is not None:
-            if touch_L_N < 18.0:
-                self.tactile_seat_m = min(0.008, self.tactile_seat_m + 0.0008)
-            elif touch_L_N > 60.0:
-                self.tactile_seat_m = max(0.0, self.tactile_seat_m - 0.0006)
+            if touch_L_N < 45.0:
+                self.tactile_seat_m = min(0.028, self.tactile_seat_m + 0.0020)
+            elif touch_L_N > 100.0:
+                self.tactile_seat_m = max(0.0, self.tactile_seat_m - 0.0005)
         p_L_des_w = rw_p + rw_R @ (self.p_L_in_R_nom + self.tactile_seat_m * self.d_seat_in_R)
         R_L_des_w = rw_R @ self.R_L_in_R_nom
         e_p_rel = p_L_des_w - lw_p

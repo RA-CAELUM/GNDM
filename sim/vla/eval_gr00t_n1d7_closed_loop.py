@@ -125,6 +125,7 @@ def step_decoder_500hz(
     q_f_tgt_24: np.ndarray,
     neck_tgt_2: np.ndarray,
     slide_aid: int,
+    slide_cmd: float | None = None,
 ) -> np.ndarray:
     """Decode VLA-predicted 64-D SONIC motion token via frozen SONIC decoder + 500 Hz payload-compensated arms."""
     quat = data.qpos[3:7].copy()
@@ -155,7 +156,9 @@ def step_decoder_500hz(
     q_tgt_29 = ctrl.default_q_mj + act_il[ISAACLAB_TO_MUJOCO] * ctrl.scale_mj
     q_tgt_29[15:29] = q_aim_14
 
-    if slide_aid >= 0:
+    if slide_aid >= 0 and slide_cmd is not None:
+        data.ctrl[slide_aid] = float(slide_cmd)
+    elif slide_aid >= 0:
         data.ctrl[slide_aid] = 0.0
     data.ctrl[ctrl.f_act] = q_f_tgt_24
 

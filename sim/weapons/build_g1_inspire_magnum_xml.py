@@ -304,7 +304,24 @@ def build_sonic_inspire_magnum_xml(
                             rgba="0.14 0.16 0.20 1.0", contype="4", conaffinity="2",
                             friction="0.15 0.005 0.001", solref="0.012 1.0", solimp="0.90 0.98 0.002",
                         )
+                        # Purely visual muzzle flash geoms at magnum_muzzle_site (alpha toggled on fire; zero physics impact)
+                        ET.SubElement(
+                            b, "geom", name="magnum_muzzle_flash_core", type="ellipsoid",
+                            pos="0.185 0.0 0.0803", size="0.062 0.018 0.018",
+                            rgba="1.0 0.96 0.62 0.0", contype="0", conaffinity="0",
+                        )
+                        ET.SubElement(
+                            b, "geom", name="magnum_muzzle_flash_cross", type="ellipsoid",
+                            pos="0.158 0.0 0.0803", size="0.016 0.058 0.058",
+                            rgba="1.0 0.56 0.10 0.0", contype="0", conaffinity="0",
+                        )
                     elif bname == "halo_ce_magnum_slide":
+                        # Expand blowback slide travel to realistic 46 mm along -X (`axis="-1 0 0"`)
+                        for sj in b.findall("joint"):
+                            if sj.attrib.get("name") == "magnum_slide_joint":
+                                sj.attrib["range"] = "0.0 0.046"
+                                sj.attrib["stiffness"] = "380.0"
+                                sj.attrib["damping"] = "8.0"
                         if use_coacd and coacd_slide_hulls:
                             # 6 exact CoACD slide hulls (contype=4, conaffinity=11 -> ZERO slide-vs-frame self-collision!)
                             for idx, mname in enumerate(coacd_slide_hulls):
@@ -352,7 +369,7 @@ def build_sonic_inspire_magnum_xml(
         )
     ET.SubElement(
         act, "position", name="act_magnum_blowback", joint="magnum_slide_joint",
-        kp="2500.0", kv="45.0", forcerange="-150.0 150.0",
+        kp="3500.0", kv="35.0", forcerange="-220.0 220.0",
     )
 
     # ZERO weld constraints: pure 78-hull CoACD physics contact + friction + 24-DOF DexGraspNet + 12 Inspire <touch> sensors!

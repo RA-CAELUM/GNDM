@@ -241,7 +241,8 @@ def step_sonic_500hz(
     q_tgt_29[15:29] = q_aim
 
     if slide_aid >= 0:
-        data.ctrl[slide_aid] = -0.025 if firing else 0.0
+        # `magnum_slide_joint` has axis="-1 0 0", range="0.0 0.046" -> POSITIVE ctrl kicks slide backward!
+        data.ctrl[slide_aid] = 0.045 if firing else 0.0
     data.ctrl[ctrl.f_act] = q_f_tgt
 
     for _ in range(10):

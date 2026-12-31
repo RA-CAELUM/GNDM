@@ -1,0 +1,81 @@
+<mujoco model="g1_duel_arena">
+  <!-- Symmetric 24m x 14m Halo-style Red vs. Blue 1v1 Tactical Arena
+       Layout:
+         - WIDE OPEN CENTRAL KILLZONE (x in [-4.5, +4.5], y in [-3.2, +3.2]):
+           Clean 10-16m long-range sightlines across the middle!
+         - PROTECTED SIDE SHOOTING GALLERIES (North y ~ +4.8, South y ~ -4.8, West/East Spawn Bunkers):
+           * Waist-high Jersey crouch barriers (z=0.84m) facing the killzone -> CROUCH_WALK / CROUCH_AIM long-range fire
+           * Tall L-wall flank bunkers (z=1.75m) on north/south wings -> PEEK_LEFT / PEEK_RIGHT corner engagements
+           * Side sprint corridors -> SPRINT_FWD / EVADE_ZIGZAG flanking & cover repositioning
+  -->
+  <visual>
+    <headlight diffuse="0.74 0.77 0.84" ambient="0.34 0.36 0.40" specular="0.15 0.15 0.15"/>
+    <rgba haze="0.14 0.17 0.22 1"/>
+    <global azimuth="135" elevation="-28"/>
+  </visual>
+
+  <asset>
+    <texture name="duel_sky" type="skybox" builtin="gradient" rgb1="0.46 0.56 0.72" rgb2="0.12 0.15 0.22" width="512" height="512"/>
+    <texture name="duel_grid" type="2d" builtin="checker" rgb1="0.22 0.25 0.29" rgb2="0.27 0.30 0.35" width="512" height="512" mark="edge" markrgb="0.38 0.42 0.48"/>
+    <material name="duel_floor_mat" texture="duel_grid" texrepeat="24 14" texuniform="true" reflectance="0.06"/>
+    <material name="duel_wall_mat" rgba="0.32 0.35 0.40 1" specular="0.12" shininess="0.2"/>
+    <material name="duel_tall_mat" rgba="0.38 0.42 0.48 1" specular="0.18" shininess="0.25"/>
+    <material name="duel_jersey_mat" rgba="0.58 0.54 0.46 1" specular="0.10" shininess="0.15"/>
+    <material name="duel_blue_trim" rgba="0.14 0.42 0.92 0.95" specular="0.3" shininess="0.4"/>
+    <material name="duel_red_trim" rgba="0.88 0.18 0.16 0.95" specular="0.3" shininess="0.4"/>
+    <material name="duel_killzone_trim" rgba="0.92 0.68 0.14 0.85" specular="0.2" shininess="0.3"/>
+  </asset>
+
+  <worldbody>
+    <light pos="-6 0 10.5" dir="0.2 0 -1" diffuse="0.88 0.90 0.96" castshadow="true"/>
+    <light pos="6 0 10.5" dir="-0.2 0 -1" diffuse="0.94 0.88 0.86" castshadow="true"/>
+
+    <!-- Gridded Tactical Floor -->
+    <geom name="duel_floor" type="plane" pos="0 0 0" size="16 10 0.1" material="duel_floor_mat" friction="1.0 0.005 0.0001"/>
+
+    <!-- Visual Base Trim & Open Central Killzone Boundary (non-colliding) -->
+    <geom name="trim_blue_base" type="box" pos="-10.2 0 0.004" size="0.12 6.0 0.004" material="duel_blue_trim" contype="0" conaffinity="0"/>
+    <geom name="trim_red_base"  type="box" pos="10.2 0 0.004"  size="0.12 6.0 0.004" material="duel_red_trim" contype="0" conaffinity="0"/>
+    <geom name="kz_border_W" type="box" pos="-4.5 0.0 0.003" size="0.06 3.2 0.003" material="duel_killzone_trim" contype="0" conaffinity="0"/>
+    <geom name="kz_border_E" type="box" pos="4.5 0.0 0.003"  size="0.06 3.2 0.003" material="duel_killzone_trim" contype="0" conaffinity="0"/>
+    <geom name="kz_border_N" type="box" pos="0.0 3.2 0.003"  size="4.5 0.06 0.003" material="duel_killzone_trim" contype="0" conaffinity="0"/>
+    <geom name="kz_border_S" type="box" pos="0.0 -3.2 0.003" size="4.5 0.06 0.003" material="duel_killzone_trim" contype="0" conaffinity="0"/>
+
+    <!-- Perimeter Arena Walls (24m x 14m, height 2.5m) -->
+    <geom name="arena_wall_west"  type="box" pos="-12.1 0.0 1.25" size="0.2 7.2 1.25" material="duel_wall_mat"/>
+    <geom name="arena_wall_east"  type="box" pos="12.1 0.0 1.25"  size="0.2 7.2 1.25" material="duel_wall_mat"/>
+    <geom name="arena_wall_north" type="box" pos="0.0 7.1 1.25"   size="12.3 0.2 1.25" material="duel_wall_mat"/>
+    <geom name="arena_wall_south" type="box" pos="0.0 -7.1 1.25"  size="12.3 0.2 1.25" material="duel_wall_mat"/>
+
+    <!-- WEST (BLUE) LONG-RANGE SHOOTING BUNKER & SIDE FLANK COVER -->
+    <!-- Waist-high Jersey crouch barrier facing straight across the open central killzone -->
+    <geom name="blue_front_jersey" type="box" pos="-6.4 0.0 0.42" size="0.24 1.35 0.42" material="duel_jersey_mat"/>
+    <!-- Tall L-Wall on Blue North-West wing for PEEK_LEFT / PEEK_RIGHT -->
+    <geom name="blue_tall_NW_main" type="box" pos="-6.8 3.6 0.875" size="0.22 1.20 0.875" material="duel_tall_mat"/>
+    <geom name="blue_tall_NW_wing" type="box" pos="-7.5 4.6 0.875" size="0.70 0.22 0.875" material="duel_tall_mat"/>
+    <geom name="blue_tall_NW_cap"  type="box" pos="-6.8 3.6 1.76"  size="0.23 1.21 0.02" material="duel_blue_trim" contype="0" conaffinity="0"/>
+    <!-- Tall Wing Wall on Blue South-West side -->
+    <geom name="blue_tall_SW_main" type="box" pos="-6.8 -3.6 0.875" size="0.22 1.10 0.875" material="duel_tall_mat"/>
+
+    <!-- EAST (RED) LONG-RANGE SHOOTING BUNKER & SIDE FLANK COVER (180-deg symmetric!) -->
+    <!-- Waist-high Jersey crouch barrier facing straight across the open central killzone -->
+    <geom name="red_front_jersey" type="box" pos="6.4 0.0 0.42" size="0.24 1.35 0.42" material="duel_jersey_mat"/>
+    <!-- Tall L-Wall on Red South-East wing for PEEK_LEFT / PEEK_RIGHT -->
+    <geom name="red_tall_SE_main" type="box" pos="6.8 -3.6 0.875" size="0.22 1.20 0.875" material="duel_tall_mat"/>
+    <geom name="red_tall_SE_wing" type="box" pos="7.5 -4.6 0.875" size="0.70 0.22 0.875" material="duel_tall_mat"/>
+    <geom name="red_tall_SE_cap"  type="box" pos="6.8 -3.6 1.76"  size="0.23 1.21 0.02" material="duel_red_trim" contype="0" conaffinity="0"/>
+    <!-- Tall Wing Wall on Red North-East side -->
+    <geom name="red_tall_NE_main" type="box" pos="6.8 3.6 0.875" size="0.22 1.10 0.875" material="duel_tall_mat"/>
+
+    <!-- NORTH & SOUTH SIDE SHOOTING GALLERIES (looking straight into the open middle killzone!) -->
+    <!-- North side gallery: tall flank cover + waist firing port facing South into killzone -->
+    <geom name="north_gallery_jersey" type="box" pos="0.0 4.35 0.42" size="1.45 0.24 0.42" material="duel_jersey_mat"/>
+    <geom name="north_gallery_pillar_W" type="box" pos="-2.6 4.85 0.875" size="0.24 0.85 0.875" material="duel_tall_mat"/>
+    <geom name="north_gallery_pillar_E" type="box" pos="2.6 4.85 0.875"  size="0.24 0.85 0.875" material="duel_tall_mat"/>
+
+    <!-- South side gallery: tall flank cover + waist firing port facing North into killzone -->
+    <geom name="south_gallery_jersey" type="box" pos="0.0 -4.35 0.42" size="1.45 0.24 0.42" material="duel_jersey_mat"/>
+    <geom name="south_gallery_pillar_W" type="box" pos="-2.6 -4.85 0.875" size="0.24 0.85 0.875" material="duel_tall_mat"/>
+    <geom name="south_gallery_pillar_E" type="box" pos="2.6 -4.85 0.875"  size="0.24 0.85 0.875" material="duel_tall_mat"/>
+  </worldbody>
+</mujoco>

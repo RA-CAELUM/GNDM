@@ -101,6 +101,8 @@ def draw_tactical_inference(
     active_darts: list[dict],           # each: {"pos": (3,), "vel": (3,), "origin": (3,)}
     escape_dir_w: np.ndarray | None = None,  # (2,) unit xy escape vector in world frame
     obstacle_boxes: list | None = None,
+    always_show_heatmap: bool = False,
+    stride: int = 1,
 ) -> None:
     """Inject clean 3D tactical inference visuals into MuJoCo scene."""
     rx, ry = float(robot_xy[0]), float(robot_xy[1])
@@ -118,13 +120,13 @@ def draw_tactical_inference(
         p1 = [rx + ring_r * math.cos(a1), ry + ring_r * math.sin(a1), 0.018]
         _add_connector(scn, mujoco.mjtGeom.mjGEOM_CAPSULE, 0.018, p0, p1, halo_rgba)
 
-    # 2. Ego-centric Cover-Value Heatmap on walkable floor cells (shown whenever threats active)
-    if len(active_darts) > 0:
+    # 2. Ego-centric Cover-Value Heatmap on walkable floor cells (shown whenever threats active or forced)
+    if always_show_heatmap or len(active_darts) > 0:
         cmap = out.cover_map.numpy()
         half = (GRID_SIZE - 1) * 0.5
-        # Subsample every cell or stride 1 for crisp 21x21 heatmap
-        for iy in range(GRID_SIZE):
-            for ix in range(GRID_SIZE):
+        step_g = max(1, int(stride))
+        for iy in range(0, GRID_SIZE, step_g):
+            for ix in range(0, GRID_SIZE, step_g):
                 if not walkable_mask[iy, ix]:
                     continue
                 v = float(cmap[iy, ix])
@@ -136,13 +138,13 @@ def draw_tactical_inference(
                     # Green = occluded cover (alpha scales with utility)
                     rgba = [0.08, 0.85, 0.42, min(0.58, 0.18 + 0.45 * v)]
                 else:
-                    # Live red exposure field (stronger during TAKE_COVER, subtle during EVADE)
-                    alpha = 0.16 if out.mode == MODE_TAKE_COVER else 0.10
+                    # Live red exposure field (stronger during TAKE_COVER, subtle during ADVANCE/EVADE)
+                    alpha = 0.16 if out.mode == MODE_TAKE_COVER else (0.11 if len(active_darts) > 0 else 0.08)
                     rgba = [0.92, 0.22, 0.18, alpha]
                 _add_geom(
                     scn,
                     mujoco.mjtGeom.mjGEOM_BOX,
-                    [GRID_RES_M * 0.44, GRID_RES_M * 0.44, 0.004],
+                    [GRID_RES_M * 0.44 * step_g, GRID_RES_M * 0.44 * step_g, 0.004],
                     [wx, wy, 0.008],
                     R_yaw,
                     rgba,

@@ -79,3 +79,10 @@ sim/unified_wbc/checkpoints/
 sim/vla/checkpoints/
 datasets/g1_plus_*_lerobot/
 MUJOCO_LOG.TXT
+
+# Raw Halo 2 3D sprite rips, animations, weapons & baked keyframe OBJ caches (2.7 GB; keep Python bakers tracked)
+sim/assets/sprites/*.glb
+sim/assets/sprites/animations/
+sim/assets/sprites/weapons/
+sim/assets/sprites/mujoco_ready/
+sim/assets/sprites/Xbox*/

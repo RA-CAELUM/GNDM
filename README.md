@@ -38,6 +38,8 @@ RL controllers for projectile evasion, cover inference, and parkour on a 29-DOF 
 
 ## What's in here
 
+The [Ringfront map pack](sim/mjcf/README.md) adds eight single-storey MuJoCo environments for the G1, with ground-level views and a route atlas.
+
 - **Evasion (`thirdparty/perceptive_cbf_rl/`):** Full-body AMP + CBF dodging (`PAC-MAN`) fine-tuned on `19 mm` Nerf Mega darts with quadratic air drag ($k = 0.0451\text{ m}^{-1}$) and `250–340 fps` muzzle velocities. Training scripts in `thirdparty/perceptive_cbf_rl/train_runs/`.
 - **Cover inference & arenas (`sim/tactical_evasion/`):** `CoverInferenceNet` (`cover_net.py`, `train_cover_net.py`) predicts an egocentric `21×21` cover/threat floor map and switches between advancing, dodging, and taking cover. Evaluated in `run_speedball_arena.py`.
 - **Parkour (`instantACP`):** Stage 1 tracker trained on `php_parkour_refined` (`296/296` solved); Stage 2 contact planner + tracker co-training.
