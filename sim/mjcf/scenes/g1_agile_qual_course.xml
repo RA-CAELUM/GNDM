@@ -1,0 +1,101 @@
+<mujoco model="g1_agile_qual_course">
+  <!-- 34m x 14m Agile Mobility & Multi-Range Shooting Qualification Course
+       Specifically designed to test non-tank omnidirectional mobility + long-range aiming:
+         - Station 1 (x=2..7m):  Fast lateral strafe left/right between tall pillars -> 10m target
+         - Station 2 (x=7..13m): Sprint-to-cover + crouch behind waist Jersey barrier + L-wall peek -> 14m & 18m targets
+         - Station 3 (x=13..19m): Rapid 90-deg pivot + backpedal-shoot crossfire corridor -> flank targets
+         - Station 4 (x=19..24m): Interlocking cover lane -> 24m long-range precision target (x=30m)
+  -->
+  <visual>
+    <headlight diffuse="0.76 0.78 0.84" ambient="0.34 0.36 0.40" specular="0.16 0.16 0.16"/>
+    <rgba haze="0.14 0.17 0.22 1"/>
+    <global azimuth="135" elevation="-24"/>
+  </visual>
+
+  <asset>
+    <texture name="qual_sky" type="skybox" builtin="gradient" rgb1="0.48 0.58 0.74" rgb2="0.14 0.17 0.24" width="512" height="512"/>
+    <texture name="qual_grid" type="2d" builtin="checker" rgb1="0.22 0.25 0.29" rgb2="0.27 0.30 0.35" width="512" height="512" mark="edge" markrgb="0.38 0.42 0.48"/>
+    <material name="qual_floor_mat" texture="qual_grid" texrepeat="34 14" texuniform="true" reflectance="0.06"/>
+    <material name="qual_wall_mat" rgba="0.32 0.35 0.40 1" specular="0.12" shininess="0.2"/>
+    <material name="qual_tall_mat" rgba="0.38 0.43 0.50 1" specular="0.18" shininess="0.25"/>
+    <material name="qual_jersey_mat" rgba="0.58 0.54 0.46 1" specular="0.10" shininess="0.15"/>
+    <material name="qual_accent_blue" rgba="0.14 0.46 0.94 0.95" specular="0.3" shininess="0.4"/>
+    <material name="qual_accent_amber" rgba="0.94 0.68 0.14 0.92" specular="0.25" shininess="0.3"/>
+    <material name="qual_target_red" rgba="0.90 0.16 0.14 1.0" specular="0.2" shininess="0.3"/>
+    <material name="qual_target_ring" rgba="0.96 0.92 0.85 1.0" specular="0.1" shininess="0.2"/>
+  </asset>
+
+  <worldbody>
+    <light pos="6 0 11" dir="0.1 0 -1" diffuse="0.88 0.90 0.96" castshadow="true"/>
+    <light pos="22 0 11" dir="-0.1 0 -1" diffuse="0.92 0.90 0.86" castshadow="true"/>
+
+    <!-- 34m x 14m Gridded Tactical Range Floor -->
+    <geom name="qual_floor" type="plane" pos="15 0 0" size="22 10 0.1" material="qual_floor_mat" friction="1.0 0.005 0.0001"/>
+
+    <!-- Range Distance Markers on Floor (non-colliding): 6m, 12m, 18m, 24m -->
+    <geom name="range_line_6m"  type="box" pos="6.0 0 0.003"  size="0.05 6.4 0.003" material="qual_accent_blue" contype="0" conaffinity="0"/>
+    <geom name="range_line_12m" type="box" pos="12.0 0 0.003" size="0.05 6.4 0.003" material="qual_accent_amber" contype="0" conaffinity="0"/>
+    <geom name="range_line_18m" type="box" pos="18.0 0 0.003" size="0.05 6.4 0.003" material="qual_accent_amber" contype="0" conaffinity="0"/>
+    <geom name="range_line_24m" type="box" pos="24.0 0 0.003" size="0.05 6.4 0.003" material="qual_accent_amber" contype="0" conaffinity="0"/>
+
+    <!-- Perimeter Range Walls (x in [-2, 32], y in [-7, +7]) -->
+    <geom name="qual_wall_west"  type="box" pos="-2.2 0.0 1.3"  size="0.2 7.2 1.3" material="qual_wall_mat"/>
+    <geom name="qual_wall_east"  type="box" pos="32.2 0.0 1.3"  size="0.2 7.2 1.3" material="qual_wall_mat"/>
+    <geom name="qual_wall_north" type="box" pos="15.0 7.1 1.3"  size="17.4 0.2 1.3" material="qual_wall_mat"/>
+    <geom name="qual_wall_south" type="box" pos="15.0 -7.1 1.3" size="17.4 0.2 1.3" material="qual_wall_mat"/>
+
+    <!-- STATION 1 (x=3..6m): Fast Lateral Strafe Pillars (wide 4.1m shooting window -> zero barrel snags!) -->
+    <geom name="s1_pillar_L" type="box" pos="4.4 3.2 0.875"  size="0.25 1.15 0.875" material="qual_tall_mat"/>
+    <geom name="s1_pillar_R" type="box" pos="4.4 -3.2 0.875" size="0.25 1.15 0.875" material="qual_tall_mat"/>
+
+    <!-- STATION 2 (x=8..12m): Waist-High Jersey Crouch Bunker + Tall L-Wall Peek Cover -->
+    <geom name="s2_jersey_C"   type="box" pos="9.8 -0.8 0.42"  size="0.24 1.25 0.42" material="qual_jersey_mat"/>
+    <geom name="s2_tall_L"     type="box" pos="10.4 3.0 0.875" size="0.22 1.25 0.875" material="qual_tall_mat"/>
+    <geom name="s2_tall_L_w"   type="box" pos="9.7 4.05 0.875" size="0.72 0.22 0.875" material="qual_tall_mat"/>
+
+    <!-- STATION 3 (x=14..19m): Interlocking Crossfire Islands (backpedal + 90-deg pivot corridor) -->
+    <geom name="s3_island_S"   type="box" pos="14.8 -2.8 0.875" size="0.24 1.15 0.875" material="qual_tall_mat"/>
+    <geom name="s3_jersey_N"   type="box" pos="16.2 2.4 0.42"   size="1.25 0.24 0.42" material="qual_jersey_mat"/>
+    <geom name="s3_pillar_C"   type="box" pos="18.2 0.0 0.875"  size="0.35 0.85 0.875" material="qual_tall_mat"/>
+
+    <!-- STATION 4 (x=21..24m): Long-Range Precision Firing Port (aimed at 24m+ targets!) -->
+    <geom name="s4_jersey_port" type="box" pos="21.6 -1.2 0.42" size="0.24 1.45 0.42" material="qual_jersey_mat"/>
+    <geom name="s4_flank_wall"  type="box" pos="22.4 2.8 0.875" size="0.22 1.25 0.875" material="qual_tall_mat"/>
+
+    <!-- MULTI-RANGE TACTICAL TARGETS (6m, 10m, 14m, 18m, 24m — realistic human-torso hitboxes!) -->
+    <!-- T0: 10m Mid-Range Center Target (for Station 1 fast lateral strafe-shoot) -->
+    <body name="qual_target_0" pos="12.5 0.6 0.0">
+      <geom name="qual_t0_post" type="cylinder" pos="0 0 0.42" size="0.04 0.42" material="qual_wall_mat" contype="0" conaffinity="0"/>
+      <geom name="qual_t0_hb"   type="box" pos="0 0 1.10" size="0.08 0.24 0.36" material="qual_target_red" contype="0" conaffinity="0"/>
+      <geom name="qual_t0_bull" type="box" pos="-0.085 0 1.12" size="0.008 0.11 0.14" material="qual_target_ring" contype="0" conaffinity="0"/>
+    </body>
+
+    <!-- T1: 14m Flank-Left Target (for Station 2 crouch-cover & L-wall peek!) -->
+    <body name="qual_target_1" pos="19.0 4.4 0.0">
+      <geom name="qual_t1_post" type="cylinder" pos="0 0 0.42" size="0.04 0.42" material="qual_wall_mat" contype="0" conaffinity="0"/>
+      <geom name="qual_t1_hb"   type="box" pos="0 0 1.10" size="0.08 0.24 0.36" material="qual_target_red" contype="0" conaffinity="0"/>
+      <geom name="qual_t1_bull" type="box" pos="-0.085 0 1.12" size="0.008 0.11 0.14" material="qual_target_ring" contype="0" conaffinity="0"/>
+    </body>
+
+    <!-- T2: 18m Flank-Right Long-Range Target (for Station 2/3 crouch-aim & pivot!) -->
+    <body name="qual_target_2" pos="23.5 -4.2 0.0">
+      <geom name="qual_t2_post" type="cylinder" pos="0 0 0.42" size="0.04 0.42" material="qual_wall_mat" contype="0" conaffinity="0"/>
+      <geom name="qual_t2_hb"   type="box" pos="0 0 1.10" size="0.08 0.24 0.36" material="qual_target_red" contype="0" conaffinity="0"/>
+      <geom name="qual_t2_bull" type="box" pos="-0.085 0 1.12" size="0.008 0.11 0.14" material="qual_target_ring" contype="0" conaffinity="0"/>
+    </body>
+
+    <!-- T3: 7m Close-Flank Ambush Target (North wall — tests fast 90-deg snap pivot & backpedal!) -->
+    <body name="qual_target_3" pos="15.5 5.8 0.0">
+      <geom name="qual_t3_post" type="cylinder" pos="0 0 0.42" size="0.04 0.42" material="qual_wall_mat" contype="0" conaffinity="0"/>
+      <geom name="qual_t3_hb"   type="box" pos="0 0 1.10" size="0.24 0.08 0.36" material="qual_target_red" contype="0" conaffinity="0"/>
+      <geom name="qual_t3_bull" type="box" pos="0 -0.085 1.12" size="0.11 0.008 0.14" material="qual_target_ring" contype="0" conaffinity="0"/>
+    </body>
+
+    <!-- T4: 24m Long-Range Precision Target (East end of range — 24m from Station 2, 10m from Station 4!) -->
+    <body name="qual_target_4" pos="30.5 -0.8 0.0">
+      <geom name="qual_t4_post" type="cylinder" pos="0 0 0.42" size="0.04 0.42" material="qual_wall_mat" contype="0" conaffinity="0"/>
+      <geom name="qual_t4_hb"   type="box" pos="0 0 1.12" size="0.08 0.26 0.38" material="qual_target_red" contype="0" conaffinity="0"/>
+      <geom name="qual_t4_bull" type="box" pos="-0.085 0 1.14" size="0.008 0.12 0.15" material="qual_target_ring" contype="0" conaffinity="0"/>
+    </body>
+  </worldbody>
+</mujoco>

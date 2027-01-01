@@ -1,0 +1,114 @@
+<mujoco model="cod_fng_killhouse">
+  <!-- Call of Duty 4 "F.N.G." SAS Cargo-Ship Plywood Killhouse Mockup (34m x 12m)
+       5-Room CQB Drill Progression with Textured Bullseye Targets:
+         - Room 1 (x=0..7m):   Entry & Lateral Strafe Clearing (T1, T2)
+         - Room 2 (x=7..13m):  Tall Plywood Corner Peek-Left (T3)
+         - Room 3 (x=13..19m): Waist-Cover Crouch-Strafe & Pop-Peek (T4, T5)
+         - Room 4 (x=19..25m): Side-Flank Ambush Juke & Backpedal-Fire (T6)
+         - Room 5 (x=25..32m): Tall Corner Peek-Right (T7) + Sprint to Finish!
+  -->
+  <visual>
+    <headlight diffuse="0.78 0.76 0.72" ambient="0.34 0.33 0.31" specular="0.16 0.16 0.16"/>
+    <rgba haze="0.16 0.15 0.14 1"/>
+    <global azimuth="138" elevation="-24"/>
+  </visual>
+
+  <asset>
+    <texture name="fng_sky" type="skybox" builtin="gradient" rgb1="0.22 0.24 0.27" rgb2="0.09 0.10 0.12" width="512" height="512"/>
+    <texture name="fng_concrete" type="2d" builtin="checker" rgb1="0.24 0.25 0.26" rgb2="0.28 0.29 0.30" width="512" height="512" mark="edge" markrgb="0.34 0.35 0.36"/>
+    <texture name="fng_plywood" type="2d" builtin="checker" rgb1="0.62 0.48 0.32" rgb2="0.57 0.43 0.28" width="256" height="256" mark="edge" markrgb="0.42 0.31 0.19"/>
+    <texture name="fng_bullseye_tex" type="2d" file="bullseye_target.png"/>
+
+    <material name="fng_floor_mat" texture="fng_concrete" texrepeat="34 12" texuniform="true" reflectance="0.05"/>
+    <material name="fng_ply_wall" texture="fng_plywood" texrepeat="4 2" texuniform="true" specular="0.08" shininess="0.12"/>
+    <material name="fng_ply_low" rgba="0.66 0.52 0.34 1" specular="0.08" shininess="0.12"/>
+    <material name="fng_steel_frame" rgba="0.22 0.24 0.27 1" specular="0.25" shininess="0.35"/>
+    <material name="fng_yellow_line" rgba="0.94 0.76 0.14 0.95" specular="0.1" shininess="0.2"/>
+    <material name="fng_finish_green" rgba="0.14 0.84 0.36 0.95" specular="0.2" shininess="0.3"/>
+    <material name="fng_bullseye_mat" texture="fng_bullseye_tex" rgba="1 1 1 1" specular="0.12" shininess="0.2"/>
+  </asset>
+
+  <worldbody>
+    <!-- Warehouse Hangar Work Lights -->
+    <light pos="5 0 9.5"  dir="0.0 0 -1" diffuse="0.92 0.88 0.80" castshadow="true"/>
+    <light pos="17 0 9.5" dir="0.0 0 -1" diffuse="0.92 0.88 0.80" castshadow="true"/>
+    <light pos="28 0 9.5" dir="0.0 0 -1" diffuse="0.92 0.88 0.80" castshadow="true"/>
+
+    <!-- Concrete Warehouse Floor -->
+    <geom name="fng_floor" type="plane" pos="16 0 0" size="24 10 0.1" material="fng_floor_mat" friction="1.0 0.005 0.0001"/>
+
+    <!-- Painted SAS Floor Guidance Lines & Start/Finish Strips (non-colliding) -->
+    <geom name="fng_start_line"  type="box" pos="1.8 0 0.003"  size="0.10 5.0 0.003" material="fng_yellow_line" contype="0" conaffinity="0"/>
+    <geom name="fng_room2_line"  type="box" pos="7.5 0 0.003"  size="0.06 5.0 0.003" material="fng_yellow_line" contype="0" conaffinity="0"/>
+    <geom name="fng_room3_line"  type="box" pos="13.5 0 0.003" size="0.06 5.0 0.003" material="fng_yellow_line" contype="0" conaffinity="0"/>
+    <geom name="fng_room4_line"  type="box" pos="19.5 0 0.003" size="0.06 5.0 0.003" material="fng_yellow_line" contype="0" conaffinity="0"/>
+    <geom name="fng_room5_line"  type="box" pos="25.5 0 0.003" size="0.06 5.0 0.003" material="fng_yellow_line" contype="0" conaffinity="0"/>
+    <geom name="fng_finish_line" type="box" pos="30.5 0 0.004" size="0.28 5.2 0.004" material="fng_finish_green" contype="0" conaffinity="0"/>
+
+    <!-- Outer Killhouse Shell (x in [-1.5, 33.5], y in [-6.0, +6.0], height 2.3m) -->
+    <geom name="fng_wall_west"  type="box" pos="-1.5 0.0 1.15"  size="0.15 6.1 1.15" material="fng_steel_frame"/>
+    <geom name="fng_wall_east"  type="box" pos="33.5 0.0 1.15"  size="0.15 6.1 1.15" material="fng_steel_frame"/>
+    <geom name="fng_wall_north" type="box" pos="16.0 6.0 1.15"  size="17.6 0.15 1.15" material="fng_ply_wall"/>
+    <geom name="fng_wall_south" type="box" pos="16.0 -6.0 1.15" size="17.6 0.15 1.15" material="fng_ply_wall"/>
+
+    <!-- ROOM 1 -> ROOM 2 PARTITION (wide 3.4m center-left breach doorway -> zero barrel snags!) -->
+    <geom name="r1_wall_S" type="box" pos="7.5 -3.6 1.05" size="0.14 2.25 1.05" material="fng_ply_wall"/>
+    <geom name="r1_wall_N" type="box" pos="7.5  4.4 1.05" size="0.14 1.45 1.05" material="fng_ply_wall"/>
+
+    <!-- ROOM 2 -> ROOM 3 PARTITION (tall corner peek wall on North + wide 3.4m South doorway!) -->
+    <geom name="r2_peek_wall_N" type="box" pos="13.5  2.4 1.05" size="0.14 3.45 1.05" material="fng_ply_wall"/>
+    <geom name="r2_wall_S"      type="box" pos="13.5 -5.0 1.05" size="0.14 0.85 1.05" material="fng_ply_wall"/>
+
+    <!-- ROOM 3 WAIST-HIGH PLYWOOD CROUCH BARRIER (z=0.84m) + ROOM 3 -> ROOM 4 PARTITION -->
+    <geom name="r3_crouch_bar"  type="box" pos="16.6 -1.4 0.42" size="0.18 1.45 0.42" material="fng_ply_low"/>
+    <geom name="r3_wall_S"      type="box" pos="19.5 -4.2 1.05" size="0.14 1.65 1.05" material="fng_ply_wall"/>
+    <geom name="r3_wall_N"      type="box" pos="19.5  3.6 1.05" size="0.14 2.25 1.05" material="fng_ply_wall"/>
+
+    <!-- ROOM 4 -> ROOM 5 PARTITION (tall corner peek-right wall on South + wide 3.6m North doorway!) -->
+    <geom name="r4_peek_wall_S" type="box" pos="25.5 -2.4 1.05" size="0.14 3.45 1.05" material="fng_ply_wall"/>
+    <geom name="r4_wall_N"      type="box" pos="25.5  5.0 1.05" size="0.14 0.85 1.05" material="fng_ply_wall"/>
+
+    <!-- 7 TEXTURED BULLSEYE TARGETS (mounted on plywood target stands across all 5 rooms!) -->
+    <!-- T1: Room 1 Right Bullseye (8m strafe target) -->
+    <body name="fng_t1" pos="6.8 -2.2 0.0">
+      <geom name="fng_t1_post" type="cylinder" pos="0 0 0.45" size="0.035 0.45" material="fng_steel_frame" contype="0" conaffinity="0"/>
+      <geom name="fng_t1_hb"   type="box" pos="0 0 1.12" size="0.05 0.34 0.34" material="fng_bullseye_mat" contype="0" conaffinity="0"/>
+    </body>
+
+    <!-- T2: Room 1 Left Bullseye (8m strafe target) -->
+    <body name="fng_t2" pos="6.8 2.8 0.0">
+      <geom name="fng_t2_post" type="cylinder" pos="0 0 0.45" size="0.035 0.45" material="fng_steel_frame" contype="0" conaffinity="0"/>
+      <geom name="fng_t2_hb"   type="box" pos="0 0 1.12" size="0.05 0.34 0.34" material="fng_bullseye_mat" contype="0" conaffinity="0"/>
+    </body>
+
+    <!-- T3: Room 2 Corner Peek-Left Bullseye (9m slice-the-pie target) -->
+    <body name="fng_t3" pos="12.8 3.6 0.0">
+      <geom name="fng_t3_post" type="cylinder" pos="0 0 0.45" size="0.035 0.45" material="fng_steel_frame" contype="0" conaffinity="0"/>
+      <geom name="fng_t3_hb"   type="box" pos="0 0 1.12" size="0.05 0.34 0.34" material="fng_bullseye_mat" contype="0" conaffinity="0"/>
+    </body>
+
+    <!-- T4: Room 3 Waist-Barrier Pop-Peek Bullseye (10m over barrier) -->
+    <body name="fng_t4" pos="18.8 -2.2 0.0">
+      <geom name="fng_t4_post" type="cylinder" pos="0 0 0.45" size="0.035 0.45" material="fng_steel_frame" contype="0" conaffinity="0"/>
+      <geom name="fng_t4_hb"   type="box" pos="0 0 1.12" size="0.05 0.34 0.34" material="fng_bullseye_mat" contype="0" conaffinity="0"/>
+    </body>
+
+    <!-- T5: Room 3 Far-Corner Bullseye (12m crouch-aim target) -->
+    <body name="fng_t5" pos="18.8 1.2 0.0">
+      <geom name="fng_t5_post" type="cylinder" pos="0 0 0.45" size="0.035 0.45" material="fng_steel_frame" contype="0" conaffinity="0"/>
+      <geom name="fng_t5_hb"   type="box" pos="0 0 1.12" size="0.05 0.34 0.34" material="fng_bullseye_mat" contype="0" conaffinity="0"/>
+    </body>
+
+    <!-- T6: Room 4 North-Flank Ambush Bullseye (7m juke + backpedal-fire target!) -->
+    <body name="fng_t6" pos="22.8 4.8 0.0">
+      <geom name="fng_t6_post" type="cylinder" pos="0 0 0.45" size="0.035 0.45" material="fng_steel_frame" contype="0" conaffinity="0"/>
+      <geom name="fng_t6_hb"   type="box" pos="0 0 1.12" size="0.34 0.05 0.34" material="fng_bullseye_mat" contype="0" conaffinity="0"/>
+    </body>
+
+    <!-- T7: Room 5 Final Peek-Right Bullseye (10m before sprint to finish!) -->
+    <body name="fng_t7" pos="32.4 -1.6 0.0">
+      <geom name="fng_t7_post" type="cylinder" pos="0 0 0.45" size="0.035 0.45" material="fng_steel_frame" contype="0" conaffinity="0"/>
+      <geom name="fng_t7_hb"   type="box" pos="0 0 1.12" size="0.05 0.36 0.36" material="fng_bullseye_mat" contype="0" conaffinity="0"/>
+    </body>
+  </worldbody>
+</mujoco>

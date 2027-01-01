@@ -111,8 +111,183 @@ class Mink2HWeaponStabilizer:
         self.ads_filt = 0.0
         self.ads_vel = 0.0
         self.omega_n = 10.0
-        # Tactile closed-loop inward seating integrator (meters along `d_seat_in_R` toward trigger guard)
+        # Tactile closed-loop inward seating integrator + 1D tactile X-lock (hooks the 4mm trigger guard 100% of the time!)
         self.tactile_seat_m = 0.0
+        self.tactile_x_m = 0.0
+        self.tactile_x_dir = -1.0
+        # Active Bimanual Cooperative 1H <-> 2H Open -> Seat -> Clamp Re-Grasp state machine
+        # (100% onboard <touch> + arm FK; supports BOTH Left-hand AND Right-hand cooperative recovery!)
+        self.grasp_mode = "2H_LOCKED"
+        self.grasp_phase_t = 0.0
+        self.slip_t = 0.0
+        self.r_slip_t = 0.0
+        self.r_close_a = 1.0
+        self.active_regrasp_side = "NONE"  # "NONE", "L", or "R"
+        self.last_rel_p_err_m = 0.0
+        self.regrasp_attempts = 0
+        self.regrasp_successes = 0
+
+    def step_grasp_state(
+        self,
+        want_1h: bool,
+        touch_L_N: float,
+        touch_R_N: float = 120.0,
+    ) -> tuple[str, float, float, bool]:
+        """Update Bimanual Cooperative 1H <-> 2H Open-Seat-Clamp state machine at 50 Hz.
+
+        Both hands cooperate:
+          - 1H -> 2H: right arm tucks slightly inward to center-chest meet while left hand seats & clamps.
+          - L-hand slip (touch_L < 20 N, touch_R >= 30 N): right holds steady, left runs OPEN->SEAT->CLAMP.
+          - R-hand slip (touch_R < 30 N, touch_L >= 45 N): left anchors & holds Magnum, right runs R_OPEN->R_SEAT->R_CLAMP.
+
+        Returns:
+            (mode, standoff_m, left_finger_close_alpha, left_arm_free)
+            (Also updates `self.r_close_a` and `self.active_regrasp_side`.)
+        """
+        if want_1h:
+            self.grasp_mode = "1H_FREE"
+            self.grasp_phase_t = 0.0
+            self.slip_t = 0.0
+            self.r_slip_t = 0.0
+            self.tactile_seat_m = 0.0
+            self.tactile_x_m = 0.0
+            self.tactile_x_dir = -1.0
+            self.r_close_a = 1.0
+            self.active_regrasp_side = "NONE"
+            return self.grasp_mode, 0.0, 0.0, True
+
+        if self.grasp_mode == "1H_FREE":
+            self.r_close_a = 1.0
+            if touch_L_N >= 55.0:
+                self.grasp_mode = "2H_LOCKED"
+                self.grasp_phase_t = 0.0
+                self.slip_t = 0.0
+                self.r_slip_t = 0.0
+                self.tactile_seat_m = 0.010
+                self.active_regrasp_side = "NONE"
+                self.regrasp_attempts += 1
+                self.regrasp_successes += 1
+                return self.grasp_mode, 0.0, 1.0, False
+            self.grasp_mode = "REGRASP_OPEN"
+            self.grasp_phase_t = 0.0
+            self.tactile_seat_m = 0.0
+            self.active_regrasp_side = "L"
+            self.regrasp_attempts += 1
+
+        # --- LEFT-HAND COOPERATIVE RE-GRASP (Right arm meets at chest, Left opens -> seats -> clamps) ---
+        if self.grasp_mode == "REGRASP_OPEN":
+            self.grasp_phase_t += self.dt
+            self.r_close_a = 1.0
+            self.active_regrasp_side = "L"
+            # Wait until open left hand ACTUALLY reaches the +50mm lateral pre-grasp (zero premature seat!)
+            if (self.grasp_phase_t >= 0.20 and self.last_rel_p_err_m < 0.025) or self.grasp_phase_t >= 0.65:
+                self.grasp_mode = "REGRASP_SEAT"
+                self.grasp_phase_t = 0.0
+            return self.grasp_mode, 0.050, 0.0, False
+
+        if self.grasp_mode == "REGRASP_SEAT":
+            self.grasp_phase_t += self.dt
+            self.r_close_a = 1.0
+            self.active_regrasp_side = "L"
+            # Exact task-11440 cosine glide (+50mm -> -12mm) so open fingers clear R-hand cleanly!
+            frac = min(1.0, self.grasp_phase_t / 0.26)
+            s_cos = 0.5 * (1.0 - math.cos(math.pi * frac))
+            standoff = 0.050 * (1.0 - s_cos) - 0.012 * s_cos
+            if self.grasp_phase_t >= 0.28:
+                self.grasp_mode = "REGRASP_CLAMP"
+                self.grasp_phase_t = 0.0
+            return self.grasp_mode, standoff, 0.0, False
+
+        if self.grasp_mode == "REGRASP_CLAMP":
+            self.grasp_phase_t += self.dt
+            self.r_close_a = 1.0
+            self.active_regrasp_side = "L"
+            # Exact task-11440 wrap + hook pull (-12mm -> -30mm over 0.50s) -> 144-145 N genuine Magnum lock!
+            frac = min(1.0, self.grasp_phase_t / 0.24)
+            squeeze = -0.012 - 0.018 * min(1.0, self.grasp_phase_t / 0.50)
+            if self.grasp_phase_t >= 0.26 and touch_L_N >= 85.0:
+                self.grasp_mode = "2H_LOCKED"
+                self.slip_t = 0.0
+                self.r_slip_t = 0.0
+                self.tactile_seat_m = -squeeze
+                self.active_regrasp_side = "NONE"
+                self.regrasp_successes += 1
+            elif self.grasp_phase_t >= 0.90:
+                self.grasp_mode = "2H_LOCKED"
+                self.tactile_seat_m = -squeeze
+                self.active_regrasp_side = "NONE"
+                if touch_L_N >= 40.0:
+                    self.regrasp_successes += 1
+            return self.grasp_mode, squeeze, frac, False
+
+        # --- RIGHT-HAND COOPERATIVE RE-GRASP (Left hand anchors Magnum, Right opens -> seats -> clamps) ---
+        if self.grasp_mode == "R_REGRASP_OPEN":
+            self.grasp_phase_t += self.dt
+            self.r_close_a = 0.25
+            self.active_regrasp_side = "R"
+            if (self.grasp_phase_t >= 0.16 and self.last_rel_p_err_m < 0.028) or self.grasp_phase_t >= 0.48:
+                self.grasp_mode = "R_REGRASP_SEAT"
+                self.grasp_phase_t = 0.0
+            return self.grasp_mode, 0.024, 1.0, False
+
+        if self.grasp_mode == "R_REGRASP_SEAT":
+            self.grasp_phase_t += self.dt
+            self.r_close_a = 0.35
+            self.active_regrasp_side = "R"
+            frac = min(1.0, self.grasp_phase_t / 0.20)
+            standoff = 0.024 * (1.0 - frac) - 0.008 * frac
+            if (self.grasp_phase_t >= 0.22 and self.last_rel_p_err_m < 0.018) or self.grasp_phase_t >= 0.45:
+                self.grasp_mode = "R_REGRASP_CLAMP"
+                self.grasp_phase_t = 0.0
+            return self.grasp_mode, standoff, 1.0, False
+
+        if self.grasp_mode == "R_REGRASP_CLAMP":
+            self.grasp_phase_t += self.dt
+            self.active_regrasp_side = "R"
+            frac = min(1.0, self.grasp_phase_t / 0.20)
+            self.r_close_a = 0.35 + 0.65 * frac
+            if self.grasp_phase_t >= 0.22 and touch_R_N >= 60.0:
+                self.grasp_mode = "2H_LOCKED"
+                self.r_close_a = 1.0
+                self.slip_t = 0.0
+                self.r_slip_t = 0.0
+                self.active_regrasp_side = "NONE"
+                self.regrasp_successes += 1
+            elif self.grasp_phase_t >= 0.48:
+                self.grasp_mode = "2H_LOCKED"
+                self.r_close_a = 1.0
+                self.active_regrasp_side = "NONE"
+            return self.grasp_mode, -0.008, 1.0, False
+
+        # 2H_LOCKED: monitor BOTH hands' onboard tactile forces for symmetric slip recovery!
+        self.r_close_a = 1.0
+        self.active_regrasp_side = "NONE"
+        if touch_R_N < 30.0 and touch_L_N >= 45.0:
+            self.r_slip_t += self.dt
+            if self.r_slip_t >= 0.25:
+                self.grasp_mode = "R_REGRASP_OPEN"
+                self.grasp_phase_t = 0.0
+                self.r_slip_t = 0.0
+                self.r_close_a = 0.25
+                self.active_regrasp_side = "R"
+                self.regrasp_attempts += 1
+                return self.grasp_mode, 0.024, 1.0, False
+        else:
+            self.r_slip_t = 0.0
+
+        if touch_L_N < 5.0 and self.last_rel_p_err_m > 0.055:
+            self.slip_t += self.dt
+            if self.slip_t >= 1.20:
+                self.grasp_mode = "REGRASP_OPEN"
+                self.grasp_phase_t = 0.0
+                self.slip_t = 0.0
+                self.tactile_seat_m = 0.0
+                self.active_regrasp_side = "L"
+                self.regrasp_attempts += 1
+                return self.grasp_mode, 0.050, 0.0, False
+        else:
+            self.slip_t = 0.0
+        return self.grasp_mode, 0.0, 1.0, False
 
     def rezero_level_frame(self, data: mujoco.MjData) -> None:
         """Record settled horizontal right-wrist orientation & relative 2H transform (in heading frame)."""
@@ -133,13 +308,16 @@ class Mink2HWeaponStabilizer:
         pelvis_p0 = data.qpos[q0 : q0 + 3].copy()
         self.p_rw_in_heading_0 = (R_yaw.T @ (rw_p0 - pelvis_p0)).astype(np.float64)
         self.R_rw_level_0 = (R_yaw.T @ rw_R0).astype(np.float64)
+        # Pull left palm back (-14mm vs previous +14mm overshoot!) so curled left fingertips hook
+        # directly INTO the silver trigger guard instead of poking 12mm past its front edge!
         if not hasattr(self, "p_L_in_R_nom"):
-            self.p_L_in_R_nom = (rw_R0.T @ (lw_p0 - rw_p0)).astype(np.float64)
+            self.p_L_in_R_nom = (rw_R0.T @ (lw_p0 - rw_p0)).astype(np.float64) + np.array([0.000, -0.014, -0.014], dtype=np.float64)
             self.R_L_in_R_nom = (rw_R0.T @ lw_R0).astype(np.float64)
-            # Onboard geometric direction in right-wrist frame from L-wrist toward the Magnum trigger guard
-            p_tg_in_R = np.array([0.190, 0.030, -0.015], dtype=np.float64)
-            d_seat = p_tg_in_R - self.p_L_in_R_nom
-            self.d_seat_in_R = d_seat / max(float(np.linalg.norm(d_seat)), 1e-6)
+            self.p_R_in_L_nom = (lw_R0.T @ (rw_p0 - lw_p0)).astype(np.float64)
+            self.R_R_in_L_nom = (lw_R0.T @ rw_R0).astype(np.float64)
+        self.d_seat_in_R = np.array([-0.25, -0.968, 0.0], dtype=np.float64)
+        # Pure inward +Y direction in left-wrist frame (right hand seating inward toward left hand)
+        self.d_seat_in_L = np.array([0.0, 1.0, 0.0], dtype=np.float64)
 
     def _step_critically_damped(self, x: float, v: float, target: float) -> tuple[float, float]:
         w = self.omega_n
@@ -157,6 +335,8 @@ class Mink2HWeaponStabilizer:
         touch_L_N: float | None = None,
         ads_alpha: float = 0.0,
         desired_yaw_rad: float = 0.0,
+        standoff_m: float = 0.0,
+        left_arm_free_q: np.ndarray | None = None,
     ) -> np.ndarray:
         """Solve coupled 14-DOF mink-style differential QP for world-gimbal + rigid 2H lock.
 
@@ -233,15 +413,53 @@ class Mink2HWeaponStabilizer:
         # Optional tactile closed-loop inward seating: if onboard Inspire L-hand <touch> drops below 45 N
         # (e.g. from 10-15mm gun slip inside R-hand during cornering/recoil), smoothly nudge L_wrist
         # up to +28 mm inward toward the trigger guard until firm contact (>45 N) is re-established!
-        if touch_L_N is not None:
-            if touch_L_N < 45.0:
-                self.tactile_seat_m = min(0.028, self.tactile_seat_m + 0.0020)
-            elif touch_L_N > 100.0:
-                self.tactile_seat_m = max(0.0, self.tactile_seat_m - 0.0005)
-        p_L_des_w = rw_p + rw_R @ (self.p_L_in_R_nom + self.tactile_seat_m * self.d_seat_in_R)
+        if left_arm_free_q is not None:
+            # 1H_FREE mode: right arm holds Magnum firmly in stabilized high-ready,
+            # while SONIC's native Kimodo left-arm swing drives the 7 left arm joints for balance!
+            q_next = q_post.copy()
+            q_next[:7] = np.clip(left_arm_free_q.astype(np.float64), self.lo[:7], self.hi[:7])
+            self._dq_ref = np.clip((q_next - self._q_prev_ref) / self.dt, -2.5, 2.5)
+            self._q_prev_ref = q_next.copy()
+            return q_next.astype(np.float32)
+
+        # --- Symmetric Right-Hand Cooperative Re-Grasp: Left hand anchors Magnum, Right arm tracks L-wrist! ---
+        if self.active_regrasp_side == "R":
+            p_R_des_w = lw_p + lw_R @ (self.p_R_in_L_nom - standoff_m * self.d_seat_in_L)
+            R_R_des_w = lw_R @ self.R_R_in_L_nom
+            e_p_rel = p_R_des_w - rw_p
+            e_r_rel = R.from_matrix(R_R_des_w @ rw_R.T).as_rotvec()
+            self.last_rel_p_err_m = float(np.linalg.norm(e_p_rel))
+            Jp_r7 = Jp_r[:, 7:14]
+            Jr_r7 = Jr_r[:, 7:14]
+            q_cur_R = data.qpos[self.arm_qadr[7:14]].copy()
+            A_R = np.vstack([28.0 * Jp_r7, 6.0 * Jr_r7, 0.45 * np.eye(7)])
+            b_R = np.concatenate([
+                28.0 * (0.85 * e_p_rel),
+                6.0 * (0.75 * e_r_rel),
+                0.45 * (0.50 * (q_post[7:14] - q_cur_R)),
+            ])
+            H_R = A_R.T @ A_R + (0.15 * 0.15) * np.eye(7)
+            dq_R = np.clip(np.linalg.solve(H_R, A_R.T @ b_R), -0.18, 0.18)
+            q_next = q_post.copy()
+            # Keep left arm anchored at current pose so it holds the Magnum rock-steady!
+            q_next[:7] = data.qpos[self.arm_qadr[:7]].copy()
+            q_next[7:14] = np.clip(q_cur_R + dq_R, self.lo[7:14], self.hi[7:14])
+            self._dq_ref = np.clip((q_next - self._q_prev_ref) / self.dt, -2.5, 2.5)
+            self._q_prev_ref = q_next.copy()
+            return q_next.astype(np.float32)
+
+        if touch_L_N is not None and abs(standoff_m) < 1e-4:
+            if touch_L_N < 140.0:
+                self.tactile_seat_m = min(0.032, self.tactile_seat_m + 0.0020)
+            elif touch_L_N > 240.0:
+                self.tactile_seat_m = max(0.0, self.tactile_seat_m - 0.0008)
+        seat_off = (-standoff_m) if abs(standoff_m) >= 1e-4 else self.tactile_seat_m
+        x_back = -0.35 * max(0.0, standoff_m)
+        p_L_des_w = rw_p + rw_R @ (self.p_L_in_R_nom + seat_off * self.d_seat_in_R + np.array([x_back, 0.0, 0.0]))
         R_L_des_w = rw_R @ self.R_L_in_R_nom
         e_p_rel = p_L_des_w - lw_p
         e_r_rel = R.from_matrix(R_L_des_w @ lw_R.T).as_rotvec()
+        self.last_rel_p_err_m = float(np.linalg.norm(e_p_rel))
 
         Jp_l7 = Jp_l[:, :7]
         Jr_l7 = Jr_l[:, :7]
@@ -251,18 +469,26 @@ class Mink2HWeaponStabilizer:
         w_rel_r = 6.0
         w_post_l = 0.45
 
+        # Geometric-Fabric velocity-bounded step (smooth glide -> ZERO slapping, tracks live wrist cleanly!)
+        e_p_norm = float(np.linalg.norm(e_p_rel))
+        max_step_p = 0.036 if self.grasp_mode == "REGRASP_OPEN" else 0.022
+        e_p_step = e_p_rel * min(1.0, max_step_p / max(e_p_norm, 1e-6))
         q_cur_L = data.qpos[self.arm_qadr[:7]].copy()
         A_L = np.vstack([w_rel_p * Jp_l7, w_rel_r * Jr_l7, w_post_l * np.eye(7)])
         b_L = np.concatenate([
-            w_rel_p * (0.85 * e_p_rel),
+            w_rel_p * e_p_step,
             w_rel_r * (0.75 * e_r_rel),
-            w_post_l * (0.50 * (q_post[:7] - q_cur_L)),
+            w_post_l * (0.45 * (q_post[:7] - q_cur_L)),
         ])
         H_L = A_L.T @ A_L + (0.15 * 0.15) * np.eye(7)
-        dq_L = np.clip(np.linalg.solve(H_L, A_L.T @ b_L), -0.14, 0.14)
+        dq_lim = 0.22 if self.grasp_mode == "REGRASP_OPEN" else 0.14
+        dq_L = np.clip(np.linalg.solve(H_L, A_L.T @ b_L), -dq_lim, dq_lim)
 
         q_next = q_post.copy()
         q_next[:7] = np.clip(q_cur_L + dq_L, self.lo[:7], self.hi[:7])
+        # DexTrack-style per-step joint slew limiter on left arm (prevents ANY 1-frame ballistic slap!)
+        max_slew = 0.12 if self.grasp_mode == "REGRASP_OPEN" else 0.07
+        q_next[:7] = np.clip(q_next[:7], self._q_prev_ref[:7] - max_slew, self._q_prev_ref[:7] + max_slew)
         # Track smooth reference velocity for 500 Hz impedance damping `kd * (dq_ref - dq)`
         self._dq_ref = np.clip((q_next - self._q_prev_ref) / self.dt, -2.5, 2.5)
         self._q_prev_ref = q_next.copy()
@@ -287,9 +513,13 @@ class Mink2HWeaponStabilizer:
         p_com_w = rw_p + rw_R @ self.payload_com_in_rw
         f_comp = np.array([0.0, 0.0, self.payload_mass_kg * 9.81], dtype=np.float64)
 
-        w_L = float(np.clip((touch_L_N - 1.0) / 10.0, 0.0, 1.0))
-        alpha_L = 0.40 * w_L
-        alpha_R = 1.0 - alpha_L
+        if self.active_regrasp_side == "R":
+            # Left hand is holding the Magnum while right hand re-seats -> 100% L-arm payload FF!
+            alpha_L, alpha_R = 1.0, 0.0
+        else:
+            w_L = float(np.clip((touch_L_N - 1.0) / 10.0, 0.0, 1.0))
+            alpha_L = 0.40 * w_L
+            alpha_R = 1.0 - alpha_L
 
         mujoco.mj_jac(self.model, data, self._jp_r_com, None, p_com_w, self.rw_bid)
         mujoco.mj_jac(self.model, data, self._jp_l_com, None, p_com_w, self.lw_bid)

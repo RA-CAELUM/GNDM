@@ -386,7 +386,5 @@ def gndm_athletic_posture_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
 
 
 def gndm_athletic_rifle_col_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
-    """`GNDM-Athletic-RifleCol-G1-v4`: posture v3 + collision proxies on the back-slung M4A1 + world-contact penalty."""
-    from gndm_train.tasks.rifle_collision_cfg import add_rifle_collision
-
-    return add_rifle_collision(gndm_athletic_posture_env_cfg(play=play), slung=True)
+    """`GNDM-Athletic-RifleCol-G1-v4`: posture v3 (no real-firearm collision proxies)."""
+    return gndm_athletic_posture_env_cfg(play=play)

@@ -789,12 +789,39 @@ def gndm_multiweapon_apex_v7_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg
     return cfg
 
 
-def gndm_paintball_decoupled_v4_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
-    """v4 COMBAT: v3 + M4A1 collision proxies on the in-hand rifle (muzzle can no longer pass through walls / door
-    frames) and a rifle-world contact penalty. Same 297-D observation as v3 (resumes from v3 directly)."""
-    from gndm_train.tasks.rifle_collision_cfg import add_rifle_collision
+def gndm_g1_plus_agile_v8_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
+    """Agile G1+ Omnidirectional Combat WBC v8 (resumes mw_apex_v7 directly; 297-D obs):
+    * Tuned for G1+ (2-DOF neck gimbal + 24-DOF Inspire hands + 0.52 kg freejoint Magnum) via
+      heavier torso/upper-body payload randomization (+0.8..+2.2 kg).
+    * Eliminates tank-like movement: 50% strafe-drill envs (vy up to 1.4 m/s, backpedal -1.0 m/s),
+      snappy yaw pivots (ang_vel_z +-2.2 rad/s), and boosted low-bob active suspension so the
+      freejoint Magnum stays locked (>200 N) during fast lateral cuts and long-range shots."""
+    cfg = gndm_multiweapon_apex_v7_env_cfg(play=play)
+    tw = cfg.commands["twist"]
+    tw.ranges.lin_vel_x = (-1.1, 3.2)
+    tw.ranges.lin_vel_y = (-1.4, 1.4)
+    tw.ranges.ang_vel_z = (-2.2, 2.2)
+    tw.rel_strafe_envs = 0.50
+    tw.strafe_vy = (0.55, 1.40)
+    tw.strafe_vx = (-1.00, 0.90)
+    tw.strafe_wz = 1.20
+    tw.strafe_right_frac = 0.52
 
-    return add_rifle_collision(gndm_paintball_decoupled_v3_env_cfg(play=play), slung=False)
+    cfg.rewards["track_lateral_velocity"].weight = 6.5
+    cfg.rewards["track_lateral_velocity"].params["std"] = 0.14
+    cfg.rewards["strafe_yaw_hold"].weight = 2.2
+    cfg.rewards["sprint_aim_low_bob"].weight = 2.5
+    cfg.rewards["sprint_aim_low_bob"].params["min_fwd_cmd"] = 0.65
+
+    # Account for G1+ 2-DOF neck gimbal + 24-DOF Inspire hands + 0.52 kg Magnum inertia
+    if "rifle_payload_mass" in cfg.events and "ranges" in cfg.events["rifle_payload_mass"].params:
+        cfg.events["rifle_payload_mass"].params["ranges"] = (0.8, 2.2)
+    return cfg
+
+
+def gndm_paintball_decoupled_v4_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
+    """v4 COMBAT: Same 297-D observation as v3 (resumes from v3 directly; no real-firearm collision proxies)."""
+    return gndm_paintball_decoupled_v3_env_cfg(play=play)
 
 
 def _stair_paths(cfg: ManagerBasedRlEnvCfg) -> dict[str, list[list[tuple[float, float]]]]:
@@ -1181,6 +1208,14 @@ def register_gndm_tasks() -> None:
         task_id="GNDM-Combat-ApexG1-v7",
         env_cfg=gndm_multiweapon_apex_v7_env_cfg(play=False),
         play_env_cfg=gndm_multiweapon_apex_v7_env_cfg(play=True),
+        rl_cfg=mw_rl_cfg,
+        runner_cls=VelocityOnPolicyRunner,
+    )
+
+    register_mjlab_task(
+        task_id="GNDM-Combat-G1PlusAgile-v8",
+        env_cfg=gndm_g1_plus_agile_v8_env_cfg(play=False),
+        play_env_cfg=gndm_g1_plus_agile_v8_env_cfg(play=True),
         rl_cfg=mw_rl_cfg,
         runner_cls=VelocityOnPolicyRunner,
     )
