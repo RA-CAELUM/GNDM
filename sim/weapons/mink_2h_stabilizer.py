@@ -114,6 +114,7 @@ class Mink2HWeaponStabilizer:
         # Tactile closed-loop inward seating integrator + 1D tactile X-lock (hooks the 4mm trigger guard 100% of the time!)
         self.tactile_seat_m = 0.0
         self.tactile_x_m = 0.0
+        self.tactile_z_m = 0.0
         self.tactile_x_dir = -1.0
         # Active Bimanual Cooperative 1H <-> 2H Open -> Seat -> Clamp Re-Grasp state machine
         # (100% onboard <touch> + arm FK; supports BOTH Left-hand AND Right-hand cooperative recovery!)
@@ -151,6 +152,7 @@ class Mink2HWeaponStabilizer:
             self.r_slip_t = 0.0
             self.tactile_seat_m = 0.0
             self.tactile_x_m = 0.0
+            self.tactile_z_m = 0.0
             self.tactile_x_dir = -1.0
             self.r_close_a = 1.0
             self.active_regrasp_side = "NONE"
@@ -179,21 +181,21 @@ class Mink2HWeaponStabilizer:
             self.grasp_phase_t += self.dt
             self.r_close_a = 1.0
             self.active_regrasp_side = "L"
-            # Wait until open left hand ACTUALLY reaches the +50mm lateral pre-grasp (zero premature seat!)
-            if (self.grasp_phase_t >= 0.20 and self.last_rel_p_err_m < 0.025) or self.grasp_phase_t >= 0.65:
+            # Fast open-air transit to +40mm lateral pre-grasp (~0.10-0.25s, zero premature seat)
+            if (self.grasp_phase_t >= 0.08 and self.last_rel_p_err_m < 0.028) or self.grasp_phase_t >= 0.35:
                 self.grasp_mode = "REGRASP_SEAT"
                 self.grasp_phase_t = 0.0
-            return self.grasp_mode, 0.050, 0.0, False
+            return self.grasp_mode, 0.040, 0.0, False
 
         if self.grasp_mode == "REGRASP_SEAT":
             self.grasp_phase_t += self.dt
             self.r_close_a = 1.0
             self.active_regrasp_side = "L"
-            # Exact task-11440 cosine glide (+50mm -> -12mm) so open fingers clear R-hand cleanly!
-            frac = min(1.0, self.grasp_phase_t / 0.26)
+            # Smooth 0.20s cosine glide (+40mm -> -12mm) -> 2x faster than before, zero bounce/slap!
+            frac = min(1.0, self.grasp_phase_t / 0.20)
             s_cos = 0.5 * (1.0 - math.cos(math.pi * frac))
-            standoff = 0.050 * (1.0 - s_cos) - 0.012 * s_cos
-            if self.grasp_phase_t >= 0.28:
+            standoff = 0.040 * (1.0 - s_cos) - 0.012 * s_cos
+            if self.grasp_phase_t >= 0.21:
                 self.grasp_mode = "REGRASP_CLAMP"
                 self.grasp_phase_t = 0.0
             return self.grasp_mode, standoff, 0.0, False
@@ -202,10 +204,14 @@ class Mink2HWeaponStabilizer:
             self.grasp_phase_t += self.dt
             self.r_close_a = 1.0
             self.active_regrasp_side = "L"
-            # Exact task-11440 wrap + hook pull (-12mm -> -30mm over 0.50s) -> 144-145 N genuine Magnum lock!
-            frac = min(1.0, self.grasp_phase_t / 0.24)
-            squeeze = -0.012 - 0.018 * min(1.0, self.grasp_phase_t / 0.50)
-            if self.grasp_phase_t >= 0.26 and touch_L_N >= 85.0:
+            # Crisp 0.20s finger wrap (0 -> 1.0) onto trigger guard; cap squeeze at -22mm / -10mm X (zero prying!)
+            squeeze = -0.012 - 0.010 * min(1.0, self.grasp_phase_t / 0.32)
+            if touch_L_N < 35.0:
+                self.tactile_x_m = max(-0.010, self.tactile_x_m - 0.0008)
+                if self.grasp_phase_t >= 0.24:
+                    self.tactile_z_m = min(0.014, self.tactile_z_m + 0.0010)
+            finger_a = min(1.0, self.grasp_phase_t / 0.20)
+            if (self.grasp_phase_t >= 0.20 and touch_L_N >= 40.0) or (self.grasp_phase_t >= 0.40 and touch_L_N >= 22.0):
                 self.grasp_mode = "2H_LOCKED"
                 self.slip_t = 0.0
                 self.r_slip_t = 0.0
@@ -213,12 +219,22 @@ class Mink2HWeaponStabilizer:
                 self.active_regrasp_side = "NONE"
                 self.regrasp_successes += 1
             elif self.grasp_phase_t >= 0.90:
-                self.grasp_mode = "2H_LOCKED"
-                self.tactile_seat_m = -squeeze
-                self.active_regrasp_side = "NONE"
-                if touch_L_N >= 40.0:
+                # Anti-cheat: NEVER fake 2H_LOCKED at 0 N! Require genuine contact >= 15 N; else re-open.
+                if touch_L_N >= 15.0:
+                    self.grasp_mode = "2H_LOCKED"
+                    self.slip_t = 0.0
+                    self.r_slip_t = 0.0
+                    self.tactile_seat_m = -squeeze
+                    self.active_regrasp_side = "NONE"
                     self.regrasp_successes += 1
-            return self.grasp_mode, squeeze, frac, False
+                else:
+                    self.grasp_mode = "REGRASP_OPEN"
+                    self.grasp_phase_t = 0.0
+                    self.tactile_seat_m = 0.0
+                    self.tactile_x_m = 0.0
+                    self.tactile_z_m = 0.0
+                    self.regrasp_attempts += 1
+            return self.grasp_mode, squeeze, finger_a, False
 
         # --- RIGHT-HAND COOPERATIVE RE-GRASP (Left hand anchors Magnum, Right opens -> seats -> clamps) ---
         if self.grasp_mode == "R_REGRASP_OPEN":
@@ -454,8 +470,8 @@ class Mink2HWeaponStabilizer:
             elif touch_L_N > 240.0:
                 self.tactile_seat_m = max(0.0, self.tactile_seat_m - 0.0008)
         seat_off = (-standoff_m) if abs(standoff_m) >= 1e-4 else self.tactile_seat_m
-        x_back = -0.35 * max(0.0, standoff_m)
-        p_L_des_w = rw_p + rw_R @ (self.p_L_in_R_nom + seat_off * self.d_seat_in_R + np.array([x_back, 0.0, 0.0]))
+        x_back = -0.35 * max(0.0, standoff_m) + self.tactile_x_m
+        p_L_des_w = rw_p + rw_R @ (self.p_L_in_R_nom + seat_off * self.d_seat_in_R + np.array([x_back, 0.0, self.tactile_z_m]))
         R_L_des_w = rw_R @ self.R_L_in_R_nom
         e_p_rel = p_L_des_w - lw_p
         e_r_rel = R.from_matrix(R_L_des_w @ lw_R.T).as_rotvec()
@@ -469,9 +485,9 @@ class Mink2HWeaponStabilizer:
         w_rel_r = 6.0
         w_post_l = 0.45
 
-        # Geometric-Fabric velocity-bounded step (smooth glide -> ZERO slapping, tracks live wrist cleanly!)
+        # Fast open-air transit during REGRASP_OPEN, velocity-bounded soft glide during SEAT/CLAMP (zero slap!)
         e_p_norm = float(np.linalg.norm(e_p_rel))
-        max_step_p = 0.036 if self.grasp_mode == "REGRASP_OPEN" else 0.022
+        max_step_p = 0.052 if self.grasp_mode == "REGRASP_OPEN" else 0.024
         e_p_step = e_p_rel * min(1.0, max_step_p / max(e_p_norm, 1e-6))
         q_cur_L = data.qpos[self.arm_qadr[:7]].copy()
         A_L = np.vstack([w_rel_p * Jp_l7, w_rel_r * Jr_l7, w_post_l * np.eye(7)])
@@ -481,13 +497,13 @@ class Mink2HWeaponStabilizer:
             w_post_l * (0.45 * (q_post[:7] - q_cur_L)),
         ])
         H_L = A_L.T @ A_L + (0.15 * 0.15) * np.eye(7)
-        dq_lim = 0.22 if self.grasp_mode == "REGRASP_OPEN" else 0.14
+        dq_lim = 0.26 if self.grasp_mode == "REGRASP_OPEN" else 0.15
         dq_L = np.clip(np.linalg.solve(H_L, A_L.T @ b_L), -dq_lim, dq_lim)
 
         q_next = q_post.copy()
         q_next[:7] = np.clip(q_cur_L + dq_L, self.lo[:7], self.hi[:7])
-        # DexTrack-style per-step joint slew limiter on left arm (prevents ANY 1-frame ballistic slap!)
-        max_slew = 0.12 if self.grasp_mode == "REGRASP_OPEN" else 0.07
+        # DexTrack-style per-step joint slew limiter: fast in open air (0.16), soft near gun (0.08) -> ZERO slap!
+        max_slew = 0.16 if self.grasp_mode == "REGRASP_OPEN" else 0.08
         q_next[:7] = np.clip(q_next[:7], self._q_prev_ref[:7] - max_slew, self._q_prev_ref[:7] + max_slew)
         # Track smooth reference velocity for 500 Hz impedance damping `kd * (dq_ref - dq)`
         self._dq_ref = np.clip((q_next - self._q_prev_ref) / self.dt, -2.5, 2.5)

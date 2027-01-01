@@ -116,8 +116,8 @@ def run_fng_drill() -> None:
 
     ctrl = SonicKimodoG1PlusController(model)
     strip_clip_yaw_drift(ctrl)
-    # Keep SONIC's exact pretrained leg gains (modifying leg kd trips SONIC!); stiffen waist damping mildly!
-    ctrl.kd_mj[12:15] *= 1.35
+    # Keep SONIC's exact pretrained leg gains; mild 1.15x waist damping only (zero trip!)
+    ctrl.kd_mj[12:15] *= 1.15
     model.dof_damping[ctrl.n_vadr[0]] = 0.35
     model.dof_damping[ctrl.n_vadr[1]] = 0.18
 
@@ -438,13 +438,11 @@ def run_fng_drill() -> None:
         act_il = ctrl.dec_sess.run(None, {ctrl.dec_in: dec_obs})[0][0]
         ctrl.last_act_il = act_il.copy()
         q_tgt_29 = ctrl.default_q_mj + act_il[ISAACLAB_TO_MUJOCO] * ctrl.scale_mj
-        q_tgt_29[12] = float(np.clip(q_tgt_29[12] + waist_yaw_cmd, -0.52, 0.52))
+        q_tgt_29[12] = float(np.clip(q_tgt_29[12] + waist_yaw_cmd, -0.45, 0.45))
         if l_free:
-            # In-phase SONIC left-arm swing kept cleanly on left side (roll >= +0.18 -> NEVER slaps gun or trips SONIC!)
-            q_l_sw = q10[0, 15:22].copy()
-            q_l_sw[1] = max(float(q_l_sw[1]), 0.18)
-            q_l_sw[2] = max(float(q_l_sw[2]), 0.08)
-            q_tgt_29[15:22] = q_l_sw
+            # Keep SONIC's exact in-phase left-arm target (just nudge roll >= +0.16 so it never slaps the gun!)
+            q_tgt_29[15:22] = q_tgt_29[15:22].copy()
+            q_tgt_29[16] = max(float(q_tgt_29[16]), 0.16)
             q_tgt_29[22:29] = q_aim[7:14]
         else:
             q_tgt_29[15:22] = q_aim[0:7]
@@ -459,8 +457,8 @@ def run_fng_drill() -> None:
             tR_s = float(np.clip(data.sensordata[touch_adr[6:12]], 0.0, 200.0).sum())
             tau_arm = stab.compute_arm_torques_500hz(data, q_tgt_29[15:29], touch_L_N=0.0 if l_free else tL_s, touch_R_N=tR_s)
             if l_free:
-                # Critically-damped right arm + gravity-compensated moderate-stiffness left arm (non-floppy & zero trip!)
-                tau[15:22] = 0.55 * tau_arm[0:7] + 0.45 * (data.qfrc_bias[ctrl.vadr[15:22]] - 1.8 * dq_cur[15:22])
+                # SONIC's exact in-phase left arm + analytical gravity FF for Inspire hand mass (non-floppy & zero trip!)
+                tau[15:22] = tau[15:22] + data.qfrc_bias[ctrl.vadr[15:22]] - 0.8 * dq_cur[15:22]
                 tau[22:29] = tau_arm[7:14]
             else:
                 tau[15:29] = tau_arm

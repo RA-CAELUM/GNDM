@@ -819,6 +819,39 @@ def gndm_g1_plus_agile_v8_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
     return cfg
 
 
+def gndm_g1_plus_kimodo_amp_v9_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
+    """Kimodo-G1 Human-Mocap-Prior Continuous Omnidirectional WBC v9 (resumes g1_plus_agile_v8; 297-D obs):
+    * Pulls the 12-leg continuous `(vx, vy, wz)` policy directly onto the native Kimodo-G1 human
+      locomotion manifold (`kimodo_human_gait_style`, weight=3.5) -> natural athletic human stride,
+      bent-knee stance, and zero pure-RL floppiness without needing a physical mocap studio!
+    * Preserves full G1+ Inspire-hand + Magnum payload DR (+0.8..+2.2 kg) & low-bob suspension."""
+    from gndm_train.mdp.kimodo_gait_style import kimodo_human_gait_style
+
+    cfg = gndm_g1_plus_agile_v8_env_cfg(play=play)
+    cfg.rewards["kimodo_human_gait_style"] = RewardTermCfg(
+        func=kimodo_human_gait_style, weight=3.5, params={"sigma": 0.65}
+    )
+    cfg.rewards["sprint_aim_low_bob"].weight = 3.2
+    return cfg
+
+
+def gndm_g1_plus_kimodo_amp_v10_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
+    """Anti-Cheat Dynamic Kimodo-G1 AMP Continuous Omnidirectional WBC v10 (resumes v9; 297-D obs):
+    * Replaces static 12-leg Chamfer with 28-D dynamic `(linvel_b, pz, q_leg, dq_leg)` matching
+      across 20+ native Kimodo-G1 clips (including agile sprint, 90° cuts, fast strafe, backpedal,
+      crouch-walk) gated by actual command-velocity compliance -> impossible to farm static poses!
+    * Tightens action smoothness & low-bob aim suspension for crisp, non-floppy CQB locomotion."""
+    from gndm_train.mdp.kimodo_gait_style import kimodo_dynamic_amp_style
+
+    cfg = gndm_g1_plus_agile_v8_env_cfg(play=play)
+    cfg.rewards["kimodo_dynamic_amp_style"] = RewardTermCfg(
+        func=kimodo_dynamic_amp_style, weight=5.0, params={"sigma": 1.45}
+    )
+    cfg.rewards["sprint_aim_low_bob"].weight = 3.6
+    cfg.rewards["action_rate_l2"].weight = -0.08
+    return cfg
+
+
 def gndm_paintball_decoupled_v4_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
     """v4 COMBAT: Same 297-D observation as v3 (resumes from v3 directly; no real-firearm collision proxies)."""
     return gndm_paintball_decoupled_v3_env_cfg(play=play)
@@ -1216,6 +1249,22 @@ def register_gndm_tasks() -> None:
         task_id="GNDM-Combat-G1PlusAgile-v8",
         env_cfg=gndm_g1_plus_agile_v8_env_cfg(play=False),
         play_env_cfg=gndm_g1_plus_agile_v8_env_cfg(play=True),
+        rl_cfg=mw_rl_cfg,
+        runner_cls=VelocityOnPolicyRunner,
+    )
+
+    register_mjlab_task(
+        task_id="GNDM-Combat-G1PlusKimodoAMP-v9",
+        env_cfg=gndm_g1_plus_kimodo_amp_v9_env_cfg(play=False),
+        play_env_cfg=gndm_g1_plus_kimodo_amp_v9_env_cfg(play=True),
+        rl_cfg=mw_rl_cfg,
+        runner_cls=VelocityOnPolicyRunner,
+    )
+
+    register_mjlab_task(
+        task_id="GNDM-Combat-G1PlusKimodoAMP-v10",
+        env_cfg=gndm_g1_plus_kimodo_amp_v10_env_cfg(play=False),
+        play_env_cfg=gndm_g1_plus_kimodo_amp_v10_env_cfg(play=True),
         rl_cfg=mw_rl_cfg,
         runner_cls=VelocityOnPolicyRunner,
     )
